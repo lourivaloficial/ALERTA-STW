@@ -68,9 +68,9 @@ def ler_missoes(descricoes):
                     cur["extras"].append({"nome": nome, "icone": i, "qtd": q})
     uni, vistos = [], set()
     for m in miss:
-        k = json.dumps([m["power"], m["nome"], m["rec"], m["extras"]], sort_keys=True)
-        if k not in vistos:
-            vistos.add(k)
+        kk = json.dumps([m["power"], m["nome"], m["rec"], m["extras"]], sort_keys=True)
+        if kk not in vistos:
+            vistos.add(kk)
             uni.append(m)
     uni.sort(key=lambda m: -m["power"])
     return uni
@@ -108,7 +108,7 @@ def icone(id_, tam):
                 img = None
         CACHE[id_] = img
     img = CACHE[id_]
-    return img.resize((tam, tam)) if img else None
+    return img.resize((tam, tam), Image.LANCZOS) if img else None
 
 
 def fonte(negrito, tam):
@@ -121,8 +121,15 @@ def fonte(negrito, tam):
     return ImageFont.load_default()
 
 
+S = 1.28  # escala: imagem final com 1280 px de largura
+
+
+def k(v):
+    return int(round(v * S))
+
+
 def moeda_vbucks(d, x, y, t):
-    d.ellipse([x, y, x + t, y + t], fill=(70, 150, 255), outline=(210, 235, 255), width=2)
+    d.ellipse([x, y, x + t, y + t], fill=(70, 150, 255), outline=(210, 235, 255), width=k(2))
     d.text((x + t / 2, y + t / 2), "V", font=fonte(True, int(t * 0.6)), fill="white", anchor="mm")
 
 
@@ -138,42 +145,43 @@ def cor_heroi(r):
 
 
 def desenhar(uni, data, vbucks=0):
-    W, pad, rh = 1000, 24, 112
-    H = pad * 2 + 96 + len(uni) * (rh + 10)
+    W, pad, rh = k(1000), k(24), k(112)
+    H = pad * 2 + k(96) + len(uni) * (rh + k(10))
     im = Image.new("RGBA", (W, H), (30, 24, 50, 255))
     d = ImageDraw.Draw(im)
-    d.text((pad, pad), "ALERTAS NO SALVE O MUNDO", font=fonte(True, 32), fill="white")
-    d.text((pad, pad + 46), data, font=fonte(False, 18), fill=(190, 190, 220))
+    d.text((pad, pad), "ALERTAS NO SALVE O MUNDO", font=fonte(True, k(32)), fill="white")
+    d.text((pad, pad + k(46)), data, font=fonte(False, k(18)), fill=(190, 190, 220))
     if vbucks:
         txt = f"{vbucks:,}".replace(",", ".") + " V-Bucks"
-        w = int(d.textlength(txt, font=fonte(True, 24))) + 64
-        d.rounded_rectangle([W - pad - w, pad, W - pad, pad + 50], 14, fill=(52, 42, 84), outline=(70, 150, 255), width=2)
-        moeda_vbucks(d, W - pad - w + 10, pad + 9, 32)
-        d.text((W - pad - w + 50, pad + 25), txt, font=fonte(True, 24), fill="white", anchor="lm")
-    y = pad + 90
+        w = int(d.textlength(txt, font=fonte(True, k(24)))) + k(64)
+        d.rounded_rectangle([W - pad - w, pad, W - pad, pad + k(50)], k(14), fill=(52, 42, 84),
+                            outline=(70, 150, 255), width=k(2))
+        moeda_vbucks(d, W - pad - w + k(10), pad + k(9), k(32))
+        d.text((W - pad - w + k(50), pad + k(25)), txt, font=fonte(True, k(24)), fill="white", anchor="lm")
+    y = pad + k(90)
     for m in uni:
-        d.rounded_rectangle([pad, y, W - pad, y + rh], 14, fill=(52, 42, 84))
-        d.rounded_rectangle([pad + 10, y + 14, pad + 112, y + rh - 14], 10, fill=(255, 200, 40))
-        d.text((pad + 61, y + rh // 2), str(m["power"]), font=fonte(True, 30), fill=(30, 20, 10), anchor="mm")
-        x = pad + 128
-        ic = icone(m["tipo_id"], 40)
+        d.rounded_rectangle([pad, y, W - pad, y + rh], k(14), fill=(52, 42, 84))
+        d.rounded_rectangle([pad + k(10), y + k(14), pad + k(112), y + rh - k(14)], k(10), fill=(255, 200, 40))
+        d.text((pad + k(61), y + rh // 2), str(m["power"]), font=fonte(True, k(30)), fill=(30, 20, 10), anchor="mm")
+        x = pad + k(128)
+        ic = icone(m["tipo_id"], k(40))
         if ic:
-            im.alpha_composite(ic, (x, y + 8))
-        x += 50
-        d.text((x, y + 12), MISSOES.get(m["nome"], m["nome"]), font=fonte(True, 26), fill="white")
-        xe = W - pad - 14
+            im.alpha_composite(ic, (x, y + k(8)))
+        x += k(50)
+        d.text((x, y + k(12)), MISSOES.get(m["nome"], m["nome"]), font=fonte(True, k(26)), fill="white")
+        xe = W - pad - k(14)
         for e in reversed(m["extras"]):
             txt = ("×" + e["qtd"]) if e["qtd"] else ""
-            w = d.textlength(txt, font=fonte(False, 16))
-            xe -= int(w) + 30 + 8
-            ie = icone(e["icone"], 28)
+            w = d.textlength(txt, font=fonte(False, k(16)))
+            xe -= int(w) + k(30) + k(8)
+            ie = icone(e["icone"], k(28))
             if ie:
-                im.alpha_composite(ie, (xe, y + 12))
+                im.alpha_composite(ie, (xe, y + k(12)))
             else:
-                d.rounded_rectangle([xe, y + 14, xe + 24, y + 38], 5, fill=(110, 100, 150))
-            d.text((xe + 32, y + 26), txt, font=fonte(False, 16), fill=(210, 210, 235), anchor="lm")
-        x = pad + 128
-        yc = y + 58
+                d.rounded_rectangle([xe, y + k(14), xe + k(24), y + k(38)], k(5), fill=(110, 100, 150))
+            d.text((xe + k(32), y + k(26)), txt, font=fonte(False, k(16)), fill=(210, 210, 235), anchor="lm")
+        x = pad + k(128)
+        yc = y + k(58)
         for r in m["rec"]:
             if r["tipo"] == "heroi":
                 t = NOMES.get(r["nome"], r["nome"]) + (f" x{r['qtd']}" if r["qtd"] > 1 else "")
@@ -181,18 +189,18 @@ def desenhar(uni, data, vbucks=0):
             else:
                 t = "x" + str(r["qtd"]) if r["qtd"] else ""
                 borda = (100, 90, 140)
-            w = int(d.textlength(t, font=fonte(False, 19))) + 58
-            d.rounded_rectangle([x, yc, x + w, yc + 42], 12, fill=(88, 74, 130), outline=borda, width=2)
-            ir = icone(r["icone"], 32)
+            w = int(d.textlength(t, font=fonte(False, k(19)))) + k(58)
+            d.rounded_rectangle([x, yc, x + w, yc + k(42)], k(12), fill=(88, 74, 130), outline=borda, width=k(2))
+            ir = icone(r["icone"], k(32))
             if ir:
-                im.alpha_composite(ir, (x + 8, yc + 5))
+                im.alpha_composite(ir, (x + k(8), yc + k(5)))
             elif r["tipo"] == "recurso" and eh_vbucks(r["nome"]):
-                moeda_vbucks(d, x + 8, yc + 5, 32)
+                moeda_vbucks(d, x + k(8), yc + k(5), k(32))
             else:
-                d.rounded_rectangle([x + 8, yc + 8, x + 34, yc + 34], 6, fill=borda)
-            d.text((x + 46, yc + 21), t, font=fonte(False, 19), fill="white", anchor="lm")
-            x += w + 10
-        y += rh + 10
+                d.rounded_rectangle([x + k(8), yc + k(8), x + k(34), yc + k(34)], k(6), fill=borda)
+            d.text((x + k(46), yc + k(21)), t, font=fonte(False, k(19)), fill="white", anchor="lm")
+            x += w + k(10)
+        y += rh + k(10)
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "PNG")
     return buf.getvalue()
@@ -217,8 +225,8 @@ def http_json(url, dados=None, cab=None):
 def enviar_foto(png, texto):
     b = uuid.uuid4().hex
     corpo = b""
-    for k, v in (("chat_id", TELEGRAM_CHAT_ID), ("caption", texto)):
-        corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+    for kk, v in (("chat_id", TELEGRAM_CHAT_ID), ("caption", texto)):
+        corpo += f'--{b}\r\nContent-Disposition: form-data; name="{kk}"\r\n\r\n{v}\r\n'.encode()
     corpo += (f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="alertas.png"\r\n'
               f'Content-Type: image/png\r\n\r\n').encode() + png + f"\r\n--{b}--\r\n".encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendPhoto", data=corpo,
