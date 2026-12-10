@@ -1,0 +1,61 @@
+import json, os, sys, uuid, urllib.request, urllib.error
+
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+
+# ====== EDITE AQUI ======
+CONTATO_URL = "https://t.me/lorivasvb"
+TEXTO_BOTAO = "💬 Comprar / Falar comigo"
+APAGAR_ANTERIOR = True                      # apaga a tabela anterior antes de postar a nova
+# ========================
+
+IMAGEM = "tabela.png"
+ESTADO = "ultima_tabela.txt"
+
+LEGENDA = ("💎 Tabela de V-Bucks | Lorivas\n"
+           "Pix • Entrega rápida • Suporte\n\n"
+           "👇 Toque no botão para falar comigo e garantir os seus!")
+
+
+def api(metodo, dados):
+    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{metodo}",
+                                 data=json.dumps(dados).encode(),
+                                 headers={"Content-Type": "application/json"})
+    return json.loads(urllib.request.urlopen(req, timeout=30).read().decode())
+
+
+def enviar_foto(png, legenda, botao_texto, botao_url):
+    b = uuid.uuid4().hex
+    markup = json.dumps({"inline_keyboard": [[{"text": botao_texto, "url": botao_url}]]})
+    corpo = b""
+    for k, v in (("chat_id", TELEGRAM_CHAT_ID), ("caption", legenda), ("reply_markup", markup)):
+        corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+    corpo += (f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="tabela.png"\r\n'
+              f'Content-Type: image/png\r\n\r\n').encode() + png + f"\r\n--{b}--\r\n".encode()
+    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendPhoto", data=corpo,
+                                 headers={"Content-Type": f"multipart/form-data; boundary={b}"})
+    return json.loads(urllib.request.urlopen(req, timeout=60).read().decode())
+
+
+def main():
+    if not CONTATO_URL.startswith("http"):
+        print("Falta colocar o seu link em CONTATO_URL no arquivo enviar_tabela.py"); sys.exit(1)
+    if not os.path.exists(IMAGEM):
+        print("Falta o arquivo tabela.png na raiz do repositorio"); sys.exit(1)
+    anterior = None
+    if APAGAR_ANTERIOR and os.path.exists(ESTADO):
+        anterior = open(ESTADO).read().strip() or None
+    resp = enviar_foto(open(IMAGEM, "rb").read(), LEGENDA, TEXTO_BOTAO, CONTATO_URL)
+    novo_id = resp["result"]["message_id"]
+    open(ESTADO, "w").write(str(novo_id))
+    print("tabela enviada, message_id", novo_id)
+    if anterior:
+        try:
+            api("deleteMessage", {"chat_id": TELEGRAM_CHAT_ID, "message_id": int(anterior)})
+            print("tabela anterior apagada")
+        except Exception as e:
+            print("nao consegui apagar a anterior (tudo bem):", e)
+
+
+if __name__ == "__main__":
+    main()
