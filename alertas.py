@@ -1,6 +1,6 @@
 import io, json, os, re, sys, time, uuid, urllib.request
 from datetime import datetime, timezone
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 DISCORD_TOKEN = os.environ.get("DISCORD_TOKEN", "")
 DISCORD_CHANNEL_ID = os.environ.get("DISCORD_CHANNEL_ID", "")
@@ -144,30 +144,53 @@ def cor_heroi(r):
     return (90, 160, 235)
 
 
+def carregar_logo(altura):
+    try:
+        lg = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo.png")).convert("RGBA")
+        return lg.resize((int(lg.width * altura / lg.height), altura), Image.LANCZOS)
+    except Exception:
+        return None
+
+
+def fundo_roxo(W, H):
+    g = Image.radial_gradient("L").resize((W, H), Image.BICUBIC)
+    return ImageOps.colorize(g, (88, 50, 165), (24, 14, 48)).convert("RGBA")
+
+
 def desenhar(uni, data, vbucks=0, titulo="ALERTAS NO SALVE O MUNDO"):
     W, pad, rh = k(1000), k(24), k(112)
-    topo = k(40)  # faixa com o codigo de criador
-    H = pad * 2 + k(96) + topo + len(uni) * (rh + k(10))
-    im = Image.new("RGBA", (W, H), (30, 24, 50, 255))
+    logo = carregar_logo(k(140))
+    cab = k(160) if logo else k(136)
+    H = pad * 2 + cab + len(uni) * (rh + k(10))
+    im = fundo_roxo(W, H)
     d = ImageDraw.Draw(im)
-    d.text((pad, pad), "CÓDIGO DE CRIADOR: LORIVAS", font=fonte(True, k(22)), fill=(255, 200, 40))
-    d.text((pad, pad + topo), titulo, font=fonte(True, k(32)), fill="white")
-    d.text((pad, pad + topo + k(46)), data, font=fonte(False, k(18)), fill=(190, 190, 220))
+    if logo:
+        im.alpha_composite(logo, (pad, pad))
+        tx = pad + logo.width + k(26)
+        d.text((tx, pad + k(10)), titulo, font=fonte(True, k(30)), fill="white")
+        d.text((tx, pad + k(56)), data, font=fonte(False, k(18)), fill=(200, 195, 235))
+        d.text((tx, pad + k(86)), "USE O CÓDIGO LORIVAS", font=fonte(True, k(20)), fill=(255, 200, 40))
+        vy = pad + k(100)
+    else:
+        d.text((pad, pad), "USE O CÓDIGO LORIVAS", font=fonte(True, k(22)), fill=(255, 200, 40))
+        d.text((pad, pad + k(40)), titulo, font=fonte(True, k(32)), fill="white")
+        d.text((pad, pad + k(86)), data, font=fonte(False, k(18)), fill=(200, 195, 235))
+        vy = pad + k(40)
     if vbucks:
         txt = f"{vbucks:,}".replace(",", ".") + " V-Bucks"
         w = int(d.textlength(txt, font=fonte(True, k(24)))) + k(64)
-        d.rounded_rectangle([W - pad - w, pad + topo, W - pad, pad + topo + k(50)], k(14), fill=(52, 42, 84),
+        d.rounded_rectangle([W - pad - w, vy, W - pad, vy + k(50)], k(14), fill=(58, 38, 126),
                             outline=(70, 150, 255), width=k(2))
-        moeda_vbucks(d, W - pad - w + k(10), pad + topo + k(9), k(32))
-        d.text((W - pad - w + k(50), pad + topo + k(25)), txt, font=fonte(True, k(24)), fill="white", anchor="lm")
-    y = pad + topo + k(90)
+        moeda_vbucks(d, W - pad - w + k(10), vy + k(9), k(32))
+        d.text((W - pad - w + k(50), vy + k(25)), txt, font=fonte(True, k(24)), fill="white", anchor="lm")
+    y = pad + cab
     for m in uni:
         tem_vb = any(r["tipo"] == "recurso" and eh_vbucks(r["nome"]) for r in m["rec"])
         if tem_vb:
-            d.rounded_rectangle([pad, y, W - pad, y + rh], k(14), fill=(52, 42, 84), outline=(70, 150, 255), width=k(3))
+            d.rounded_rectangle([pad, y, W - pad, y + rh], k(14), fill=(58, 38, 126), outline=(70, 150, 255), width=k(3))
             d.rounded_rectangle([pad, y + k(10), pad + k(7), y + rh - k(10)], k(3), fill=(70, 150, 255))
         else:
-            d.rounded_rectangle([pad, y, W - pad, y + rh], k(14), fill=(52, 42, 84))
+            d.rounded_rectangle([pad, y, W - pad, y + rh], k(14), fill=(58, 38, 126))
         d.rounded_rectangle([pad + k(10), y + k(14), pad + k(112), y + rh - k(14)], k(10), fill=(255, 200, 40))
         d.text((pad + k(61), y + rh // 2), str(m["power"]), font=fonte(True, k(30)), fill=(30, 20, 10), anchor="mm")
         x = pad + k(128)
@@ -195,9 +218,9 @@ def desenhar(uni, data, vbucks=0, titulo="ALERTAS NO SALVE O MUNDO"):
                 borda = cor_heroi(r)
             else:
                 t = "x" + str(r["qtd"]) if r["qtd"] else ""
-                borda = (100, 90, 140)
+                borda = (120, 100, 185)
             w = int(d.textlength(t, font=fonte(False, k(19)))) + k(58)
-            d.rounded_rectangle([x, yc, x + w, yc + k(42)], k(12), fill=(88, 74, 130), outline=borda, width=k(2))
+            d.rounded_rectangle([x, yc, x + w, yc + k(42)], k(12), fill=(92, 66, 168), outline=borda, width=k(2))
             ir = icone(r["icone"], k(32))
             if ir:
                 im.alpha_composite(ir, (x + k(8), yc + k(5)))
