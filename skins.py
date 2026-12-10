@@ -1,3 +1,185 @@
+import io, json, os, sys, uuid, urllib.request
+from datetime import datetime, timedelta, timezone
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+URL_NOVOS = "https://fortnite-api.com/v2/cosmetics/new?language=pt-BR"
+URL_LOJA = "https://fortnite-api.com/v2/shop?language=pt-BR"
+ESTADO = "skins_estado.json"
+UA = {"User-Agent": "Mozilla/5.0 (alertas-lorivas)"}
+IDADE_MAX_DIAS = 3       # so avisa skins descobertas nos ultimos 3 dias
+POR_IMAGEM = 12          # 3 colunas x 4 linhas
+W = 1280
+COLS = 3
+PAD = 24
+GAP = 18
+CARD_W = (W - 2 * PAD - (COLS - 1) * GAP) // COLS
+IMG_H = CARD_W
+CARD_H = IMG_H + 92
+
+RARIDADE = {
+    "common": (150, 150, 150), "uncommon": (96, 170, 58), "rare": (73, 172, 242), "epic": (177, 91, 226),
+    "legendary": (233, 141, 74), "mythic": (235, 200, 70), "icon": (53, 197, 196), "gaminglegends": (157, 77, 187),
+    "frozen": (106, 176, 232), "marvel": (197, 51, 52), "dc": (84, 117, 199), "lava": (234, 141, 35),
+    "shadow": (113, 113, 113), "slurp": (0, 233, 255), "dark": (190, 55, 189), "starwars": (231, 196, 19),
+}
+
+
+def fonte(negrito, tam):
+    nome = "DejaVuSans-Bold.ttf" if negrito else "DejaVuSans.ttf"
+    for pasta in ("/usr/share/fonts/truetype/dejavu/", "/usr/share/fonts/dejavu/"):
+        try:
+            return ImageFont.truetype(pasta + nome, tam)
+        except Exception:
+            pass
+    return ImageFont.load_default()
+
+
+def get_json(url):
+    req = urllib.request.Request(url, headers=UA)
+    return json.loads(urllib.request.urlopen(req, timeout=60).read().decode())["data"]
+
+
+def baixar(url):
+    if os.environ.get("SEM_IMAGENS") or not url:
+        return None
+    for _ in range(3):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            return Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=60).read())).convert("RGBA")
+        except Exception:
+            pass
+    return None
+
+
+def recente(iso):
+    try:
+        dt = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+        return datetime.now(timezone.utc) - dt <= timedelta(days=IDADE_MAX_DIAS)
+    except Exception:
+        return False
+
+
+def selecionar(novos, ids_loja, vistos):
+    saida = []
+    for x in (novos.get("items") or {}).get("br") or []:
+        if (x.get("type") or {}).get("value") != "outfit":
+            continue
+        if x["id"] in vistos or x["id"] in ids_loja or not recente(x.get("added", "")):
+            continue
+        saida.append(x)
+    saida.sort(key=lambda x: (x["added"], x["name"]))
+    return saida
+
+
+def fundo(h):
+    g = Image.radial_gradient("L").resize((W, h), Image.BICUBIC)
+    return ImageOps.colorize(g, (88, 50, 165), (24, 14, 48)).convert("RGBA")
+
+
+def logo_pequena():
+    try:
+        lg = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo.png")).convert("RGBA")
+        return lg.resize((int(lg.width * 64 / lg.height), 64), Image.LANCZOS)
+    except Exception:
+        return None
+
+
+def cartao(im, x, y, s, img):
+    d = ImageDraw.Draw(im)
+    cor = RARIDADE.get((s.get("rarity") or {}).get("value"), (150, 150, 150))
+    d.rounded_rectangle([x, y, x + CARD_W, y + CARD_H], 18, fill=(30, 18, 66), outline=cor, width=4)
+    base = Image.new("RGBA", (CARD_W - 8, IMG_H - 4), tuple(int(c * 0.5) for c in cor) + (255,))
+    if img is not None:
+        base.alpha_composite(ImageOps.fit(img, base.size, Image.LANCZOS))
+    m = Image.new("L", base.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, base.width - 1, base.height + 30], 14, fill=255)
+    im.paste(base, (x + 4, y + 4), m)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([x + 12, y + 12, x + 100, y + 42], 10, fill=(255, 200, 40))
+    d.text((x + 56, y + 27), "VAZOU", font=fonte(True, 16), fill=(40, 22, 90), anchor="mm")
+    nome = s["name"]
+    tam = 28
+    f = fonte(True, tam)
+    while d.textlength(nome, font=f) > CARD_W - 24 and tam > 15:
+        tam -= 1
+        f = fonte(True, tam)
+    while d.textlength(nome, font=f) > CARD_W - 24 and len(nome) > 3:
+        nome = nome[:-2]
+    if nome != s["name"]:
+        nome = nome.rstrip() + "…"
+    d.text((x + CARD_W / 2, y + IMG_H + 28), nome, font=f, fill="white", anchor="mm")
+    rar = (s.get("rarity") or {}).get("displayValue") or ""
+    colecao = (s.get("set") or {}).get("value")
+    sub = rar if not colecao or colecao.startswith("Set_") or colecao == s["name"] else f"{colecao} • {rar}"
+    f2 = fonte(False, 20)
+    while d.textlength(sub, font=f2) > CARD_W - 24 and len(sub) > 4:
+        sub = sub[:-2]
+    d.text((x + CARD_W / 2, y + IMG_H + 62), sub, font=f2, fill=(205, 200, 238), anchor="mm")
+
+
+def pagina(skins, imagens, logo, titulo):
+    linhas = (len(skins) + COLS - 1) // COLS
+    H = 100 + linhas * (CARD_H + GAP) + PAD
+    im = fundo(H)
+    d = ImageDraw.Draw(im)
+    x = PAD
+    if logo:
+        im.alpha_composite(logo, (PAD, 18))
+        x = PAD + logo.width + 16
+    d.text((x, 30), titulo, font=fonte(True, 30), fill="white")
+    d.text((W - PAD, 34), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=(255, 200, 40), anchor="ra")
+    for i, s in enumerate(skins):
+        cx = PAD + (i % COLS) * (CARD_W + GAP)
+        cy = 100 + (i // COLS) * (CARD_H + GAP)
+        cartao(im, cx, cy, s, imagens.get(s["id"]))
+    buf = io.BytesIO()
+    im.convert("RGB").save(buf, "JPEG", quality=90)
+    return buf.getvalue()
+
+
+def destaque(s, img, logo):
+    """Imagem grande para quando vazam poucas skins: personagem de corpo inteiro."""
+    H = 1500
+    im = fundo(H)
+    cor = RARIDADE.get((s.get("rarity") or {}).get("value"), (150, 150, 150))
+    # brilho atras do personagem, na cor da raridade
+    brilho = Image.radial_gradient("L").resize((1100, 1100), Image.BICUBIC)
+    brilho = ImageOps.invert(brilho).point(lambda v: int(((v / 255) ** 3) * 150))
+    camada = Image.new("RGBA", (1100, 1100), cor + (255,))
+    camada.putalpha(brilho)
+    im.alpha_composite(camada, ((W - 1100) // 2, 130))
+    d = ImageDraw.Draw(im)
+    x = PAD
+    if logo:
+        im.alpha_composite(logo, (PAD, 18))
+        x = PAD + logo.width + 16
+    d.text((x, 30), "VAZOU! SKIN NOVA", font=fonte(True, 30), fill="white")
+    d.text((W - PAD, 34), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=(255, 200, 40), anchor="ra")
+    if img is not None:
+        p = ImageOps.contain(img, (1150, 1050), Image.LANCZOS)
+        im.alpha_composite(p, ((W - p.width) // 2, 120 + (1050 - p.height)))
+    # faixa com o nome
+    d.rounded_rectangle([PAD, 1190, W - PAD, 1476], 24, fill=(30, 18, 66), outline=cor, width=5)
+    nome = s["name"]
+    tam = 72
+    f = fonte(True, tam)
+    while d.textlength(nome, font=f) > W - 2 * PAD - 60 and tam > 28:
+        tam -= 2
+        f = fonte(True, tam)
+    d.text((W / 2, 1255), nome, font=f, fill=(255, 200, 40), anchor="mm")
+    rar = (s.get("rarity") or {}).get("displayValue") or ""
+    colecao = (s.get("set") or {}).get("value")
+    sub = rar if not colecao or colecao.startswith("Set_") or colecao == s["name"] else f"{colecao}  •  {rar}"
+    d.text((W / 2, 1325), sub, font=fonte(False, 34), fill=(235, 230, 255), anchor="mm")
+    d.rounded_rectangle([W / 2 - 330, 1375, W / 2 + 330, 1440], 16, fill=(255, 200, 40))
+    d.text((W / 2, 1408), "VAZOU, PODE CHEGAR EM BREVE", font=fonte(True, 28), fill=(40, 22, 90), anchor="mm")
+    buf = io.BytesIO()
+    im.convert("RGB").save(buf, "JPEG", quality=90)
+    return buf.getvalue()
+
+
 def renderizar(skins):
     logo = logo_pequena()
     imagens = {}
@@ -12,10 +194,80 @@ def renderizar(skins):
     # depois da grade: uma imagem grande (corpo inteiro) por skin, as mais raras primeiro
     ordem = ["icon", "marvel", "dc", "starwars", "gaminglegends", "frozen", "lava", "dark", "shadow", "slurp",
              "mythic", "legendary", "epic", "rare", "uncommon", "common"]
+
     def peso(s):
         r = (s.get("rarity") or {}).get("value")
         return ordem.index(r) if r in ordem else len(ordem)
+
     for s in sorted(skins, key=peso)[:max(0, 10 - len(jpgs))]:
         im = s.get("images") or {}
         jpgs.append(destaque(s, baixar(im.get("featured") or im.get("icon")), logo))
     return jpgs
+
+
+def legenda(skins, data):
+    nomes = "\n".join("🔹 " + s["name"] for s in skins[:15])
+    txt = (f"👀 Vazou! Skins novas nos arquivos do jogo | {data}\n\n{nomes}\n\n"
+           f"⏳ Vazou, pode chegar em breve! Ainda não há data confirmada, "
+           f"quem decide é a Epic. Quando chegarem, aparecem na loja!\n\n"
+           f"Considere usar o código lorivas ao comprar. Vai ajudar muito! #fortnite")
+    return txt[:1024]
+
+
+def tg(metodo, campos, arquivos):
+    b = uuid.uuid4().hex
+    corpo = b""
+    for k, v in campos.items():
+        corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+    for nome, jpg in arquivos:
+        corpo += (f'--{b}\r\nContent-Disposition: form-data; name="{nome}"; filename="{nome}.jpg"\r\n'
+                  f'Content-Type: image/jpeg\r\n\r\n').encode() + jpg + b"\r\n"
+    corpo += f"--{b}--\r\n".encode()
+    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{metodo}", data=corpo,
+                                 headers={"Content-Type": f"multipart/form-data; boundary={b}"})
+    urllib.request.urlopen(req, timeout=120).read()
+
+
+def enviar(jpgs, leg):
+    if len(jpgs) == 1:
+        tg("sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, "caption": leg}, [("photo", jpgs[0])])
+        return
+    midia = []
+    for i in range(len(jpgs)):
+        item = {"type": "photo", "media": f"attach://f{i}"}
+        if i == 0:
+            item["caption"] = leg
+        midia.append(item)
+    tg("sendMediaGroup", {"chat_id": TELEGRAM_CHAT_ID, "media": json.dumps(midia)},
+       [(f"f{i}", j) for i, j in enumerate(jpgs)])
+
+
+def ler_estado():
+    try:
+        return json.load(open(ESTADO))
+    except Exception:
+        return {}
+
+
+def main():
+    estado = ler_estado()
+    vistos = set(estado.get("ids", []))
+    novos = get_json(URL_NOVOS)
+    try:
+        ids_loja = {i["id"] for e in get_json(URL_LOJA).get("entries", []) for i in (e.get("brItems") or [])}
+    except Exception as e:
+        print("nao consegui ler a loja:", e)
+        ids_loja = set()
+    skins = selecionar(novos, ids_loja, vistos)
+    if not skins:
+        print("sem skins novas para avisar")
+        return
+    hoje = datetime.now(timezone.utc).astimezone(timezone(timedelta(hours=-3))).strftime("%d/%m/%y")
+    enviar(renderizar(skins)[:10], legenda(skins, hoje))
+    estado["ids"] = (estado.get("ids", []) + [s["id"] for s in skins])[-500:]
+    json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
+    print("skins avisadas:", len(skins))
+
+
+if __name__ == "__main__":
+    main()
