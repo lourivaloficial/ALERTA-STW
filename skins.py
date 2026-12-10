@@ -208,8 +208,7 @@ def renderizar(skins):
 def legenda(skins, data):
     nomes = "\n".join("🔹 " + s["name"] for s in skins[:15])
     txt = (f"👀 Vazou! Skins novas nos arquivos do jogo | {data}\n\n{nomes}\n\n"
-           f"⏳ Vazou, pode chegar em breve! Ainda não há data confirmada, "
-           f"quem decide é a Epic. Quando chegarem, aparecem na loja!\n\n"
+           f"⏳ Vazou, pode chegar em breve!\n\n"
            f"Considere usar o código lorivas ao comprar. Vai ajudar muito! #fortnite")
     return txt[:1024]
 
