@@ -1,6 +1,6 @@
-import io, json, os, sys, uuid, urllib.request
+import io, json, os, sys, time, uuid, urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
@@ -90,6 +90,7 @@ def montar_cartoes(entradas):
             "secao": layout.get("name") or "Itens avulsos", "ordem": layout.get("index") if layout else None,
             "prioridade": e.get("sortPriority", 0),
         })
+
     # ordena secoes pelo indice da propria loja; avulsos por ultimo
     def chave(c):
         return (c["ordem"] is None, c["ordem"] if c["ordem"] is not None else 0, c["secao"], -c["prioridade"])
@@ -283,14 +284,24 @@ def gerar(dados):
 
 
 def main():
-    req = urllib.request.Request(URL_LOJA, headers=UA)
-    dados = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())["data"]
-    data_loja = dados["date"][:10]
-    hoje_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    if data_loja != hoje_utc and not os.environ.get("FORCAR"):
-        print(f"a API ainda mostra a loja de {data_loja} (hoje UTC e {hoje_utc}); tento de novo depois")
-        return
-    if os.path.exists(ESTADO) and open(ESTADO).read().strip() == data_loja and not os.environ.get("FORCAR"):
+    forcar = bool(os.environ.get("FORCAR"))
+    alvo = (datetime.now(timezone.utc) + timedelta(minutes=30)).strftime("%Y-%m-%d")  # data da loja nova
+    limite = time.time() + 18 * 60   # espera no maximo 18 minutos pela loja nova
+    while True:
+        req = urllib.request.Request(URL_LOJA, headers=UA)
+        try:
+            dados = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())["data"]
+            data_loja = dados["date"][:10]
+        except Exception as e:
+            print("erro ao consultar a API:", e)
+            dados, data_loja = None, ""
+        if dados and (data_loja == alvo or forcar):
+            break
+        if time.time() > limite:
+            print(f"a loja nova ({alvo}) nao apareceu a tempo; a API mostra {data_loja or 'nada'}")
+            return
+        time.sleep(15)
+    if os.path.exists(ESTADO) and open(ESTADO).read().strip() == data_loja and not forcar:
         print("loja de hoje ja enviada")
         return
     jpgs, data, n_itens, _ = gerar(dados)
