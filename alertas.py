@@ -77,7 +77,7 @@ def ler_missoes(descricoes):
 
 
 def eh_vbucks(nome):
-    return bool(re.search(r"mtx|vbuck", nome, re.I))
+    return bool(re.search(r"mtx|vbuck|currenc", nome, re.I))
 
 
 def contar(uni):
@@ -144,23 +144,30 @@ def cor_heroi(r):
     return (90, 160, 235)
 
 
-def desenhar(uni, data, vbucks=0):
+def desenhar(uni, data, vbucks=0, titulo="ALERTAS NO SALVE O MUNDO"):
     W, pad, rh = k(1000), k(24), k(112)
-    H = pad * 2 + k(96) + len(uni) * (rh + k(10))
+    topo = k(40)  # faixa com o codigo de criador
+    H = pad * 2 + k(96) + topo + len(uni) * (rh + k(10))
     im = Image.new("RGBA", (W, H), (30, 24, 50, 255))
     d = ImageDraw.Draw(im)
-    d.text((pad, pad), "ALERTAS NO SALVE O MUNDO", font=fonte(True, k(32)), fill="white")
-    d.text((pad, pad + k(46)), data, font=fonte(False, k(18)), fill=(190, 190, 220))
+    d.text((pad, pad), "CÓDIGO DE CRIADOR: LORIVAS", font=fonte(True, k(22)), fill=(255, 200, 40))
+    d.text((pad, pad + topo), titulo, font=fonte(True, k(32)), fill="white")
+    d.text((pad, pad + topo + k(46)), data, font=fonte(False, k(18)), fill=(190, 190, 220))
     if vbucks:
         txt = f"{vbucks:,}".replace(",", ".") + " V-Bucks"
         w = int(d.textlength(txt, font=fonte(True, k(24)))) + k(64)
-        d.rounded_rectangle([W - pad - w, pad, W - pad, pad + k(50)], k(14), fill=(52, 42, 84),
+        d.rounded_rectangle([W - pad - w, pad + topo, W - pad, pad + topo + k(50)], k(14), fill=(52, 42, 84),
                             outline=(70, 150, 255), width=k(2))
-        moeda_vbucks(d, W - pad - w + k(10), pad + k(9), k(32))
-        d.text((W - pad - w + k(50), pad + k(25)), txt, font=fonte(True, k(24)), fill="white", anchor="lm")
-    y = pad + k(90)
+        moeda_vbucks(d, W - pad - w + k(10), pad + topo + k(9), k(32))
+        d.text((W - pad - w + k(50), pad + topo + k(25)), txt, font=fonte(True, k(24)), fill="white", anchor="lm")
+    y = pad + topo + k(90)
     for m in uni:
-        d.rounded_rectangle([pad, y, W - pad, y + rh], k(14), fill=(52, 42, 84))
+        tem_vb = any(r["tipo"] == "recurso" and eh_vbucks(r["nome"]) for r in m["rec"])
+        if tem_vb:
+            d.rounded_rectangle([pad, y, W - pad, y + rh], k(14), fill=(52, 42, 84), outline=(70, 150, 255), width=k(3))
+            d.rounded_rectangle([pad, y + k(10), pad + k(7), y + rh - k(10)], k(3), fill=(70, 150, 255))
+        else:
+            d.rounded_rectangle([pad, y, W - pad, y + rh], k(14), fill=(52, 42, 84))
         d.rounded_rectangle([pad + k(10), y + k(14), pad + k(112), y + rh - k(14)], k(10), fill=(255, 200, 40))
         d.text((pad + k(61), y + rh // 2), str(m["power"]), font=fonte(True, k(30)), fill=(30, 20, 10), anchor="mm")
         x = pad + k(128)
@@ -213,7 +220,7 @@ def legenda(c, data):
             f"👑 Líderes míticos: {c['miticos']}\n"
             f"🛡️ Defensores lendários: {c['defensores']}\n"
             f"🦸 Heróis lendários: {c['herois']}\n\n"
-            f"Considere usar o código lorivas ao comprar, vai ajudar muito #fortnite")
+            f"Considere usar o código lorivas ao comprar. Vai ajudar muito! #fortnite")
 
 
 def http_json(url, dados=None, cab=None):
@@ -258,6 +265,10 @@ def main():
     data = datetime.now(timezone.utc).astimezone(timezone(timedelta_br())).strftime("%d/%m/%y")
     c = contar(uni)
     enviar_foto(desenhar(uni, data, c["vbucks"]), legenda(c, data))
+    so_vb = [m for m in uni if any(r["tipo"] == "recurso" and eh_vbucks(r["nome"]) for r in m["rec"])]
+    if so_vb:
+        enviar_foto(desenhar(so_vb, data, c["vbucks"], "ALERTAS DE V-BUCKS"),
+                    f"💎 Alertas de V-Bucks | {data}\nTotal de hoje: {c['vbucks']} V-Bucks")
     open(ESTADO, "w").write(novo["id"])
     print("enviado:", len(uni), "missoes")
 
