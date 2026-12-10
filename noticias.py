@@ -1,0 +1,256 @@
+import hashlib, io, json, os, sys, uuid, urllib.request
+from datetime import datetime, timedelta, timezone
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+URL_NOTICIAS = "https://fortnite-api.com/v2/news?language=pt-BR"
+URL_MAPA = "https://fortnite-api.com/v1/map?language=pt-BR"
+ESTADO = "noticias_estado.json"
+UA = {"User-Agent": "Mozilla/5.0 (alertas-lorivas)"}
+IDADE_MAX_STW = 7        # dias: aviso do Salve o Mundo mais velho que isso e ignorado
+W = 1280
+PAD = 24
+
+
+def fonte(negrito, tam):
+    nome = "DejaVuSans-Bold.ttf" if negrito else "DejaVuSans.ttf"
+    for pasta in ("/usr/share/fonts/truetype/dejavu/", "/usr/share/fonts/dejavu/"):
+        try:
+            return ImageFont.truetype(pasta + nome, tam)
+        except Exception:
+            pass
+    return ImageFont.load_default()
+
+
+def get_json(url):
+    req = urllib.request.Request(url, headers=UA)
+    return json.loads(urllib.request.urlopen(req, timeout=60).read().decode())["data"]
+
+
+def baixar(url):
+    if os.environ.get("SEM_IMAGENS") or not url:
+        return None
+    for _ in range(3):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            return Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=60).read())).convert("RGBA")
+        except Exception:
+            pass
+    return None
+
+
+def util(texto):
+    t = (texto or "").strip()
+    return len(t) > 3 and t.strip("-–— ") != ""
+
+
+def quebrar(d, texto, f, largura):
+    linhas = []
+    for par in texto.split("\n"):
+        atual = ""
+        for palavra in par.split():
+            teste = (atual + " " + palavra).strip()
+            if d.textlength(teste, font=f) <= largura:
+                atual = teste
+            else:
+                if atual:
+                    linhas.append(atual)
+                atual = palavra
+        linhas.append(atual)
+    return linhas
+
+
+def fundo(h):
+    g = Image.radial_gradient("L").resize((W, h), Image.BICUBIC)
+    return ImageOps.colorize(g, (88, 50, 165), (24, 14, 48)).convert("RGBA")
+
+
+def logo_pequena():
+    try:
+        lg = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo.png")).convert("RGBA")
+        return lg.resize((int(lg.width * 64 / lg.height), 64), Image.LANCZOS)
+    except Exception:
+        return None
+
+
+def cartao_noticia(titulo, corpo, img, rotulo, logo):
+    tmp = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+    ft, fc = fonte(True, 40), fonte(False, 27)
+    lt = quebrar(tmp, titulo, ft, W - 2 * PAD)
+    lc = quebrar(tmp, corpo, fc, W - 2 * PAD) if util(corpo) else []
+    iw = W - 2 * PAD
+    ih = int(iw * 9 / 16)
+    H = 90 + ih + 24 + len(lt) * 50 + (14 + len(lc) * 38 if lc else 0) + 36
+    im = fundo(H)
+    d = ImageDraw.Draw(im)
+    x = PAD
+    if logo:
+        im.alpha_composite(logo, (PAD, 12))
+        x = PAD + logo.width + 16
+    d.text((x, 26), rotulo, font=fonte(True, 26), fill="white")
+    d.text((W - PAD, 30), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=(255, 200, 40), anchor="ra")
+    base = Image.new("RGBA", (iw, ih), (60, 40, 120, 255))
+    if img is not None:
+        base.alpha_composite(ImageOps.fit(img, (iw, ih), Image.LANCZOS))
+    m = Image.new("L", (iw, ih), 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, iw - 1, ih - 1], 18, fill=255)
+    im.paste(base, (PAD, 90), m)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([PAD, 90, PAD + iw - 1, 90 + ih - 1], 18, outline=(255, 200, 40), width=3)
+    y = 90 + ih + 24
+    for l in lt:
+        d.text((PAD, y), l, font=ft, fill=(255, 200, 40))
+        y += 50
+    if lc:
+        y += 14
+        for l in lc:
+            d.text((PAD, y), l, font=fc, fill=(235, 230, 255))
+            y += 38
+    buf = io.BytesIO()
+    im.convert("RGB").save(buf, "JPEG", quality=90)
+    return buf.getvalue()
+
+
+def multipart(campos, arquivos):
+    b = uuid.uuid4().hex
+    corpo = b""
+    for k, v in campos.items():
+        corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+    for nome, jpg in arquivos:
+        corpo += (f'--{b}\r\nContent-Disposition: form-data; name="{nome}"; filename="{nome}.jpg"\r\n'
+                  f'Content-Type: image/jpeg\r\n\r\n').encode() + jpg + b"\r\n"
+    corpo += f"--{b}--\r\n".encode()
+    return corpo, f"multipart/form-data; boundary={b}"
+
+
+def tg(metodo, campos, arquivos):
+    corpo, ct = multipart(campos, arquivos)
+    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{metodo}", data=corpo,
+                                 headers={"Content-Type": ct})
+    urllib.request.urlopen(req, timeout=120).read()
+
+
+def enviar_album(jpgs, legenda):
+    if len(jpgs) == 1:
+        tg("sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, "caption": legenda}, [("photo", jpgs[0])])
+        return
+    midia = []
+    for i in range(len(jpgs)):
+        item = {"type": "photo", "media": f"attach://f{i}"}
+        if i == 0:
+            item["caption"] = legenda
+        midia.append(item)
+    tg("sendMediaGroup", {"chat_id": TELEGRAM_CHAT_ID, "media": json.dumps(midia)},
+       [(f"f{i}", j) for i, j in enumerate(jpgs)])
+
+
+def recente(data_iso, dias):
+    try:
+        dt = datetime.fromisoformat(data_iso.replace("Z", "+00:00"))
+        return datetime.now(timezone.utc) - dt <= timedelta(days=dias)
+    except Exception:
+        return False
+
+
+def coletar_avisos(noticias, estado):
+    """Lista de (id, titulo, corpo, url_imagem, rotulo) ainda nao enviados."""
+    novos = []
+    vistos = set(estado.get("ids", []))
+    br = (noticias.get("br") or {}).get("motds") or []
+    for m in sorted(br, key=lambda x: -x.get("sortingPriority", 0)):
+        if m.get("hidden") or not util(m.get("title")) or not util(m.get("body")):
+            continue
+        if m["id"] in vistos:
+            continue
+        novos.append((m["id"], m["title"].strip(), m["body"].strip(), m.get("image") or m.get("tileImage"),
+                      "NOTÍCIAS FORTNITE"))
+    stw = noticias.get("stw") or {}
+    if stw.get("messages") and recente(stw.get("date", ""), IDADE_MAX_STW):
+        for k, m in enumerate(stw["messages"]):
+            ident = "stw-" + hashlib.md5((stw.get("hash", "") + str(k)).encode()).hexdigest()[:12]
+            if ident in vistos or not util(m.get("title")) or not util(m.get("body")):
+                continue
+            novos.append((ident, m["title"].strip(), m["body"].strip(), m.get("image"), "SALVE O MUNDO"))
+    return novos
+
+
+def resumo_legenda(avisos, data):
+    linhas = [f"📰 Novidades do Fortnite | {data}", ""]
+    for _, t, _, _, rot in avisos[:6]:
+        linhas.append(("⛈️ " if rot == "SALVE O MUNDO" else "🔹 ") + (t if len(t) <= 80 else t[:77] + "…"))
+    linhas += ["", "Considere usar o código lorivas ao comprar. Vai ajudar muito! #fortnite"]
+    return "\n".join(linhas)[:1024]
+
+
+def assinatura_mapa(mapa):
+    nomes = sorted({p["name"] for p in mapa.get("pois", []) if p.get("name")})
+    return hashlib.md5("|".join(nomes).encode()).hexdigest(), nomes
+
+
+def ler_estado():
+    try:
+        return json.load(open(ESTADO))
+    except Exception:
+        return {}
+
+
+def main():
+    forcar = bool(os.environ.get("FORCAR"))
+    estado = ler_estado()
+    hoje = datetime.now(timezone.utc).astimezone(timezone(timedelta(hours=-3))).strftime("%d/%m/%y")
+    logo = logo_pequena()
+
+    # 1) avisos do jogo
+    try:
+        noticias = get_json(URL_NOTICIAS)
+        avisos = coletar_avisos(noticias, estado)
+    except Exception as e:
+        print("erro nas noticias:", e)
+        avisos = []
+    if avisos:
+        jpgs = [cartao_noticia(t, c, baixar(u), rot, logo) for _, t, c, u, rot in avisos[:10]]
+        enviar_album(jpgs, resumo_legenda(avisos, hoje))
+        estado["ids"] = (estado.get("ids", []) + [a[0] for a in avisos])[-200:]
+        print("avisos enviados:", len(avisos))
+    else:
+        print("sem avisos novos")
+
+    # 2) mapa (so avisa quando a lista de lugares muda)
+    try:
+        mapa = get_json(URL_MAPA)
+        sig, nomes = assinatura_mapa(mapa)
+        antes = estado.get("mapa_nomes")
+        if estado.get("mapa_sig") != sig:
+            if antes is not None or forcar:
+                novos = [n for n in nomes if n not in (antes or [])]
+                img = baixar((mapa.get("images") or {}).get("pois"))
+                if img is not None:
+                    img = ImageOps.contain(img.convert("RGB"), (1280, 1280))
+                    buf = io.BytesIO()
+                    img.save(buf, "JPEG", quality=90)
+                    leg = f"🗺️ O mapa do Fortnite mudou! | {hoje}\n"
+                    if novos:
+                        leg += "📍 Lugares novos: " + ", ".join(novos[:10]) + "\n"
+                    leg += "\nConsidere usar o código lorivas ao comprar. Vai ajudar muito! #fortnite"
+                    tg("sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, "caption": leg[:1024]}, [("photo", buf.getvalue())])
+                    print("mapa enviado")
+            else:
+                print("mapa registrado (primeira vez, sem enviar)")
+            estado["mapa_sig"], estado["mapa_nomes"] = sig, nomes
+    except Exception as e:
+        print("erro no mapa:", e)
+
+    json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "teste":
+        os.environ["SEM_IMAGENS"] = "1"
+        n = json.load(open(sys.argv[2]))["data"]
+        av = coletar_avisos(n, {})
+        for i, (_, t, c, u, rot) in enumerate(av, 1):
+            open(f"noticia_{i}.jpg", "wb").write(cartao_noticia(t, c, None, rot, logo_pequena()))
+        print(len(av), "avisos |", resumo_legenda(av, "10/12/26"))
+    else:
+        main()
