@@ -76,11 +76,15 @@ def ler_missoes(descricoes):
     return uni
 
 
+def eh_vbucks(nome):
+    return bool(re.search(r"mtx|vbuck", nome, re.I))
+
+
 def contar(uni):
     def soma(f):
         return sum(r["qtd"] for m in uni for r in m["rec"] if r["tipo"] == "heroi" and f(r))
     vb = sum(int(re.sub(r"\D", "", str(r["qtd"])) or 0) * (1000 if str(r["qtd"]).upper().endswith("K") else 1)
-             for m in uni for r in m["rec"] if r["tipo"] == "recurso" and re.search(r"mtx|vbuck", r["nome"], re.I))
+             for m in uni for r in m["rec"] if r["tipo"] == "recurso" and eh_vbucks(r["nome"]))
     return {
         "vbucks": vb,
         "sobrev": soma(lambda r: "WorkerBasic_SR" in r["variant"] or ("Worker" in r["variant"] and "_SR_" in r["variant"])),
@@ -117,6 +121,11 @@ def fonte(negrito, tam):
     return ImageFont.load_default()
 
 
+def moeda_vbucks(d, x, y, t):
+    d.ellipse([x, y, x + t, y + t], fill=(70, 150, 255), outline=(210, 235, 255), width=2)
+    d.text((x + t / 2, y + t / 2), "V", font=fonte(True, int(t * 0.6)), fill="white", anchor="mm")
+
+
 def cor_heroi(r):
     v = r.get("variant", "")
     if "_UR_" in v:
@@ -128,13 +137,19 @@ def cor_heroi(r):
     return (90, 160, 235)
 
 
-def desenhar(uni, data):
+def desenhar(uni, data, vbucks=0):
     W, pad, rh = 1000, 24, 112
     H = pad * 2 + 96 + len(uni) * (rh + 10)
     im = Image.new("RGBA", (W, H), (30, 24, 50, 255))
     d = ImageDraw.Draw(im)
     d.text((pad, pad), "ALERTAS NO SALVE O MUNDO", font=fonte(True, 32), fill="white")
     d.text((pad, pad + 46), data, font=fonte(False, 18), fill=(190, 190, 220))
+    if vbucks:
+        txt = f"{vbucks:,}".replace(",", ".") + " V-Bucks"
+        w = int(d.textlength(txt, font=fonte(True, 24))) + 64
+        d.rounded_rectangle([W - pad - w, pad, W - pad, pad + 50], 14, fill=(52, 42, 84), outline=(70, 150, 255), width=2)
+        moeda_vbucks(d, W - pad - w + 10, pad + 9, 32)
+        d.text((W - pad - w + 50, pad + 25), txt, font=fonte(True, 24), fill="white", anchor="lm")
     y = pad + 90
     for m in uni:
         d.rounded_rectangle([pad, y, W - pad, y + rh], 14, fill=(52, 42, 84))
@@ -171,6 +186,8 @@ def desenhar(uni, data):
             ir = icone(r["icone"], 32)
             if ir:
                 im.alpha_composite(ir, (x + 8, yc + 5))
+            elif r["tipo"] == "recurso" and eh_vbucks(r["nome"]):
+                moeda_vbucks(d, x + 8, yc + 5, 32)
             else:
                 d.rounded_rectangle([x + 8, yc + 8, x + 34, yc + 34], 6, fill=borda)
             d.text((x + 46, yc + 21), t, font=fonte(False, 19), fill="white", anchor="lm")
@@ -187,7 +204,8 @@ def legenda(c, data):
             f"🧍 Sobreviventes lendários: {c['sobrev']}\n"
             f"👑 Líderes míticos: {c['miticos']}\n"
             f"🛡️ Defensores lendários: {c['defensores']}\n"
-            f"🦸 Heróis lendários: {c['herois']}")
+            f"🦸 Heróis lendários: {c['herois']}\n\n"
+            f"Considere usar o código lorivas ao comprar, vai ajudar muito #fortnite")
 
 
 def http_json(url, dados=None, cab=None):
@@ -230,7 +248,8 @@ def main():
     if not uni:
         print("nenhuma missao encontrada"); return
     data = datetime.now(timezone.utc).astimezone(timezone(timedelta_br())).strftime("%d/%m/%y")
-    enviar_foto(desenhar(uni, data), legenda(contar(uni), data))
+    c = contar(uni)
+    enviar_foto(desenhar(uni, data, c["vbucks"]), legenda(c, data))
     open(ESTADO, "w").write(novo["id"])
     print("enviado:", len(uni), "missoes")
 
@@ -245,7 +264,8 @@ if __name__ == "__main__":
         os.environ["SEM_ICONES"] = "1"
         txt = open(sys.argv[2]).read()
         uni = ler_missoes([txt])
-        open("teste.png", "wb").write(desenhar(uni, "TESTE"))
-        print(legenda(contar(uni), "TESTE")); print(len(uni), "missoes")
+        c = contar(uni)
+        open("teste.png", "wb").write(desenhar(uni, "TESTE", c["vbucks"]))
+        print(legenda(c, "TESTE")); print(len(uni), "missoes")
     else:
         main()
