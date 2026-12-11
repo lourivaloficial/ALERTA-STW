@@ -1,4 +1,4 @@
-import html, io, json, os, re, sys, urllib.parse, urllib.request, uuid
+import html, io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, uuid
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from datetime import datetime, timedelta, timezone
@@ -37,6 +37,23 @@ def fonte(negrito, tam):
         except Exception:
             pass
     return ImageFont.load_default()
+
+
+def abrir(req, timeout=120, tentativas=4):
+    """urlopen com novas tentativas quando a rede cai (erro de conexao ou 429/5xx)."""
+    erro = None
+    for k in range(tentativas):
+        try:
+            return urllib.request.urlopen(req, timeout=timeout).read()
+        except urllib.error.HTTPError as e:
+            if e.code < 500 and e.code != 429:
+                raise
+            erro = e
+        except Exception as e:
+            erro = e
+        print(f"falha de rede ({erro}); tentativa {k + 1}/{tentativas}")
+        time.sleep(3 * (k + 1))
+    raise erro
 
 
 def baixar(url):
@@ -328,7 +345,7 @@ def enviar(jpgs, legenda):
         metodo = "sendMediaGroup"
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{metodo}", data=corpo,
                                  headers={"Content-Type": tipo})
-    urllib.request.urlopen(req, timeout=120).read()
+    abrir(req, 120)
 
 
 EMOJIS_TITULO = [
@@ -435,7 +452,7 @@ def ler_estado():
 def main():
     estado = ler_estado()
     req = urllib.request.Request(URL_FEED, headers=UA)
-    itens = ler_feed(urllib.request.urlopen(req, timeout=60).read().decode("utf-8", errors="replace"))
+    itens = ler_feed(abrir(req, 60).decode("utf-8", errors="replace"))
     novos = selecionar(itens, estado)[:MAX_POR_EXECUCAO]
     logo = logo_pequena()
     for item in novos:
@@ -443,8 +460,13 @@ def main():
         if pronto is None:
             continue
         jpgs, legenda = pronto
-        enviar(jpgs, legenda)
+        try:
+            enviar(jpgs, legenda)
+        except Exception as e:
+            print("nao consegui enviar esta noticia, tento na proxima vez:", item["titulo"], "|", e)
+            continue
         estado.setdefault("ids", []).append(item["id"])
+        json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)       # salva a cada envio
         print("noticia enviada:", item["titulo"])
     if not novos:
         print("sem noticias novas")
