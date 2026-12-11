@@ -11,7 +11,9 @@ NOME_FONTE = "Fortnite News"
 ESTADO = "fortnews_estado.json"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"}
 IDADE_MAX_HORAS = 36     # noticias mais velhas que isso sao ignoradas
+LIMITE_TEXTO = 700       # caracteres (em ingles) do texto da materia que vao na legenda
 MAX_POR_EXECUCAO = 4     # no maximo 4 noticias por vez (as outras saem na proxima checagem)
+MAX_TENTATIVAS_TRADUCAO = 3   # se a traducao falhar, tenta de novo nas proximas checagens antes de mandar em ingles
 # Noticias que nao interessam ao grupo (palavras no titulo, em minusculo). Edite a vontade.
 IGNORAR_TITULO = ("tim sweeney", "executives", "lawsuit", "layoffs", "stock", "artificial intelligence", "ai critics")
 IGNORAR_PALAVRA_AI = True    # ignora titulos com a palavra "AI"
@@ -58,27 +60,55 @@ def _google(texto):
     return "".join(seg[0] for seg in dados[0] if seg and seg[0])
 
 
+def _mymemory(texto):
+    """Segundo tradutor (limite de ~500 caracteres por pedido, entao traduz por frases)."""
+    frases = re.split(r"(?<=[.!?])\s+", texto)
+    blocos, atual = [], ""
+    for fr in frases:
+        if len(atual) + len(fr) + 1 > 450 and atual:
+            blocos.append(atual)
+            atual = fr
+        else:
+            atual = (atual + " " + fr).strip()
+    if atual:
+        blocos.append(atual)
+    saida = []
+    for b in blocos:
+        url = ("https://api.mymemory.translated.net/get?langpair=en|pt-br&q=" + urllib.parse.quote(b))
+        req = urllib.request.Request(url, headers=UA)
+        dados = json.loads(urllib.request.urlopen(req, timeout=30).read().decode())
+        if str(dados.get("responseStatus")) != "200":
+            raise RuntimeError("mymemory: " + str(dados.get("responseDetails")))
+        saida.append(html.unescape(dados["responseData"]["translatedText"]))
+    return " ".join(saida)
+
+
+TRADUTORES = (("google", _google), ("mymemory", _mymemory))
+
+
 def traduzir(texto):
-    """Devolve (texto, traduziu?). Se falhar, devolve o original em ingles."""
+    """Devolve (texto, traduziu?). Tenta cada tradutor; se todos falharem, devolve o original."""
     texto = (texto or "").strip()
     if not texto or os.environ.get("SEM_TRADUCAO"):
         return texto, False
-    try:
-        mapa, t = {}, texto
-        for i, (en, pt) in enumerate(sorted(TERMOS.items(), key=lambda kv: -len(kv[0]))):
-            if re.search(re.escape(en), t):
-                chave = f"XQ{i}QX"
-                mapa[chave] = pt
-                t = re.sub(re.escape(en), chave, t)
-        saida = _google(t)
-        if all(k in saida for k in mapa):
+    mapa, t = {}, texto
+    for i, (en, pt) in enumerate(sorted(TERMOS.items(), key=lambda kv: -len(kv[0]))):
+        if re.search(re.escape(en), t):
+            chave = f"XQ{i}QX"
+            mapa[chave] = pt
+            t = re.sub(re.escape(en), chave, t)
+    for nome, func in TRADUTORES:
+        try:
+            saida = func(t)
+            if not all(k in saida for k in mapa):      # os marcadores se perderam: traduz sem proteger
+                saida = func(texto)
+                return saida.strip(), True
             for k, pt in mapa.items():
                 saida = saida.replace(k, pt)
             return saida.strip(), True
-        return _google(texto).strip(), True     # os marcadores se perderam: traduz sem proteger
-    except Exception as e:
-        print("traducao falhou, usando ingles:", e)
-        return texto, False
+        except Exception as e:
+            print(f"tradutor {nome} falhou:", e)
+    return texto, False
 
 
 # ---------- feed ----------
@@ -89,22 +119,39 @@ def texto_limpo(h):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", h))).strip()
 
 
-def resumo(conteudo, limite=380):
+LIXO = re.compile(r"react below|follow us|as always|we.ll keep you updated|giving away|giveaway|click here|"
+                  r"join now|discord|subscribe|sign up", re.I)
+
+
+def partes_texto(conteudo):
+    """Paragrafos e itens de lista da materia, sem figuras, anuncios e frases de rodape."""
+    corpo = re.sub(r"<figure.*?</figure>", "", conteudo, flags=re.S)
+    corpo = re.sub(r'<div class="kg-card kg-callout.*?</div></div>', "", corpo, flags=re.S)
     partes = []
-    for p in re.findall(r"<p>(.*?)</p>", conteudo, flags=re.S):
-        t = texto_limpo(p)
-        if len(t) < 25 or re.search(r"giving away|giveaway|click here|join now|discord", t, re.I):
+    for m in re.finditer(r"<(p|li)[^>]*>(.*?)</\1>", corpo, flags=re.S):
+        t = texto_limpo(m.group(2))
+        if len(t) < 25 or LIXO.search(t):
             continue
-        partes.append(t)
-        if sum(len(x) for x in partes) >= limite * 0.6:
-            break
-    txt = " ".join(partes)
-    if len(txt) > limite:
-        corte = txt[:limite]
-        txt = corte[:max(corte.rfind(". "), corte.rfind("? "), corte.rfind("! "))].strip() or corte.rsplit(" ", 1)[0] + "…"
-        if not txt.endswith((".", "!", "?", "…")):
-            txt += "."
-    return txt
+        partes.append(("• " if m.group(1) == "li" else "") + t)
+    return partes
+
+
+def recortar(partes, limite):
+    """Pega partes inteiras ate caber no limite; corta a ultima no fim de uma frase."""
+    saida, total = [], 0
+    for p in partes:
+        if total + len(p) <= limite:
+            saida.append(p)
+            total += len(p) + 2
+            continue
+        sobra = limite - total
+        if sobra > 120:
+            corte = p[:sobra]
+            fim = max(corte.rfind(". "), corte.rfind("? "), corte.rfind("! "))
+            if fim > 60:
+                saida.append(corte[:fim + 1])
+        break
+    return saida
 
 
 def imagem_da_materia(conteudo, capa):
@@ -128,7 +175,7 @@ def ler_feed(xml_texto):
         capa_el = it.find("media:content", NS)
         capa = capa_el.get("url") if capa_el is not None else None
         itens.append({"id": guid, "titulo": titulo, "link": link, "data": dt,
-                      "resumo": resumo(cont), "imagem": imagem_da_materia(cont, capa)})
+                      "partes": partes_texto(cont), "imagem": imagem_da_materia(cont, capa)})
     return itens
 
 
@@ -238,13 +285,41 @@ def enviar_foto(jpg, legenda):
     urllib.request.urlopen(req, timeout=120).read()
 
 
-def montar(item, logo):
-    titulo, ok1 = traduzir(item["titulo"])
-    corpo, ok2 = traduzir(item["resumo"])
-    jpg = cartao(titulo, corpo, baixar(item["imagem"]), "NOTÍCIAS FORTNITE", logo)
-    legenda = (f"📰 {titulo}\n\n🔗 Fonte: {NOME_FONTE}\n{item['link']}\n\n"
-               f"Considere usar o código lorivas ao comprar. Vai ajudar muito! #fortnite")
-    return jpg, legenda[:1024]
+def montar(item, logo, estado):
+    """Devolve (imagem, legenda), ou None se a traducao falhou e ainda vale tentar de novo depois."""
+    titulo, ok = traduzir(item["titulo"])
+    resultado = []
+    for p in recortar(item["partes"], LIMITE_TEXTO):
+        marca = "• " if p.startswith("• ") else ""
+        t, o = traduzir(p[len(marca):])
+        ok = ok and o
+        resultado.append(marca + t)
+    if not ok:
+        tent = estado.setdefault("tentativas", {})
+        tent[item["id"]] = tent.get(item["id"], 0) + 1
+        if tent[item["id"]] < MAX_TENTATIVAS_TRADUCAO:
+            print(f"sem traducao ({tent[item['id']]}/{MAX_TENTATIVAS_TRADUCAO}), tento de novo depois:", item["titulo"])
+            return None
+        print("traducao indisponivel, enviando em ingles:", item["titulo"])
+    # na imagem vai so o primeiro paragrafo; o texto completo vai na legenda
+    primeiro = next((r for r in resultado if not r.startswith("• ")), "")
+    if len(primeiro) > 230:
+        corte = primeiro[:230]
+        fim = max(corte.rfind(". "), corte.rfind("? "), corte.rfind("! "))
+        primeiro = corte[:fim + 1] if fim > 60 else corte.rsplit(" ", 1)[0] + "…"
+    jpg = cartao(titulo, primeiro, baixar(item["imagem"]), "NOTÍCIAS FORTNITE", logo)
+    linhas = []
+    for r in resultado:
+        linhas.append(("▪️ " + r[2:]) if r.startswith("• ") else r)
+    texto = "\n\n".join(l if not l.startswith("▪️") else l for l in linhas)
+    texto = re.sub(r"\n\n(▪️)", r"\n\1", texto)           # itens de lista ficam colados, sem linha em branco
+    rodape = (f"\n\n🔗 Fonte: {NOME_FONTE}\n{item['link']}\n\n"
+              f"Considere usar o código lorivas ao comprar. Vai ajudar muito! #fortnite")
+    cabeca = f"📰 {titulo}\n\n"
+    sobra = 1024 - len(cabeca) - len(rodape)
+    if len(texto) > sobra:
+        texto = texto[:sobra - 1].rsplit(" ", 1)[0] + "…"
+    return jpg, cabeca + texto + rodape
 
 
 def ler_estado():
@@ -261,12 +336,16 @@ def main():
     novos = selecionar(itens, estado)[:MAX_POR_EXECUCAO]
     logo = logo_pequena()
     for item in novos:
-        jpg, legenda = montar(item, logo)
+        pronto = montar(item, logo, estado)
+        if pronto is None:
+            continue
+        jpg, legenda = pronto
         enviar_foto(jpg, legenda)
         estado.setdefault("ids", []).append(item["id"])
         print("noticia enviada:", item["titulo"])
     if not novos:
         print("sem noticias novas")
+    estado["tentativas"] = {k: v for k, v in estado.get("tentativas", {}).items() if k not in set(estado.get("ids", []))}
     estado["ids"] = estado.get("ids", [])[-300:]
     estado["ignorados"] = estado.get("ignorados", [])[-300:]
     json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
