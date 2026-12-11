@@ -11,7 +11,7 @@ NOME_FONTE = "Fortnite News"
 ESTADO = "fortnews_estado.json"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"}
 IDADE_MAX_HORAS = 36     # noticias mais velhas que isso sao ignoradas
-LIMITE_TEXTO = 560       # caracteres (em ingles) do texto da materia que vao na legenda
+LIMITE_TEXTO = 450       # caracteres (em ingles) do texto da materia que vao na legenda
 MAX_POR_EXECUCAO = 4     # no maximo 4 noticias por vez (as outras saem na proxima checagem)
 MAX_TENTATIVAS_TRADUCAO = 3   # se a traducao falhar, tenta de novo nas proximas checagens antes de mandar em ingles
 # Noticias que nao interessam ao grupo (palavras no titulo, em minusculo). Edite a vontade.
@@ -154,9 +154,16 @@ def recortar(partes, limite):
     return saida
 
 
-def imagem_da_materia(conteudo, capa):
-    m = re.search(r"<figure[^>]*>.*?<img[^>]+src=\"([^\"]+)\"", conteudo, flags=re.S)
-    return m.group(1) if m else capa
+def imagens_da_materia(conteudo, capa, maximo=3):
+    """Ate 3 imagens da materia (sem repetir e sem as capas com a marca do site)."""
+    urls = []
+    for m in re.finditer(r"<figure[^>]*>.*?<img[^>]+src=\"([^\"]+)\"", conteudo, flags=re.S):
+        u = m.group(1)
+        if u not in urls and not re.search(r"/NEWS-\d+", u):
+            urls.append(u)
+    if not urls and capa:
+        urls.append(capa)
+    return urls[:maximo]
 
 
 def ler_feed(xml_texto):
@@ -175,7 +182,7 @@ def ler_feed(xml_texto):
         capa_el = it.find("media:content", NS)
         capa = capa_el.get("url") if capa_el is not None else None
         itens.append({"id": guid, "titulo": titulo, "link": link, "data": dt,
-                      "partes": partes_texto(cont), "imagem": imagem_da_materia(cont, capa)})
+                      "partes": partes_texto(cont), "imagens": imagens_da_materia(cont, capa)})
     return itens
 
 
@@ -272,16 +279,55 @@ def cartao(titulo, corpo, img, rotulo, logo):
 
 
 # ---------- telegram ----------
-def enviar_foto(jpg, legenda):
+MARCA_NA_IMAGEM = False    # True = poe a logo pequena no canto de cima das imagens
+
+
+def foto_limpa(img, logo):
+    """Arte da materia sem nada por cima (a logo so entra se MARCA_NA_IMAGEM = True)."""
+    LARG = 1280
+    img = img.convert("RGB")
+    h = int(img.height * LARG / img.width)
+    img = img.resize((LARG, h), Image.LANCZOS)
+    if h > 900:                                   # arte muito alta: corta no centro
+        topo = (h - 900) // 2
+        img, h = img.crop((0, topo, LARG, topo + 900)), 900
+    if MARCA_NA_IMAGEM and logo is not None:
+        base = img.convert("RGBA")
+        base.alpha_composite(logo, (24, 20))
+        img = base.convert("RGB")
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=90)
+    return buf.getvalue()
+
+
+def _multipart(campos, arquivos):
     b = uuid.uuid4().hex
     corpo = b""
-    for k, v in (("chat_id", TELEGRAM_CHAT_ID), ("caption", legenda), ("parse_mode", "HTML")):
+    for k, v in campos.items():
         corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
-    corpo += (f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="noticia.jpg"\r\n'
-              f'Content-Type: image/jpeg\r\n\r\n').encode() + jpg + b"\r\n"
+    for nome, dados in arquivos.items():
+        corpo += (f'--{b}\r\nContent-Disposition: form-data; name="{nome}"; filename="{nome}.jpg"\r\n'
+                  f'Content-Type: image/jpeg\r\n\r\n').encode() + dados + b"\r\n"
     corpo += f"--{b}--\r\n".encode()
-    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendPhoto", data=corpo,
-                                 headers={"Content-Type": f"multipart/form-data; boundary={b}"})
+    return corpo, f"multipart/form-data; boundary={b}"
+
+
+def enviar(jpgs, legenda):
+    if len(jpgs) == 1:
+        corpo, tipo = _multipart({"chat_id": TELEGRAM_CHAT_ID, "caption": legenda, "parse_mode": "HTML"}, {"photo": jpgs[0]})
+        metodo = "sendPhoto"
+    else:
+        midia = []
+        for k in range(len(jpgs)):
+            m = {"type": "photo", "media": f"attach://f{k}"}
+            if k == 0:
+                m.update({"caption": legenda, "parse_mode": "HTML"})
+            midia.append(m)
+        corpo, tipo = _multipart({"chat_id": TELEGRAM_CHAT_ID, "media": json.dumps(midia)},
+                                 {f"f{k}": j for k, j in enumerate(jpgs)})
+        metodo = "sendMediaGroup"
+    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{metodo}", data=corpo,
+                                 headers={"Content-Type": tipo})
     urllib.request.urlopen(req, timeout=120).read()
 
 
@@ -306,11 +352,31 @@ def escolher_emoji(texto, tabela, padrao):
     return padrao
 
 
+DETALHE_INUTIL = re.compile(r"trailer|opens (in|with)|shows|wearing|standing|appears? |can be seen|first tile|next up|"
+                            r"tile|teased|screenshot|pictured|looks like|aesthetic", re.I)
+TEM_FATO = re.compile(r"\d|available|coming|arrive|release|launch|free|reward|price|v-bucks|live|now|will |starts?|ends?|"
+                      r"added|removed|changes|fixed|nerf|buff|increase|reduc", re.I)
+
+
+def escolher_partes(partes):
+    """Lide (1o paragrafo) + so o que traz fato util: datas, itens, valores, mudancas. Corta descricao."""
+    if not partes:
+        return []
+    saida = [partes[0]]
+    for p in partes[1:]:
+        lista = p.startswith("• ")
+        if not lista and DETALHE_INUTIL.search(p):
+            continue
+        if lista or TEM_FATO.search(p):
+            saida.append(p)
+    return saida
+
+
 def montar(item, logo, estado):
-    """Devolve (imagem, legenda), ou None se a traducao falhou e ainda vale tentar de novo depois."""
+    """Devolve (lista de imagens, legenda), ou None se a traducao falhou e ainda vale tentar de novo depois."""
     titulo, ok = traduzir(item["titulo"])
     resultado = []
-    for p in recortar(item["partes"], LIMITE_TEXTO):
+    for p in recortar(escolher_partes(item["partes"]), LIMITE_TEXTO):
         marca = "• " if p.startswith("• ") else ""
         t, o = traduzir(p[len(marca):])
         ok = ok and o
@@ -322,39 +388,41 @@ def montar(item, logo, estado):
             print(f"sem traducao ({tent[item['id']]}/{MAX_TENTATIVAS_TRADUCAO}), tento de novo depois:", item["titulo"])
             return None
         print("traducao indisponivel, enviando em ingles:", item["titulo"])
-    # na imagem vai so o primeiro paragrafo; o texto completo vai na legenda
-    primeiro = next((r for r in resultado if not r.startswith("• ")), "")
-    if len(primeiro) > 230:
-        corte = primeiro[:230]
-        fim = max(corte.rfind(". "), corte.rfind("? "), corte.rfind("! "))
-        primeiro = corte[:fim + 1] if fim > 60 else corte.rsplit(" ", 1)[0] + "…"
-    jpg = cartao(titulo, primeiro, baixar(item["imagem"]), "NOTÍCIAS FORTNITE", logo)
-    emoji_titulo = escolher_emoji(item["titulo"] + " " + titulo, EMOJIS_TITULO, "🔥")
+    jpgs = []
+    for u in item["imagens"]:
+        im = baixar(u)
+        if im is not None:
+            jpgs.append(foto_limpa(im, logo))
+    if not jpgs:
+        jpgs = [cartao(titulo, "", None, "NOTÍCIAS FORTNITE", logo)]
+    emoji_titulo = escolher_emoji(item["titulo"] + " " + titulo, EMOJIS_TITULO, "🚨")
     blocos, giro = [], 0
     for r in resultado[:4]:
         lista = r.startswith("• ")
         txt = r[2:] if lista else r
-        if len(txt) > 260:                      # paragrafo longo: fica so com as 2 primeiras frases
+        if len(txt) > 230:
             frases = re.split(r"(?<=[.!?])\s+", txt)
             txt = " ".join(frases[:2])
-            if len(txt) > 300:
-                txt = txt[:299].rsplit(" ", 1)[0] + "…"
+            if len(txt) > 260:
+                txt = txt[:259].rsplit(" ", 1)[0] + "…"
         e = "▪️" if lista else escolher_emoji(txt, EMOJIS_TEXTO, ["🔹", "🔸"][giro % 2])
         giro += 0 if lista else 1
         blocos.append((lista, f"{e} {html.escape(txt)}"))
-    texto = ""
-    for k, (lista, b) in enumerate(blocos):
-        texto += ("\n" if lista and k and blocos[k - 1][0] else "\n\n" if k else "") + b
-    cabeca = f"{emoji_titulo} <b>{html.escape(titulo.upper())}</b>\n\n"
-    rodape = (f"\n\n🔗 <a href=\"{html.escape(item['link'])}\">Ler matéria completa</a> · Fonte: {NOME_FONTE}"
-              f"\n\n💜 Considere usar o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
-              f"\n#Fortnite #FortniteBR")
-    visivel = len(re.sub(r"<[^>]+>", "", cabeca + texto + rodape))
-    while visivel > 1000 and len(blocos) > 1:       # limite do Telegram: 1024 caracteres visiveis
+    prefixo = "" if "FORTNITE" in titulo.upper() else "FORTNITE | "
+    cabeca = f"{emoji_titulo} <b>{prefixo}{html.escape(titulo.upper())}</b>\n\n"
+    rodape = (f"\n\n🔗 <a href=\"{html.escape(item['link'])}\">Matéria completa</a>"
+              f"\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!")
+
+    def juntar(bl):
+        t = ""
+        for k, (lista, b) in enumerate(bl):
+            t += ("\n" if lista and k and bl[k - 1][0] else "\n\n" if k else "") + b
+        return t
+    texto = juntar(blocos)
+    while len(re.sub(r"<[^>]+>", "", cabeca + texto + rodape)) > 1000 and len(blocos) > 1:
         blocos.pop()
-        texto = "\n\n".join(b for _, b in blocos)
-        visivel = len(re.sub(r"<[^>]+>", "", cabeca + texto + rodape))
-    return jpg, cabeca + texto + rodape
+        texto = juntar(blocos)
+    return jpgs, cabeca + texto + rodape
 
 
 def ler_estado():
@@ -374,8 +442,8 @@ def main():
         pronto = montar(item, logo, estado)
         if pronto is None:
             continue
-        jpg, legenda = pronto
-        enviar_foto(jpg, legenda)
+        jpgs, legenda = pronto
+        enviar(jpgs, legenda)
         estado.setdefault("ids", []).append(item["id"])
         print("noticia enviada:", item["titulo"])
     if not novos:
