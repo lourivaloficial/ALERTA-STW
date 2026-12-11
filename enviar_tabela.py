@@ -1,4 +1,4 @@
-import json, os, sys, uuid, urllib.request, urllib.error
+import time, json, os, sys, uuid, urllib.request, urllib.error
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
@@ -17,11 +17,28 @@ LEGENDA = ("💎 Tabela de V-Bucks | Lorivas\n"
            "👇 Toque no botão para falar comigo e garantir os seus!")
 
 
+def abrir(req, timeout=120, tentativas=4):
+    """urlopen com novas tentativas quando a rede cai (erro de conexao ou 429/5xx)."""
+    erro = None
+    for k in range(tentativas):
+        try:
+            return urllib.request.urlopen(req, timeout=timeout).read()
+        except urllib.error.HTTPError as e:
+            if e.code < 500 and e.code != 429:
+                raise
+            erro = e
+        except Exception as e:
+            erro = e
+        print(f"falha de rede ({erro}); tentativa {k + 1}/{tentativas}")
+        time.sleep(3 * (k + 1))
+    raise erro
+
+
 def api(metodo, dados):
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{metodo}",
                                  data=json.dumps(dados).encode(),
                                  headers={"Content-Type": "application/json"})
-    return json.loads(urllib.request.urlopen(req, timeout=30).read().decode())
+    return json.loads(abrir(req, 30).decode())
 
 
 def enviar_foto(png, legenda, botao_texto, botao_url):
@@ -34,7 +51,7 @@ def enviar_foto(png, legenda, botao_texto, botao_url):
               f'Content-Type: image/png\r\n\r\n').encode() + png + f"\r\n--{b}--\r\n".encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendPhoto", data=corpo,
                                  headers={"Content-Type": f"multipart/form-data; boundary={b}"})
-    return json.loads(urllib.request.urlopen(req, timeout=60).read().decode())
+    return json.loads(abrir(req, 60).decode())
 
 
 def main():
