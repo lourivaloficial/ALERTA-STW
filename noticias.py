@@ -1,4 +1,4 @@
-import html, re, hashlib, io, json, os, sys, time, uuid, urllib.error, urllib.request
+import html, re, hashlib, io, json, os, sys, time, uuid, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
@@ -176,6 +176,78 @@ def recente(data_iso, dias):
         return False
 
 
+# ---------- avisos que a Epic ainda nao traduziu (vem em ingles) ----------
+TERMOS = {
+    "First Person Battle Royale": "Battle Royale em Primeira Pessoa", "Battle Royale": "Battle Royale",
+    "Infinite Stampede": "Infinite Stampede", "Infinite Hours": "Horas Infinitas", "Infinites": "Infinitos",
+    "Infinite": "Infinito", "Sprite": "Sprite", "Fortnite": "Fortnite", "V-Bucks": "V-Bucks",
+    "Save the World": "Salve o Mundo",
+}
+PALAVRAS_EN = {"the", "and", "this", "with", "for", "your", "you", "are", "will", "from", "that", "in", "of", "to"}
+PALAVRAS_PT = {"de", "que", "para", "com", "uma", "um", "os", "as", "do", "da", "no", "na", "em", "se"}
+
+
+def parece_ingles(texto):
+    pal = re.findall(r"[a-zA-ZÀ-ÿ]+", (texto or "").lower())
+    if len(pal) < 4:
+        return False
+    en = sum(p in PALAVRAS_EN for p in pal)
+    pt = sum(p in PALAVRAS_PT for p in pal)
+    return en >= 3 and en > pt
+
+
+def _hora24(h, ampm, soma):
+    h = int(h) % 12 + (12 if ampm.upper() == "PM" else 0)
+    return (h + soma) % 24
+
+
+def horario_et_para_brt(texto):
+    """'2-4 PM ET' -> '16h às 18h (horário de Brasília)'  (ET = UTC-5 no inverno; Brasilia = UTC-3)."""
+    def faixa(m):
+        a, b, ap = m.group(1), m.group(2), m.group(3)
+        return f"{_hora24(a, ap, 2)}h às {_hora24(b, ap, 2)}h (horário de Brasília)"
+
+    def unico(m):
+        return f"{_hora24(m.group(1), m.group(2), 2)}h (horário de Brasília)"
+    texto = re.sub(r"\b(\d{1,2})\s*[-–]\s*(\d{1,2})\s*(AM|PM)\s*ET\b", faixa, texto)
+    return re.sub(r"\b(\d{1,2})\s*(AM|PM)\s*ET\b", unico, texto)
+
+
+def _google(texto):
+    url = ("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q="
+           + urllib.parse.quote(texto))
+    req = urllib.request.Request(url, headers=UA)
+    dados = json.loads(urllib.request.urlopen(req, timeout=30).read().decode())
+    return "".join(seg[0] for seg in dados[0] if seg and seg[0])
+
+
+def traduzir(texto):
+    """Devolve (texto_em_portugues, deu_certo). Protege nomes do jogo e horarios ja convertidos."""
+    texto = horario_et_para_brt((texto or "").strip())
+    if not texto:
+        return texto, False
+    mapa, t = {}, texto
+    for m in re.findall(r"\d{1,2}h(?: às \d{1,2}h)? \(horário de Brasília\)", t):
+        chave = f"XQ{len(mapa)}QX"
+        mapa[chave] = m
+        t = t.replace(m, chave, 1)
+    for en, pt in sorted(TERMOS.items(), key=lambda kv: -len(kv[0])):
+        if re.search(re.escape(en), t):
+            chave = f"XQ{len(mapa)}QX"
+            mapa[chave] = pt
+            t = re.sub(re.escape(en), chave, t)
+    try:
+        saida = _google(t)
+    except Exception as e:
+        print("traducao falhou:", e)
+        return texto, False
+    if not all(k in saida for k in mapa):
+        return texto, False
+    for k, v in mapa.items():
+        saida = saida.replace(k, v)
+    return saida.strip(), True
+
+
 def promocao_de_loja(titulo, corpo):
     t = (titulo or "").strip().lower()
     c = (corpo or "").lower()
@@ -197,8 +269,15 @@ def coletar_avisos(noticias, estado):
             vistos.add(m["id"])
             ignorados.append(m["id"])
             continue
-        novos.append((m["id"], m["title"].strip(), m["body"].strip(), m.get("image") or m.get("tileImage"),
-                      "NOTÍCIAS FORTNITE"))
+        titulo, corpo = m["title"].strip(), m["body"].strip()
+        if parece_ingles(titulo + " " + corpo):          # a Epic ainda nao traduziu: traduz aqui
+            t2, ok1 = traduzir(titulo)
+            c2, ok2 = traduzir(corpo)
+            if not (ok1 and ok2):
+                print("aviso em ingles e a traducao falhou; tento de novo na proxima vez:", titulo)
+                continue
+            titulo, corpo = t2, c2
+        novos.append((m["id"], titulo, corpo, m.get("image") or m.get("tileImage"), "NOTÍCIAS FORTNITE"))
     stw = noticias.get("stw") or {}
     if stw.get("messages") and recente(stw.get("date", ""), IDADE_MAX_STW):
         for k, m in enumerate(stw["messages"]):
