@@ -1,4 +1,4 @@
-import io, json, os, re, sys, time, uuid, urllib.request
+import urllib.error, io, json, os, re, sys, time, uuid, urllib.request
 from datetime import datetime, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
@@ -68,16 +68,12 @@ def ler_missoes(descricoes):
                     cur["extras"].append({"nome": nome, "icone": i, "qtd": q})
     uni, vistos = [], set()
     for m in miss:
-        kk = json.dumps([m["power"], m["nome"], m["rec"], m["extras"]], sort_keys=True)
-        if kk not in vistos:
-            vistos.add(kk)
+        k = json.dumps([m["power"], m["nome"], m["rec"], m["extras"]], sort_keys=True)
+        if k not in vistos:
+            vistos.add(k)
             uni.append(m)
     uni.sort(key=lambda m: -m["power"])
     return uni
-
-
-def eh_vbucks(nome):
-    return bool(re.search(r"mtx|vbuck|currenc", nome, re.I))
 
 
 def contar(uni):
@@ -108,7 +104,7 @@ def icone(id_, tam):
                 img = None
         CACHE[id_] = img
     img = CACHE[id_]
-    return img.resize((tam, tam), Image.LANCZOS) if img else None
+    return img.resize((tam, tam)) if img else None
 
 
 def fonte(negrito, tam):
@@ -119,6 +115,10 @@ def fonte(negrito, tam):
         except Exception:
             pass
     return ImageFont.load_default()
+
+
+def eh_vbucks(nome):
+    return bool(re.search(r"mtx|vbuck|currenc", nome, re.I))
 
 
 S = 1.28  # escala: imagem final com 1280 px de largura
@@ -242,26 +242,42 @@ def legenda(c, data):
             f"🧍 Sobreviventes lendários: {c['sobrev']}\n"
             f"👑 Líderes míticos: {c['miticos']}\n"
             f"🛡️ Defensores lendários: {c['defensores']}\n"
-            f"🦸 Heróis lendários: {c['herois']}\n\n"
-            f"Considere usar o código lorivas ao comprar. Vai ajudar muito! #fortnite")
+            f"🦸 Heróis lendários: {c['herois']}")
+
+
+def abrir(req, timeout=120, tentativas=4):
+    """urlopen com novas tentativas quando a rede cai (erro de conexao ou 429/5xx)."""
+    erro = None
+    for k in range(tentativas):
+        try:
+            return urllib.request.urlopen(req, timeout=timeout).read()
+        except urllib.error.HTTPError as e:
+            if e.code < 500 and e.code != 429:
+                raise
+            erro = e
+        except Exception as e:
+            erro = e
+        print(f"falha de rede ({erro}); tentativa {k + 1}/{tentativas}")
+        time.sleep(3 * (k + 1))
+    raise erro
 
 
 def http_json(url, dados=None, cab=None):
     req = urllib.request.Request(url, data=json.dumps(dados).encode() if dados is not None else None,
                                  headers={**UA, "Content-Type": "application/json", **(cab or {})})
-    return json.loads(urllib.request.urlopen(req, timeout=30).read().decode())
+    return json.loads(abrir(req, 30).decode())
 
 
 def enviar_foto(png, texto):
     b = uuid.uuid4().hex
     corpo = b""
-    for kk, v in (("chat_id", TELEGRAM_CHAT_ID), ("caption", texto)):
-        corpo += f'--{b}\r\nContent-Disposition: form-data; name="{kk}"\r\n\r\n{v}\r\n'.encode()
+    for k, v in (("chat_id", TELEGRAM_CHAT_ID), ("caption", texto)):
+        corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
     corpo += (f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="alertas.png"\r\n'
               f'Content-Type: image/png\r\n\r\n').encode() + png + f"\r\n--{b}--\r\n".encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendPhoto", data=corpo,
                                  headers={"Content-Type": f"multipart/form-data; boundary={b}"})
-    urllib.request.urlopen(req, timeout=60).read()
+    abrir(req, 60)
 
 
 def main():
@@ -288,10 +304,14 @@ def main():
     data = datetime.now(timezone.utc).astimezone(timezone(timedelta_br())).strftime("%d/%m/%y")
     c = contar(uni)
     enviar_foto(desenhar(uni, data, c["vbucks"]), legenda(c, data))
+    open(ESTADO, "w").write(novo["id"])          # salva logo apos o primeiro envio (evita repetir se algo falhar depois)
     so_vb = [m for m in uni if any(r["tipo"] == "recurso" and eh_vbucks(r["nome"]) for r in m["rec"])]
     if so_vb:
-        enviar_foto(desenhar(so_vb, data, c["vbucks"], "ALERTAS DE V-BUCKS"),
-                    f"💎 Alertas de V-Bucks | {data}\nTotal de hoje: {c['vbucks']} V-Bucks")
+        try:
+            enviar_foto(desenhar(so_vb, data, c["vbucks"], "ALERTAS DE V-BUCKS"),
+                        f"💎 Alertas de V-Bucks | {data}\nTotal de hoje: {c['vbucks']} V-Bucks")
+        except Exception as e:
+            print("nao consegui enviar a imagem de V-Bucks:", e)
     open(ESTADO, "w").write(novo["id"])
     print("enviado:", len(uni), "missoes")
 
@@ -306,8 +326,7 @@ if __name__ == "__main__":
         os.environ["SEM_ICONES"] = "1"
         txt = open(sys.argv[2]).read()
         uni = ler_missoes([txt])
-        c = contar(uni)
-        open("teste.png", "wb").write(desenhar(uni, "TESTE", c["vbucks"]))
-        print(legenda(c, "TESTE")); print(len(uni), "missoes")
+        open("teste.png", "wb").write(desenhar(uni, "TESTE"))
+        print(legenda(contar(uni), "TESTE")); print(len(uni), "missoes")
     else:
         main()
