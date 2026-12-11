@@ -147,7 +147,8 @@ def texto_limpo(h):
 
 LIXO = re.compile(r"react below|follow us|as always|we.ll keep you updated|giving away|giveaway|click here|"
                   r"join now|discord|subscribe|sign up|appeared first on|apareceu primeiro|the post .* appeared|"
-                  r"leia mais|read more|continue reading", re.I)
+                  r"leia mais|read more|continue reading|confira o post completo|post completo|em critical hits|"
+                  r"o post .* apareceu|originally published|first appeared on", re.I)
 
 
 def partes_texto(conteudo):
