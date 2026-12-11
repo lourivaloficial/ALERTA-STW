@@ -123,6 +123,8 @@ def imagem_final(img):
 
 def legenda(j):
     desc = re.sub(r"\s+", " ", j["descricao"])
+    if desc.lower().strip(" .") == j["titulo"].lower().strip(" ."):     # a Epic as vezes repete o nome como descricao
+        desc = ""
     if len(desc) > 220:
         desc = desc[:220].rsplit(" ", 1)[0] + "…"
     linhas = [f"🎁 <b>JOGO GRÁTIS NA EPIC GAMES STORE</b>", "", f"🎮 <b>{esc(j['titulo'])}</b>"]
