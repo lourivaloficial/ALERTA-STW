@@ -177,12 +177,7 @@ def recente(data_iso, dias):
 
 
 # ---------- avisos que a Epic ainda nao traduziu (vem em ingles) ----------
-TERMOS = {
-    "First Person Battle Royale": "Battle Royale em Primeira Pessoa", "Battle Royale": "Battle Royale",
-    "Infinite Stampede": "Infinite Stampede", "Infinite Hours": "Horas Infinitas", "Infinites": "Infinitos",
-    "Infinite": "Infinito", "Sprite": "Sprite", "Fortnite": "Fortnite", "V-Bucks": "V-Bucks",
-    "Save the World": "Salve o Mundo",
-}
+NOMES_PROPRIOS = ("Infinite Stampede", "Fortnite", "V-Bucks")
 PALAVRAS_EN = {"the", "and", "this", "with", "for", "your", "you", "are", "will", "from", "that", "in", "of", "to"}
 PALAVRAS_PT = {"de", "que", "para", "com", "uma", "um", "os", "as", "do", "da", "no", "na", "em", "se"}
 
@@ -221,31 +216,43 @@ def _google(texto):
     return "".join(seg[0] for seg in dados[0] if seg and seg[0])
 
 
+def _traduz_frase(frase, protegidos):
+    """Traduz uma frase protegendo so os trechos de `protegidos` (horarios e nomes proprios)."""
+    mapa, t = {}, frase
+    for m in protegidos:
+        if m in t:
+            chave = f"XQ{len(mapa)}QX"
+            mapa[chave] = m
+            t = t.replace(m, chave)
+    saida = _google(t)
+    if not all(k in saida for k in mapa):
+        return _google(frase)                         # marcadores se perderam: traduz sem proteger
+    for k, v in mapa.items():
+        saida = saida.replace(k, v)
+    return saida
+
+
 def traduzir(texto):
-    """Devolve (texto_em_portugues, deu_certo). Protege nomes do jogo e horarios ja convertidos."""
+    """Devolve (texto_em_portugues, deu_certo). Traduz frase por frase e confere se o resultado ainda parece ingles."""
     texto = horario_et_para_brt((texto or "").strip())
     if not texto:
         return texto, False
-    mapa, t = {}, texto
-    for m in re.findall(r"\d{1,2}h(?: às \d{1,2}h)? \(horário de Brasília\)", t):
-        chave = f"XQ{len(mapa)}QX"
-        mapa[chave] = m
-        t = t.replace(m, chave, 1)
-    for en, pt in sorted(TERMOS.items(), key=lambda kv: -len(kv[0])):
-        if re.search(re.escape(en), t):
-            chave = f"XQ{len(mapa)}QX"
-            mapa[chave] = pt
-            t = re.sub(re.escape(en), chave, t)
-    try:
-        saida = _google(t)
-    except Exception as e:
-        print("traducao falhou:", e)
+    protegidos = re.findall(r"\d{1,2}h(?: às \d{1,2}h)? \(horário de Brasília\)", texto)
+    protegidos += [n for n in NOMES_PROPRIOS if n in texto]
+    saida = []
+    for frase in re.split(r"(?<=[.!?])\s+", texto):
+        try:
+            tr = _traduz_frase(frase, protegidos)
+            if parece_ingles(tr):                              # ainda em ingles: tenta sem protecao
+                tr = _google(frase)
+        except Exception as e:
+            print("traducao falhou:", e)
+            return texto, False
+        saida.append(tr.strip())
+    final = " ".join(saida).strip()
+    if parece_ingles(final):
         return texto, False
-    if not all(k in saida for k in mapa):
-        return texto, False
-    for k, v in mapa.items():
-        saida = saida.replace(k, v)
-    return saida.strip(), True
+    return final, True
 
 
 def promocao_de_loja(titulo, corpo):
