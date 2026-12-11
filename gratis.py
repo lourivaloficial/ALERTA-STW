@@ -35,12 +35,23 @@ def data_br(iso):
     return dt.strftime("%d/%m") + " às " + hora
 
 
-def oferta_gratis(el, chave):
-    """Primeira oferta de 100% de desconto em promotions[chave] (promotionalOffers ou upcomingPromotionalOffers)."""
+def ofertas_atuais(el, chave):
+    """Ofertas (periodos de promocao) de promotions[chave]."""
+    saida = []
     for bloco in ((el.get("promotions") or {}).get(chave) or []):
-        for o in bloco.get("promotionalOffers") or []:
-            if (o.get("discountSetting") or {}).get("discountPercentage") == 0:
-                return o
+        saida += bloco.get("promotionalOffers") or []
+    return saida
+
+
+def oferta_gratis(el, chave):
+    """Oferta que deixa o jogo a R$ 0: desconto de 100% (a Epic marca como discountPercentage 0)."""
+    ofertas = ofertas_atuais(el, chave)
+    for o in ofertas:
+        if (o.get("discountSetting") or {}).get("discountPercentage") == 0:
+            return o
+    preco = (el.get("price") or {}).get("totalPrice") or {}
+    if chave == "promotionalOffers" and ofertas and preco.get("discountPrice") == 0:
+        return ofertas[0]
     return None
 
 
@@ -69,18 +80,24 @@ def jogos_gratis(dados):
     elementos = (((dados.get("data") or {}).get("Catalog") or {}).get("searchStore") or {}).get("elements") or []
     for el in elementos:
         titulo = (el.get("title") or "").strip()
+        preco = (el.get("price") or {}).get("totalPrice") or {}
+        ofertas = ofertas_atuais(el, "promotionalOffers")
+        if ofertas and preco.get("discountPrice") == 0:
+            print("  candidato:", titulo, "| original:", preco.get("originalPrice"), "| desconto%:",
+                  [(o.get("discountSetting") or {}).get("discountPercentage") for o in ofertas])
         if not titulo or any(p in titulo.lower() for p in IGNORAR_TITULO):
             continue
-        preco = (el.get("price") or {}).get("totalPrice") or {}
-        if preco.get("discountPrice") != 0 or not preco.get("originalPrice"):
-            continue                                   # so jogos que custam dinheiro e estao a 0 agora
+        if preco.get("discountPrice") != 0:
+            continue                                   # so jogos que estao a R$ 0 agora
         o = oferta_gratis(el, "promotionalOffers")
         if not o:
             continue
+        original = (preco.get("fmtPrice") or {}).get("originalPrice") or ""
+        if original in ("0", "R$ 0", "R$ 0,00"):
+            original = ""
         saida.append({"id": f"{el.get('id')}|{o.get('endDate')}", "titulo": titulo,
                       "descricao": (el.get("description") or "").strip(), "fim": o.get("endDate"),
-                      "preco": (preco.get("fmtPrice") or {}).get("originalPrice") or "",
-                      "link": link_do_jogo(el), "imagem": imagem_url(el)})
+                      "preco": original, "link": link_do_jogo(el), "imagem": imagem_url(el)})
     return saida
 
 
