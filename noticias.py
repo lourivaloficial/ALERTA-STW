@@ -9,6 +9,12 @@ URL_MAPA = "https://fortnite-api.com/v1/map?language=pt-BR"
 ESTADO = "noticias_estado.json"
 UA = {"User-Agent": "Mozilla/5.0 (alertas-lorivas)"}
 IDADE_MAX_STW = 7        # dias: aviso do Salve o Mundo mais velho que isso e ignorado
+# Avisos que so divulgam itens da loja (a loja e as skins vazadas ja cobrem isso) sao ignorados.
+# Edite as listas abaixo para ajustar (tudo em minusculo).
+IGNORAR_TITULO_COMECA = ("traje", "trajes", "pacote", "pacotes", "gesto", "gestos", "picareta", "picaretas",
+                         "mochila", "mochilas", "planador", "planadores", "envelopamento", "envelopamentos")
+IGNORAR_TEXTO_CONTEM = ("vista-se", "na loja de itens", "disponível na loja", "disponíveis na loja",
+                        "já na loja", "chega à loja", "chegam à loja")
 W = 1280
 PAD = 24
 
@@ -153,15 +159,26 @@ def recente(data_iso, dias):
         return False
 
 
+def promocao_de_loja(titulo, corpo):
+    t = (titulo or "").strip().lower()
+    c = (corpo or "").lower()
+    return t.startswith(IGNORAR_TITULO_COMECA) or any(p in c for p in IGNORAR_TEXTO_CONTEM)
+
+
 def coletar_avisos(noticias, estado):
     """Lista de (id, titulo, corpo, url_imagem, rotulo) ainda nao enviados."""
     novos = []
-    vistos = set(estado.get("ids", []))
+    ignorados = estado.setdefault("ids_ignorados", [])
+    vistos = set(estado.get("ids", [])) | set(ignorados)
     br = (noticias.get("br") or {}).get("motds") or []
     for m in sorted(br, key=lambda x: -x.get("sortingPriority", 0)):
         if m.get("hidden") or not util(m.get("title")) or not util(m.get("body")):
             continue
         if m["id"] in vistos:
+            continue
+        if promocao_de_loja(m["title"], m["body"]):
+            vistos.add(m["id"])
+            ignorados.append(m["id"])
             continue
         novos.append((m["id"], m["title"].strip(), m["body"].strip(), m.get("image") or m.get("tileImage"),
                       "NOTÍCIAS FORTNITE"))
@@ -245,12 +262,4 @@ def main():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "teste":
-        os.environ["SEM_IMAGENS"] = "1"
-        n = json.load(open(sys.argv[2]))["data"]
-        av = coletar_avisos(n, {})
-        for i, (_, t, c, u, rot) in enumerate(av, 1):
-            open(f"noticia_{i}.jpg", "wb").write(cartao_noticia(t, c, None, rot, logo_pequena()))
-        print(len(av), "avisos |", resumo_legenda(av, "10/12/26"))
-    else:
-        main()
+    main()
