@@ -276,7 +276,7 @@ def enviar_album(imagens_jpg, legenda):
 
 
 # ---------- capas por secao ----------
-INCLUIR_GRADE = False    # True = depois das capas manda tambem o album antigo com todos os cartoes
+INCLUIR_GRADE = True     # True = depois das capas manda tambem a grade com todos os itens e precos
 CAPA_H = 560
 MAX_CAPAS = 10           # o Telegram aceita ate 10 imagens por album
 
@@ -431,13 +431,49 @@ def capa_secao(sec, data, imagens, vb):
     return buf.getvalue()
 
 
-def lista_secoes_html(secoes, data):
-    linhas = [f"📋 <b>SEÇÕES DA LOJA | {html.escape(data)}</b>", ""]
+def nomes_destaque(sec, limite=4):
+    """Nomes das skins da secao (so quando sao poucas), como o canal concorrente faz."""
+    nomes = []
+    for e in sec["entradas"]:
+        for it in (e.get("brItems") or [])[:1]:
+            if (it.get("type") or {}).get("value") == "outfit" and it.get("name") and it["name"] not in nomes:
+                nomes.append(it["name"])
+    sn = sec["nome"].lower()
+    nomes = [n for n in nomes if n.lower() not in sn and sn not in n.lower()]
+    if 1 <= len(nomes) <= limite and len(sec["entradas"]) > 1:
+        return nomes
+    return []
+
+
+def montar_lista(secoes, com_nomes, rodape):
+    linhas = ["🛍️ <b>#Fortnite: Loja | Seções de hoje</b>", ""]
     for sec in secoes:
         n = len(sec["entradas"])
-        linhas.append(f"▪️ {html.escape(sec['nome'])} ({n}x)")
-    linhas += ["", "💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"]
-    return "\n".join(linhas)
+        nm = nomes_destaque(sec) if com_nomes else []
+        if nm:
+            nomes = ", ".join(nm[:-1]) + " e " + nm[-1] if len(nm) > 1 else nm[0]
+            linhas.append(f"· {html.escape(sec['nome'])} ({html.escape(nomes)}) ({n}x)")
+        else:
+            linhas.append(f"· {html.escape(sec['nome'])} ({n}x)" if n > 1 else f"· {html.escape(sec['nome'])}")
+    return "\n".join(linhas), rodape
+
+
+def lista_secoes_html(secoes, data):
+    rodape = "\n\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
+    for com_nomes in (True, False):
+        corpo, _ = montar_lista(secoes, com_nomes, rodape)
+        vis = len(re.sub(r"<[^>]+>", "", corpo + rodape))
+        if vis <= 1000:
+            return corpo + rodape, ""
+    corpo, _ = montar_lista(secoes, False, rodape)
+    linhas = corpo.split("\n")
+    legenda, resto = [], []
+    for l in linhas:
+        if len(re.sub(r"<[^>]+>", "", "\n".join(legenda + [l]))) <= 980:
+            legenda.append(l)
+        else:
+            resto.append(l)
+    return "\n".join(legenda), "\n".join(resto) + rodape
 
 
 def data_brasilia(dados):
@@ -460,7 +496,8 @@ def gerar_capas(dados):
     data = data_brasilia(dados)
     capas = [capa_secao(sc, data, imagens, vb) for sc in escolhidas]
     total = sum(len(sc["entradas"]) for sc in secoes)
-    return capas, lista_secoes_html(secoes, data), data, total
+    legenda, resto = lista_secoes_html(secoes, data)
+    return capas, (legenda, resto), data, total
 
 
 def enviar_texto(html_texto):
@@ -480,7 +517,7 @@ def gerar(dados):
     imagens = dict(zip(urls, res))
     vb = baixar(dados.get("vbuckIcon") or "https://fortnite-api.com/images/vbuck.png")
     paginas = distribuir(cartoes)
-    data = datetime.fromisoformat(dados["date"].replace("Z", "+00:00")).strftime("%d/%m/%y")
+    data = data_brasilia(dados)
     jpgs = renderizar(paginas, data, len(cartoes), carregar_logo(), imagens, vb)
     return jpgs, data, len(cartoes), len(entradas)
 
@@ -494,17 +531,20 @@ def main():
         print(f"a API ainda mostra a loja de {data_loja} (hoje UTC e {hoje_utc}); tento de novo depois"); return
     if os.path.exists(ESTADO) and open(ESTADO).read().strip() == data_loja and not os.environ.get("FORCAR"):
         print("loja de hoje ja enviada"); return
-    capas, lista, data, n_itens = gerar_capas(dados)
-    legenda = (f"🛒 <b>LOJA DO FORTNITE | {data}</b>\n"
-               f"🛍️ {n_itens} itens na loja hoje")
-    enviar_album(capas, legenda)
-    enviar_texto(lista)
+    capas, (legenda, resto), data, _ = gerar_capas(dados)
+    enviar_album(capas, legenda)                 # capas por secao + lista de secoes
+    if resto:
+        enviar_texto(resto)
+    n_itens = 0
     if INCLUIR_GRADE:
-        jpgs, _, _, _ = gerar(dados)
-        for i in range(0, len(jpgs), 10):
-            enviar_album(jpgs[i:i + 10], "")
+        jpgs, _, n_itens, _ = gerar(dados)
+        leg2 = (f"💎 <b>Preço de cada item | {data}</b>\n"
+                f"🛍️ {n_itens} itens na loja hoje\n\n"
+                f"Considere usar o código <b>lorivas</b> ao comprar. Vai ajudar muito! #fortnite")
+        for i in range(0, len(jpgs), 10):        # o Telegram aceita ate 10 imagens por album
+            enviar_album(jpgs[i:i + 10], leg2 if i == 0 else "")
     open(ESTADO, "w").write(data_loja)
-    print("loja enviada:", len(capas), "capas,", n_itens, "itens")
+    print("loja enviada:", len(capas), "capas,", n_itens, "itens na grade")
 
 
 if __name__ == "__main__":
@@ -515,6 +555,8 @@ if __name__ == "__main__":
         for i, j in enumerate(capas, 1):
             open(f"capa_{i}.jpg", "wb").write(j)
         print(len(capas), "capas |", total, "itens |", data)
-        print(lista)
+        print(lista[0]); print("--- resto:", lista[1])
+        jpgs, _, n, _ = gerar(dados)
+        print(len(jpgs), "paginas da grade |", n, "cartoes")
     else:
         main()
