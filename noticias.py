@@ -1,4 +1,4 @@
-import html, re, hashlib, io, json, os, sys, uuid, urllib.request
+import html, re, hashlib, io, json, os, sys, time, uuid, urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
@@ -29,9 +29,26 @@ def fonte(negrito, tam):
     return ImageFont.load_default()
 
 
+def abrir(req, timeout=120, tentativas=4):
+    """urlopen com novas tentativas quando a rede cai (erro de conexao ou 429/5xx)."""
+    erro = None
+    for k in range(tentativas):
+        try:
+            return urllib.request.urlopen(req, timeout=timeout).read()
+        except urllib.error.HTTPError as e:
+            if e.code < 500 and e.code != 429:
+                raise
+            erro = e
+        except Exception as e:
+            erro = e
+        print(f"falha de rede ({erro}); tentativa {k + 1}/{tentativas}")
+        time.sleep(3 * (k + 1))
+    raise erro
+
+
 def get_json(url):
     req = urllib.request.Request(url, headers=UA)
-    return json.loads(urllib.request.urlopen(req, timeout=60).read().decode())["data"]
+    return json.loads(abrir(req, 60).decode())["data"]
 
 
 def baixar(url):
@@ -134,7 +151,7 @@ def tg(metodo, campos, arquivos):
     corpo, ct = multipart(campos, arquivos)
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{metodo}", data=corpo,
                                  headers={"Content-Type": ct})
-    urllib.request.urlopen(req, timeout=120).read()
+    abrir(req, 120)
 
 
 def enviar_album(jpgs, legenda):
@@ -252,12 +269,17 @@ def main():
         print("erro nas noticias:", e)
         avisos = []
     if avisos:
-        enviados = []
+        enviados = 0
         for ident, t, c, u, rot in avisos[:5]:
-            enviar_aviso(imagem_limpa(baixar(u)), legenda_aviso(t, c, rot))
-            enviados.append(ident)
-        estado["ids"] = (estado.get("ids", []) + enviados)[-200:]
-        print("avisos enviados:", len(enviados))
+            try:
+                enviar_aviso(imagem_limpa(baixar(u)), legenda_aviso(t, c, rot))
+            except Exception as e:
+                print("nao consegui enviar este aviso, tento na proxima vez:", t, "|", e)
+                continue
+            estado["ids"] = (estado.get("ids", []) + [ident])[-200:]
+            json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)   # salva a cada envio
+            enviados += 1
+        print("avisos enviados:", enviados)
     else:
         print("sem avisos novos")
 
