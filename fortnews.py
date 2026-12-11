@@ -11,7 +11,7 @@ NOME_FONTE = "Fortnite News"
 ESTADO = "fortnews_estado.json"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"}
 IDADE_MAX_HORAS = 36     # noticias mais velhas que isso sao ignoradas
-LIMITE_TEXTO = 700       # caracteres (em ingles) do texto da materia que vao na legenda
+LIMITE_TEXTO = 560       # caracteres (em ingles) do texto da materia que vao na legenda
 MAX_POR_EXECUCAO = 4     # no maximo 4 noticias por vez (as outras saem na proxima checagem)
 MAX_TENTATIVAS_TRADUCAO = 3   # se a traducao falhar, tenta de novo nas proximas checagens antes de mandar em ingles
 # Noticias que nao interessam ao grupo (palavras no titulo, em minusculo). Edite a vontade.
@@ -275,7 +275,7 @@ def cartao(titulo, corpo, img, rotulo, logo):
 def enviar_foto(jpg, legenda):
     b = uuid.uuid4().hex
     corpo = b""
-    for k, v in (("chat_id", TELEGRAM_CHAT_ID), ("caption", legenda)):
+    for k, v in (("chat_id", TELEGRAM_CHAT_ID), ("caption", legenda), ("parse_mode", "HTML")):
         corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
     corpo += (f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="noticia.jpg"\r\n'
               f'Content-Type: image/jpeg\r\n\r\n').encode() + jpg + b"\r\n"
@@ -283,6 +283,27 @@ def enviar_foto(jpg, legenda):
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendPhoto", data=corpo,
                                  headers={"Content-Type": f"multipart/form-data; boundary={b}"})
     urllib.request.urlopen(req, timeout=120).read()
+
+
+EMOJIS_TITULO = [
+    (("collab", "colabora", "crossover", "x fortnite"), "🤝"), (("hotfix", "nerf", "buff", "balance", "patch", "update", "atualiza"), "🛠️"),
+    (("skin", "outfit", "traje", "cosmetic"), "👕"), (("leak", "vaz"), "👀"), (("event", "evento", "live", "concert", "show"), "🎤"),
+    (("season", "temporada", "chapter", "capítulo", "capitulo"), "🚀"), (("map", "mapa"), "🗺️"), (("vbucks", "v-bucks", "free", "grátis", "gratis"), "🎁"),
+    (("delay", "adiado", "bug", "down", "maintenance", "manutenção"), "⚠️"), (("release", "lança", "lanca", "trailer"), "🎬"),
+]
+EMOJIS_TEXTO = [
+    (("trailer", "vídeo", "video"), "🎬"), (("novembro", "dezembro", "janeiro", "fevereiro", "novemb", "decemb", "january"), "📅"),
+    (("traje", "outfit", "skin"), "👕"), (("arma", "weapon", "rifle", "dano", "damage"), "🔫"), (("gesto", "emote"), "💃"),
+    (("loja", "comprar", "pré-compra", "pre-purchase"), "🛒"), (("ainda não", "has not", "sem data", "not yet"), "❓"),
+]
+
+
+def escolher_emoji(texto, tabela, padrao):
+    t = texto.lower()
+    for chaves, emoji in tabela:
+        if any(c in t for c in chaves):
+            return emoji
+    return padrao
 
 
 def montar(item, logo, estado):
@@ -308,17 +329,31 @@ def montar(item, logo, estado):
         fim = max(corte.rfind(". "), corte.rfind("? "), corte.rfind("! "))
         primeiro = corte[:fim + 1] if fim > 60 else corte.rsplit(" ", 1)[0] + "…"
     jpg = cartao(titulo, primeiro, baixar(item["imagem"]), "NOTÍCIAS FORTNITE", logo)
-    linhas = []
-    for r in resultado:
-        linhas.append(("▪️ " + r[2:]) if r.startswith("• ") else r)
-    texto = "\n\n".join(l if not l.startswith("▪️") else l for l in linhas)
-    texto = re.sub(r"\n\n(▪️)", r"\n\1", texto)           # itens de lista ficam colados, sem linha em branco
-    rodape = (f"\n\n🔗 Fonte: {NOME_FONTE}\n{item['link']}\n\n"
-              f"Considere usar o código lorivas ao comprar. Vai ajudar muito! #fortnite")
-    cabeca = f"📰 {titulo}\n\n"
-    sobra = 1024 - len(cabeca) - len(rodape)
-    if len(texto) > sobra:
-        texto = texto[:sobra - 1].rsplit(" ", 1)[0] + "…"
+    emoji_titulo = escolher_emoji(item["titulo"] + " " + titulo, EMOJIS_TITULO, "🔥")
+    blocos, giro = [], 0
+    for r in resultado[:4]:
+        lista = r.startswith("• ")
+        txt = r[2:] if lista else r
+        if len(txt) > 260:                      # paragrafo longo: fica so com as 2 primeiras frases
+            frases = re.split(r"(?<=[.!?])\s+", txt)
+            txt = " ".join(frases[:2])
+            if len(txt) > 300:
+                txt = txt[:299].rsplit(" ", 1)[0] + "…"
+        e = "▪️" if lista else escolher_emoji(txt, EMOJIS_TEXTO, ["🔹", "🔸"][giro % 2])
+        giro += 0 if lista else 1
+        blocos.append((lista, f"{e} {html.escape(txt)}"))
+    texto = ""
+    for k, (lista, b) in enumerate(blocos):
+        texto += ("\n" if lista and k and blocos[k - 1][0] else "\n\n" if k else "") + b
+    cabeca = f"{emoji_titulo} <b>{html.escape(titulo.upper())}</b>\n\n"
+    rodape = (f"\n\n🔗 <a href=\"{html.escape(item['link'])}\">Ler matéria completa</a> · Fonte: {NOME_FONTE}"
+              f"\n\n💜 Considere usar o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
+              f"\n#Fortnite #FortniteBR")
+    visivel = len(re.sub(r"<[^>]+>", "", cabeca + texto + rodape))
+    while visivel > 1000 and len(blocos) > 1:       # limite do Telegram: 1024 caracteres visiveis
+        blocos.pop()
+        texto = "\n\n".join(b for _, b in blocos)
+        visivel = len(re.sub(r"<[^>]+>", "", cabeca + texto + rodape))
     return jpg, cabeca + texto + rodape
 
 
