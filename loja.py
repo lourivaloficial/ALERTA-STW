@@ -491,7 +491,7 @@ def montar_lista(secoes, com_nomes, rodape):
     for sec in secoes:
         n = len(sec["entradas"])
         nm = nomes_destaque(sec) if com_nomes else []
-        marca = ("🆕 " if sec.get("nova") else "") + ("⏳ " if sec.get("ultimo") else "")
+        marca = ""
         if nm:
             nomes = ", ".join(nm[:-1]) + " e " + nm[-1] if len(nm) > 1 else nm[0]
             linhas.append(f"· {marca}{html.escape(sec['nome'])} ({html.escape(nomes)}) ({n}x)")
@@ -502,8 +502,6 @@ def montar_lista(secoes, com_nomes, rodape):
 
 def lista_secoes_html(secoes, data):
     legenda_marcas = ""
-    if any(sc.get("nova") for sc in secoes) or any(sc.get("ultimo") for sc in secoes):
-        legenda_marcas = "\n\n🆕 novo hoje  •  ⏳ último dia na loja"
     rodape = legenda_marcas + "\n\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
     for com_nomes in (True, False):
         corpo, _ = montar_lista(secoes, com_nomes, rodape)
