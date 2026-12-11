@@ -347,6 +347,14 @@ def encaixar(d, texto, largura, tam_max, tam_min, linhas_max):
     return f, texto.split()[:linhas_max]
 
 
+def carregar_logo_capa(altura=104):
+    try:
+        lg = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo.png")).convert("RGBA")
+        return lg.resize((int(lg.width * altura / lg.height), altura), Image.LANCZOS)
+    except Exception:
+        return None
+
+
 def capa_secao(sec, data, imagens, vb):
     ents = sec["entradas"]
     c0 = (ents[0].get("colors") or {})
@@ -400,31 +408,25 @@ def capa_secao(sec, data, imagens, vb):
     im.alpha_composite(sh)
     d = ImageDraw.Draw(im)
     # textos
-    d.text((48, 40), f"LOJA DE ITENS  •  {data}", font=fonte(True, 24), fill=(235, 230, 255))
+    logo = carregar_logo_capa()
+    if logo is not None:
+        im.alpha_composite(logo, (40, 20))
+        d.text((40 + logo.width + 20, 20 + logo.height // 2), f"LOJA DE ITENS  •  {data}",
+               font=fonte(True, 24), fill=(235, 230, 255), anchor="lm")
+    else:
+        d.text((48, 40), f"LOJA DE ITENS  •  {data}", font=fonte(True, 24), fill=(235, 230, 255))
     f, linhas = encaixar(d, sec["nome"].upper(), 600, 92, 44, 3)
-    y = 120
+    y = 150
     for l in linhas:
         d.text((48, y), l, font=f, fill="white")
         y += int(f.size * 1.12)
     n_it = len(ents)
-    preco_min = min((e.get("finalPrice") or 0) for e in ents)
     y = max(y + 24, 380)
     chip = f"{n_it} ITEM" if n_it == 1 else f"{n_it} ITENS"
     fw = fonte(True, 30)
     tw = d.textlength(chip, font=fw)
     d.rounded_rectangle([48, y, 48 + tw + 44, y + 58], 29, fill=(255, 200, 40))
     d.text((48 + 22, y + 29), chip, font=fw, fill=(30, 18, 66), anchor="lm")
-    xq = 48 + tw + 44 + 20
-    rotulo = ("A PARTIR DE " if n_it > 1 else "") + preco(preco_min)
-    tw2 = d.textlength(rotulo, font=fw)
-    larg = tw2 + 44 + (48 if vb else 0)
-    d.rounded_rectangle([xq, y, xq + larg, y + 58], 29, fill=(20, 12, 44), outline=(70, 150, 255), width=3)
-    xt = xq + 22
-    if vb:
-        ic = ImageOps.contain(vb, (36, 36))
-        im.alpha_composite(ic, (int(xt), y + 11))
-        xt += 46
-    d.text((xt, y + 29), rotulo, font=fw, fill="white", anchor="lm")
     d.text((W - 36, CAPA_H - 26), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=(255, 200, 40), anchor="rm")
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=90)
