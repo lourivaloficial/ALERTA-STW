@@ -1,61 +1,90 @@
-import json, os, sys, uuid, urllib.request, urllib.error
+import html, re, hashlib, io, json, os, sys, uuid, urllib.request
+from datetime import datetime, timedelta, timezone
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
-
-# ====== EDITE AQUI ======
-CONTATO_URL = "https://t.me/lorivasvb"
-TEXTO_BOTAO = "💬 Comprar / Falar comigo"
-APAGAR_ANTERIOR = True                      # apaga a tabela anterior antes de postar a nova
-# ========================
-
-IMAGEM = "tabela.png"
-ESTADO = "ultima_tabela.txt"
-
-LEGENDA = ("💎 Tabela de V-Bucks | Lorivas\n"
-           "Pix • Entrega rápida • Suporte\n\n"
-           "👇 Toque no botão para falar comigo e garantir os seus!")
-
-
-def api(metodo, dados):
-    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{metodo}",
-                                 data=json.dumps(dados).encode(),
-                                 headers={"Content-Type": "application/json"})
-    return json.loads(urllib.request.urlopen(req, timeout=30).read().decode())
+URL_NOTICIAS = "https://fortnite-api.com/v2/news?language=pt-BR"
+URL_MAPA = "https://fortnite-api.com/v1/map?language=pt-BR"
+ESTADO = "noticias_estado.json"
+UA = {"User-Agent": "Mozilla/5.0 (alertas-lorivas)"}
+IDADE_MAX_STW = 7        # dias: aviso do Salve o Mundo mais velho que isso e ignorado
+# Avisos que so divulgam itens da loja (a loja e as skins vazadas ja cobrem isso) sao ignorados.
+# Edite as listas abaixo para ajustar (tudo em minusculo).
+IGNORAR_TITULO_COMECA = ("traje", "trajes", "pacote", "pacotes", "gesto", "gestos", "picareta", "picaretas",
+                         "mochila", "mochilas", "planador", "planadores", "envelopamento", "envelopamentos")
+IGNORAR_TEXTO_CONTEM = ("vista-se", "na loja de itens", "disponível na loja", "disponíveis na loja",
+                        "já na loja", "chega à loja", "chegam à loja")
+W = 1280
+PAD = 24
 
 
-def enviar_foto(png, legenda, botao_texto, botao_url):
-    b = uuid.uuid4().hex
-    markup = json.dumps({"inline_keyboard": [[{"text": botao_texto, "url": botao_url}]]})
-    corpo = b""
-    for k, v in (("chat_id", TELEGRAM_CHAT_ID), ("caption", legenda), ("reply_markup", markup)):
-        corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
-    corpo += (f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="tabela.png"\r\n'
-              f'Content-Type: image/png\r\n\r\n').encode() + png + f"\r\n--{b}--\r\n".encode()
-    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendPhoto", data=corpo,
-                                 headers={"Content-Type": f"multipart/form-data; boundary={b}"})
-    return json.loads(urllib.request.urlopen(req, timeout=60).read().decode())
-
-
-def main():
-    if not CONTATO_URL.startswith("http"):
-        print("Falta colocar o seu link em CONTATO_URL no arquivo enviar_tabela.py"); sys.exit(1)
-    if not os.path.exists(IMAGEM):
-        print("Falta o arquivo tabela.png na raiz do repositorio"); sys.exit(1)
-    anterior = None
-    if APAGAR_ANTERIOR and os.path.exists(ESTADO):
-        anterior = open(ESTADO).read().strip() or None
-    resp = enviar_foto(open(IMAGEM, "rb").read(), LEGENDA, TEXTO_BOTAO, CONTATO_URL)
-    novo_id = resp["result"]["message_id"]
-    open(ESTADO, "w").write(str(novo_id))
-    print("tabela enviada, message_id", novo_id)
-    if anterior:
+def fonte(negrito, tam):
+    nome = "DejaVuSans-Bold.ttf" if negrito else "DejaVuSans.ttf"
+    for pasta in ("/usr/share/fonts/truetype/dejavu/", "/usr/share/fonts/dejavu/"):
         try:
-            api("deleteMessage", {"chat_id": TELEGRAM_CHAT_ID, "message_id": int(anterior)})
-            print("tabela anterior apagada")
-        except Exception as e:
-            print("nao consegui apagar a anterior (tudo bem):", e)
+            return ImageFont.truetype(pasta + nome, tam)
+        except Exception:
+            pass
+    return ImageFont.load_default()
 
 
-if __name__ == "__main__":
-    main()
+def get_json(url):
+    req = urllib.request.Request(url, headers=UA)
+    return json.loads(urllib.request.urlopen(req, timeout=60).read().decode())["data"]
+
+
+def baixar(url):
+    if os.environ.get("SEM_IMAGENS") or not url:
+        return None
+    for _ in range(3):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            return Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=60).read())).convert("RGBA")
+        except Exception:
+            pass
+    return None
+
+
+def util(texto):
+    t = (texto or "").strip()
+    return len(t) > 3 and t.strip("-–— ") != ""
+
+
+def quebrar(d, texto, f, largura):
+    linhas = []
+    for par in texto.split("\n"):
+        atual = ""
+        for palavra in par.split():
+            teste = (atual + " " + palavra).strip()
+            if d.textlength(teste, font=f) <= largura:
+                atual = teste
+            else:
+                if atual:
+                    linhas.append(atual)
+                atual = palavra
+        linhas.append(atual)
+    return linhas
+
+
+def fundo(h):
+    g = Image.radial_gradient("L").resize((W, h), Image.BICUBIC)
+    return ImageOps.colorize(g, (88, 50, 165), (24, 14, 48)).convert("RGBA")
+
+
+def logo_pequena():
+    try:
+        lg = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo.png")).convert("RGBA")
+        return lg.resize((int(lg.width * 64 / lg.height), 64), Image.LANCZOS)
+    except Exception:
+        return None
+
+
+def cartao_noticia(titulo, corpo, img, rotulo, logo):
+    tmp = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+    ft, fc = fonte(True, 40), fonte(False, 27)
+    lt = quebrar(tmp, titulo, ft, W - 2 * PAD)
+    lc = quebrar(tmp, corpo, fc, W - 2 * PAD) if util(corpo) else []
+    iw = W - 2 * PAD
+    ih = int(iw * 9 / 16)
+    H = 90 + ih + 24 + len(lt) * 50 +
