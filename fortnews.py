@@ -6,8 +6,17 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
-URL_FEED = "https://fortnitenews.com/feed"
-NOME_FONTE = "Fortnite News"
+# Fontes de noticias. Para desligar uma, apague a linha dela.
+# "max" = limite de posts por execucao; "horas" = so noticias mais novas que isso.
+FONTES = [
+    {"nome": "Fortnite News", "url": "https://fortnitenews.com/feed", "idioma": "en", "max": 4, "horas": 36},
+    {"nome": "CriticalHits", "url": "https://criticalhits.com.br/tag/fortnite/feed/", "idioma": "pt", "max": 2, "horas": 12},
+    {"nome": "Dexerto", "url": "https://www.dexerto.com/fortnite/feed/", "idioma": "en", "max": 2, "horas": 12},
+]
+NOME_FONTE = "Fortnite News"   # aparece no rodape das imagens-cartao
+MAX_TOTAL = 6            # limite geral de posts por execucao
+# Titulos em portugues que sao guia/tutorial (nao vao para o grupo). Edite a vontade (minusculo).
+IGNORAR_TITULO_PT = ("como encontrar", "como derrotar", "onde encontrar", "respostas", "dicas", "guia ", "melhores ")
 ESTADO = "fortnews_estado.json"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"}
 IDADE_MAX_HORAS = 36     # noticias mais velhas que isso sao ignoradas
@@ -137,7 +146,8 @@ def texto_limpo(h):
 
 
 LIXO = re.compile(r"react below|follow us|as always|we.ll keep you updated|giving away|giveaway|click here|"
-                  r"join now|discord|subscribe|sign up", re.I)
+                  r"join now|discord|subscribe|sign up|appeared first on|apareceu primeiro|the post .* appeared|"
+                  r"leia mais|read more|continue reading", re.I)
 
 
 def partes_texto(conteudo):
@@ -178,16 +188,22 @@ def imagens_da_materia(conteudo, capa, maximo=3):
         u = m.group(1)
         if u not in urls and not re.search(r"/NEWS-\d+", u):
             urls.append(u)
+    if not urls:
+        for m in re.finditer(r"<img[^>]+src=[\"']([^\"']+)[\"']", conteudo):
+            u = m.group(1)
+            if u not in urls and u.startswith("http") and not re.search(r"emoji|smilies|logo|avatar|gravatar|pixel|1x1|\.gif", u, re.I):
+                urls.append(u)
     if not urls and capa:
         urls.append(capa)
     return urls[:maximo]
 
 
-def ler_feed(xml_texto):
+def ler_feed(xml_texto, fonte=None):
+    fonte = fonte or FONTES[0]
     raiz = ET.fromstring(xml_texto)
     itens = []
     for it in raiz.iter("item"):
-        titulo = (it.findtext("title") or "").strip()
+        titulo = html.unescape((it.findtext("title") or "").strip())
         link = (it.findtext("link") or "").strip()
         guid = (it.findtext("guid") or link).strip()
         data = it.findtext("pubDate")
@@ -198,13 +214,32 @@ def ler_feed(xml_texto):
         cont = it.findtext("{%s}encoded" % NS["content"]) or it.findtext("description") or ""
         capa_el = it.find("media:content", NS)
         capa = capa_el.get("url") if capa_el is not None else None
+        if capa is None:
+            enc = it.find("enclosure")
+            capa = enc.get("url") if enc is not None and "image" in (enc.get("type") or "image") else None
         itens.append({"id": guid, "titulo": titulo, "link": link, "data": dt,
-                      "partes": partes_texto(cont), "imagens": imagens_da_materia(cont, capa)})
+                      "partes": partes_texto(cont), "imagens": imagens_da_materia(cont, capa),
+                      "fonte": fonte["nome"], "idioma": fonte["idioma"]})
     return itens
 
 
-def interessa(titulo):
+COMUNS = {"fortnite", "epic", "games", "game", "coming", "chega", "chegando", "novo", "nova", "new", "with", "para"}
+
+
+def nomes_proprios(titulo):
+    """Palavras que identificam o assunto (nomes proprios e numeros), para achar a mesma noticia em outra fonte."""
+    return {p.lower() for p in re.findall(r"\b[A-ZÀ-Ý0-9][\wÀ-ÿ'-]{3,}", titulo)} - COMUNS
+
+
+def repetida(titulo, estado):
+    meus = nomes_proprios(titulo)
+    return len(meus) >= 2 and any(len(meus & set(t)) >= 2 for t in estado.get("titulos", []))
+
+
+def interessa(titulo, idioma="en"):
     t = titulo.lower()
+    if idioma == "pt" and any(p in t for p in IGNORAR_TITULO_PT):
+        return False
     if any(p in t for p in IGNORAR_TITULO):
         return False
     if IGNORAR_PALAVRA_AI and re.search(r"\bai\b", t):
@@ -212,14 +247,17 @@ def interessa(titulo):
     return True
 
 
-def selecionar(itens, estado):
+def selecionar(itens, estado, horas=None):
     vistos = set(estado.get("ids", [])) | set(estado.get("ignorados", []))
-    limite = datetime.now(timezone.utc) - timedelta(hours=IDADE_MAX_HORAS)
+    limite = datetime.now(timezone.utc) - timedelta(hours=horas or IDADE_MAX_HORAS)
     novos = []
     for i in sorted(itens, key=lambda x: x["data"]):
         if i["id"] in vistos or i["data"] < limite:
             continue
-        if not interessa(i["titulo"]):
+        if not interessa(i["titulo"], i.get("idioma", "en")):
+            estado.setdefault("ignorados", []).append(i["id"])
+            continue
+        if repetida(i["titulo"], estado):                     # a mesma noticia ja saiu por outra fonte
             estado.setdefault("ignorados", []).append(i["id"])
             continue
         novos.append(i)
@@ -391,10 +429,16 @@ def escolher_partes(partes):
 
 def montar(item, logo, estado):
     """Devolve (lista de imagens, legenda), ou None se a traducao falhou e ainda vale tentar de novo depois."""
-    titulo, ok = traduzir(item["titulo"])
+    pt = item.get("idioma") == "pt"
+    titulo, ok = (item["titulo"], True) if pt else traduzir(item["titulo"])
+    titulo = re.sub(r"^fortnite\s*[–—-]\s*", "", titulo, flags=re.I) or titulo
     resultado = []
-    for p in recortar(escolher_partes(item["partes"]), LIMITE_TEXTO):
+    partes = item["partes"][:2] if pt else escolher_partes(item["partes"])
+    for p in recortar(partes, LIMITE_TEXTO):
         marca = "• " if p.startswith("• ") else ""
+        if pt:
+            resultado.append(p)
+            continue
         t, o = traduzir(p[len(marca):])
         ok = ok and o
         resultado.append(marca + t)
@@ -427,7 +471,8 @@ def montar(item, logo, estado):
         blocos.append((lista, f"{e} {html.escape(txt)}"))
     prefixo = "" if "FORTNITE" in titulo.upper() else "FORTNITE | "
     cabeca = f"{emoji_titulo} <b>{prefixo}{html.escape(titulo.upper())}</b>\n\n"
-    rodape = (f"\n\n🔗 <a href=\"{html.escape(item['link'])}\">Matéria completa</a>"
+    credito = "" if item.get("fonte") in (None, "Fortnite News") else f" ({html.escape(item['fonte'])})"
+    rodape = (f"\n\n🔗 <a href=\"{html.escape(item['link'])}\">Matéria completa</a>{credito}"
               f"\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!")
 
     def juntar(bl):
@@ -451,28 +496,45 @@ def ler_estado():
 
 def main():
     estado = ler_estado()
-    req = urllib.request.Request(URL_FEED, headers=UA)
-    itens = ler_feed(abrir(req, 60).decode("utf-8", errors="replace"))
-    novos = selecionar(itens, estado)[:MAX_POR_EXECUCAO]
     logo = logo_pequena()
-    for item in novos:
-        pronto = montar(item, logo, estado)
-        if pronto is None:
-            continue
-        jpgs, legenda = pronto
+    total = 0
+    for fonte in FONTES:
+        if total >= MAX_TOTAL:
+            break
         try:
-            enviar(jpgs, legenda)
+            req = urllib.request.Request(fonte["url"], headers=UA)
+            itens = ler_feed(abrir(req, 60).decode("utf-8", errors="replace"), fonte)
         except Exception as e:
-            print("nao consegui enviar esta noticia, tento na proxima vez:", item["titulo"], "|", e)
+            print(f"nao consegui ler {fonte['nome']}:", e)
             continue
-        estado.setdefault("ids", []).append(item["id"])
-        json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)       # salva a cada envio
-        print("noticia enviada:", item["titulo"])
-    if not novos:
+        novos = selecionar(itens, estado, fonte.get("horas"))
+        limite_fonte = min(fonte.get("max", 3), MAX_TOTAL - total)
+        if fonte is not FONTES[0] and len(novos) > limite_fonte:      # fontes extras: so as mais novas; o resto nao vira "atrasado"
+            estado.setdefault("ignorados", []).extend(i["id"] for i in novos[:-limite_fonte])
+            novos = novos[-limite_fonte:]
+        else:
+            novos = novos[:limite_fonte]
+        for item in novos:
+            pronto = montar(item, logo, estado)
+            if pronto is None:
+                continue
+            jpgs, legenda = pronto
+            try:
+                enviar(jpgs, legenda)
+            except Exception as e:
+                print("nao consegui enviar esta noticia, tento na proxima vez:", item["titulo"], "|", e)
+                continue
+            estado.setdefault("ids", []).append(item["id"])
+            estado["titulos"] = (estado.get("titulos", []) + [sorted(nomes_proprios(item["titulo"]))])[-80:]
+            json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)       # salva a cada envio
+            total += 1
+            print(f"noticia enviada ({fonte['nome']}):", item["titulo"])
+        json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
+    if not total:
         print("sem noticias novas")
     estado["tentativas"] = {k: v for k, v in estado.get("tentativas", {}).items() if k not in set(estado.get("ids", []))}
-    estado["ids"] = estado.get("ids", [])[-300:]
-    estado["ignorados"] = estado.get("ignorados", [])[-300:]
+    estado["ids"] = estado.get("ids", [])[-400:]
+    estado["ignorados"] = estado.get("ignorados", [])[-400:]
     json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
 
 
