@@ -1,4 +1,4 @@
-import html, io, json, os, re, sys, time, uuid, urllib.request
+import urllib.error, html, io, json, os, re, sys, time, uuid, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -36,6 +36,23 @@ def fonte(negrito, tam):
         except Exception:
             pass
     return ImageFont.load_default()
+
+
+def abrir(req, timeout=120, tentativas=4):
+    """urlopen com novas tentativas quando a rede cai (erro de conexao ou 429/5xx)."""
+    erro = None
+    for k in range(tentativas):
+        try:
+            return urllib.request.urlopen(req, timeout=timeout).read()
+        except urllib.error.HTTPError as e:
+            if e.code < 500 and e.code != 429:
+                raise
+            erro = e
+        except Exception as e:
+            erro = e
+        print(f"falha de rede ({erro}); tentativa {k + 1}/{tentativas}")
+        time.sleep(3 * (k + 1))
+    raise erro
 
 
 def baixar(url, tentativas=3):
@@ -286,7 +303,7 @@ def enviar_album(imagens_jpg, legenda):
     corpo += f"--{b}--\r\n".encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMediaGroup", data=corpo,
                                  headers={"Content-Type": f"multipart/form-data; boundary={b}"})
-    resp = json.loads(urllib.request.urlopen(req, timeout=120).read().decode())
+    resp = json.loads(abrir(req, 120).decode())
     return [m["message_id"] for m in resp.get("result", [])]
 
 
@@ -550,7 +567,7 @@ def enviar_texto(html_texto, botao=None):
         dados["reply_markup"] = {"inline_keyboard": [[{"text": botao[0], "url": botao[1]}]]}
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
                                  data=json.dumps(dados).encode(), headers={"Content-Type": "application/json"})
-    return json.loads(urllib.request.urlopen(req, timeout=60).read().decode())["result"]["message_id"]
+    return json.loads(abrir(req, 60).decode())["result"]["message_id"]
 
 
 def apagar_mensagens(ids):
@@ -559,7 +576,7 @@ def apagar_mensagens(ids):
             req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/deleteMessage",
                                          data=json.dumps({"chat_id": TELEGRAM_CHAT_ID, "message_id": mid}).encode(),
                                          headers={"Content-Type": "application/json"})
-            urllib.request.urlopen(req, timeout=30).read()
+            abrir(req, 30)
         except Exception as e:
             print("nao consegui apagar", mid, "(tudo bem):", e)
 
@@ -595,7 +612,7 @@ def gerar(dados):
 
 def buscar_loja():
     req = urllib.request.Request(URL_LOJA, headers=UA)
-    return json.loads(urllib.request.urlopen(req, timeout=60).read().decode())["data"]
+    return json.loads(abrir(req, 60).decode())["data"]
 
 
 def main():
@@ -621,18 +638,22 @@ def main():
     ids = []
     capas, (legenda, resto), data, _ = gerar_capas(dados)
     ids += enviar_album(capas, legenda)          # capas por secao + lista de secoes
-    if resto:
-        ids.append(enviar_texto(resto))
-    n_itens = 0
-    if INCLUIR_GRADE:
-        jpgs, _, n_itens, _ = gerar(dados)
-        leg2 = (f"💎 <b>Preço de cada item | {data}</b>\n"
-                f"🛍️ {n_itens} itens na loja hoje\n\n"
-                f"Considere usar o código <b>lorivas</b> ao comprar. Vai ajudar muito! #fortnite")
-        for i in range(0, len(jpgs), 10):        # o Telegram aceita ate 10 imagens por album
-            ids += enviar_album(jpgs[i:i + 10], leg2 if i == 0 else "")
-    ids.append(enviar_texto("💎 Quer V-Bucks ou ajuda com a loja? Toque no botão e fale comigo 👇",
-                            botao=(TEXTO_BOTAO, CONTATO_URL)))
+    try:
+        if resto:
+            ids.append(enviar_texto(resto))
+        n_itens = 0
+        if INCLUIR_GRADE:
+            jpgs, _, n_itens, _ = gerar(dados)
+            leg2 = (f"💎 <b>Preço de cada item | {data}</b>\n"
+                    f"🛍️ {n_itens} itens na loja hoje\n\n"
+                    f"Considere usar o código <b>lorivas</b> ao comprar. Vai ajudar muito! #fortnite")
+            for i in range(0, len(jpgs), 10):        # o Telegram aceita ate 10 imagens por album
+                ids += enviar_album(jpgs[i:i + 10], leg2 if i == 0 else "")
+        ids.append(enviar_texto("💎 Quer V-Bucks ou ajuda com a loja? Toque no botão e fale comigo 👇",
+                                botao=(TEXTO_BOTAO, CONTATO_URL)))
+    except Exception as e:
+        print("falha no meio do envio (a loja ja foi postada, nao repito):", e)
+        n_itens = 0
     open(ESTADO, "w").write(json.dumps({"date": data_loja, "ids": ids}))
     print("loja enviada:", len(capas), "capas,", n_itens, "itens na grade,", len(ids), "mensagens")
     if APAGAR_ANTERIOR and ult_ids:
