@@ -1,4 +1,4 @@
-import io, json, os, sys, time, uuid, urllib.request
+import html, io, json, os, re, sys, uuid, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -65,6 +65,7 @@ def montar_cartoes(entradas):
             continue  # faixas do Festival (so musica) ficam de fora
         if br:
             it = br[0]
+            raridade = (it.get("series") or {}).get("backendValue") if False else None
             rar = it["rarity"]["value"] if it.get("rarity") else "common"
             nome = it.get("name") or "Item"
             img = (it.get("images") or {}).get("icon") or (it.get("images") or {}).get("featured")
@@ -90,7 +91,6 @@ def montar_cartoes(entradas):
             "secao": layout.get("name") or "Itens avulsos", "ordem": layout.get("index") if layout else None,
             "prioridade": e.get("sortPriority", 0),
         })
-
     # ordena secoes pelo indice da propria loja; avulsos por ultimo
     def chave(c):
         return (c["ordem"] is None, c["ordem"] if c["ordem"] is not None else 0, c["secao"], -c["prioridade"])
@@ -103,6 +103,7 @@ def cor_escura(c, f=0.45):
 
 
 def cabecalho(im, d, titulo, data, pagina, total, primeira, logo):
+    y = 0
     if primeira:
         if logo:
             im.alpha_composite(logo, (MARGEM, 22))
@@ -119,9 +120,12 @@ def cabecalho(im, d, titulo, data, pagina, total, primeira, logo):
     return 90
 
 
-def moeda(d, x, y, t):
+def moeda(d, x, y, t, icone):
+    if icone:
+        return icone
     d.ellipse([x, y, x + t, y + t], fill=(70, 150, 255), outline=(215, 238, 255), width=2)
     d.text((x + t / 2, y + t / 2), "V", font=fonte(True, int(t * 0.65)), fill="white", anchor="mm")
+    return None
 
 
 def cartao(im, d, c, x, y, img, vb):
@@ -156,8 +160,7 @@ def cartao(im, d, c, x, y, img, vb):
     fp = fonte(True, 22)
     wp = d.textlength(p, font=fp)
     total = 24 + 6 + wp
-    desconto = c["regular"] and c["regular"] > c["final"]
-    if desconto:
+    if c["regular"] and c["regular"] > c["final"]:
         fr = fonte(False, 15)
         r = preco(c["regular"])
         total += 8 + d.textlength(r, font=fr)
@@ -166,9 +169,9 @@ def cartao(im, d, c, x, y, img, vb):
     if vb is not None:
         im.alpha_composite(vb.resize((24, 24), Image.LANCZOS), (int(x0), int(yc - 12)))
     else:
-        moeda(d, x0, yc - 12, 24)
+        moeda(d, x0, yc - 12, 24, None)
     d.text((x0 + 30, yc), p, font=fp, fill=(255, 200, 40), anchor="lm")
-    if desconto:
+    if c["regular"] and c["regular"] > c["final"]:
         xr = x0 + 30 + wp + 8
         d.text((xr, yc), r, font=fr, fill=(170, 160, 210), anchor="lm")
         d.line([xr, yc, xr + d.textlength(r, font=fr), yc], fill=(170, 160, 210), width=2)
@@ -181,6 +184,8 @@ def fundo(h):
 
 def distribuir(cartoes):
     """Divide cartoes e titulos de secao em paginas de altura limitada."""
+    paginas, atual, h = [], [], 0
+    prim = True
     limite = lambda prim: ALTURA_MAX - (210 if prim else 90) - MARGEM
     fila = []
     sec = None
@@ -189,6 +194,7 @@ def distribuir(cartoes):
             sec = c["secao"]
             fila.append(("secao", sec))
         fila.append(("cartao", c))
+    # monta linhas
     linhas = []   # ("secao", nome) ou ("linha", [cartoes])
     for t, v in fila:
         if t == "secao":
@@ -198,16 +204,15 @@ def distribuir(cartoes):
                 linhas[-1][1].append(v)
             else:
                 linhas.append(("linha", [v]))
-    paginas, pagina, h = [], [], 0
-    for t, v in linhas:
+    pagina, h = [], 0
+    for i, (t, v) in enumerate(linhas):
         alt = HDR_SECAO if t == "secao" else CARD_H + GAP
         # nao deixa titulo de secao sozinho no fim da pagina
         extra = (CARD_H + GAP) if t == "secao" else 0
         if pagina and h + alt + extra > limite(not paginas):
             paginas.append(pagina)
             pagina, h = [], 0
-        pagina.append((t, v))
-        h += alt
+        pagina.append((t, v)); h += alt
     if pagina:
         paginas.append(pagina)
     return paginas
@@ -256,6 +261,7 @@ def enviar_album(imagens_jpg, legenda):
         item = {"type": "photo", "media": f"attach://f{i}"}
         if i == 0 and legenda:
             item["caption"] = legenda
+            item["parse_mode"] = "HTML"
         midia.append(item)
     corpo = b""
     for k, v in (("chat_id", TELEGRAM_CHAT_ID), ("media", json.dumps(midia))):
@@ -269,10 +275,206 @@ def enviar_album(imagens_jpg, legenda):
     urllib.request.urlopen(req, timeout=120).read()
 
 
+# ---------- capas por secao ----------
+INCLUIR_GRADE = False    # True = depois das capas manda tambem o album antigo com todos os cartoes
+CAPA_H = 560
+MAX_CAPAS = 10           # o Telegram aceita ate 10 imagens por album
+
+
+def hex_cor(h, padrao):
+    try:
+        h = (h or "").lstrip("#")
+        return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+    except Exception:
+        return padrao
+
+
+def agrupar_secoes(entradas):
+    """Agrupa as entradas por secao da loja, na ordem da propria loja (avulsos por ultimo)."""
+    grupos = {}
+    for e in entradas:
+        if not (e.get("brItems") or e.get("cars")):
+            continue                       # faixas do Festival ficam de fora
+        l = e.get("layout") or {}
+        chave = (l.get("index") is None, l.get("index") or 0, (l.get("name") or "Itens avulsos").strip())
+        grupos.setdefault(chave, []).append(e)
+    return [{"nome": k[2], "entradas": v} for k, v in sorted(grupos.items(), key=lambda kv: kv[0][:2])]
+
+
+def artes_da_secao(entradas, maximo=3):
+    """Ate 3 imagens para a capa: personagens de corpo inteiro primeiro, depois icones."""
+    por_preco = sorted(entradas, key=lambda e: -(e.get("finalPrice") or 0))
+    corpo, icones, vistos = [], [], set()
+    for e in por_preco:
+        for it in (e.get("brItems") or [])[:1]:
+            im = it.get("images") or {}
+            tipo = (it.get("type") or {}).get("value")
+            if tipo == "outfit" and im.get("featured") and im["featured"] not in vistos:
+                vistos.add(im["featured"]); corpo.append(im["featured"])
+            elif im.get("icon") and im["icon"] not in vistos:
+                vistos.add(im["icon"]); icones.append(im["icon"])
+        for c in (e.get("cars") or [])[:1]:
+            im = c.get("images") or {}
+            u = im.get("large") or im.get("small")
+            if u and u not in vistos:
+                vistos.add(u); icones.append(u)
+    if corpo:
+        return [("corpo", u) for u in corpo[:maximo]]
+    return [("icone", u) for u in icones[:maximo]]
+
+
+def nota_secao(sec):
+    ents = sec["entradas"]
+    n_outfits = sum(1 for e in ents for it in (e.get("brItems") or [])[:1] if (it.get("type") or {}).get("value") == "outfit")
+    return (n_outfits, len(ents))
+
+
+def encaixar(d, texto, largura, tam_max, tam_min, linhas_max):
+    """Maior fonte em que o texto cabe em ate `linhas_max` linhas; devolve (fonte, linhas)."""
+    for tam in range(tam_max, tam_min - 1, -4):
+        f = fonte(True, tam)
+        linhas, atual = [], ""
+        for p in texto.split():
+            t = (atual + " " + p).strip()
+            if d.textlength(t, font=f) <= largura:
+                atual = t
+            else:
+                linhas.append(atual); atual = p
+        linhas.append(atual)
+        if len(linhas) <= linhas_max and all(d.textlength(l, font=f) <= largura for l in linhas):
+            return f, linhas
+    f = fonte(True, tam_min)
+    return f, texto.split()[:linhas_max]
+
+
+def capa_secao(sec, data, imagens, vb):
+    ents = sec["entradas"]
+    c0 = (ents[0].get("colors") or {})
+    cor_a = hex_cor(c0.get("color1"), (88, 50, 165))
+    cor_b = hex_cor(c0.get("color3") or c0.get("color2"), (60, 36, 120))
+    im = Image.new("RGBA", (W, CAPA_H))
+    px = im.load()
+    for x in range(W):                       # degrade horizontal: escuro a esquerda (texto), cor da secao a direita
+        t = x / (W - 1)
+        c = tuple(int(cor_escura(cor_a, 0.35)[k] * (1 - t) + cor_b[k] * t) for k in range(3))
+        for y in range(CAPA_H):
+            px[x, y] = c + (255,)
+    d = ImageDraw.Draw(im)
+    # artes
+    artes = artes_da_secao(ents)
+    figs = []
+    for tipo, u in artes:
+        a = imagens.get(u)
+        if a is None:
+            continue
+        if tipo == "corpo":
+            a = ImageOps.contain(a, (520, CAPA_H + 40))
+        else:
+            a = ImageOps.contain(a, (400, 400))
+        figs.append((tipo, a))
+    if figs:
+        n = len(figs)
+        centro_x = 930 if n > 1 else 960
+        ordem = list(range(n))
+        # o do meio fica na frente: desenha os das pontas primeiro
+        ordem.sort(key=lambda k: abs(k - (n - 1) / 2), reverse=True)
+        passo = 250 if figs[0][0] == "corpo" else 330
+        for k in ordem:
+            tipo, a = figs[k]
+            cx = centro_x + int((k - (n - 1) / 2) * passo)
+            if tipo == "corpo":
+                y = CAPA_H - a.height + 30 if a.height > CAPA_H else CAPA_H - a.height
+                im.alpha_composite(a, (cx - a.width // 2, y))
+            else:
+                m = Image.new("L", a.size, 0)
+                ImageDraw.Draw(m).rounded_rectangle([0, 0, a.width - 1, a.height - 1], 28, fill=255)
+                sombra = Image.new("RGBA", a.size, (0, 0, 0, 90))
+                y = (CAPA_H - a.height) // 2
+                im.paste(sombra, (cx - a.width // 2 + 8, y + 10), m)
+                im.paste(a, (cx - a.width // 2, y), m)
+    # sombra para o texto da esquerda ficar legivel
+    sh = Image.new("RGBA", (W, CAPA_H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sh)
+    for x in range(0, 760):
+        sd.line([(x, 0), (x, CAPA_H)], fill=(0, 0, 0, int(150 * (1 - x / 760))))
+    im.alpha_composite(sh)
+    d = ImageDraw.Draw(im)
+    # textos
+    d.text((48, 40), f"LOJA DE ITENS  •  {data}", font=fonte(True, 24), fill=(235, 230, 255))
+    f, linhas = encaixar(d, sec["nome"].upper(), 600, 92, 44, 3)
+    y = 120
+    for l in linhas:
+        d.text((48, y), l, font=f, fill="white")
+        y += int(f.size * 1.12)
+    n_it = len(ents)
+    preco_min = min((e.get("finalPrice") or 0) for e in ents)
+    y = max(y + 24, 380)
+    chip = f"{n_it} ITEM" if n_it == 1 else f"{n_it} ITENS"
+    fw = fonte(True, 30)
+    tw = d.textlength(chip, font=fw)
+    d.rounded_rectangle([48, y, 48 + tw + 44, y + 58], 29, fill=(255, 200, 40))
+    d.text((48 + 22, y + 29), chip, font=fw, fill=(30, 18, 66), anchor="lm")
+    xq = 48 + tw + 44 + 20
+    rotulo = ("A PARTIR DE " if n_it > 1 else "") + preco(preco_min)
+    tw2 = d.textlength(rotulo, font=fw)
+    larg = tw2 + 44 + (48 if vb else 0)
+    d.rounded_rectangle([xq, y, xq + larg, y + 58], 29, fill=(20, 12, 44), outline=(70, 150, 255), width=3)
+    xt = xq + 22
+    if vb:
+        ic = ImageOps.contain(vb, (36, 36))
+        im.alpha_composite(ic, (int(xt), y + 11))
+        xt += 46
+    d.text((xt, y + 29), rotulo, font=fw, fill="white", anchor="lm")
+    d.text((W - 36, CAPA_H - 26), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=(255, 200, 40), anchor="rm")
+    buf = io.BytesIO()
+    im.convert("RGB").save(buf, "JPEG", quality=90)
+    return buf.getvalue()
+
+
+def lista_secoes_html(secoes, data):
+    linhas = [f"📋 <b>SEÇÕES DA LOJA | {html.escape(data)}</b>", ""]
+    for sec in secoes:
+        n = len(sec["entradas"])
+        linhas.append(f"▪️ {html.escape(sec['nome'])} ({n}x)")
+    linhas += ["", "💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"]
+    return "\n".join(linhas)
+
+
+def data_brasilia(dados):
+    dt = datetime.fromisoformat(dados["date"].replace("Z", "+00:00"))
+    return dt.astimezone(timezone(timedelta(hours=-3))).strftime("%d/%m/%y")
+
+
+def gerar_capas(dados):
+    secoes = agrupar_secoes(dados["entries"])
+    escolhidas = sorted(secoes, key=nota_secao, reverse=True)[:MAX_CAPAS]
+    escolhidas.sort(key=lambda sc: secoes.index(sc))
+    urls = set()
+    for sec in escolhidas:
+        urls |= {u for _, u in artes_da_secao(sec["entradas"])}
+    urls = list(urls)
+    with ThreadPoolExecutor(16) as ex:
+        res = list(ex.map(baixar, urls))
+    imagens = dict(zip(urls, res))
+    vb = baixar(dados.get("vbuckIcon") or "https://fortnite-api.com/images/vbuck.png")
+    data = data_brasilia(dados)
+    capas = [capa_secao(sc, data, imagens, vb) for sc in escolhidas]
+    total = sum(len(sc["entradas"]) for sc in secoes)
+    return capas, lista_secoes_html(secoes, data), data, total
+
+
+def enviar_texto(html_texto):
+    corpo = json.dumps({"chat_id": TELEGRAM_CHAT_ID, "text": html_texto[:4000], "parse_mode": "HTML",
+                        "disable_web_page_preview": True}).encode()
+    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage", data=corpo,
+                                 headers={"Content-Type": "application/json"})
+    urllib.request.urlopen(req, timeout=60).read()
+
+
 def gerar(dados):
     entradas = dados["entries"]
     cartoes = montar_cartoes(entradas)
-    urls = list({c["img"] for c in cartoes if c["img"]})
+    urls = {c["img"] for c in cartoes if c["img"]}
     with ThreadPoolExecutor(16) as ex:
         res = list(ex.map(baixar, urls))
     imagens = dict(zip(urls, res))
@@ -284,43 +486,35 @@ def gerar(dados):
 
 
 def main():
-    forcar = bool(os.environ.get("FORCAR"))
-    alvo = (datetime.now(timezone.utc) + timedelta(minutes=30)).strftime("%Y-%m-%d")  # data da loja nova
-    limite = time.time() + 18 * 60   # espera no maximo 18 minutos pela loja nova
-    while True:
-        req = urllib.request.Request(URL_LOJA, headers=UA)
-        try:
-            dados = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())["data"]
-            data_loja = dados["date"][:10]
-        except Exception as e:
-            print("erro ao consultar a API:", e)
-            dados, data_loja = None, ""
-        if dados and (data_loja == alvo or forcar):
-            break
-        if time.time() > limite:
-            print(f"a loja nova ({alvo}) nao apareceu a tempo; a API mostra {data_loja or 'nada'}")
-            return
-        time.sleep(15)
-    if os.path.exists(ESTADO) and open(ESTADO).read().strip() == data_loja and not forcar:
-        print("loja de hoje ja enviada")
-        return
-    jpgs, data, n_itens, _ = gerar(dados)
-    legenda = (f"🛒 Loja do Fortnite | {data}\n"
-               f"🛍️ {n_itens} itens na loja hoje\n\n"
-               f"Considere usar o código lorivas ao comprar. Vai ajudar muito! #fortnite")
-    for i in range(0, len(jpgs), 10):   # o Telegram aceita ate 10 imagens por album
-        enviar_album(jpgs[i:i + 10], legenda if i == 0 else "")
+    req = urllib.request.Request(URL_LOJA, headers=UA)
+    dados = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())["data"]
+    data_loja = dados["date"][:10]
+    hoje_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    if data_loja != hoje_utc and not os.environ.get("FORCAR"):
+        print(f"a API ainda mostra a loja de {data_loja} (hoje UTC e {hoje_utc}); tento de novo depois"); return
+    if os.path.exists(ESTADO) and open(ESTADO).read().strip() == data_loja and not os.environ.get("FORCAR"):
+        print("loja de hoje ja enviada"); return
+    capas, lista, data, n_itens = gerar_capas(dados)
+    legenda = (f"🛒 <b>LOJA DO FORTNITE | {data}</b>\n"
+               f"🛍️ {n_itens} itens na loja hoje")
+    enviar_album(capas, legenda)
+    enviar_texto(lista)
+    if INCLUIR_GRADE:
+        jpgs, _, _, _ = gerar(dados)
+        for i in range(0, len(jpgs), 10):
+            enviar_album(jpgs[i:i + 10], "")
     open(ESTADO, "w").write(data_loja)
-    print("loja enviada:", len(jpgs), "imagens,", n_itens, "itens")
+    print("loja enviada:", len(capas), "capas,", n_itens, "itens")
 
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "teste":
         os.environ["SEM_IMAGENS"] = "1"
         dados = json.load(open(sys.argv[2]))["data"]
-        jpgs, data, n, total = gerar(dados)
-        for i, j in enumerate(jpgs, 1):
-            open(f"loja_{i}.jpg", "wb").write(j)
-        print(len(jpgs), "paginas |", n, "cartoes de", total, "entradas |", data)
+        capas, lista, data, total = gerar_capas(dados)
+        for i, j in enumerate(capas, 1):
+            open(f"capa_{i}.jpg", "wb").write(j)
+        print(len(capas), "capas |", total, "itens |", data)
+        print(lista)
     else:
         main()
