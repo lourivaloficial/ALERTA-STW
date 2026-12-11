@@ -591,8 +591,9 @@ def lista_secoes_html(secoes, data):
 
 
 def data_brasilia(dados):
+    """Data oficial da loja (a mesma que os outros canais usam: a data do jogo, em UTC)."""
     dt = datetime.fromisoformat(dados["date"].replace("Z", "+00:00"))
-    return dt.astimezone(timezone(timedelta(hours=-3))).strftime("%d/%m/%y")
+    return dt.astimezone(timezone.utc).strftime("%d/%m/%y")
 
 
 def gerar_capas(dados):
