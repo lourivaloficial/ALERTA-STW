@@ -301,7 +301,7 @@ def main():
     uni = ler_missoes(descr)
     if not uni:
         print("nenhuma missao encontrada"); return
-    data = datetime.now(timezone.utc).astimezone(timezone(timedelta_br())).strftime("%d/%m/%y")
+    data = datetime.now(timezone.utc).strftime("%d/%m/%y")   # mesma data que a loja usa (padrao do jogo, UTC)
     c = contar(uni)
     enviar_foto(desenhar(uni, data, c["vbucks"]), legenda(c, data))
     open(ESTADO, "w").write(novo["id"])          # salva logo apos o primeiro envio (evita repetir se algo falhar depois)
