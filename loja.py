@@ -38,6 +38,42 @@ def fonte(negrito, tam):
     return ImageFont.load_default()
 
 
+PASTA = os.path.dirname(os.path.abspath(__file__))
+MESES = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]
+
+
+def fonte_titulo(tam):
+    """Fonte condensada estilo Fortnite (Anton). Se o arquivo Anton-Regular.ttf nao estiver no repositorio, usa a padrao."""
+    for p in (os.path.join(PASTA, "Anton-Regular.ttf"), "Anton-Regular.ttf"):
+        try:
+            return ImageFont.truetype(p, tam)
+        except Exception:
+            pass
+    return fonte(True, int(tam * 0.78))
+
+
+def dia_mes(data):
+    """'12/12/26' -> ('DEZ', '12')"""
+    try:
+        dd, mm = data.split("/")[:2]
+        return MESES[int(mm) - 1], str(int(dd))
+    except Exception:
+        return "", data
+
+
+def texto_inclinado(im, xy, texto, f, fill, inclina=0.22, sombra=True):
+    """Desenha texto inclinado (italico) com sombra, ancorado pelo canto superior esquerdo."""
+    x, y = xy
+    cam = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    dc = ImageDraw.Draw(cam)
+    if sombra:
+        dc.text((x + 4, y + 5), texto, font=f, fill=(0, 0, 0, 140))
+    dc.text((x, y), texto, font=f, fill=fill)
+    base = y + f.size * 0.95
+    cam = cam.transform(cam.size, Image.AFFINE, (1, inclina, -inclina * base, 0, 1, 0), Image.BICUBIC)
+    im.alpha_composite(cam)
+
+
 def abrir(req, timeout=120, tentativas=4):
     """urlopen com novas tentativas quando a rede cai (erro de conexao ou 429/5xx)."""
     erro = None
@@ -378,10 +414,11 @@ def nota_secao(sec):
     return (1 if sec.get("nova") else 0, n_outfits, len(ents))
 
 
-def encaixar(d, texto, largura, tam_max, tam_min, linhas_max):
+def encaixar(d, texto, largura, tam_max, tam_min, linhas_max, fn=None):
     """Maior fonte em que o texto cabe em ate `linhas_max` linhas; devolve (fonte, linhas)."""
+    fn = fn or (lambda t: fonte(True, t))
     for tam in range(tam_max, tam_min - 1, -4):
-        f = fonte(True, tam)
+        f = fn(tam)
         linhas, atual = [], ""
         for p in texto.split():
             t = (atual + " " + p).strip()
@@ -392,7 +429,7 @@ def encaixar(d, texto, largura, tam_max, tam_min, linhas_max):
         linhas.append(atual)
         if len(linhas) <= linhas_max and all(d.textlength(l, font=f) <= largura for l in linhas):
             return f, linhas
-    f = fonte(True, tam_min)
+    f = fn(tam_min)
     return f, texto.split()[:linhas_max]
 
 
@@ -431,11 +468,11 @@ def capa_secao(sec, data, imagens, vb):
         figs.append((tipo, a))
     if figs:
         n = len(figs)
-        centro_x = 930 if n > 1 else 960
+        centro_x = 650 if n > 1 else 700
         ordem = list(range(n))
         # o do meio fica na frente: desenha os das pontas primeiro
         ordem.sort(key=lambda k: abs(k - (n - 1) / 2), reverse=True)
-        passo = 250 if figs[0][0] == "corpo" else 330
+        passo = 190 if figs[0][0] == "corpo" else 280
         for k in ordem:
             tipo, a = figs[k]
             cx = centro_x + int((k - (n - 1) / 2) * passo)
@@ -455,20 +492,37 @@ def capa_secao(sec, data, imagens, vb):
     for x in range(0, 760):
         sd.line([(x, 0), (x, CAPA_H)], fill=(0, 0, 0, int(150 * (1 - x / 760))))
     im.alpha_composite(sh)
+    sh2 = Image.new("RGBA", (W, CAPA_H), (0, 0, 0, 0))     # sombra a direita para o dia aparecer bem
+    sd2 = ImageDraw.Draw(sh2)
+    for x in range(W - 420, W):
+        sd2.line([(x, 0), (x, CAPA_H)], fill=(0, 0, 0, int(120 * (x - (W - 420)) / 420)))
+    im.alpha_composite(sh2)
     d = ImageDraw.Draw(im)
     # textos
     logo = carregar_logo_capa()
     if logo is not None:
         im.alpha_composite(logo, (40, 20))
-        d.text((40 + logo.width + 20, 20 + logo.height // 2), f"LOJA DE ITENS  •  {data}",
-               font=fonte(True, 24), fill=(235, 230, 255), anchor="lm")
+        d.text((40 + logo.width + 20, 20 + logo.height // 2), "LOJA DE ITENS",
+               font=fonte_titulo(34), fill=(235, 230, 255), anchor="lm")
     else:
-        d.text((48, 40), f"LOJA DE ITENS  •  {data}", font=fonte(True, 24), fill=(235, 230, 255))
-    f, linhas = encaixar(d, sec["nome"].upper(), 600, 92, 44, 3)
-    y = 150
+        d.text((48, 40), "LOJA DE ITENS", font=fonte_titulo(34), fill=(235, 230, 255))
+    for tam_max in range(110, 51, -6):          # maior letra que cabe na altura disponivel
+        f, linhas = encaixar(d, sec["nome"].upper(), 540, tam_max, tam_max, 3, fonte_titulo)
+        if len(linhas) * f.size * 1.08 <= 235 and all(d.textlength(l, font=f) <= 540 for l in linhas):
+            break
+    y = 140
     for l in linhas:
-        d.text((48, y), l, font=f, fill="white")
-        y += int(f.size * 1.12)
+        texto_inclinado(im, (48, y), l, f, (255, 255, 255, 255))
+        y += int(f.size * 1.08)
+    d = ImageDraw.Draw(im)
+    # bloco da direita: FORTNITE + dia grande + "Data da loja" (estilo dos banners)
+    mes, dia = dia_mes(data)
+    xr = W - 48
+    d.text((xr + 3, 120 + 4), "FORTNITE", font=fonte_titulo(60), fill=(0, 0, 0, 150), anchor="ra")
+    d.text((xr, 120), "FORTNITE", font=fonte_titulo(60), fill="white", anchor="ra")
+    d.text((xr + 4, 178 + 5), f"{mes} {dia}", font=fonte_titulo(150), fill=(0, 0, 0, 150), anchor="ra")
+    d.text((xr, 178), f"{mes} {dia}", font=fonte_titulo(150), fill="white", anchor="ra")
+    d.text((xr, 376), "DATA DA LOJA", font=fonte(False, 22), fill=(235, 230, 255), anchor="ra")
     n_it = len(ents)
     y = max(y + 24, 380)
     fw = fonte(True, 30)
