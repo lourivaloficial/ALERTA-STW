@@ -1,4 +1,4 @@
-import html, io, json, os, re, sys, uuid, urllib.request
+import html, io, json, os, re, sys, time, uuid, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -17,7 +17,7 @@ CARD_W = (W - 2 * MARGEM - (COLS - 1) * GAP) // COLS
 IMG_H = CARD_W
 TXT_H = 66
 CARD_H = IMG_H + TXT_H
-ALTURA_MAX = 3000        # altura maxima de cada imagem
+ALTURA_MAX = 4200        # altura maxima de cada imagem (menos paginas)
 HDR_SECAO = 58
 
 RARIDADE = {
@@ -182,11 +182,12 @@ def fundo(h):
     return ImageOps.colorize(g, (88, 50, 165), (24, 14, 48)).convert("RGBA")
 
 
-def distribuir(cartoes):
+def distribuir(cartoes, altura_max=None):
     """Divide cartoes e titulos de secao em paginas de altura limitada."""
     paginas, atual, h = [], [], 0
     prim = True
-    limite = lambda prim: ALTURA_MAX - (210 if prim else 90) - MARGEM
+    teto = altura_max or ALTURA_MAX
+    limite = lambda prim: teto - (210 if prim else 90) - MARGEM
     fila = []
     sec = None
     for c in cartoes:
@@ -216,6 +217,19 @@ def distribuir(cartoes):
     if pagina:
         paginas.append(pagina)
     return paginas
+
+
+def distribuir_equilibrado(cartoes):
+    """Mesmo numero de paginas, mas com alturas parecidas (sem pagina final quase vazia)."""
+    base = distribuir(cartoes)
+    n = len(base)
+    melhor = base
+    for teto in range(ALTURA_MAX - 150, 1500, -150):
+        tentativa = distribuir(cartoes, teto)
+        if len(tentativa) > n:
+            break
+        melhor = tentativa
+    return melhor
 
 
 def renderizar(paginas, data, total_itens, logo, imagens, vb):
@@ -272,10 +286,15 @@ def enviar_album(imagens_jpg, legenda):
     corpo += f"--{b}--\r\n".encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMediaGroup", data=corpo,
                                  headers={"Content-Type": f"multipart/form-data; boundary={b}"})
-    urllib.request.urlopen(req, timeout=120).read()
+    resp = json.loads(urllib.request.urlopen(req, timeout=120).read().decode())
+    return [m["message_id"] for m in resp.get("result", [])]
 
 
 # ---------- capas por secao ----------
+CONTATO_URL = "https://t.me/lorivasvb"
+TEXTO_BOTAO = "💬 Comprar / Falar comigo"
+APAGAR_ANTERIOR = True   # apaga a loja anterior do grupo quando posta a nova
+ESPERA_MAX_MIN = 18      # quanto tempo espera a loja nova aparecer na API
 INCLUIR_GRADE = True     # True = depois das capas manda tambem a grade com todos os itens e precos
 CAPA_H = 560
 MAX_CAPAS = 10           # o Telegram aceita ate 10 imagens por album
@@ -323,10 +342,23 @@ def artes_da_secao(entradas, maximo=3):
     return [("icone", u) for u in icones[:maximo]]
 
 
+def marcar_secoes(secoes, data_loja):
+    """Marca secoes novas (entraram hoje) e secoes que saem hoje da loja."""
+    for sec in secoes:
+        ents = sec["entradas"]
+        n = len(ents)
+        entra = sum(1 for e in ents if (e.get("inDate") or "")[:10] >= data_loja)
+        sai = sum(1 for e in ents if (e.get("outDate") or "9999")[:10] <= data_loja)
+        avulso = sec["nome"] == "Itens avulsos"
+        sec["nova"] = (not avulso) and n > 0 and entra / n >= 0.75
+        sec["ultimo"] = (not avulso) and n > 0 and sai / n >= 0.75
+    return secoes
+
+
 def nota_secao(sec):
     ents = sec["entradas"]
     n_outfits = sum(1 for e in ents for it in (e.get("brItems") or [])[:1] if (it.get("type") or {}).get("value") == "outfit")
-    return (n_outfits, len(ents))
+    return (1 if sec.get("nova") else 0, n_outfits, len(ents))
 
 
 def encaixar(d, texto, largura, tam_max, tam_min, linhas_max):
@@ -422,11 +454,18 @@ def capa_secao(sec, data, imagens, vb):
         y += int(f.size * 1.12)
     n_it = len(ents)
     y = max(y + 24, 380)
-    chip = f"{n_it} ITEM" if n_it == 1 else f"{n_it} ITENS"
     fw = fonte(True, 30)
-    tw = d.textlength(chip, font=fw)
-    d.rounded_rectangle([48, y, 48 + tw + 44, y + 58], 29, fill=(255, 200, 40))
-    d.text((48 + 22, y + 29), chip, font=fw, fill=(30, 18, 66), anchor="lm")
+    xc = 48
+    etiquetas = [(f"{n_it} ITEM" if n_it == 1 else f"{n_it} ITENS", (255, 200, 40), (30, 18, 66))]
+    if sec.get("nova"):
+        etiquetas.append(("NOVO", (60, 200, 120), (10, 40, 25)))
+    if sec.get("ultimo"):
+        etiquetas.append(("ÚLTIMO DIA", (230, 60, 60), (255, 255, 255)))
+    for texto_chip, fundo_chip, cor_txt in etiquetas:
+        tw = d.textlength(texto_chip, font=fw)
+        d.rounded_rectangle([xc, y, xc + tw + 44, y + 58], 29, fill=fundo_chip)
+        d.text((xc + 22, y + 29), texto_chip, font=fw, fill=cor_txt, anchor="lm")
+        xc += tw + 44 + 14
     d.text((W - 36, CAPA_H - 26), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=(255, 200, 40), anchor="rm")
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=90)
@@ -452,16 +491,20 @@ def montar_lista(secoes, com_nomes, rodape):
     for sec in secoes:
         n = len(sec["entradas"])
         nm = nomes_destaque(sec) if com_nomes else []
+        marca = ("🆕 " if sec.get("nova") else "") + ("⏳ " if sec.get("ultimo") else "")
         if nm:
             nomes = ", ".join(nm[:-1]) + " e " + nm[-1] if len(nm) > 1 else nm[0]
-            linhas.append(f"· {html.escape(sec['nome'])} ({html.escape(nomes)}) ({n}x)")
+            linhas.append(f"· {marca}{html.escape(sec['nome'])} ({html.escape(nomes)}) ({n}x)")
         else:
-            linhas.append(f"· {html.escape(sec['nome'])} ({n}x)" if n > 1 else f"· {html.escape(sec['nome'])}")
+            linhas.append(f"· {marca}{html.escape(sec['nome'])} ({n}x)" if n > 1 else f"· {marca}{html.escape(sec['nome'])}")
     return "\n".join(linhas), rodape
 
 
 def lista_secoes_html(secoes, data):
-    rodape = "\n\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
+    legenda_marcas = ""
+    if any(sc.get("nova") for sc in secoes) or any(sc.get("ultimo") for sc in secoes):
+        legenda_marcas = "\n\n🆕 novo hoje  •  ⏳ último dia na loja"
+    rodape = legenda_marcas + "\n\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
     for com_nomes in (True, False):
         corpo, _ = montar_lista(secoes, com_nomes, rodape)
         vis = len(re.sub(r"<[^>]+>", "", corpo + rodape))
@@ -484,7 +527,7 @@ def data_brasilia(dados):
 
 
 def gerar_capas(dados):
-    secoes = agrupar_secoes(dados["entries"])
+    secoes = marcar_secoes(agrupar_secoes(dados["entries"]), dados["date"][:10])
     escolhidas = sorted(secoes, key=nota_secao, reverse=True)[:MAX_CAPAS]
     escolhidas.sort(key=lambda sc: secoes.index(sc))
     urls = set()
@@ -502,12 +545,40 @@ def gerar_capas(dados):
     return capas, (legenda, resto), data, total
 
 
-def enviar_texto(html_texto):
-    corpo = json.dumps({"chat_id": TELEGRAM_CHAT_ID, "text": html_texto[:4000], "parse_mode": "HTML",
-                        "disable_web_page_preview": True}).encode()
-    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage", data=corpo,
-                                 headers={"Content-Type": "application/json"})
-    urllib.request.urlopen(req, timeout=60).read()
+def enviar_texto(html_texto, botao=None):
+    dados = {"chat_id": TELEGRAM_CHAT_ID, "text": html_texto[:4000], "parse_mode": "HTML",
+             "disable_web_page_preview": True}
+    if botao:
+        dados["reply_markup"] = {"inline_keyboard": [[{"text": botao[0], "url": botao[1]}]]}
+    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
+                                 data=json.dumps(dados).encode(), headers={"Content-Type": "application/json"})
+    return json.loads(urllib.request.urlopen(req, timeout=60).read().decode())["result"]["message_id"]
+
+
+def apagar_mensagens(ids):
+    for mid in ids:
+        try:
+            req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/deleteMessage",
+                                         data=json.dumps({"chat_id": TELEGRAM_CHAT_ID, "message_id": mid}).encode(),
+                                         headers={"Content-Type": "application/json"})
+            urllib.request.urlopen(req, timeout=30).read()
+        except Exception as e:
+            print("nao consegui apagar", mid, "(tudo bem):", e)
+
+
+def ler_estado_loja():
+    """Devolve (data da ultima loja enviada, ids das mensagens dela). Aceita o formato antigo (so a data)."""
+    try:
+        txt = open(ESTADO).read().strip()
+    except Exception:
+        return "", []
+    try:
+        d = json.loads(txt)
+        if isinstance(d, dict):
+            return d.get("date", ""), d.get("ids", [])
+    except Exception:
+        pass
+    return txt, []
 
 
 def gerar(dados):
@@ -518,25 +589,42 @@ def gerar(dados):
         res = list(ex.map(baixar, urls))
     imagens = dict(zip(urls, res))
     vb = baixar(dados.get("vbuckIcon") or "https://fortnite-api.com/images/vbuck.png")
-    paginas = distribuir(cartoes)
+    paginas = distribuir_equilibrado(cartoes)
     data = data_brasilia(dados)
     jpgs = renderizar(paginas, data, len(cartoes), carregar_logo(), imagens, vb)
     return jpgs, data, len(cartoes), len(entradas)
 
 
-def main():
+def buscar_loja():
     req = urllib.request.Request(URL_LOJA, headers=UA)
-    dados = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())["data"]
+    return json.loads(urllib.request.urlopen(req, timeout=60).read().decode())["data"]
+
+
+def main():
+    forcar = bool(os.environ.get("FORCAR"))
+    ult_data, ult_ids = ler_estado_loja()
+    dados = buscar_loja()
+    if not forcar:
+        # a loja nova nasce as 00:00 UTC (21h em Brasilia); quem roda perto disso espera ela aparecer
+        esperado = (datetime.now(timezone.utc) + timedelta(minutes=30)).strftime("%Y-%m-%d")
+        limite = time.time() + ESPERA_MAX_MIN * 60
+        while dados["date"][:10] < esperado and time.time() < limite:
+            print(f"API ainda mostra a loja de {dados['date'][:10]}; espero a de {esperado}...")
+            time.sleep(15)
+            try:
+                dados = buscar_loja()
+            except Exception as e:
+                print("erro ao consultar a API (tento de novo):", e)
+        if dados["date"][:10] < esperado:
+            print("a loja nova nao apareceu a tempo; fica para a proxima execucao"); return
+        if ult_data == dados["date"][:10]:
+            print("loja de hoje ja enviada"); return
     data_loja = dados["date"][:10]
-    hoje_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    if data_loja != hoje_utc and not os.environ.get("FORCAR"):
-        print(f"a API ainda mostra a loja de {data_loja} (hoje UTC e {hoje_utc}); tento de novo depois"); return
-    if os.path.exists(ESTADO) and open(ESTADO).read().strip() == data_loja and not os.environ.get("FORCAR"):
-        print("loja de hoje ja enviada"); return
+    ids = []
     capas, (legenda, resto), data, _ = gerar_capas(dados)
-    enviar_album(capas, legenda)                 # capas por secao + lista de secoes
+    ids += enviar_album(capas, legenda)          # capas por secao + lista de secoes
     if resto:
-        enviar_texto(resto)
+        ids.append(enviar_texto(resto))
     n_itens = 0
     if INCLUIR_GRADE:
         jpgs, _, n_itens, _ = gerar(dados)
@@ -544,9 +632,13 @@ def main():
                 f"🛍️ {n_itens} itens na loja hoje\n\n"
                 f"Considere usar o código <b>lorivas</b> ao comprar. Vai ajudar muito! #fortnite")
         for i in range(0, len(jpgs), 10):        # o Telegram aceita ate 10 imagens por album
-            enviar_album(jpgs[i:i + 10], leg2 if i == 0 else "")
-    open(ESTADO, "w").write(data_loja)
-    print("loja enviada:", len(capas), "capas,", n_itens, "itens na grade")
+            ids += enviar_album(jpgs[i:i + 10], leg2 if i == 0 else "")
+    ids.append(enviar_texto("💎 Quer V-Bucks ou ajuda com a loja? Toque no botão e fale comigo 👇",
+                            botao=(TEXTO_BOTAO, CONTATO_URL)))
+    open(ESTADO, "w").write(json.dumps({"date": data_loja, "ids": ids}))
+    print("loja enviada:", len(capas), "capas,", n_itens, "itens na grade,", len(ids), "mensagens")
+    if APAGAR_ANTERIOR and ult_ids:
+        apagar_mensagens(ult_ids)               # so depois de postar a nova, o grupo nunca fica sem loja
 
 
 if __name__ == "__main__":
