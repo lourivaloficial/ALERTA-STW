@@ -1,4 +1,4 @@
-import io, json, os, sys, uuid, urllib.request
+import urllib.error, time, io, json, os, sys, uuid, urllib.request
 from datetime import datetime, timedelta, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
@@ -10,6 +10,7 @@ ESTADO = "skins_estado.json"
 UA = {"User-Agent": "Mozilla/5.0 (alertas-lorivas)"}
 IDADE_MAX_DIAS = 3       # so avisa skins descobertas nos ultimos 3 dias
 POR_IMAGEM = 12          # 3 colunas x 4 linhas
+LIMITE_DESTAQUE = 3      # ate 3 skins: uma imagem grande para cada; mais que isso: grade
 W = 1280
 COLS = 3
 PAD = 24
@@ -36,9 +37,26 @@ def fonte(negrito, tam):
     return ImageFont.load_default()
 
 
+def abrir(req, timeout=120, tentativas=4):
+    """urlopen com novas tentativas quando a rede cai (erro de conexao ou 429/5xx)."""
+    erro = None
+    for k in range(tentativas):
+        try:
+            return urllib.request.urlopen(req, timeout=timeout).read()
+        except urllib.error.HTTPError as e:
+            if e.code < 500 and e.code != 429:
+                raise
+            erro = e
+        except Exception as e:
+            erro = e
+        print(f"falha de rede ({erro}); tentativa {k + 1}/{tentativas}")
+        time.sleep(3 * (k + 1))
+    raise erro
+
+
 def get_json(url):
     req = urllib.request.Request(url, headers=UA)
-    return json.loads(urllib.request.urlopen(req, timeout=60).read().decode())["data"]
+    return json.loads(abrir(req, 60).decode())["data"]
 
 
 def baixar(url):
@@ -182,6 +200,12 @@ def destaque(s, img, logo):
 
 def renderizar(skins):
     logo = logo_pequena()
+    if len(skins) <= LIMITE_DESTAQUE:
+        jpgs = []
+        for s in skins:
+            im = s.get("images") or {}
+            jpgs.append(destaque(s, baixar(im.get("featured") or im.get("icon")), logo))
+        return jpgs
     imagens = {}
     for s in skins:
         im = s.get("images") or {}
@@ -191,24 +215,14 @@ def renderizar(skins):
     for i in range(n):
         titulo = "VAZOU! SKINS NOVAS" + (f"  ({i + 1}/{n})" if n > 1 else "")
         jpgs.append(pagina(skins[i * POR_IMAGEM:(i + 1) * POR_IMAGEM], imagens, logo, titulo))
-    # depois da grade: uma imagem grande (corpo inteiro) por skin, as mais raras primeiro
-    ordem = ["icon", "marvel", "dc", "starwars", "gaminglegends", "frozen", "lava", "dark", "shadow", "slurp",
-             "mythic", "legendary", "epic", "rare", "uncommon", "common"]
-
-    def peso(s):
-        r = (s.get("rarity") or {}).get("value")
-        return ordem.index(r) if r in ordem else len(ordem)
-
-    for s in sorted(skins, key=peso)[:max(0, 10 - len(jpgs))]:
-        im = s.get("images") or {}
-        jpgs.append(destaque(s, baixar(im.get("featured") or im.get("icon")), logo))
     return jpgs
 
 
 def legenda(skins, data):
     nomes = "\n".join("🔹 " + s["name"] for s in skins[:15])
     txt = (f"👀 Vazou! Skins novas nos arquivos do jogo | {data}\n\n{nomes}\n\n"
-           f"⏳ Vazou, pode chegar em breve!\n\n"
+           f"⏳ Vazou, pode chegar em breve! Ainda não há data confirmada, "
+           f"quem decide é a Epic. Quando chegarem, aparecem na loja!\n\n"
            f"Considere usar o código lorivas ao comprar. Vai ajudar muito! #fortnite")
     return txt[:1024]
 
@@ -224,7 +238,7 @@ def tg(metodo, campos, arquivos):
     corpo += f"--{b}--\r\n".encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{metodo}", data=corpo,
                                  headers={"Content-Type": f"multipart/form-data; boundary={b}"})
-    urllib.request.urlopen(req, timeout=120).read()
+    abrir(req, 120)
 
 
 def enviar(jpgs, leg):
@@ -269,4 +283,25 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "teste_destaque":
+        fake = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+        fd = ImageDraw.Draw(fake)
+        fd.ellipse([380, 60, 644, 324], fill=(235, 190, 150, 255))
+        fd.rounded_rectangle([320, 330, 704, 780], 60, fill=(230, 120, 40, 255))
+        fd.rectangle([360, 780, 660, 1000], fill=(50, 50, 120, 255))
+        demo = {"name": "Mestra Tigresa", "rarity": {"value": "epic", "displayValue": "Épico"}, "set": {"value": "Set_10"}}
+        open("destaque_teste.jpg", "wb").write(destaque(demo, fake, logo_pequena()))
+        print("ok")
+    elif len(sys.argv) > 2 and sys.argv[1] == "teste":
+        os.environ["SEM_IMAGENS"] = "1"
+        IDADE_MAX_DIAS = 30
+        novos = json.load(open(sys.argv[2]))["data"]
+        loja = json.load(open(sys.argv[3]))["data"]["entries"] if len(sys.argv) > 3 else []
+        ids_loja = {i["id"] for e in loja for i in (e.get("brItems") or [])}
+        sk = selecionar(novos, ids_loja, set())
+        for i, j in enumerate(renderizar(sk), 1):
+            open(f"skins_{i}.jpg", "wb").write(j)
+        print(len(sk), "skins |", [s["name"] for s in sk])
+        print(legenda(sk, "10/12/26"))
+    else:
+        main()
