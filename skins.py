@@ -91,6 +91,21 @@ def selecionar(novos, ids_loja, vistos):
     return saida
 
 
+def selecionar_extras(novos, skins, ids_loja):
+    """Mochila, picareta, tela de carregamento etc. da mesma colecao das skins (so quando sao poucas skins)."""
+    if len(skins) > LIMITE_DESTAQUE:
+        return []
+    colecoes = {(s.get("set") or {}).get("value") for s in skins} - {None}
+    saida = [x for x in (novos.get("items") or {}).get("br") or []
+             if (x.get("type") or {}).get("value") != "outfit" and (x.get("set") or {}).get("value") in colecoes
+             and x["id"] not in ids_loja and recente(x.get("added", ""))]
+    return saida[:10 - len(skins)]
+
+
+def tipo(x):
+    return (x.get("type") or {}).get("displayValue") or "Item"
+
+
 def fundo(h):
     g = Image.radial_gradient("L").resize((W, h), Image.BICUBIC)
     return ImageOps.colorize(g, (88, 50, 165), (24, 14, 48)).convert("RGBA")
@@ -157,7 +172,7 @@ def pagina(skins, imagens, logo, titulo):
     return buf.getvalue()
 
 
-def destaque(s, img, logo):
+def destaque(s, img, logo, titulo="VAZOU! SKIN NOVA"):
     """Imagem grande para quando vazam poucas skins: personagem de corpo inteiro."""
     H = 1500
     im = fundo(H)
@@ -173,11 +188,14 @@ def destaque(s, img, logo):
     if logo:
         im.alpha_composite(logo, (PAD, 18))
         x = PAD + logo.width + 16
-    d.text((x, 30), "VAZOU! SKIN NOVA", font=fonte(True, 30), fill="white")
+    d.text((x, 30), titulo, font=fonte(True, 30), fill="white")
     d.text((W - PAD, 34), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=(255, 200, 40), anchor="ra")
     if img is not None:
         p = ImageOps.contain(img, (1150, 1050), Image.LANCZOS)
-        im.alpha_composite(p, ((W - p.width) // 2, 120 + (1050 - p.height)))
+        sobra = 1050 - p.height
+        if p.width > p.height * 1.3:          # arte deitada (tela de carregamento): no meio
+            sobra //= 2
+        im.alpha_composite(p, ((W - p.width) // 2, 120 + sobra))
     # faixa com o nome
     d.rounded_rectangle([PAD, 1190, W - PAD, 1476], 24, fill=(30, 18, 66), outline=cor, width=5)
     nome = s["name"]
@@ -198,13 +216,17 @@ def destaque(s, img, logo):
     return buf.getvalue()
 
 
-def renderizar(skins):
+def renderizar(skins, extras=()):
     logo = logo_pequena()
     if len(skins) <= LIMITE_DESTAQUE:
         jpgs = []
         for s in skins:
             im = s.get("images") or {}
             jpgs.append(destaque(s, baixar(im.get("featured") or im.get("icon")), logo))
+        for x in extras:
+            im = x.get("images") or {}
+            jpgs.append(destaque(x, baixar(im.get("featured") or im.get("icon") or im.get("smallIcon")), logo,
+                                 "VAZOU! " + tipo(x).upper()))
         return jpgs
     imagens = {}
     for s in skins:
@@ -218,8 +240,10 @@ def renderizar(skins):
     return jpgs
 
 
-def legenda(skins, data):
+def legenda(skins, data, extras=()):
     nomes = "\n".join("🔹 " + s["name"] for s in skins[:15])
+    if extras:
+        nomes += "\n\nTambém vazou na mesma coleção:\n" + "\n".join(f"▪️ {tipo(x)}: {x['name']}" for x in extras)
     txt = (f"👀 Vazou! Skins novas nos arquivos do jogo | {data}\n\n{nomes}\n\n"
            f"⏳ Vazou, pode chegar em breve! Ainda não há data confirmada, "
            f"quem decide é a Epic. Quando chegarem, aparecem na loja!\n\n"
@@ -276,7 +300,8 @@ def main():
         print("sem skins novas para avisar")
         return
     hoje = datetime.now(timezone.utc).astimezone(timezone(timedelta(hours=-3))).strftime("%d/%m/%y")
-    enviar(renderizar(skins)[:10], legenda(skins, hoje))
+    extras = selecionar_extras(novos, skins, ids_loja)
+    enviar(renderizar(skins, extras)[:10], legenda(skins, hoje, extras))
     estado["ids"] = (estado.get("ids", []) + [s["id"] for s in skins])[-500:]
     json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
     print("skins avisadas:", len(skins))
