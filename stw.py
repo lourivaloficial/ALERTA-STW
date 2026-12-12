@@ -34,7 +34,7 @@ QUERO = ("patch notes", "update", "hotfix", "event", "reward", "season", "ventur
 NAO_QUERO = ("how to", "where to", "how do", "guide", "best ", "why ")
 CLASSES = {"outlanders": "FORASTEIROS", "ninjas": "NINJAS", "soldiers": "SOLDADOS", "constructors": "CONSTRUTORES"}
 
-BRANCO, AZUL, CONTORNO = marca.DESTAQUE, marca.CIANO, marca.MARINHO
+BRANCO, AZUL, CONTORNO = marca.BRANCO, marca.CIANO, marca.MARINHO
 DESTAQUE = marca.DESTAQUE
 RODAPE = "\n\n💜 Use o código <b>lorivas</b>"
 
