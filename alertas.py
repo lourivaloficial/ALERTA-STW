@@ -347,20 +347,53 @@ def imagens(grupos, data):
     return saida[:10]
 
 
-def legenda(grupos, data):
-    def soma(chave, filtro):
-        return sum(l.get("qtd", 1) for l in grupos[chave] if filtro(l))
-    vb = sum(l["vbucks"] for l in grupos["vbucks"])
-    txt = [f"⛈️ Alertas no Salve o Mundo | {data}", f"💎 V-Bucks: {vb if vb else 'nenhum hoje'}"]
-    for emoji, rotulo, total in (
-            ("👑", "Líderes míticos", soma("sobreviventes", lambda l: l["mitico"])),
-            ("⭐", "Heróis míticos", soma("herois", lambda l: l["mitico"])),
-            ("🧍", "Sobreviventes lendários", soma("sobreviventes", lambda l: not l["mitico"] and l["variant"].startswith("Worker"))),
-            ("🛡️", "Defensores lendários", soma("herois", lambda l: not l["mitico"] and l["variant"].startswith("DID_"))),
-            ("🦸", "Heróis lendários", soma("herois", lambda l: not l["mitico"] and l["variant"].startswith("HID_")))):
-        if total:
-            txt.append(f"{emoji} {rotulo}: {total}")
-    return "\n".join(txt)
+def contagem(grupos):
+    """(rotulo, total, cor, grupo, linha de exemplo) do que vai no resumo. V-Bucks sempre aparece."""
+    def item(rotulo, chave, filtro, cor):
+        linhas = [l for l in grupos[chave] if filtro(l)]
+        campo = "vbucks" if chave == "vbucks" else "qtd"
+        return (rotulo, sum(l.get(campo, 1) for l in linhas), cor, chave, linhas[0] if linhas else None)
+
+    def lendario(prefixo):
+        return lambda l: not l["mitico"] and l["variant"].startswith(prefixo)
+    itens = [item("V-Bucks", "vbucks", lambda l: True, (70, 150, 255)),
+             item("Líderes míticos", "sobreviventes", lambda l: l["mitico"], BORDA_MITICO),
+             item("Heróis míticos", "herois", lambda l: l["mitico"], BORDA_MITICO),
+             item("Sobreviventes lendários", "sobreviventes", lendario("Worker"), BORDA_LENDARIO),
+             item("Defensores lendários", "herois", lendario("DID_"), BORDA_LENDARIO),
+             item("Heróis lendários", "herois", lendario("HID_"), BORDA_LENDARIO)]
+    return [i for i in itens if i[1] or i[0] == "V-Bucks"]
+
+
+def resumo(grupos, data):
+    itens = contagem(grupos)
+    H = TOPO + len(itens) * 144 + 24
+    im = fundo_roxo(W, H)
+    cabecalho(im, "RESUMO DOS ALERTAS", AMARELO, data)
+    d = ImageDraw.Draw(im)
+    y = TOPO
+    for rotulo, total, cor, chave, linha in itens:
+        mitico = bool(linha and linha["mitico"])
+        d.rounded_rectangle([30, y, W - 30, y + 132], 26, fill=(112, 82, 22) if mitico else (58, 38, 126))
+        d.rounded_rectangle([30, y + 26, 39, y + 106], 4, fill=cor)
+        ic = None
+        if chave == "vbucks":
+            ic = icone_vbucks(104)
+        elif linha and linha.get("variant", "").startswith("WorkerBasic"):
+            ic = foto_sobrevivente(104)
+        ic = ic or (icone(linha["icone"], 104) if linha else None)
+        if ic:
+            im.alpha_composite(ic, (64, y + 14))
+        elif chave == "vbucks":
+            moeda_vbucks(d, 68, y + 18, 96)
+        d = ImageDraw.Draw(im)
+        d.text((196, y + 66), rotulo, font=poppins("SemiBold", 40), fill="white", anchor="lm")
+        d.text((W - 70, y + 66), str(total) if total else "nenhum", font=anton(76 if total else 46),
+               fill=AMARELO if total else (170, 160, 210), anchor="rm")
+        y += 144
+    buf = io.BytesIO()
+    im.convert("RGB").save(buf, "JPEG", quality=92)
+    return buf.getvalue()
 
 
 def abrir(req, timeout=120, tentativas=4):
@@ -386,28 +419,15 @@ def http_json(url, dados=None, cab=None):
     return json.loads(abrir(req, 30).decode())
 
 
-def enviar(jpgs, texto):
-    """Sem imagem: so o texto. Uma: foto. Varias: album com a legenda na primeira."""
-    if not jpgs:
-        http_json(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
-                  {"chat_id": TELEGRAM_CHAT_ID, "text": texto})
-        return
+def enviar_foto(jpg, silencioso=False):
     b = uuid.uuid4().hex
-    if len(jpgs) == 1:
-        metodo, campos, nomes = "sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, "caption": texto}, ["photo"]
-    else:
-        nomes = [f"f{i}" for i in range(len(jpgs))]
-        midia = [{"type": "photo", "media": f"attach://{n}"} for n in nomes]
-        midia[0]["caption"] = texto
-        metodo, campos = "sendMediaGroup", {"chat_id": TELEGRAM_CHAT_ID, "media": json.dumps(midia)}
+    campos = {"chat_id": TELEGRAM_CHAT_ID, "disable_notification": "true" if silencioso else "false"}
     corpo = b""
     for k, v in campos.items():
         corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
-    for nome, jpg in zip(nomes, jpgs):
-        corpo += (f'--{b}\r\nContent-Disposition: form-data; name="{nome}"; filename="{nome}.jpg"\r\n'
-                  f'Content-Type: image/jpeg\r\n\r\n').encode() + jpg + b"\r\n"
-    corpo += f"--{b}--\r\n".encode()
-    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{metodo}", data=corpo,
+    corpo += (f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="alertas.jpg"\r\n'
+              f'Content-Type: image/jpeg\r\n\r\n').encode() + jpg + f"\r\n--{b}--\r\n".encode()
+    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendPhoto", data=corpo,
                                  headers={"Content-Type": f"multipart/form-data; boundary={b}"})
     abrir(req, 120)
 
@@ -441,9 +461,14 @@ def main():
         print("nenhuma missao encontrada"); return
     data = datetime.now(timezone.utc).strftime("%d/%m/%y")   # mesma data que a loja usa (padrao do jogo, UTC)
     grupos = separar(uni)
-    jpgs = imagens(grupos, data)
-    enviar(jpgs, legenda(grupos, data))
-    open(ESTADO, "w").write(novo["id"])          # salva logo apos o envio (evita repetir)
+    jpgs = [resumo(grupos, data)] + imagens(grupos, data)
+    enviar_foto(jpgs[0])                          # so a primeira toca o celular
+    open(ESTADO, "w").write(novo["id"])          # salva logo apos o primeiro envio (evita repetir)
+    for j in jpgs[1:]:
+        try:
+            enviar_foto(j, silencioso=True)
+        except Exception as e:
+            print("nao consegui enviar uma das imagens:", e)
     print("enviado:", len(uni), "missoes,", len(jpgs), "imagens")
 
 
@@ -459,9 +484,9 @@ if __name__ == "__main__":
         pasta = sys.argv[3] if len(sys.argv) > 3 else "."
         data = datetime.fromisoformat(msgs[-1]["timestamp"]).strftime("%d/%m/%y")
         grupos = separar(ler_lote(escolher_lote(msgs, 0)))
-        for i, j in enumerate(imagens(grupos, data)):
+        for i, j in enumerate([resumo(grupos, data)] + imagens(grupos, data)):
             open(os.path.join(pasta, f"alertas_{i}.jpg"), "wb").write(j)
             print(f"alertas_{i}.jpg", Image.open(io.BytesIO(j)).size)
-        print(legenda(grupos, data))
+        print([(i[0], i[1]) for i in contagem(grupos)])
     else:
         main()
