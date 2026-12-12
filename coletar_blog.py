@@ -1,36 +1,55 @@
-import json, os, re, urllib.request, urllib.error
+import json, os, urllib.request, urllib.error
+from datetime import datetime, timezone
 
-# Testa fontes de jogos gratis da Epic. NAO envia nada ao grupo: so mostra no log o que cada fonte devolve.
+# TESTE: descobre de onde da para pegar as secoes da loja ANTES das 21h. NAO envia nada ao grupo.
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
       "Accept": "application/json, */*;q=0.8"}
 FONTES = {
-    "epic_gratis_br": "https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=pt-BR&country=BR&allowCountries=BR",
-    "epic_gratis_us": "https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions?locale=en-US&country=US&allowCountries=US",
-    "gamerpower_epic": "https://www.gamerpower.com/api/giveaways?platform=epic-games-store&type=game",
+    "epic_shop_sections": "https://fortnitecontent-website-prod07.ol.epicgames.com/content/api/pages/fortnite-game/shop-sections",
+    "epic_pagina_jogo": "https://fortnitecontent-website-prod07.ol.epicgames.com/content/api/pages/fortnite-game",
+    "fortniteapi_loja": "https://fortnite-api.com/v2/shop?language=pt-BR",
+    "fortniteapi_novos": "https://fortnite-api.com/v2/cosmetics/new?language=pt-BR",
 }
 
+
+def achar_secoes(o, acc):
+    if isinstance(o, dict):
+        if "sectionId" in o:
+            acc.append(o)
+        for v in o.values():
+            achar_secoes(v, acc)
+    elif isinstance(o, list):
+        for v in o:
+            achar_secoes(v, acc)
+
+
+print("agora (UTC):", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"), "| Brasilia = UTC-3")
 os.makedirs("debug_blog", exist_ok=True)
 for nome, url in FONTES.items():
     try:
         req = urllib.request.Request(url, headers=UA)
-        resp = urllib.request.urlopen(req, timeout=60)
-        corpo = resp.read()
+        corpo = urllib.request.urlopen(req, timeout=60).read()
         with open(f"debug_blog/{nome}.json", "wb") as f:
-            f.write(corpo[:600000])
-        print(f"{nome}: OK | {len(corpo)} bytes")
+            f.write(corpo[:900000])
+        print(f"\n{nome}: OK | {len(corpo)} bytes")
         dados = json.loads(corpo.decode("utf-8", "replace"))
-        if isinstance(dados, list):                                   # gamerpower
-            for g in dados[:6]:
-                print("     -", (g.get("title") or "")[:70], "|", g.get("end_date"), "|", g.get("worth"))
-        else:                                                         # epic
-            for e in (((dados.get("data") or {}).get("Catalog") or {}).get("searchStore") or {}).get("elements", [])[:12]:
-                promo = (e.get("promotions") or {})
-                atual = promo.get("promotionalOffers") or []
-                prox = promo.get("upcomingPromotionalOffers") or []
-                tipo = "GRATIS AGORA" if atual else "PROXIMO" if prox else "-"
-                preco = ((e.get("price") or {}).get("totalPrice") or {}).get("discountPrice")
-                print("     -", tipo, "|", (e.get("title") or "")[:50], "| preco:", preco)
+        if isinstance(dados, dict):
+            print("   chaves:", list(dados.keys())[:12])
+            for k in ("_title", "_activeDate", "lastModified", "_suggestedPrefetch"):
+                if k in dados:
+                    print("  ", k, "=", str(dados[k])[:90])
+        secs = []
+        achar_secoes(dados, secs)
+        if secs:
+            print(f"   {len(secs)} secoes (sectionId):")
+            for s in secs[:60]:
+                print("     -", s.get("sectionId"), "|", s.get("sectionDisplayName") or s.get("displayName"), "| prioridade", s.get("landingPriority"))
+        d = dados.get("data") if isinstance(dados, dict) else None
+        if isinstance(d, dict):
+            print("   data.date =", d.get("date"), "| data.hash =", d.get("hash"), "| entradas:", len(d.get("entries") or []))
+            if d.get("items") is not None:
+                print("   itens novos:", len(d.get("items") or []), "| build:", d.get("build"))
     except urllib.error.HTTPError as e:
-        print(f"{nome}: ERRO HTTP {e.code}")
+        print(f"\n{nome}: ERRO HTTP {e.code}")
     except Exception as e:
-        print(f"{nome}: ERRO {e}")
+        print(f"\n{nome}: ERRO {e}")
