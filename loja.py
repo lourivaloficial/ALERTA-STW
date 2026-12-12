@@ -544,6 +544,7 @@ def capa_secao(sec, data, imagens, vb):
 
 
 # ---------- um quadro por secao (estilo dos canais profissionais) ----------
+SELO_NO_QUADRO = False     # True = poe o selo 'USE O CODIGO LORIVAS' em cada banner (repetitivo)
 QUADROS_POR_SECAO = True    # True = cada secao da loja vira uma imagem propria com legenda
 MAX_QUADROS = 40            # seguranca: no maximo tantas secoes
 LP = 340                    # largura do painel esquerdo do quadro
@@ -731,7 +732,8 @@ def quadros_secao(sec, data, imagens, vb, logo):
             alt_max = H - 70 - topo_min
             if alt_max >= 220:
                 a = ImageOps.contain(a, (LP + 50, min(1000, alt_max)))
-                im.alpha_composite(a, (max(-6, (LP - a.width) // 2 + 4), H - 70 - a.height))
+                y_art = topo_min + (alt_max - a.height) // 2     # centralizado na area livre (imagens altas)
+                im.alpha_composite(a, (max(-6, (LP - a.width) // 2 + 4), y_art))
         sh = Image.new("RGBA", (LP + 40, H), (0, 0, 0, 0))
         sd = ImageDraw.Draw(sh)
         for xx in range(LP + 40):
@@ -752,11 +754,12 @@ def quadros_secao(sec, data, imagens, vb, logo):
             d.text((xc + 15, y + 19), tc, font=fw, fill=cc, anchor="lm")
             xc += tw + 30 + 10
         # selo do codigo no rodape
-        txt = "USE O CÓDIGO LORIVAS"
-        fb = fonte(True, 19)
-        tw = d.textlength(txt, font=fb)
-        d.rounded_rectangle([28, H - 66, 28 + tw + 28, H - 26], 20, fill=(255, 200, 40))
-        d.text((42, H - 46), txt, font=fb, fill=(40, 22, 90), anchor="lm")
+        if SELO_NO_QUADRO:
+            txt = "USE O CÓDIGO LORIVAS"
+            fb = fonte(True, 19)
+            tw = d.textlength(txt, font=fb)
+            d.rounded_rectangle([28, H - 66, 28 + tw + 28, H - 26], 20, fill=(255, 200, 40))
+            d.text((42, H - 46), txt, font=fb, fill=(40, 22, 90), anchor="lm")
         # --- itens ---
         yy = PAD + max(0, (H - 2 * PAD - (corpo_h - GAP_Q)) // 2)
         for alt, tiles in parte:
@@ -786,27 +789,59 @@ def nomes_legenda(sec, limite=MAX_NOMES):
     return nomes[:limite], max(0, len(nomes) - limite)
 
 
+def frase_principal(sec):
+    """(nome, frase curta oficial em portugues) da skin mais cara da secao, se existir."""
+    melhor = None
+    for e in sec["entradas"]:
+        for it in (e.get("brItems") or [])[:1]:
+            if (it.get("type") or {}).get("value") != "outfit":
+                continue
+            desc = (it.get("description") or "").strip()
+            if len(desc) < 10 or desc.lower() == (it.get("name") or "").lower():
+                continue
+            if melhor is None or (e.get("finalPrice") or 0) > melhor[0]:
+                melhor = (e.get("finalPrice") or 0, it.get("name") or "", desc)
+    return (melhor[1], melhor[2]) if melhor else None
+
+
+def legendas_personalizadas():
+    """Arquivo legendas.json (opcional): {"TMNT": "seu texto aqui"}. Se existir a secao, o texto dele substitui o automatico."""
+    try:
+        d = json.load(open(os.path.join(PASTA, "legendas.json"), encoding="utf-8"))
+        return {k.strip().lower(): v for k, v in d.items() if isinstance(v, str) and v.strip()}
+    except Exception:
+        return {}
+
+
 def legenda_quadro(sec, data):
     n = len(sec["entradas"])
-    linhas = [f"🛍️ <b>{html.escape(sec['nome'])}</b>"]
-    nm, resto_n = nomes_legenda(sec)
-    if nm:
-        nomes = ", ".join(nm[:-1]) + " e " + nm[-1] if len(nm) > 1 else nm[0]
-        if resto_n:
-            nomes = ", ".join(nm) + f" e mais {resto_n}"
-        linhas.append(html.escape(nomes))
-    info = f"{n} item" if n == 1 else f"{n} itens"
+    linhas = [f"🛍️ <b>{html.escape(sec['nome'])}</b>", ""]
     ate = ate_quando(sec)
+    final = ""
     if sec.get("ultimo"):
-        info += " • 🔴 último dia na Loja"
+        final = "🔴 Último dia na Loja: sai às 21h!"
     elif ate and sec["nome"] != "Itens avulsos":
-        info += f" • na Loja até {ate}"
+        final = f"Na Loja até {ate}!"
+    custom = legendas_personalizadas().get(sec["nome"].strip().lower())
+    if custom:
+        linhas.append(html.escape(custom))
+    else:
+        fr = frase_principal(sec)
+        if fr:
+            linhas.append(f"“{html.escape(fr[1])}” — {html.escape(fr[0])}")
+        nm, resto_n = nomes_legenda(sec)
+        if nm:
+            nomes = ", ".join(nm[:-1]) + " e " + nm[-1] if len(nm) > 1 else nm[0]
+            if resto_n:
+                nomes = ", ".join(nm) + f" e mais {resto_n}"
+            linhas.append(f"Com {html.escape(nomes)}.")
+    linhas.append("")
+    info = f"{n} item" if n == 1 else f"{n} itens"
     if sec.get("nova"):
         info = "🆕 Novo na Loja • " + info
-    linhas.append(info)
-    linhas.append("")
-    linhas.append("💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!")
-    return "\n".join(linhas)
+    linhas.append(info + (" • " + final if final else ""))
+    texto = "\n".join(linhas)
+    return texto[:1000]
 
 
 def gerar_quadros(dados):
@@ -1011,8 +1046,7 @@ def main():
     capas, (legenda, resto), data, _ = gerar_capas(dados)
     if QUADROS_POR_SECAO:                        # cada secao tem seu proprio banner: nao precisa da lista
         legenda = (f"🛍️ <b>#Fortnite: Loja de hoje | {data}</b>\n\n"
-                   "Cada seção vem logo abaixo, com todos os itens e preços 👇\n\n"
-                   "💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!")
+                   "Cada seção vem logo abaixo, com todos os itens e preços 👇")
         resto = ""
     ids += enviar_album(capas, legenda)          # capas por secao (+ lista, se os quadros estiverem desligados)
     try:
@@ -1030,8 +1064,13 @@ def main():
                     f"Considere usar o código <b>lorivas</b> ao comprar. Vai ajudar muito! #fortnite")
             for i in range(0, len(jpgs), 10):        # o Telegram aceita ate 10 imagens por album
                 ids += enviar_album(jpgs[i:i + 10], leg2 if i == 0 else "")
-        ids.append(enviar_texto("💎 Quer V-Bucks ou ajuda com a loja? Toque no botão e fale comigo 👇",
-                                botao=(TEXTO_BOTAO, CONTATO_URL)))
+        if QUADROS_POR_SECAO:
+            fim = ("💜 <b>Gostou da loja de hoje?</b>\n"
+                   "Compre seus V-Bucks comigo, é rápido e seguro. E ao comprar na loja do jogo, "
+                   "use o código <b>lorivas</b>: vai ajudar muito! 👇")
+        else:
+            fim = "💎 Quer V-Bucks ou ajuda com a loja? Toque no botão e fale comigo 👇"
+        ids.append(enviar_texto(fim, botao=(TEXTO_BOTAO, CONTATO_URL)))
     except Exception as e:
         print("falha no meio do envio (a loja ja foi postada, nao repito):", e)
         n_itens = 0
