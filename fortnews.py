@@ -199,6 +199,12 @@ def imagens_da_materia(conteudo, capa, maximo=3):
     return urls[:maximo]
 
 
+def video_da_materia(conteudo):
+    """Link do primeiro video do YouTube incorporado na materia (ou None)."""
+    m = re.search(r"<iframe[^>]+src=[\"'][^\"']*youtube(?:-nocookie)?\.com/embed/([A-Za-z0-9_-]{11})", conteudo)
+    return f"https://youtu.be/{m.group(1)}" if m else None
+
+
 def ler_feed(xml_texto, fonte=None):
     fonte = fonte or FONTES[0]
     raiz = ET.fromstring(xml_texto)
@@ -220,6 +226,7 @@ def ler_feed(xml_texto, fonte=None):
             capa = enc.get("url") if enc is not None and "image" in (enc.get("type") or "image") else None
         itens.append({"id": guid, "titulo": titulo, "link": link, "data": dt,
                       "partes": partes_texto(cont), "imagens": imagens_da_materia(cont, capa),
+                      "video": video_da_materia(cont),
                       "fonte": fonte["nome"], "idioma": fonte["idioma"]})
     return itens
 
@@ -387,6 +394,15 @@ def enviar(jpgs, legenda):
     abrir(req, 120)
 
 
+def enviar_video(url):
+    """Segunda mensagem, sem som: o Telegram mostra o player do YouTube dentro do grupo."""
+    dados = {"chat_id": TELEGRAM_CHAT_ID, "text": f"🎬 Assista ao vídeo: {url}", "disable_notification": True,
+             "link_preview_options": {"url": url, "prefer_large_media": True}}
+    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
+                                 data=json.dumps(dados).encode(), headers={"Content-Type": "application/json"})
+    abrir(req, 60)
+
+
 EMOJIS_TITULO = [
     (("collab", "colabora", "crossover", "x fortnite"), "🤝"), (("hotfix", "nerf", "buff", "balance", "patch", "update", "atualiza"), "🛠️"),
     (("skin", "outfit", "traje", "cosmetic"), "👕"), (("leak", "vaz"), "👀"), (("event", "evento", "live", "concert", "show"), "🎤"),
@@ -530,6 +546,14 @@ def main():
             json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)       # salva a cada envio
             total += 1
             print(f"noticia enviada ({fonte['nome']}):", item["titulo"])
+            video = item.get("video")
+            if video and video not in estado.get("videos", []):          # o mesmo trailer nao sai duas vezes
+                try:
+                    enviar_video(video)
+                    estado["videos"] = (estado.get("videos", []) + [video])[-100:]
+                    json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
+                except Exception as e:
+                    print("nao consegui enviar o video:", video, "|", e)
         json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
     if not total:
         print("sem noticias novas")
