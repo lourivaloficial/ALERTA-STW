@@ -38,6 +38,8 @@ def fonte(negrito, tam):
     return ImageFont.load_default()
 
 
+import marca
+
 PASTA = os.path.dirname(os.path.abspath(__file__))
 MESES = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]
 
@@ -68,7 +70,7 @@ def texto_inclinado(im, xy, texto, f, fill, inclina=0.22, sombra=True):
     dc = ImageDraw.Draw(cam)
     if sombra:
         dc.text((x + 4, y + 5), texto, font=f, fill=(0, 0, 0, 140))
-    dc.text((x, y), texto, font=f, fill=fill)
+    dc.text((x, y), texto, font=f, fill=fill, **marca.borda(f.size))
     base = y + f.size * 0.95
     cam = cam.transform(cam.size, Image.AFFINE, (1, inclina, -inclina * base, 0, 1, 0), Image.BICUBIC)
     im.alpha_composite(cam)
@@ -163,13 +165,13 @@ def cabecalho(im, d, titulo, data, pagina, total, primeira, logo):
             tx = MARGEM + logo.width + 28
         else:
             tx = MARGEM
-        d.text((tx, 34), "LOJA DE ITENS", font=fonte(True, 48), fill="white")
-        d.text((tx, 100), f"{data}  •  {titulo}", font=fonte(False, 22), fill=(205, 200, 238))
-        d.text((tx, 138), "USE O CÓDIGO LORIVAS", font=fonte(True, 26), fill=(255, 200, 40))
+        d.text((tx, 34), "LOJA DE ITENS", font=fonte(True, 48), fill="white", **marca.borda(48))
+        d.text((tx, 100), f"{data}  •  {titulo}", font=fonte(False, 22), fill=marca.GELO)
+        d.text((tx, 138), "USE O CÓDIGO LORIVAS", font=fonte(True, 26), fill=marca.BRANCO)
         return 210
     d.text((MARGEM, 30), "LOJA DE ITENS", font=fonte(True, 30), fill="white")
-    d.text((MARGEM + 270, 38), f"{data}  •  página {pagina}/{total}", font=fonte(False, 20), fill=(205, 200, 238))
-    d.text((W - MARGEM, 36), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=(255, 200, 40), anchor="ra")
+    d.text((MARGEM + 270, 38), f"{data}  •  página {pagina}/{total}", font=fonte(False, 20), fill=marca.GELO)
+    d.text((W - MARGEM, 36), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=marca.BRANCO, anchor="ra")
     return 90
 
 
@@ -183,7 +185,7 @@ def moeda(d, x, y, t, icone):
 
 def cartao(im, d, c, x, y, img, vb):
     cor = RARIDADE.get(c["rar"], (150, 150, 150))
-    d.rounded_rectangle([x, y, x + CARD_W, y + CARD_H], 14, fill=(30, 18, 66), outline=cor, width=3)
+    d.rounded_rectangle([x, y, x + CARD_W, y + CARD_H], 14, fill=marca.CARTAO, outline=cor, width=3)
     # area da imagem
     base = Image.new("RGBA", (CARD_W - 6, IMG_H - 3), cor_escura(cor, 0.5) + (255,))
     if img is not None:
@@ -194,8 +196,8 @@ def cartao(im, d, c, x, y, img, vb):
     im.paste(base, (x + 3, y + 3), mask)
     d = ImageDraw.Draw(im)
     if c["pacote"]:
-        d.rounded_rectangle([x + 8, y + 8, x + 84, y + 30], 8, fill=(255, 200, 40))
-        d.text((x + 46, y + 19), "PACOTE", font=fonte(True, 12), fill=(40, 22, 90), anchor="mm")
+        d.rounded_rectangle([x + 8, y + 8, x + 84, y + 30], 8, fill=marca.BRANCO)
+        d.text((x + 46, y + 19), "PACOTE", font=fonte(True, 12), fill=marca.MARINHO, anchor="mm")
     # nome (reduz a fonte se nao couber)
     tam = 17
     f = fonte(True, tam)
@@ -223,16 +225,15 @@ def cartao(im, d, c, x, y, img, vb):
         im.alpha_composite(vb.resize((24, 24), Image.LANCZOS), (int(x0), int(yc - 12)))
     else:
         moeda(d, x0, yc - 12, 24, None)
-    d.text((x0 + 30, yc), p, font=fp, fill=(255, 200, 40), anchor="lm")
+    d.text((x0 + 30, yc), p, font=fp, fill=marca.BRANCO, anchor="lm")
     if c["regular"] and c["regular"] > c["final"]:
         xr = x0 + 30 + wp + 8
-        d.text((xr, yc), r, font=fr, fill=(170, 160, 210), anchor="lm")
-        d.line([xr, yc, xr + d.textlength(r, font=fr), yc], fill=(170, 160, 210), width=2)
+        d.text((xr, yc), r, font=fr, fill=marca.APAGADO, anchor="lm")
+        d.line([xr, yc, xr + d.textlength(r, font=fr), yc], fill=marca.APAGADO, width=2)
 
 
 def fundo(h):
-    g = Image.radial_gradient("L").resize((W, h), Image.BICUBIC)
-    return ImageOps.colorize(g, (88, 50, 165), (24, 14, 48)).convert("RGBA")
+    return marca.fundo(W, h)
 
 
 def distribuir(cartoes, altura_max=None):
@@ -298,8 +299,8 @@ def renderizar(paginas, data, total_itens, logo, imagens, vb):
         y = cabecalho(im, d, f"{total_itens} itens", data, i, n, primeira, logo)
         for t, v in pag:
             if t == "secao":
-                d.rounded_rectangle([MARGEM, y + 4, W - MARGEM, y + HDR_SECAO - 8], 14, fill=(255, 200, 40))
-                d.text((MARGEM + 20, y + HDR_SECAO / 2 - 2), v.upper(), font=fonte(True, 24), fill=(40, 22, 90), anchor="lm")
+                d.rounded_rectangle([MARGEM, y + 4, W - MARGEM, y + HDR_SECAO - 8], 14, fill=marca.BRANCO)
+                d.text((MARGEM + 20, y + HDR_SECAO / 2 - 2), v.upper(), font=fonte(True, 24), fill=marca.MARINHO, anchor="lm")
                 y += HDR_SECAO
             else:
                 for j, c in enumerate(v):
@@ -314,11 +315,7 @@ def renderizar(paginas, data, total_itens, logo, imagens, vb):
 
 
 def carregar_logo():
-    try:
-        lg = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo.png")).convert("RGBA")
-        return lg.resize((int(lg.width * 150 / lg.height), 150), Image.LANCZOS)
-    except Exception:
-        return None
+    return marca.logo(300, 160)
 
 
 def enviar_album(imagens_jpg, legenda):
@@ -434,18 +431,13 @@ def encaixar(d, texto, largura, tam_max, tam_min, linhas_max, fn=None):
 
 
 def carregar_logo_capa(altura=104):
-    try:
-        lg = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo.png")).convert("RGBA")
-        return lg.resize((int(lg.width * altura / lg.height), altura), Image.LANCZOS)
-    except Exception:
-        return None
+    return marca.logo(LP - 40, altura)      # nunca passa da largura do painel esquerdo
 
 
 def capa_secao(sec, data, imagens, vb):
     ents = sec["entradas"]
     c0 = (ents[0].get("colors") or {})
-    cor_a = hex_cor(c0.get("color1"), (88, 50, 165))
-    cor_b = hex_cor(c0.get("color3") or c0.get("color2"), (60, 36, 120))
+    cor_a, cor_b = marca.AZUL_CLARO, marca.AZUL
     im = Image.new("RGBA", (W, CAPA_H))
     px = im.load()
     for x in range(W):                       # degrade horizontal: escuro a esquerda (texto), cor da secao a direita
@@ -503,9 +495,9 @@ def capa_secao(sec, data, imagens, vb):
     if logo is not None:
         im.alpha_composite(logo, (40, 20))
         d.text((40 + logo.width + 20, 20 + logo.height // 2), "LOJA DE ITENS",
-               font=fonte_titulo(34), fill=(235, 230, 255), anchor="lm")
+               font=fonte_titulo(34), fill=marca.GELO, anchor="lm")
     else:
-        d.text((48, 40), "LOJA DE ITENS", font=fonte_titulo(34), fill=(235, 230, 255))
+        d.text((48, 40), "LOJA DE ITENS", font=fonte_titulo(34), fill=marca.GELO)
     for tam_max in range(110, 51, -6):          # maior letra que cabe na altura disponivel
         f, linhas = encaixar(d, sec["nome"].upper(), 540, tam_max, tam_max, 3, fonte_titulo)
         if len(linhas) * f.size * 1.08 <= 235 and all(d.textlength(l, font=f) <= 540 for l in linhas):
@@ -522,12 +514,12 @@ def capa_secao(sec, data, imagens, vb):
     d.text((xr, 120), "FORTNITE", font=fonte_titulo(60), fill="white", anchor="ra")
     d.text((xr + 4, 178 + 5), f"{mes} {dia}", font=fonte_titulo(150), fill=(0, 0, 0, 150), anchor="ra")
     d.text((xr, 178), f"{mes} {dia}", font=fonte_titulo(150), fill="white", anchor="ra")
-    d.text((xr, 376), "DATA DA LOJA", font=fonte(False, 22), fill=(235, 230, 255), anchor="ra")
+    d.text((xr, 376), "DATA DA LOJA", font=fonte(False, 22), fill=marca.GELO, anchor="ra")
     n_it = len(ents)
     y = max(y + 24, 380)
     fw = fonte(True, 30)
     xc = 48
-    etiquetas = [(f"{n_it} ITEM" if n_it == 1 else f"{n_it} ITENS", (255, 200, 40), (30, 18, 66))]
+    etiquetas = [(f"{n_it} ITEM" if n_it == 1 else f"{n_it} ITENS", marca.BRANCO, marca.CARTAO)]
     if sec.get("nova"):
         etiquetas.append(("NOVO", (60, 200, 120), (10, 40, 25)))
     if sec.get("ultimo"):
@@ -537,7 +529,7 @@ def capa_secao(sec, data, imagens, vb):
         d.rounded_rectangle([xc, y, xc + tw + 44, y + 58], 29, fill=fundo_chip)
         d.text((xc + 22, y + 29), texto_chip, font=fw, fill=cor_txt, anchor="lm")
         xc += tw + 44 + 14
-    d.text((W - 36, CAPA_H - 26), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=(255, 200, 40), anchor="rm")
+    d.text((W - 36, CAPA_H - 26), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=marca.BRANCO, anchor="rm")
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=90)
     return buf.getvalue()
@@ -577,7 +569,7 @@ def tile_quadro(im, c, x, y, w, h, base_cor, img, vb, largo):
     sd = ImageDraw.Draw(sombra)
     faixa = 104 if largo else 86
     for i in range(faixa):
-        sd.line([(0, h - faixa + i), (w, h - faixa + i)], fill=(12, 6, 34, int(235 * (i / faixa) ** 1.1)))
+        sd.line([(0, h - faixa + i), (w, h - faixa + i)], fill=(0, 14, 58, int(235 * (i / faixa) ** 1.1)))
     ov.alpha_composite(sombra)
     d = ImageDraw.Draw(ov)
     desc = (c["regular"] or 0) - (c["final"] or 0)
@@ -586,7 +578,7 @@ def tile_quadro(im, c, x, y, w, h, base_cor, img, vb, largo):
         f = fonte(True, 12)
         tw = d.textlength(txt, font=f)
         d.rounded_rectangle([10, 10, 10 + tw + 18, 32], 11, fill=(255, 255, 255))
-        d.text((19, 21), txt, font=f, fill=(25, 15, 60), anchor="lm")
+        d.text((19, 21), txt, font=f, fill=marca.MARINHO, anchor="lm")
     # nome
     tam = 22 if largo else 17
     f = fonte(True, tam)
@@ -616,8 +608,8 @@ def tile_quadro(im, c, x, y, w, h, base_cor, img, vb, largo):
         fr = fonte(False, 14 if largo else 12)
         r = preco(c["regular"])
         xr = xp + ic + 6 + d.textlength(p, font=fp) + 8
-        d.text((xr, yp), r, font=fr, fill=(200, 190, 225), anchor="lm")
-        d.line([xr, yp, xr + d.textlength(r, font=fr), yp], fill=(200, 190, 225), width=2)
+        d.text((xr, yp), r, font=fr, fill=marca.APAGADO, anchor="lm")
+        d.line([xr, yp, xr + d.textlength(r, font=fr), yp], fill=marca.APAGADO, width=2)
     mask = Image.new("L", (w, h), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, w - 1, h - 1], 16, fill=255)
     im.paste(ov, (x, y), mask)
@@ -675,17 +667,11 @@ def quadros_secao(sec, data, imagens, vb, logo, alerta=False):
     ents = sec["entradas"]
     cartoes = montar_cartoes(ents)
     c0 = (ents[0].get("colors") or {})
-    cor_a = hex_cor(c0.get("color1"), (88, 50, 165))
-    cor_b = hex_cor(c0.get("color3") or c0.get("color2"), (60, 36, 120))
-    topo = cor_escura(cor_a, 0.62)
-    fundo_b = cor_escura(cor_b, 0.40)
-    if alerta:                                  # tom avermelhado para diferenciar da loja normal
-        topo = misturar(topo, (150, 20, 30), 0.45)
-        fundo_b = misturar(fundo_b, (70, 6, 14), 0.5)
+    topo, fundo_b = marca.AZUL_CLARO, marca.AZUL          # cores da marca em todas as secoes
     FAIXA_ALERTA = False                        # True = faixa vermelha no topo
     EX = 52 if (alerta and FAIXA_ALERTA) else 0
     base_res = 150 if alerta else 70
-    tile_cor = misturar(cor_escura(cor_a, 0.85), (255, 255, 255), 0.10)
+    tile_cor = (24, 92, 200)
     GAP_Q = 12
     PAD = 24
     X0 = LP + 8
@@ -693,7 +679,7 @@ def quadros_secao(sec, data, imagens, vb, logo, alerta=False):
     linhas = linhas_do_quadro(cartoes, RW, GAP_Q, imagens)
     artes = [u for t, u in artes_da_secao(ents, 1) if t == "corpo"]
     arte = imagens.get(artes[0]) if (artes and sec["nome"] != "Itens avulsos") else None
-    H_MIN = 960 if arte is not None else 640
+    H_MIN = 1040 if arte is not None else 760
     base = sum(l[0] for l in linhas)
     total = 2 * PAD + base + GAP_Q * (len(linhas) - 1)
     if base and total < H_MIN:                    # poucos itens: estica os cartoes para preencher o quadro
@@ -717,15 +703,13 @@ def quadros_secao(sec, data, imagens, vb, logo, alerta=False):
         d = ImageDraw.Draw(im)
         # --- painel esquerdo ---
         y = 28 + EX
-        xt = 28
-        if logo is not None:
-            im.alpha_composite(logo, (28, y))
-            xt = 28 + logo.width + 14
-        d.text((xt, y + 4), "LOJA DE", font=fonte_titulo(30), fill=(235, 230, 255))
-        d.text((xt, y + 38), "ITENS", font=fonte_titulo(30), fill=(235, 230, 255))
-        y += (logo.height if logo is not None else 80) + 22
-        d.text((28, y), f"{mes} {dia}", font=fonte_titulo(52), fill=(255, 200, 40))
-        y += 74
+        if logo is not None:                       # logo grande, na largura do painel
+            im.alpha_composite(logo, ((LP - logo.width) // 2, y))
+            y += logo.height + 14
+        d.text((28, y), "LOJA DE ITENS", font=fonte_titulo(34), fill="white", **marca.borda(34))
+        y += 48
+        d.text((28, y), f"{mes} {dia}", font=fonte_titulo(64), fill="white", **marca.borda(64))
+        y += 90
         larg_nome = LP - 56
         for tam_max in range(92, 35, -4):
             f, ls = encaixar(d, sec["nome"].upper(), larg_nome, tam_max, tam_max, 4, fonte_titulo)
@@ -733,13 +717,13 @@ def quadros_secao(sec, data, imagens, vb, logo, alerta=False):
                 break
         # arte do personagem fica atras do texto, colada no rodape
         y_nome_fim = y + int(len(ls) * f.size * 1.08) + 20
-        chips = [(f"{len(cartoes)} ITEM" if len(cartoes) == 1 else f"{len(cartoes)} ITENS", (255, 200, 40), (30, 18, 66))]
+        chips = [(f"{len(cartoes)} ITEM" if len(cartoes) == 1 else f"{len(cartoes)} ITENS", marca.BRANCO, marca.CARTAO)]
         if sec.get("nova"):
             chips.append(("NOVO", (60, 200, 120), (10, 40, 25)))
         if sec.get("ultimo"):
             chips.append(("ÚLTIMO DIA", (230, 60, 60), (255, 255, 255)))
         if len(partes) > 1:
-            chips.append((f"PARTE {pi}/{len(partes)}", (255, 255, 255), (30, 18, 66)))
+            chips.append((f"PARTE {pi}/{len(partes)}", (255, 255, 255), marca.CARTAO))
         if arte is not None and H >= 760:
             a = arte
             bb = a.getbbox()                       # tira a margem transparente para o personagem ficar grande
@@ -751,11 +735,6 @@ def quadros_secao(sec, data, imagens, vb, logo, alerta=False):
                 a = ImageOps.contain(a, (LP + 50, min(1000, alt_max)))
                 y_art = topo_min + (alt_max - a.height) // 2     # centralizado na area livre (imagens altas)
                 im.alpha_composite(a, (max(-6, (LP - a.width) // 2 + 4), y_art))
-        sh = Image.new("RGBA", (LP + 40, H), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(sh)
-        for xx in range(LP + 40):
-            sd.line([(xx, 0), (xx, H)], fill=(0, 0, 0, int(70 * (1 - xx / (LP + 40)))))
-        im.alpha_composite(sh)
         for l in ls:
             texto_inclinado(im, (28, y), l, f, (255, 255, 255, 255))
             y += int(f.size * 1.08)
@@ -780,8 +759,8 @@ def quadros_secao(sec, data, imagens, vb, logo, alerta=False):
             txt = "USE O CÓDIGO LORIVAS"
             fb = fonte(True, 19)
             tw = d.textlength(txt, font=fb)
-            d.rounded_rectangle([28, H - 66, 28 + tw + 28, H - 26], 20, fill=(255, 200, 40))
-            d.text((42, H - 46), txt, font=fb, fill=(40, 22, 90), anchor="lm")
+            d.rounded_rectangle([28, H - 66, 28 + tw + 28, H - 26], 20, fill=marca.BRANCO)
+            d.text((42, H - 46), txt, font=fb, fill=marca.MARINHO, anchor="lm")
         # --- itens ---
         yy = PAD + EX + max(0, (H - EX - 2 * PAD - (corpo_h - GAP_Q)) // 2)
         for alt, tiles in parte:
@@ -791,7 +770,7 @@ def quadros_secao(sec, data, imagens, vb, logo, alerta=False):
         d = ImageDraw.Draw(im)
         if alerta and FAIXA_ALERTA:                 # faixa vermelha de alerta no topo
             d.rectangle([0, 0, W, EX], fill=(205, 30, 40))
-            d.rectangle([0, EX - 5, W, EX], fill=(255, 200, 40))
+            d.rectangle([0, EX - 5, W, EX], fill=marca.BRANCO)
             ft = fonte_titulo(32)
             texto_f = "ÚLTIMA CHANCE   •   SAI DA LOJA ÀS 21H"
             tw = d.textlength(texto_f, font=ft)
@@ -890,7 +869,7 @@ def gerar_quadros(dados):
     imagens = dict(zip(urls, res))
     vb = baixar(dados.get("vbuckIcon") or "https://fortnite-api.com/images/vbuck.png")
     data = data_brasilia(dados)
-    logo = carregar_logo_capa(86)
+    logo = carregar_logo_capa(160)
     out = []
     for sec in secoes:
         try:
@@ -957,7 +936,7 @@ def montar_lista(secoes, com_nomes, rodape):
 
 def lista_secoes_html(secoes, data):
     legenda_marcas = ""
-    rodape = legenda_marcas + "\n\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
+    rodape = legenda_marcas + "\n\n💙 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
     for com_nomes in (True, False):
         corpo, _ = montar_lista(secoes, com_nomes, rodape)
         vis = len(re.sub(r"<[^>]+>", "", corpo + rodape))
@@ -1097,7 +1076,7 @@ def main():
             for i in range(0, len(jpgs), 10):        # o Telegram aceita ate 10 imagens por album
                 ids += enviar_album(jpgs[i:i + 10], leg2 if i == 0 else "")
         if QUADROS_POR_SECAO:
-            fim = ("💜 <b>Gostou da loja de hoje?</b>\n"
+            fim = ("💙 <b>Gostou da loja de hoje?</b>\n"
                    "Compre seus V-Bucks comigo, é rápido e seguro. E ao comprar na loja do jogo, "
                    "use o código <b>lorivas</b>: vai ajudar muito! 👇")
         else:

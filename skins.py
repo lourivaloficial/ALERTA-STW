@@ -1,6 +1,7 @@
 import urllib.error, time, io, json, os, sys, uuid, urllib.request
 from datetime import datetime, timedelta, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+import marca
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
@@ -107,22 +108,17 @@ def tipo(x):
 
 
 def fundo(h):
-    g = Image.radial_gradient("L").resize((W, h), Image.BICUBIC)
-    return ImageOps.colorize(g, (88, 50, 165), (24, 14, 48)).convert("RGBA")
+    return marca.fundo(W, h)
 
 
 def logo_pequena():
-    try:
-        lg = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo.png")).convert("RGBA")
-        return lg.resize((int(lg.width * 64 / lg.height), 64), Image.LANCZOS)
-    except Exception:
-        return None
+    return marca.logo(300, 156)
 
 
 def cartao(im, x, y, s, img):
     d = ImageDraw.Draw(im)
     cor = RARIDADE.get((s.get("rarity") or {}).get("value"), (150, 150, 150))
-    d.rounded_rectangle([x, y, x + CARD_W, y + CARD_H], 18, fill=(30, 18, 66), outline=cor, width=4)
+    d.rounded_rectangle([x, y, x + CARD_W, y + CARD_H], 18, fill=marca.CARTAO, outline=cor, width=4)
     base = Image.new("RGBA", (CARD_W - 8, IMG_H - 4), tuple(int(c * 0.5) for c in cor) + (255,))
     if img is not None:
         base.alpha_composite(ImageOps.fit(img, base.size, Image.LANCZOS))
@@ -130,8 +126,8 @@ def cartao(im, x, y, s, img):
     ImageDraw.Draw(m).rounded_rectangle([0, 0, base.width - 1, base.height + 30], 14, fill=255)
     im.paste(base, (x + 4, y + 4), m)
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle([x + 12, y + 12, x + 100, y + 42], 10, fill=(255, 200, 40))
-    d.text((x + 56, y + 27), "VAZOU", font=fonte(True, 16), fill=(40, 22, 90), anchor="mm")
+    d.rounded_rectangle([x + 12, y + 12, x + 100, y + 42], 10, fill=marca.BRANCO)
+    d.text((x + 56, y + 27), "VAZOU", font=fonte(True, 16), fill=marca.MARINHO, anchor="mm")
     nome = s["name"]
     tam = 28
     f = fonte(True, tam)
@@ -149,23 +145,23 @@ def cartao(im, x, y, s, img):
     f2 = fonte(False, 20)
     while d.textlength(sub, font=f2) > CARD_W - 24 and len(sub) > 4:
         sub = sub[:-2]
-    d.text((x + CARD_W / 2, y + IMG_H + 62), sub, font=f2, fill=(205, 200, 238), anchor="mm")
+    d.text((x + CARD_W / 2, y + IMG_H + 62), sub, font=f2, fill=marca.GELO, anchor="mm")
 
 
 def pagina(skins, imagens, logo, titulo):
     linhas = (len(skins) + COLS - 1) // COLS
-    H = 100 + linhas * (CARD_H + GAP) + PAD
+    H = 180 + linhas * (CARD_H + GAP) + PAD
     im = fundo(H)
     d = ImageDraw.Draw(im)
     x = PAD
     if logo:
-        im.alpha_composite(logo, (PAD, 18))
-        x = PAD + logo.width + 16
-    d.text((x, 30), titulo, font=fonte(True, 30), fill="white")
-    d.text((W - PAD, 34), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=(255, 200, 40), anchor="ra")
+        im.alpha_composite(logo, (PAD, 12))
+        x = PAD + logo.width + 24
+    d.text((x, 50), titulo, font=fonte(True, 36), fill="white", **marca.borda(36))
+    d.text((x, 108), "USE O CÓDIGO LORIVAS", font=fonte(True, 26), fill="white", **marca.borda(26))
     for i, s in enumerate(skins):
         cx = PAD + (i % COLS) * (CARD_W + GAP)
-        cy = 100 + (i // COLS) * (CARD_H + GAP)
+        cy = 180 + (i // COLS) * (CARD_H + GAP)
         cartao(im, cx, cy, s, imagens.get(s["id"]))
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=90)
@@ -182,35 +178,35 @@ def destaque(s, img, logo, titulo="VAZOU! SKIN NOVA"):
     brilho = ImageOps.invert(brilho).point(lambda v: int(((v / 255) ** 3) * 150))
     camada = Image.new("RGBA", (1100, 1100), cor + (255,))
     camada.putalpha(brilho)
-    im.alpha_composite(camada, ((W - 1100) // 2, 130))
+    im.alpha_composite(camada, ((W - 1100) // 2, 190))
     d = ImageDraw.Draw(im)
     x = PAD
     if logo:
-        im.alpha_composite(logo, (PAD, 18))
-        x = PAD + logo.width + 16
-    d.text((x, 30), titulo, font=fonte(True, 30), fill="white")
-    d.text((W - PAD, 34), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=(255, 200, 40), anchor="ra")
+        im.alpha_composite(logo, (PAD, 12))
+        x = PAD + logo.width + 24
+    d.text((x, 50), titulo, font=fonte(True, 36), fill="white", **marca.borda(36))
+    d.text((x, 108), "USE O CÓDIGO LORIVAS", font=fonte(True, 26), fill="white", **marca.borda(26))
     if img is not None:
         if img.getbbox():                     # tira a sobra transparente para a skin ficar maior
             img = img.crop(img.getchannel("A").getbbox())
-        p = ImageOps.contain(img, (W - 2 * PAD, 1240), Image.LANCZOS)
-        sobra = 1240 - p.height
+        p = ImageOps.contain(img, (W - 2 * PAD, 1160), Image.LANCZOS)
+        sobra = 1160 - p.height
         if p.width > p.height * 1.3:          # arte deitada (tela de carregamento): no meio
             sobra //= 2
-        im.alpha_composite(p, ((W - p.width) // 2, 96 + sobra))
+        im.alpha_composite(p, ((W - p.width) // 2, 180 + sobra))
     # faixa baixa com o nome: o destaque e a skin
-    d.rounded_rectangle([PAD, 1352, W - PAD, 1476], 20, fill=(30, 18, 66), outline=cor, width=4)
+    d.rounded_rectangle([PAD, 1352, W - PAD, 1476], 20, fill=marca.CARTAO, outline=cor, width=4)
     nome = s["name"]
     tam = 48
     f = fonte(True, tam)
     while d.textlength(nome, font=f) > W - 2 * PAD - 60 and tam > 24:
         tam -= 2
         f = fonte(True, tam)
-    d.text((W / 2, 1394), nome, font=f, fill=(255, 200, 40), anchor="mm")
+    d.text((W / 2, 1394), nome, font=f, fill=marca.BRANCO, anchor="mm")
     rar = (s.get("rarity") or {}).get("displayValue") or ""
     colecao = (s.get("set") or {}).get("value")
     sub = rar if not colecao or colecao.startswith("Set_") or colecao == s["name"] else f"{colecao}  •  {rar}"
-    d.text((W / 2, 1444), sub, font=fonte(False, 24), fill=(235, 230, 255), anchor="mm")
+    d.text((W / 2, 1444), sub, font=fonte(False, 24), fill=marca.GELO, anchor="mm")
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=90)
     return buf.getvalue()

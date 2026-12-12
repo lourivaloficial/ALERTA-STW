@@ -3,6 +3,7 @@ import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from datetime import datetime, timedelta, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+import marca
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
@@ -276,16 +277,11 @@ def selecionar(itens, estado, horas=None):
 
 # ---------- imagem ----------
 def fundo(h):
-    g = Image.radial_gradient("L").resize((W, h), Image.BICUBIC)
-    return ImageOps.colorize(g, (88, 50, 165), (24, 14, 48)).convert("RGBA")
+    return marca.fundo(W, h)
 
 
 def logo_pequena():
-    try:
-        lg = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo.png")).convert("RGBA")
-        return lg.resize((int(lg.width * 64 / lg.height), 64), Image.LANCZOS)
-    except Exception:
-        return None
+    return marca.logo(260, 136)
 
 
 def quebrar(d, texto, f, largura):
@@ -304,6 +300,9 @@ def quebrar(d, texto, f, largura):
     return linhas
 
 
+TOPO = 156                       # altura do cabecalho com a logo
+
+
 def cartao(titulo, corpo, img, rotulo, logo):
     tmp = ImageDraw.Draw(Image.new("RGB", (10, 10)))
     ft, fc, ff = fonte(True, 40), fonte(False, 27), fonte(False, 20)
@@ -311,33 +310,33 @@ def cartao(titulo, corpo, img, rotulo, logo):
     lc = quebrar(tmp, corpo, fc, W - 2 * PAD) if corpo else []
     iw = W - 2 * PAD
     ih = int(iw * 9 / 16)
-    H = 90 + ih + 24 + len(lt) * 50 + (14 + len(lc) * 38 if lc else 0) + 24 + 30 + 24
+    H = TOPO + ih + 24 + len(lt) * 50 + (14 + len(lc) * 38 if lc else 0) + 24 + 30 + 24
     im = fundo(H)
     d = ImageDraw.Draw(im)
     x = PAD
     if logo:
-        im.alpha_composite(logo, (PAD, 12))
-        x = PAD + logo.width + 16
-    d.text((x, 26), rotulo, font=fonte(True, 26), fill="white")
-    d.text((W - PAD, 30), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=(255, 200, 40), anchor="ra")
-    base = Image.new("RGBA", (iw, ih), (60, 40, 120, 255))
+        im.alpha_composite(logo, (PAD, 10))
+        x = PAD + logo.width + 20
+    d.text((x, 42), rotulo, font=fonte(True, 30), fill="white", **marca.borda(30))
+    d.text((x, 90), "USE O CÓDIGO LORIVAS", font=fonte(True, 24), fill="white", **marca.borda(24))
+    base = Image.new("RGBA", (iw, ih), (0, 70, 180, 255))
     if img is not None:
         base.alpha_composite(ImageOps.fit(img, (iw, ih), Image.LANCZOS))
     m = Image.new("L", (iw, ih), 0)
     ImageDraw.Draw(m).rounded_rectangle([0, 0, iw - 1, ih - 1], 18, fill=255)
-    im.paste(base, (PAD, 90), m)
+    im.paste(base, (PAD, TOPO), m)
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle([PAD, 90, PAD + iw - 1, 90 + ih - 1], 18, outline=(255, 200, 40), width=3)
-    y = 90 + ih + 24
+    d.rounded_rectangle([PAD, TOPO, PAD + iw - 1, TOPO + ih - 1], 18, outline=marca.BRANCO, width=3)
+    y = TOPO + ih + 24
     for l in lt:
-        d.text((PAD, y), l, font=ft, fill=(255, 200, 40))
+        d.text((PAD, y), l, font=ft, fill="white", **marca.borda(40))
         y += 50
     if lc:
         y += 14
         for l in lc:
-            d.text((PAD, y), l, font=fc, fill=(235, 230, 255))
+            d.text((PAD, y), l, font=fc, fill=marca.GELO)
             y += 38
-    d.text((PAD, H - 40), f"Fonte: {NOME_FONTE}", font=ff, fill=(170, 160, 210))
+    d.text((PAD, H - 40), f"Fonte: {NOME_FONTE}", font=ff, fill=marca.APAGADO)
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=90)
     return buf.getvalue()
@@ -492,7 +491,7 @@ def montar(item, logo, estado):
     cabeca = f"{emoji_titulo} <b>{prefixo}{html.escape(titulo.upper())}</b>\n\n"
     credito = "" if item.get("fonte") in (None, "Fortnite News") else f" ({html.escape(item['fonte'])})"
     rodape = (f"\n\n🔗 <a href=\"{html.escape(item['link'])}\">Matéria completa</a>{credito}"
-              f"\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!")
+              f"\n💙 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!")
 
     def juntar(bl):
         t = ""

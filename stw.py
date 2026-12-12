@@ -10,6 +10,7 @@ from email.utils import parsedate_to_datetime
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 import fortnews as fn
+import marca
 
 URL_AGENDA = "https://fortnitedb.com/"
 URL_FEED = "https://www.theclick.gg/category/games/fortnite-save-the-world/feed/"
@@ -33,10 +34,9 @@ QUERO = ("patch notes", "update", "hotfix", "event", "reward", "season", "ventur
 NAO_QUERO = ("how to", "where to", "how do", "guide", "best ", "why ")
 CLASSES = {"outlanders": "FORASTEIROS", "ninjas": "NINJAS", "soldiers": "SOLDADOS", "constructors": "CONSTRUTORES"}
 
-ROXO1, ROXO2 = (88, 50, 165), (24, 14, 48)
-AMARELO, BRANCO, AZUL = (255, 200, 40), (255, 255, 255), (70, 150, 255)
-CONTORNO = (36, 22, 90)
-RODAPE = "\n\n💜 Use o código <b>lorivas</b>"
+BRANCO, AZUL, CONTORNO = marca.BRANCO, marca.CIANO, marca.MARINHO
+DESTAQUE = marca.BRANCO
+RODAPE = "\n\n💙 Use o código <b>lorivas</b>"
 
 
 def baixar_texto(url):
@@ -70,13 +70,11 @@ def _centro(im, y, texto, tam, cor, inicio=0):
 
 def por_logo(im, altura=250):
     """Logo grande no canto de cima; devolve onde o texto ao lado pode comecar."""
-    try:
-        lg = Image.open(os.path.join(PASTA, "logo.png")).convert("RGBA")
-    except Exception:
+    lg = marca.logo(450, altura)
+    if lg is None:
         return 0
-    lg = lg.resize((int(lg.width * altura / lg.height), altura), Image.LANCZOS)
-    im.alpha_composite(lg, (24, 20))
-    return 24 + lg.width
+    im.alpha_composite(lg, (28, 20 + (altura - lg.height) // 2))
+    return 28 + lg.width
 
 
 def banner(linhas, arte=None):
@@ -96,7 +94,7 @@ def banner(linhas, arte=None):
     for texto, tam, cor in linhas:
         _centro(im, y, texto, tam, cor)
         y += int(tam * 1.35)
-    _centro(im, 1000, "CÓDIGO DE CRIADOR: LORIVAS", 40, AMARELO)
+    _centro(im, 1000, "CÓDIGO DE CRIADOR: LORIVAS", 40, DESTAQUE)
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=92)
     return buf.getvalue()
@@ -122,7 +120,7 @@ def montar_poder(ev):
     classe = CLASSES.get(ev["classe"].lower(), ev["classe"].upper())
     dia = ev["inicio"].strftime("%d/%m")
     horas = f"{ev['inicio']:%Hh%M} às {ev['fim']:%Hh%M}".replace("h00", "h")
-    jpg = banner([("HORA DO PODER", 130, AMARELO), (f"{dia}  •  {horas}", 70, BRANCO),
+    jpg = banner([("HORA DO PODER", 130, DESTAQUE), (f"{dia}  •  {horas}", 70, BRANCO),
                   (f"CLASSE: {classe}", 56, AZUL)], fn.baixar(ev["icone"]))
     blocos = [f"⚡ <b>HORA DO PODER NO SALVE O MUNDO</b>",
               f"📅 {dia}, das {horas} (horário de Brasília)\n🦸 Classe em destaque: <b>{classe.title()}</b>"]
@@ -133,7 +131,7 @@ def montar_poder(ev):
             detalhes.append(f"{emoji} {html.escape(texto)}")
     if detalhes:
         blocos.append("\n".join(detalhes))
-    blocos.append("💜 Use o código <b>lorivas</b>")
+    blocos.append("💙 Use o código <b>lorivas</b>")
     return jpg, "\n\n".join(blocos)
 
 
@@ -165,10 +163,10 @@ def ler_lhamas(pagina, agora):
 
 def montar_lhama(inicio, fim):
     ate = f"{fim:%Hh%M}".replace("h00", "h")
-    jpg = banner([("LHAMA GRÁTIS", 130, AMARELO), (f"PEGUE ATÉ {ate}", 80, BRANCO),
+    jpg = banner([("LHAMA GRÁTIS", 130, DESTAQUE), (f"PEGUE ATÉ {ate}", 80, BRANCO),
                   (f"{inicio:%d/%m}", 56, AZUL)])
     legenda = (f"🦙 <b>LHAMA GRÁTIS NO SALVE O MUNDO</b>\n\n⏰ {inicio:%d/%m}: pegue até {ate} (horário de Brasília)"
-               "\n👉 Entre no jogo e abra a loja de Lhamas\n\n💜 Use o código <b>lorivas</b>")
+               "\n👉 Entre no jogo e abra a loja de Lhamas\n\n💙 Use o código <b>lorivas</b>")
     return jpg, legenda
 
 
@@ -234,8 +232,8 @@ def cartao_item(it, larg, alt):
         q.alpha_composite(arte, ((larg - arte.width) // 2, 8 + (200 - arte.height) // 2))
     faixa = Image.new("RGBA", (larg, alt))
     f = ImageDraw.Draw(faixa)
-    f.rectangle([0, 208, larg, 287], fill=(20, 12, 44, 215))
-    f.rectangle([0, 287, larg, alt], fill=AMARELO)
+    f.rectangle([0, 208, larg, 287], fill=(0, 22, 84, 225))
+    f.rectangle([0, 287, larg, alt], fill=DESTAQUE)
     q.alpha_composite(faixa)
     d = ImageDraw.Draw(q)
     centro, tam = larg / 2, 34
@@ -253,7 +251,7 @@ def cartao_item(it, larg, alt):
     selo = it.get("classe") or (f"LIMITE {it['qtd']}" if it["qtd"] > 1 else "")
     if selo:
         w = d.textlength(selo, font=anton(22))
-        d.rounded_rectangle([larg - w - 22, 8, larg - 8, 42], 10, fill=(20, 12, 44))
+        d.rounded_rectangle([larg - w - 22, 8, larg - 8, 42], 10, fill=marca.MARINHO)
         d.text((larg - 15, 25), selo, font=anton(22), fill=BRANCO, anchor="rm")
     mascara = Image.new("L", (larg, alt), 0)
     ImageDraw.Draw(mascara).rounded_rectangle([0, 0, larg - 1, alt - 1], 20, fill=255)
@@ -268,7 +266,7 @@ def imagem_loja(itens, dia, titulo="LOJA SEMANAL"):
     H = topo + linhas * (alt + vao) + 100
     im = fn.fundo(H).resize((1080, H))
     x = por_logo(im)
-    _centro(im, 55, titulo, 120, AMARELO, x)
+    _centro(im, 55, titulo, 120, DESTAQUE, x)
     _centro(im, 195, f"SALVE O MUNDO  •  {dia}", 46, BRANCO, x)
     for n, it in enumerate(itens):
         linha = n // colunas
@@ -276,7 +274,7 @@ def imagem_loja(itens, dia, titulo="LOJA SEMANAL"):
         esquerda = (1080 - na_linha * larg - (na_linha - 1) * vao) // 2
         im.alpha_composite(cartao_item(it, larg, alt),
                            (esquerda + (n % colunas) * (larg + vao), topo + linha * (alt + vao)))
-    _centro(im, H - 75, "CÓDIGO DE CRIADOR: LORIVAS", 40, AMARELO)
+    _centro(im, H - 75, "CÓDIGO DE CRIADOR: LORIVAS", 40, DESTAQUE)
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=92)
     return buf.getvalue()
@@ -415,10 +413,10 @@ def montar_noticia(item):
     if img is not None:
         jpg = fn.foto_limpa(img, None)
     else:
-        jpg = banner([("NOVIDADES", 130, AMARELO), (item["data"].astimezone(BRT).strftime("%d/%m"), 70, BRANCO)])
+        jpg = banner([("NOVIDADES", 130, DESTAQUE), (item["data"].astimezone(BRT).strftime("%d/%m"), 70, BRANCO)])
     legenda = (f"⛈️ <b>SALVE O MUNDO | {html.escape(titulo.upper())}</b>\n\n" + "\n\n".join(blocos)
                + f"\n\n🔗 <a href=\"{html.escape(item['link'])}\">Matéria completa</a> (TheClick)"
-               + "\n💜 Use o código <b>lorivas</b>")
+               + "\n💙 Use o código <b>lorivas</b>")
     return jpg, legenda
 
 

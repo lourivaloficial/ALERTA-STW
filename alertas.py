@@ -1,6 +1,7 @@
 import urllib.error, io, json, math, os, re, sys, time, uuid, urllib.request
 from datetime import datetime, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+import marca
 
 DISCORD_TOKEN = os.environ.get("DISCORD_TOKEN", "")
 DISCORD_CHANNEL_ID = os.environ.get("DISCORD_CHANNEL_ID", "")
@@ -127,11 +128,11 @@ W = 1080
 POUCAS_LINHAS = 4                    # ate aqui as linhas saem maiores
 TOPO = 230                           # altura do cabecalho
 POR_IMAGEM = 9                       # linhas por imagem (assim o Telegram nao encolhe)
-AMARELO = (255, 200, 40)
+DESTAQUE = marca.BRANCO
 BORDA_MITICO, BORDA_LENDARIO = (255, 222, 50), (255, 128, 20)
-GRUPOS = (("vbucks", "V-BUCKS", (70, 150, 255)),
-          ("sobreviventes", "SOBREVIVENTES", (245, 150, 40)),
-          ("herois", "HERÓIS E DEFENSORES", (245, 150, 40)))
+GRUPOS = (("vbucks", "V-BUCKS", marca.CIANO),
+          ("sobreviventes", "SOBREVIVENTES", marca.BRANCO),
+          ("herois", "HERÓIS E DEFENSORES", marca.BRANCO))
 
 
 def poppins(peso, tam):
@@ -176,16 +177,11 @@ def foto_sobrevivente(tam):
 
 
 def carregar_logo(altura):
-    try:
-        lg = Image.open(os.path.join(PASTA, "logo.png")).convert("RGBA")
-        return lg.resize((int(lg.width * altura / lg.height), altura), Image.LANCZOS)
-    except Exception:
-        return None
+    return marca.logo(360, altura)
 
 
-def fundo_roxo(W, H):
-    g = Image.radial_gradient("L").resize((W, H), Image.BICUBIC)
-    return ImageOps.colorize(g, (88, 50, 165), (24, 14, 48)).convert("RGBA")
+def fundo_azul(W, H):
+    return marca.fundo(W, H)
 
 
 def quantidade(q):
@@ -247,14 +243,17 @@ def cabecalho(im, titulo, cor, data):
     if logo:
         im.alpha_composite(logo, (48, 18))
         x = 48 + logo.width + 34
-        d.rounded_rectangle([x, 52, x + 4, 180], 2, fill=AMARELO)
-        x += 40
-    d.text((x, 76), titulo, font=anton(62), fill=cor, anchor="lm")
-    d.text((x, 130), f"Salve o Mundo  •  {data}", font=poppins("Regular", 27), fill=(215, 210, 245), anchor="lm")
+        d.rounded_rectangle([x, 52, x + 5, 180], 2, fill=DESTAQUE)
+        x += 34
+    tam = 62
+    while d.textlength(titulo, font=anton(tam)) > W - x - 30 and tam > 36:
+        tam -= 2
+    d.text((x, 76), titulo, font=anton(tam), fill=cor, anchor="lm", **marca.borda(tam))
+    d.text((x, 130), f"Salve o Mundo  •  {data}", font=poppins("SemiBold", 27), fill=marca.BRANCO, anchor="lm", **marca.borda(27))
     f = poppins("SemiBold", 21)
     w = int(d.textlength("USE O CÓDIGO LORIVAS", font=f)) + 36
-    d.rounded_rectangle([x, 152, x + w, 190], 19, fill=AMARELO)
-    d.text((x + w / 2, 171), "USE O CÓDIGO LORIVAS", font=f, fill=(40, 22, 90), anchor="mm")
+    d.rounded_rectangle([x, 152, x + w, 190], 19, fill=DESTAQUE)
+    d.text((x + w / 2, 171), "USE O CÓDIGO LORIVAS", font=f, fill=marca.MARINHO, anchor="mm")
 
 
 def etiqueta_mitico(d, x, y, alt):
@@ -279,7 +278,7 @@ def desenhar(linhas, data, titulo, cor, chave):
     altura = foto + 24 if grande else u(104)
     meio = (altura - u(104)) // 2          # centraliza o texto na linha mais alta
     H = TOPO + len(linhas) * (altura + u(10)) + 24
-    im = fundo_roxo(W, H)
+    im = fundo_azul(W, H)
     cabecalho(im, titulo, cor, data)
     d = ImageDraw.Draw(im)
     y = TOPO
@@ -288,7 +287,7 @@ def desenhar(linhas, data, titulo, cor, chave):
         if l["mitico"]:
             d.rounded_rectangle(caixa, u(20), fill=(112, 82, 22), outline=BORDA_MITICO, width=4)
         else:
-            d.rounded_rectangle(caixa, u(20), fill=(58, 38, 126))
+            d.rounded_rectangle(caixa, u(20), fill=marca.CARTAO_CLARO)
         fy = y + (altura - foto) // 2
         ic = None
         if chave == "vbucks":
@@ -314,7 +313,7 @@ def desenhar(linhas, data, titulo, cor, chave):
         vezes = re.match(r"\d+x ", nome)          # "2x " em amarelo
         x_nome = tx
         if vezes:
-            d.text((tx, ty + u(34)), vezes[0], font=fn, fill=AMARELO, anchor="lm")
+            d.text((tx, ty + u(34)), vezes[0], font=fn, fill=marca.CIANO, anchor="lm")
             x_nome += d.textlength(vezes[0], font=fn)
         d.text((x_nome, ty + u(34)), nome[len(vezes[0]) if vezes else 0:], font=fn, fill="white", anchor="lm")
         if l["mitico"]:
@@ -328,9 +327,9 @@ def desenhar(linhas, data, titulo, cor, chave):
             d = ImageDraw.Draw(im)
             xm = tx + u(50)
         d.text((xm, ty + u(77)), MISSOES.get(l["missao"], l["missao"]), font=poppins("Regular", u(25)),
-               fill=(205, 200, 238), anchor="lm")
-        d.text((W - 100, ty + u(44)), str(l["power"]), font=anton(u(48)), fill=AMARELO, anchor="mm")
-        d.text((W - 100, ty + u(82)), "PODER", font=poppins("Medium", u(16)), fill=(205, 200, 238), anchor="mm")
+               fill=marca.GELO, anchor="lm")
+        d.text((W - 100, ty + u(44)), str(l["power"]), font=anton(u(48)), fill=DESTAQUE, anchor="mm")
+        d.text((W - 100, ty + u(82)), "PODER", font=poppins("Medium", u(16)), fill=marca.GELO, anchor="mm")
         y += altura + u(10)
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=92)
@@ -356,7 +355,7 @@ def contagem(grupos):
 
     def lendario(prefixo):
         return lambda l: not l["mitico"] and l["variant"].startswith(prefixo)
-    itens = [item("V-Bucks", "vbucks", lambda l: True, (70, 150, 255)),
+    itens = [item("V-Bucks", "vbucks", lambda l: True, marca.CIANO),
              item("Líderes míticos", "sobreviventes", lambda l: l["mitico"], BORDA_MITICO),
              item("Heróis míticos", "herois", lambda l: l["mitico"], BORDA_MITICO),
              item("Sobreviventes lendários", "sobreviventes", lendario("Worker"), BORDA_LENDARIO),
@@ -368,13 +367,13 @@ def contagem(grupos):
 def resumo(grupos, data):
     itens = contagem(grupos)
     H = TOPO + len(itens) * 144 + 24
-    im = fundo_roxo(W, H)
-    cabecalho(im, "RESUMO DOS ALERTAS", AMARELO, data)
+    im = fundo_azul(W, H)
+    cabecalho(im, "RESUMO DOS ALERTAS", DESTAQUE, data)
     d = ImageDraw.Draw(im)
     y = TOPO
     for rotulo, total, cor, chave, linha in itens:
         mitico = bool(linha and linha["mitico"])
-        d.rounded_rectangle([30, y, W - 30, y + 132], 26, fill=(112, 82, 22) if mitico else (58, 38, 126))
+        d.rounded_rectangle([30, y, W - 30, y + 132], 26, fill=(112, 82, 22) if mitico else marca.CARTAO_CLARO)
         d.rounded_rectangle([30, y + 26, 39, y + 106], 4, fill=cor)
         ic = None
         if chave == "vbucks":
@@ -389,7 +388,7 @@ def resumo(grupos, data):
         d = ImageDraw.Draw(im)
         d.text((196, y + 66), rotulo, font=poppins("SemiBold", 40), fill="white", anchor="lm")
         d.text((W - 70, y + 66), str(total) if total else "nenhum", font=anton(76 if total else 46),
-               fill=AMARELO if total else (170, 160, 210), anchor="rm")
+               fill=DESTAQUE if total else marca.APAGADO, anchor="rm")
         y += 144
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=92)

@@ -1,6 +1,7 @@
 import html, re, hashlib, io, json, os, sys, time, uuid, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+import marca
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
@@ -85,16 +86,14 @@ def quebrar(d, texto, f, largura):
 
 
 def fundo(h):
-    g = Image.radial_gradient("L").resize((W, h), Image.BICUBIC)
-    return ImageOps.colorize(g, (88, 50, 165), (24, 14, 48)).convert("RGBA")
+    return marca.fundo(W, h)
 
 
 def logo_pequena():
-    try:
-        lg = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo.png")).convert("RGBA")
-        return lg.resize((int(lg.width * 64 / lg.height), 64), Image.LANCZOS)
-    except Exception:
-        return None
+    return marca.logo(260, 136)
+
+
+TOPO = 156                       # altura do cabecalho com a logo
 
 
 def cartao_noticia(titulo, corpo, img, rotulo, logo):
@@ -104,31 +103,31 @@ def cartao_noticia(titulo, corpo, img, rotulo, logo):
     lc = quebrar(tmp, corpo, fc, W - 2 * PAD) if util(corpo) else []
     iw = W - 2 * PAD
     ih = int(iw * 9 / 16)
-    H = 90 + ih + 24 + len(lt) * 50 + (14 + len(lc) * 38 if lc else 0) + 36
+    H = TOPO + ih + 24 + len(lt) * 50 + (14 + len(lc) * 38 if lc else 0) + 36
     im = fundo(H)
     d = ImageDraw.Draw(im)
     x = PAD
     if logo:
-        im.alpha_composite(logo, (PAD, 12))
-        x = PAD + logo.width + 16
-    d.text((x, 26), rotulo, font=fonte(True, 26), fill="white")
-    d.text((W - PAD, 30), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=(255, 200, 40), anchor="ra")
-    base = Image.new("RGBA", (iw, ih), (60, 40, 120, 255))
+        im.alpha_composite(logo, (PAD, 10))
+        x = PAD + logo.width + 20
+    d.text((x, 42), rotulo, font=fonte(True, 30), fill="white", **marca.borda(30))
+    d.text((x, 90), "USE O CÓDIGO LORIVAS", font=fonte(True, 24), fill="white", **marca.borda(24))
+    base = Image.new("RGBA", (iw, ih), (0, 70, 180, 255))
     if img is not None:
         base.alpha_composite(ImageOps.fit(img, (iw, ih), Image.LANCZOS))
     m = Image.new("L", (iw, ih), 0)
     ImageDraw.Draw(m).rounded_rectangle([0, 0, iw - 1, ih - 1], 18, fill=255)
-    im.paste(base, (PAD, 90), m)
+    im.paste(base, (PAD, TOPO), m)
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle([PAD, 90, PAD + iw - 1, 90 + ih - 1], 18, outline=(255, 200, 40), width=3)
-    y = 90 + ih + 24
+    d.rounded_rectangle([PAD, TOPO, PAD + iw - 1, TOPO + ih - 1], 18, outline=marca.BRANCO, width=3)
+    y = TOPO + ih + 24
     for l in lt:
-        d.text((PAD, y), l, font=ft, fill=(255, 200, 40))
+        d.text((PAD, y), l, font=ft, fill="white", **marca.borda(40))
         y += 50
     if lc:
         y += 14
         for l in lc:
-            d.text((PAD, y), l, font=fc, fill=(235, 230, 255))
+            d.text((PAD, y), l, font=fc, fill=marca.GELO)
             y += 38
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=90)
@@ -317,7 +316,7 @@ def legenda_aviso(titulo, corpo, rotulo):
             texto += (" " if texto else "") + f
         texto = texto or " ".join(corpo.split())[:479].rsplit(" ", 1)[0] + "…"
     return (f"{emoji} <b>{html.escape(titulo.upper())}</b>\n\n{html.escape(texto)}"
-            f"\n\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!")
+            f"\n\n💙 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!")
 
 
 def enviar_aviso(jpg, legenda):
@@ -385,7 +384,7 @@ def main():
                     leg = "🗺️ <b>O MAPA DO FORTNITE MUDOU!</b>\n"
                     if novos:
                         leg += "\n📍 Lugares novos: " + html.escape(", ".join(novos[:10])) + "\n"
-                    leg += "\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
+                    leg += "\n💙 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
                     tg("sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, "caption": leg[:1024], "parse_mode": "HTML"},
                        [("photo", buf.getvalue())])
                     print("mapa enviado")

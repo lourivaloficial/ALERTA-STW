@@ -54,7 +54,7 @@ def main():
     imagens = dict(zip(urls, res))
     vb = loja.baixar(dados.get("vbuckIcon") or "https://fortnite-api.com/images/vbuck.png")
     data = loja.data_brasilia(dados)
-    logo = loja.carregar_logo_capa(86)
+    logo = loja.carregar_logo_capa(160)
     quadros = []
     for sec in saindo:
         try:
