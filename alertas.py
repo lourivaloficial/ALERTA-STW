@@ -131,7 +131,7 @@ AMARELO = (255, 200, 40)
 BORDA_MITICO, BORDA_LENDARIO = (255, 222, 50), (255, 128, 20)
 GRUPOS = (("vbucks", "V-BUCKS", (70, 150, 255)),
           ("sobreviventes", "SOBREVIVENTES", (245, 150, 40)),
-          ("herois", "HERÓIS E DEFENSORES", (170, 110, 235)))
+          ("herois", "HERÓIS E DEFENSORES", (245, 150, 40)))
 
 
 def poppins(peso, tam):
@@ -301,9 +301,9 @@ def desenhar(linhas, data, titulo, cor, chave):
         elif chave == "vbucks":
             moeda_vbucks(d, 56, fy + u(4), u(80))
         d = ImageDraw.Draw(im)
-        if chave != "vbucks":           # moldura da foto: laranja = lendario, amarelo = mitico
-            d.rounded_rectangle([49, fy - 3, 52 + foto + 3, fy + foto + 3], 10,
-                                outline=BORDA_MITICO if l["mitico"] else BORDA_LENDARIO, width=5)
+        # risco na lateral: laranja = lendario, amarelo = mitico, azul = V-Bucks
+        risco = BORDA_MITICO if l["mitico"] else cor if chave == "vbucks" else BORDA_LENDARIO
+        d.rounded_rectangle([30, y + u(24), 39, y + altura - u(24)], 4, fill=risco)
         tx = 52 + foto + 24
         ty = y + meio
         nome, tam = l["nome"], u(34)
