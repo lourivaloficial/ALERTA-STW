@@ -139,7 +139,7 @@ def montar_cartoes(entradas):
                 img = nd[0].get("image") or img
         layout = e.get("layout") or {}
         cartoes.append({
-            "nome": nome, "rar": rar, "img": img, "pacote": eh_pacote,
+            "nome": nome, "rar": rar, "img": img, "pacote": eh_pacote, "carro": (not br),
             "final": e.get("finalPrice", 0), "regular": e.get("regularPrice", 0),
             "secao": layout.get("name") or "Itens avulsos", "ordem": layout.get("index") if layout else None,
             "prioridade": e.get("sortPriority", 0),
@@ -574,9 +574,9 @@ def tile_quadro(im, c, x, y, w, h, base_cor, img, vb, largo):
         ov.alpha_composite(ImageOps.fit(img, (w, h), Image.LANCZOS, centering=(0.5, 0.25)))
     sombra = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     sd = ImageDraw.Draw(sombra)
-    faixa = 92 if largo else 78
+    faixa = 104 if largo else 86
     for i in range(faixa):
-        sd.line([(0, h - faixa + i), (w, h - faixa + i)], fill=(12, 6, 34, int(215 * (i / faixa) ** 1.2)))
+        sd.line([(0, h - faixa + i), (w, h - faixa + i)], fill=(12, 6, 34, int(235 * (i / faixa) ** 1.1)))
     ov.alpha_composite(sombra)
     d = ImageDraw.Draw(ov)
     desc = (c["regular"] or 0) - (c["final"] or 0)
@@ -622,21 +622,27 @@ def tile_quadro(im, c, x, y, w, h, base_cor, img, vb, largo):
     im.paste(ov, (x, y), mask)
 
 
+def eh_largo(c):
+    """So pacotes com desconto e carros usam faixa larga; item avulso fica quadrado (arte nao corta)."""
+    return bool(c.get("carro")) or (c["pacote"] and (c["regular"] or 0) > (c["final"] or 0))
+
+
 def linhas_do_quadro(cartoes, rw, gap=12):
     """Devolve lista de linhas: cada linha = (altura, [(cartao, x_relativo, largura, largo)])."""
-    pacotes = [c for c in cartoes if c["pacote"]]
-    itens = [c for c in cartoes if not c["pacote"]]
+    largos = [c for c in cartoes if eh_largo(c)]
+    itens = [c for c in cartoes if not eh_largo(c)]
     linhas = []
     i = 0
-    while i < len(pacotes):
-        if len(pacotes) - i == 1 or (len(pacotes) - i) % 2 == 1 and i == 0 and len(pacotes) == 1:
-            linhas.append((190, [(pacotes[i], 0, rw, True)])); i += 1
+    while i < len(largos):
+        if len(largos) - i == 1:
+            linhas.append((190, [(largos[i], 0, rw, True)])); i += 1
         else:
             w2 = (rw - gap) // 2
-            linhas.append((190, [(pacotes[i], 0, w2, True), (pacotes[i + 1], w2 + gap, w2, True)])); i += 2
-    cols = 4 if len(itens) <= 16 else 5
+            linhas.append((190, [(largos[i], 0, w2, True), (largos[i + 1], w2 + gap, w2, True)])); i += 2
+    n = len(itens)
+    cols = 3 if n <= 6 else (4 if n <= 16 else 5)
     w = (rw - (cols - 1) * gap) // cols
-    for j in range(0, len(itens), cols):
+    for j in range(0, n, cols):
         grupo = itens[j:j + cols]
         linhas.append((w, [(c, k * (w + gap), w, False) for k, c in enumerate(grupo)]))
     return linhas
@@ -658,13 +664,12 @@ def quadros_secao(sec, data, imagens, vb, logo):
     linhas = linhas_do_quadro(cartoes, RW, GAP_Q)
     artes = [u for t, u in artes_da_secao(ents, 1) if t == "corpo"]
     arte = imagens.get(artes[0]) if (artes and sec["nome"] != "Itens avulsos") else None
-    H_MIN = 880 if arte is not None else 700
-    fixo = sum(l[0] for l in linhas if l[1][0][3])
-    var = sum(l[0] for l in linhas if not l[1][0][3])
-    total = 2 * PAD + fixo + var + GAP_Q * (len(linhas) - 1)
-    if var and total < H_MIN:                     # poucos itens: deixa os quadradinhos mais altos para preencher
-        f_alt = min(1.4, 1 + (H_MIN - total) / var)
-        linhas = [(l[0] if l[1][0][3] else int(l[0] * f_alt), l[1]) for l in linhas]
+    H_MIN = 960 if arte is not None else 640
+    base = sum(l[0] for l in linhas)
+    total = 2 * PAD + base + GAP_Q * (len(linhas) - 1)
+    if base and total < H_MIN:                    # poucos itens: estica os cartoes para preencher o quadro
+        f_alt = min(1.7, (H_MIN - 2 * PAD - GAP_Q * (len(linhas) - 1)) / base)
+        linhas = [(int(l[0] * f_alt), l[1]) for l in linhas]
     # divide em partes se for muito alta
     partes, atual, h = [], [], 0
     for ln in linhas:
@@ -707,8 +712,15 @@ def quadros_secao(sec, data, imagens, vb, logo):
         if len(partes) > 1:
             chips.append((f"PARTE {pi}/{len(partes)}", (255, 255, 255), (30, 18, 66)))
         if arte is not None and H >= 760:
-            a = ImageOps.contain(arte, (LP + 30, min(620, H - 330)))
-            im.alpha_composite(a, ((LP - a.width) // 2 + 4, H - 70 - a.height))
+            a = arte
+            bb = a.getbbox()                       # tira a margem transparente para o personagem ficar grande
+            if bb:
+                a = a.crop(bb)
+            topo_min = y_nome_fim + 50
+            alt_max = H - 70 - topo_min
+            if alt_max >= 220:
+                a = ImageOps.contain(a, (LP + 50, min(1000, alt_max)))
+                im.alpha_composite(a, (max(-6, (LP - a.width) // 2 + 4), H - 70 - a.height))
         sh = Image.new("RGBA", (LP + 40, H), (0, 0, 0, 0))
         sd = ImageDraw.Draw(sh)
         for xx in range(LP + 40):
@@ -735,7 +747,7 @@ def quadros_secao(sec, data, imagens, vb, logo):
         d.rounded_rectangle([28, H - 66, 28 + tw + 28, H - 26], 20, fill=(255, 200, 40))
         d.text((42, H - 46), txt, font=fb, fill=(40, 22, 90), anchor="lm")
         # --- itens ---
-        yy = PAD
+        yy = PAD + max(0, (H - 2 * PAD - (corpo_h - GAP_Q)) // 2)
         for alt, tiles in parte:
             for c, xr, wt, largo in tiles:
                 tile_quadro(im, c, X0 + xr, yy, wt, alt, tile_cor, imagens.get(c["img"]), vb, largo)
