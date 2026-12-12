@@ -98,7 +98,7 @@ def icone(id_, tam):
         img = None
         if not os.environ.get("SEM_ICONES"):
             try:
-                req = urllib.request.Request(f"https://cdn.discordapp.com/emojis/{id_}.png?size=64", headers=UA)
+                req = urllib.request.Request(f"https://cdn.discordapp.com/emojis/{id_}.png?size=128", headers=UA)
                 img = Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=20).read())).convert("RGBA")
             except Exception:
                 img = None
@@ -121,32 +121,62 @@ def eh_vbucks(nome):
     return bool(re.search(r"mtx|vbuck|currenc", nome, re.I))
 
 
-S = 1.28  # escala: imagem final com 1280 px de largura
+PASTA = os.path.dirname(os.path.abspath(__file__))
+URL_VBUCK = "https://fortnite-api.com/images/vbuck.png"   # icone oficial do V-Bucks
+W = 1080
+POUCAS_LINHAS = 4                    # ate aqui as linhas saem maiores
+POR_IMAGEM = 9                       # linhas por imagem (assim o Telegram nao encolhe)
+AMARELO = (255, 200, 40)
+BORDA_MITICO, BORDA_LENDARIO = (255, 222, 50), (255, 128, 20)
+GRUPOS = (("vbucks", "V-BUCKS", (70, 150, 255)),
+          ("sobreviventes", "SOBREVIVENTES", (245, 150, 40)),
+          ("herois", "HERÓIS E DEFENSORES", (170, 110, 235)))
 
 
-def k(v):
-    return int(round(v * S))
+def poppins(peso, tam):
+    try:
+        return ImageFont.truetype(os.path.join(PASTA, f"Poppins-{peso}.ttf"), tam)
+    except Exception:
+        return fonte(peso == "SemiBold", tam)
+
+
+def anton(tam):
+    try:
+        return ImageFont.truetype(os.path.join(PASTA, "Anton-Regular.ttf"), tam)
+    except Exception:
+        return fonte(True, tam)
 
 
 def moeda_vbucks(d, x, y, t):
-    d.ellipse([x, y, x + t, y + t], fill=(70, 150, 255), outline=(210, 235, 255), width=k(2))
+    d.ellipse([x, y, x + t, y + t], fill=(70, 150, 255), outline=(210, 235, 255), width=3)
     d.text((x + t / 2, y + t / 2), "V", font=fonte(True, int(t * 0.6)), fill="white", anchor="mm")
 
 
-def cor_heroi(r):
-    v = r.get("variant", "")
-    if "_UR_" in v:
-        return (255, 215, 60)
-    if "Manager" in v:
-        return (170, 110, 235)
-    if "_SR_" in v:
-        return (245, 150, 40)
-    return (90, 160, 235)
+def icone_vbucks(tam):
+    if "vbuck" not in CACHE:
+        img = None
+        if not os.environ.get("SEM_ICONES"):
+            try:
+                req = urllib.request.Request(URL_VBUCK, headers=UA)
+                img = Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=20).read())).convert("RGBA")
+            except Exception:
+                img = None
+        CACHE["vbuck"] = img
+    img = CACHE["vbuck"]
+    return img.resize((tam, tam), Image.LANCZOS) if img else None
+
+
+def foto_sobrevivente(tam):
+    """Sobrevivente comum e aleatorio (o Discord manda so a silhueta): mosaico com alguns rostos."""
+    try:
+        return Image.open(os.path.join(PASTA, "sobrevivente.png")).convert("RGBA").resize((tam, tam), Image.LANCZOS)
+    except Exception:
+        return None
 
 
 def carregar_logo(altura):
     try:
-        lg = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo.png")).convert("RGBA")
+        lg = Image.open(os.path.join(PASTA, "logo.png")).convert("RGBA")
         return lg.resize((int(lg.width * altura / lg.height), altura), Image.LANCZOS)
     except Exception:
         return None
@@ -157,92 +187,130 @@ def fundo_roxo(W, H):
     return ImageOps.colorize(g, (88, 50, 165), (24, 14, 48)).convert("RGBA")
 
 
-def desenhar(uni, data, vbucks=0, titulo="ALERTAS NO SALVE O MUNDO"):
-    W, pad, rh = k(1000), k(24), k(112)
-    logo = carregar_logo(k(140))
-    cab = k(160) if logo else k(136)
-    H = pad * 2 + cab + len(uni) * (rh + k(10))
+def quantidade(q):
+    n = int(re.sub(r"\D", "", str(q)) or 0)
+    return n * 1000 if str(q).upper().endswith("K") else n
+
+
+def separar(uni):
+    """Uma linha por recompensa que interessa: V-Bucks e lendarios/miticos (raro e epico ficam de fora)."""
+    grupos = {g[0]: [] for g in GRUPOS}
+    for m in uni:
+        for r in m["rec"]:
+            linha = {"power": m["power"], "missao": m["nome"], "tipo_id": m["tipo_id"], "icone": r["icone"],
+                     "mitico": False}
+            if r["tipo"] == "recurso":
+                if eh_vbucks(r["nome"]):
+                    linha.update(nome=f"{quantidade(r['qtd'])} V-Bucks", vbucks=quantidade(r["qtd"]))
+                    grupos["vbucks"].append(linha)
+                continue
+            v = r["variant"]
+            if "_SR_" not in v and "_UR_" not in v:
+                continue
+            nome = NOMES.get(r["nome"], r["nome"])
+            if r["qtd"] > 1:
+                nome += f" x{r['qtd']}"
+            linha.update(nome=nome, variant=v, qtd=r["qtd"], mitico="_UR_" in v)
+            if v.startswith(("Worker", "Manager")):
+                if linha["nome"].startswith("Sobrevivente"):
+                    linha["nome"] = linha["nome"].replace("Sobrevivente", "Sobrevivente lendário")
+                grupos["sobreviventes"].append(linha)
+            else:
+                grupos["herois"].append(linha)
+    for linhas in grupos.values():
+        linhas.sort(key=lambda x: (not x["mitico"], -x["power"]))      # miticos sempre no topo
+    return grupos
+
+
+def desenhar(linhas, data, titulo, cor, chave):
+    z = 1.4 if len(linhas) <= POUCAS_LINHAS else 1.0       # poucas linhas: tudo maior
+
+    def u(v):
+        return int(round(v * z))
+    H = 190 + len(linhas) * u(114) + 24
     im = fundo_roxo(W, H)
     d = ImageDraw.Draw(im)
+    logo = carregar_logo(130)
+    x = 30
     if logo:
-        im.alpha_composite(logo, (pad, pad))
-        tx = pad + logo.width + k(26)
-        d.text((tx, pad + k(10)), titulo, font=fonte(True, k(30)), fill="white")
-        d.text((tx, pad + k(56)), data, font=fonte(False, k(18)), fill=(200, 195, 235))
-        d.text((tx, pad + k(86)), "USE O CÓDIGO LORIVAS", font=fonte(True, k(20)), fill=(255, 200, 40))
-        vy = pad + k(100)
-    else:
-        d.text((pad, pad), "USE O CÓDIGO LORIVAS", font=fonte(True, k(22)), fill=(255, 200, 40))
-        d.text((pad, pad + k(40)), titulo, font=fonte(True, k(32)), fill="white")
-        d.text((pad, pad + k(86)), data, font=fonte(False, k(18)), fill=(200, 195, 235))
-        vy = pad + k(40)
-    if vbucks:
-        txt = f"{vbucks:,}".replace(",", ".") + " V-Bucks"
-        w = int(d.textlength(txt, font=fonte(True, k(24)))) + k(64)
-        d.rounded_rectangle([W - pad - w, vy, W - pad, vy + k(50)], k(14), fill=(58, 38, 126),
-                            outline=(70, 150, 255), width=k(2))
-        moeda_vbucks(d, W - pad - w + k(10), vy + k(9), k(32))
-        d.text((W - pad - w + k(50), vy + k(25)), txt, font=fonte(True, k(24)), fill="white", anchor="lm")
-    y = pad + cab
-    for m in uni:
-        tem_vb = any(r["tipo"] == "recurso" and eh_vbucks(r["nome"]) for r in m["rec"])
-        if tem_vb:
-            d.rounded_rectangle([pad, y, W - pad, y + rh], k(14), fill=(58, 38, 126), outline=(70, 150, 255), width=k(3))
-            d.rounded_rectangle([pad, y + k(10), pad + k(7), y + rh - k(10)], k(3), fill=(70, 150, 255))
+        im.alpha_composite(logo, (30, 28))
+        x = 30 + logo.width + 24
+    d.text((x, 62), titulo, font=anton(58), fill=cor, anchor="lm")
+    d.text((x, 118), f"Salve o Mundo  •  {data}", font=poppins("Regular", 26), fill=(215, 210, 245), anchor="lm")
+    d.text((x, 156), "USE O CÓDIGO LORIVAS", font=poppins("SemiBold", 22), fill=AMARELO, anchor="lm")
+    y = 190
+    for l in linhas:
+        caixa = [30, y, W - 30, y + u(104)]
+        if l["mitico"]:
+            d.rounded_rectangle(caixa, u(20), fill=(112, 82, 22), outline=BORDA_MITICO, width=4)
         else:
-            d.rounded_rectangle([pad, y, W - pad, y + rh], k(14), fill=(58, 38, 126))
-        d.rounded_rectangle([pad + k(10), y + k(14), pad + k(112), y + rh - k(14)], k(10), fill=(255, 200, 40))
-        d.text((pad + k(61), y + rh // 2), str(m["power"]), font=fonte(True, k(30)), fill=(30, 20, 10), anchor="mm")
-        x = pad + k(128)
-        ic = icone(m["tipo_id"], k(40))
+            d.rounded_rectangle(caixa, u(20), fill=(58, 38, 126))
+        ic = None
+        if chave == "vbucks":
+            ic = icone_vbucks(u(88))
+        elif l.get("variant", "").startswith("WorkerBasic"):
+            ic = foto_sobrevivente(u(88))
+        ic = ic or icone(l["icone"], u(88))
         if ic:
-            im.alpha_composite(ic, (x, y + k(8)))
-        x += k(50)
-        d.text((x, y + k(12)), MISSOES.get(m["nome"], m["nome"]), font=fonte(True, k(26)), fill="white")
-        xe = W - pad - k(14)
-        for e in reversed(m["extras"]):
-            txt = ("×" + e["qtd"]) if e["qtd"] else ""
-            w = d.textlength(txt, font=fonte(False, k(16)))
-            xe -= int(w) + k(30) + k(8)
-            ie = icone(e["icone"], k(28))
-            if ie:
-                im.alpha_composite(ie, (xe, y + k(12)))
-            else:
-                d.rounded_rectangle([xe, y + k(14), xe + k(24), y + k(38)], k(5), fill=(110, 100, 150))
-            d.text((xe + k(32), y + k(26)), txt, font=fonte(False, k(16)), fill=(210, 210, 235), anchor="lm")
-        x = pad + k(128)
-        yc = y + k(58)
-        for r in m["rec"]:
-            if r["tipo"] == "heroi":
-                t = NOMES.get(r["nome"], r["nome"]) + (f" x{r['qtd']}" if r["qtd"] > 1 else "")
-                borda = cor_heroi(r)
-            else:
-                t = "x" + str(r["qtd"]) if r["qtd"] else ""
-                borda = (120, 100, 185)
-            w = int(d.textlength(t, font=fonte(False, k(19)))) + k(58)
-            d.rounded_rectangle([x, yc, x + w, yc + k(42)], k(12), fill=(92, 66, 168), outline=borda, width=k(2))
-            ir = icone(r["icone"], k(32))
-            if ir:
-                im.alpha_composite(ir, (x + k(8), yc + k(5)))
-            elif r["tipo"] == "recurso" and eh_vbucks(r["nome"]):
-                moeda_vbucks(d, x + k(8), yc + k(5), k(32))
-            else:
-                d.rounded_rectangle([x + k(8), yc + k(8), x + k(34), yc + k(34)], k(6), fill=borda)
-            d.text((x + k(46), yc + k(21)), t, font=fonte(False, k(19)), fill="white", anchor="lm")
-            x += w + k(10)
-        y += rh + k(10)
+            im.alpha_composite(ic, (52, y + u(8)))
+        elif chave == "vbucks":
+            moeda_vbucks(d, 56, y + u(12), u(80))
+        d = ImageDraw.Draw(im)
+        if chave != "vbucks":           # moldura da foto: laranja = lendario, amarelo = mitico
+            d.rounded_rectangle([49, y + u(8) - 3, 52 + u(88) + 3, y + u(96) + 3], 10,
+                                outline=BORDA_MITICO if l["mitico"] else BORDA_LENDARIO, width=5)
+        tx = 52 + u(88) + 24
+        nome, tam = l["nome"], u(34)
+        limite = W - 180 - tx - (u(122) if l["mitico"] else 0)
+        while d.textlength(nome, font=poppins("SemiBold", tam)) > limite and tam > 22:
+            tam -= 1
+        fn = poppins("SemiBold", tam)
+        d.text((tx, y + u(34)), nome, font=fn, fill="white", anchor="lm")
+        if l["mitico"]:
+            px = tx + int(d.textlength(nome, font=fn)) + 18
+            d.rounded_rectangle([px, y + u(17), px + u(104), y + u(50)], 9, fill=BORDA_MITICO)
+            d.text((px + u(52), y + u(34)), "MÍTICO", font=poppins("SemiBold", u(20)), fill=(50, 32, 0), anchor="mm")
+        xm = tx
+        im_missao = icone(l["tipo_id"], u(42))
+        if im_missao:
+            im.alpha_composite(im_missao, (tx, y + u(56)))
+            d = ImageDraw.Draw(im)
+            xm = tx + u(50)
+        d.text((xm, y + u(77)), MISSOES.get(l["missao"], l["missao"]), font=poppins("Regular", u(25)),
+               fill=(205, 200, 238), anchor="lm")
+        d.text((W - 100, y + u(44)), str(l["power"]), font=anton(u(48)), fill=AMARELO, anchor="mm")
+        d.text((W - 100, y + u(82)), "PODER", font=poppins("Medium", u(16)), fill=(205, 200, 238), anchor="mm")
+        y += u(114)
     buf = io.BytesIO()
-    im.convert("RGB").save(buf, "PNG")
+    im.convert("RGB").save(buf, "JPEG", quality=92)
     return buf.getvalue()
 
 
-def legenda(c, data):
-    return (f"⛈️ Alertas no Salve o Mundo | {data}\n"
-            f"💎 V-Bucks: {c['vbucks']}\n"
-            f"🧍 Sobreviventes lendários: {c['sobrev']}\n"
-            f"👑 Líderes míticos: {c['miticos']}\n"
-            f"🛡️ Defensores lendários: {c['defensores']}\n"
-            f"🦸 Heróis lendários: {c['herois']}")
+def imagens(grupos, data):
+    """Uma imagem por grupo com conteudo (grupo grande vira duas)."""
+    saida = []
+    for chave, titulo, cor in GRUPOS:
+        linhas = grupos[chave]
+        for i in range(0, len(linhas), POR_IMAGEM):
+            saida.append(desenhar(linhas[i:i + POR_IMAGEM], data, titulo, cor, chave))
+    return saida[:10]
+
+
+def legenda(grupos, data):
+    def soma(chave, filtro):
+        return sum(l.get("qtd", 1) for l in grupos[chave] if filtro(l))
+    vb = sum(l["vbucks"] for l in grupos["vbucks"])
+    txt = [f"⛈️ Alertas no Salve o Mundo | {data}", f"💎 V-Bucks: {vb if vb else 'nenhum hoje'}"]
+    for emoji, rotulo, total in (
+            ("👑", "Líderes míticos", soma("sobreviventes", lambda l: l["mitico"])),
+            ("⭐", "Heróis míticos", soma("herois", lambda l: l["mitico"])),
+            ("🧍", "Sobreviventes lendários", soma("sobreviventes", lambda l: not l["mitico"] and l["variant"].startswith("Worker"))),
+            ("🎖️", "Líderes lendários", soma("sobreviventes", lambda l: not l["mitico"] and l["variant"].startswith("Manager"))),
+            ("🛡️", "Defensores lendários", soma("herois", lambda l: not l["mitico"] and l["variant"].startswith("DID_"))),
+            ("🦸", "Heróis lendários", soma("herois", lambda l: not l["mitico"] and l["variant"].startswith("HID_")))):
+        if total:
+            txt.append(f"{emoji} {rotulo}: {total}")
+    return "\n".join(txt)
 
 
 def abrir(req, timeout=120, tentativas=4):
@@ -268,16 +336,41 @@ def http_json(url, dados=None, cab=None):
     return json.loads(abrir(req, 30).decode())
 
 
-def enviar_foto(png, texto):
+def enviar(jpgs, texto):
+    """Sem imagem: so o texto. Uma: foto. Varias: album com a legenda na primeira."""
+    if not jpgs:
+        http_json(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
+                  {"chat_id": TELEGRAM_CHAT_ID, "text": texto})
+        return
     b = uuid.uuid4().hex
+    if len(jpgs) == 1:
+        metodo, campos, nomes = "sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, "caption": texto}, ["photo"]
+    else:
+        nomes = [f"f{i}" for i in range(len(jpgs))]
+        midia = [{"type": "photo", "media": f"attach://{n}"} for n in nomes]
+        midia[0]["caption"] = texto
+        metodo, campos = "sendMediaGroup", {"chat_id": TELEGRAM_CHAT_ID, "media": json.dumps(midia)}
     corpo = b""
-    for k, v in (("chat_id", TELEGRAM_CHAT_ID), ("caption", texto)):
+    for k, v in campos.items():
         corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
-    corpo += (f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="alertas.png"\r\n'
-              f'Content-Type: image/png\r\n\r\n').encode() + png + f"\r\n--{b}--\r\n".encode()
-    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendPhoto", data=corpo,
+    for nome, jpg in zip(nomes, jpgs):
+        corpo += (f'--{b}\r\nContent-Disposition: form-data; name="{nome}"; filename="{nome}.jpg"\r\n'
+                  f'Content-Type: image/jpeg\r\n\r\n').encode() + jpg + b"\r\n"
+    corpo += f"--{b}--\r\n".encode()
+    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{metodo}", data=corpo,
                                  headers={"Content-Type": f"multipart/form-data; boundary={b}"})
-    abrir(req, 60)
+    abrir(req, 120)
+
+
+def escolher_lote(msgs, ultimo):
+    """Mensagens novas postadas ate 15 min antes da mais nova."""
+    t_novo = datetime.fromisoformat(msgs[-1]["timestamp"])
+    return [m for m in msgs if int(m["id"]) > ultimo and
+            (t_novo - datetime.fromisoformat(m["timestamp"])).total_seconds() < 900]
+
+
+def ler_lote(lote):
+    return ler_missoes([e["description"] for m in lote for e in m["embeds"] if e.get("description")])
 
 
 def main():
@@ -293,27 +386,15 @@ def main():
     idade = (datetime.now(timezone.utc) - datetime.fromisoformat(novo["timestamp"])).total_seconds()
     if idade < 180:
         print("lote ainda chegando, aguarda a proxima execucao"); return
-    # lote = mensagens postadas até 15 min antes da mais nova
-    t_novo = datetime.fromisoformat(novo["timestamp"])
-    lote = [m for m in msgs if int(m["id"]) > ultimo and
-            (t_novo - datetime.fromisoformat(m["timestamp"])).total_seconds() < 900]
-    descr = [e["description"] for m in lote for e in m["embeds"] if e.get("description")]
-    uni = ler_missoes(descr)
+    uni = ler_lote(escolher_lote(msgs, ultimo))
     if not uni:
         print("nenhuma missao encontrada"); return
     data = datetime.now(timezone.utc).strftime("%d/%m/%y")   # mesma data que a loja usa (padrao do jogo, UTC)
-    c = contar(uni)
-    enviar_foto(desenhar(uni, data, c["vbucks"]), legenda(c, data))
-    open(ESTADO, "w").write(novo["id"])          # salva logo apos o primeiro envio (evita repetir se algo falhar depois)
-    so_vb = [m for m in uni if any(r["tipo"] == "recurso" and eh_vbucks(r["nome"]) for r in m["rec"])]
-    if so_vb:
-        try:
-            enviar_foto(desenhar(so_vb, data, c["vbucks"], "ALERTAS DE V-BUCKS"),
-                        f"💎 Alertas de V-Bucks | {data}\nTotal de hoje: {c['vbucks']} V-Bucks")
-        except Exception as e:
-            print("nao consegui enviar a imagem de V-Bucks:", e)
-    open(ESTADO, "w").write(novo["id"])
-    print("enviado:", len(uni), "missoes")
+    grupos = separar(uni)
+    jpgs = imagens(grupos, data)
+    enviar(jpgs, legenda(grupos, data))
+    open(ESTADO, "w").write(novo["id"])          # salva logo apos o envio (evita repetir)
+    print("enviado:", len(uni), "missoes,", len(jpgs), "imagens")
 
 
 def timedelta_br():
@@ -322,11 +403,15 @@ def timedelta_br():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "teste":
-        os.environ["SEM_ICONES"] = "1"
-        txt = open(sys.argv[2]).read()
-        uni = ler_missoes([txt])
-        open("teste.png", "wb").write(desenhar(uni, "TESTE"))
-        print(legenda(contar(uni), "TESTE")); print(len(uni), "missoes")
+    if len(sys.argv) > 2 and sys.argv[1] == "teste":      # teste discord.json [pasta]: gera as imagens sem enviar
+        msgs = json.load(open(sys.argv[2], encoding="utf-8"))
+        msgs = sorted((m for m in msgs if m.get("embeds")), key=lambda m: int(m["id"]))
+        pasta = sys.argv[3] if len(sys.argv) > 3 else "."
+        data = datetime.fromisoformat(msgs[-1]["timestamp"]).strftime("%d/%m/%y")
+        grupos = separar(ler_lote(escolher_lote(msgs, 0)))
+        for i, j in enumerate(imagens(grupos, data)):
+            open(os.path.join(pasta, f"alertas_{i}.jpg"), "wb").write(j)
+            print(f"alertas_{i}.jpg", Image.open(io.BytesIO(j)).size)
+        print(legenda(grupos, data))
     else:
         main()
