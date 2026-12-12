@@ -1,4 +1,4 @@
-import urllib.error, io, json, os, re, sys, time, uuid, urllib.request
+import urllib.error, io, json, math, os, re, sys, time, uuid, urllib.request
 from datetime import datetime, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
@@ -125,6 +125,7 @@ PASTA = os.path.dirname(os.path.abspath(__file__))
 URL_VBUCK = "https://fortnite-api.com/images/vbuck.png"   # icone oficial do V-Bucks
 W = 1080
 POUCAS_LINHAS = 4                    # ate aqui as linhas saem maiores
+TOPO = 230                           # altura do cabecalho
 POR_IMAGEM = 9                       # linhas por imagem (assim o Telegram nao encolhe)
 AMARELO = (255, 200, 40)
 BORDA_MITICO, BORDA_LENDARIO = (255, 222, 50), (255, 128, 20)
@@ -207,6 +208,8 @@ def separar(uni):
             v = r["variant"]
             if "_SR_" not in v and "_UR_" not in v:
                 continue
+            if v.startswith("Manager") and "_UR_" not in v:      # lider so interessa se for mitico
+                continue
             nome = NOMES.get(r["nome"], r["nome"])
             if r["qtd"] > 1:
                 nome += f" x{r['qtd']}"
@@ -222,65 +225,94 @@ def separar(uni):
     return grupos
 
 
+def cabecalho(im, titulo, cor, data):
+    """Logo com espaco em volta, um filete amarelo e os textos ao lado."""
+    d = ImageDraw.Draw(im)
+    x = 56
+    logo = carregar_logo(196)
+    if logo:
+        im.alpha_composite(logo, (48, 18))
+        x = 48 + logo.width + 34
+        d.rounded_rectangle([x, 52, x + 4, 180], 2, fill=AMARELO)
+        x += 40
+    d.text((x, 76), titulo, font=anton(62), fill=cor, anchor="lm")
+    d.text((x, 130), f"Salve o Mundo  •  {data}", font=poppins("Regular", 27), fill=(215, 210, 245), anchor="lm")
+    f = poppins("SemiBold", 21)
+    w = int(d.textlength("USE O CÓDIGO LORIVAS", font=f)) + 36
+    d.rounded_rectangle([x, 152, x + w, 190], 19, fill=AMARELO)
+    d.text((x + w / 2, 171), "USE O CÓDIGO LORIVAS", font=f, fill=(40, 22, 90), anchor="mm")
+
+
+def etiqueta_mitico(d, x, y, alt):
+    """Pilula dourada com estrela e a palavra MÍTICO."""
+    f = anton(int(alt * 0.62))
+    larg = int(d.textlength("MÍTICO", font=f)) + int(alt * 1.75)
+    d.rounded_rectangle([x, y, x + larg, y + alt], alt // 2, fill=BORDA_MITICO)
+    cx, cy, r = x + alt * 0.72, y + alt / 2, alt * 0.3
+    pontos = [(cx + (r if i % 2 == 0 else r * 0.45) * math.sin(i * math.pi / 5),
+               cy - (r if i % 2 == 0 else r * 0.45) * math.cos(i * math.pi / 5)) for i in range(10)]
+    d.polygon(pontos, fill=(60, 36, 0))
+    d.text((x + alt * 1.2, cy), "MÍTICO", font=f, fill=(60, 36, 0), anchor="lm")
+
+
 def desenhar(linhas, data, titulo, cor, chave):
     z = 1.4 if len(linhas) <= POUCAS_LINHAS else 1.0       # poucas linhas: tudo maior
 
     def u(v):
         return int(round(v * z))
-    H = 190 + len(linhas) * u(114) + 24
+    grande = chave == "sobreviventes" and len(linhas) <= POUCAS_LINHAS     # mosaico bem visivel
+    foto = 190 if grande else u(88)
+    altura = foto + 24 if grande else u(104)
+    meio = (altura - u(104)) // 2          # centraliza o texto na linha mais alta
+    H = TOPO + len(linhas) * (altura + u(10)) + 24
     im = fundo_roxo(W, H)
+    cabecalho(im, titulo, cor, data)
     d = ImageDraw.Draw(im)
-    logo = carregar_logo(130)
-    x = 30
-    if logo:
-        im.alpha_composite(logo, (30, 28))
-        x = 30 + logo.width + 24
-    d.text((x, 62), titulo, font=anton(58), fill=cor, anchor="lm")
-    d.text((x, 118), f"Salve o Mundo  •  {data}", font=poppins("Regular", 26), fill=(215, 210, 245), anchor="lm")
-    d.text((x, 156), "USE O CÓDIGO LORIVAS", font=poppins("SemiBold", 22), fill=AMARELO, anchor="lm")
-    y = 190
+    y = TOPO
     for l in linhas:
-        caixa = [30, y, W - 30, y + u(104)]
+        caixa = [30, y, W - 30, y + altura]
         if l["mitico"]:
             d.rounded_rectangle(caixa, u(20), fill=(112, 82, 22), outline=BORDA_MITICO, width=4)
         else:
             d.rounded_rectangle(caixa, u(20), fill=(58, 38, 126))
+        fy = y + (altura - foto) // 2
         ic = None
         if chave == "vbucks":
-            ic = icone_vbucks(u(88))
+            ic = icone_vbucks(foto)
         elif l.get("variant", "").startswith("WorkerBasic"):
-            ic = foto_sobrevivente(u(88))
-        ic = ic or icone(l["icone"], u(88))
+            ic = foto_sobrevivente(foto)
+        ic = ic or icone(l["icone"], foto)
         if ic:
-            im.alpha_composite(ic, (52, y + u(8)))
+            im.alpha_composite(ic, (52, fy))
         elif chave == "vbucks":
-            moeda_vbucks(d, 56, y + u(12), u(80))
+            moeda_vbucks(d, 56, fy + u(4), u(80))
         d = ImageDraw.Draw(im)
         if chave != "vbucks":           # moldura da foto: laranja = lendario, amarelo = mitico
-            d.rounded_rectangle([49, y + u(8) - 3, 52 + u(88) + 3, y + u(96) + 3], 10,
+            d.rounded_rectangle([49, fy - 3, 52 + foto + 3, fy + foto + 3], 10,
                                 outline=BORDA_MITICO if l["mitico"] else BORDA_LENDARIO, width=5)
-        tx = 52 + u(88) + 24
+        tx = 52 + foto + 24
+        ty = y + meio
         nome, tam = l["nome"], u(34)
-        limite = W - 180 - tx - (u(122) if l["mitico"] else 0)
+        limite = W - 180 - tx - (u(122) if l["mitico"] and not grande else 0)
         while d.textlength(nome, font=poppins("SemiBold", tam)) > limite and tam > 22:
             tam -= 1
         fn = poppins("SemiBold", tam)
-        d.text((tx, y + u(34)), nome, font=fn, fill="white", anchor="lm")
+        d.text((tx, ty + u(34)), nome, font=fn, fill="white", anchor="lm")
         if l["mitico"]:
-            px = tx + int(d.textlength(nome, font=fn)) + 18
-            d.rounded_rectangle([px, y + u(17), px + u(104), y + u(50)], 9, fill=BORDA_MITICO)
-            d.text((px + u(52), y + u(34)), "MÍTICO", font=poppins("SemiBold", u(20)), fill=(50, 32, 0), anchor="mm")
+            # na linha grande a etiqueta vai acima do nome
+            px, py = (tx, y + 14) if grande else (tx + int(d.textlength(nome, font=fn)) + 18, ty + u(16))
+            etiqueta_mitico(d, px, py, u(30) if grande else u(36))
         xm = tx
         im_missao = icone(l["tipo_id"], u(42))
         if im_missao:
-            im.alpha_composite(im_missao, (tx, y + u(56)))
+            im.alpha_composite(im_missao, (tx, ty + u(56)))
             d = ImageDraw.Draw(im)
             xm = tx + u(50)
-        d.text((xm, y + u(77)), MISSOES.get(l["missao"], l["missao"]), font=poppins("Regular", u(25)),
+        d.text((xm, ty + u(77)), MISSOES.get(l["missao"], l["missao"]), font=poppins("Regular", u(25)),
                fill=(205, 200, 238), anchor="lm")
-        d.text((W - 100, y + u(44)), str(l["power"]), font=anton(u(48)), fill=AMARELO, anchor="mm")
-        d.text((W - 100, y + u(82)), "PODER", font=poppins("Medium", u(16)), fill=(205, 200, 238), anchor="mm")
-        y += u(114)
+        d.text((W - 100, ty + u(44)), str(l["power"]), font=anton(u(48)), fill=AMARELO, anchor="mm")
+        d.text((W - 100, ty + u(82)), "PODER", font=poppins("Medium", u(16)), fill=(205, 200, 238), anchor="mm")
+        y += altura + u(10)
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=92)
     return buf.getvalue()
@@ -305,7 +337,6 @@ def legenda(grupos, data):
             ("👑", "Líderes míticos", soma("sobreviventes", lambda l: l["mitico"])),
             ("⭐", "Heróis míticos", soma("herois", lambda l: l["mitico"])),
             ("🧍", "Sobreviventes lendários", soma("sobreviventes", lambda l: not l["mitico"] and l["variant"].startswith("Worker"))),
-            ("🎖️", "Líderes lendários", soma("sobreviventes", lambda l: not l["mitico"] and l["variant"].startswith("Manager"))),
             ("🛡️", "Defensores lendários", soma("herois", lambda l: not l["mitico"] and l["variant"].startswith("DID_"))),
             ("🦸", "Heróis lendários", soma("herois", lambda l: not l["mitico"] and l["variant"].startswith("HID_")))):
         if total:
