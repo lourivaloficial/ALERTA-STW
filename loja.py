@@ -571,7 +571,7 @@ def misturar(c1, c2, t):
 def tile_quadro(im, c, x, y, w, h, base_cor, img, vb, largo):
     ov = Image.new("RGBA", (w, h), base_cor + (255,))
     if img is not None:
-        ov.alpha_composite(ImageOps.fit(img, (w, h), Image.LANCZOS, centering=(0.5, 0.25)))
+        ov.alpha_composite(ImageOps.fit(img, (w, h), Image.LANCZOS, centering=(0.5, 0.0 if largo else 0.1)))   # corta por baixo: rosto sempre visivel
     sombra = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     sd = ImageDraw.Draw(sombra)
     faixa = 104 if largo else 86
@@ -627,18 +627,29 @@ def eh_largo(c):
     return bool(c.get("carro")) or (c["pacote"] and (c["regular"] or 0) > (c["final"] or 0))
 
 
-def linhas_do_quadro(cartoes, rw, gap=12):
+def linhas_do_quadro(cartoes, rw, gap=12, imagens=None):
     """Devolve lista de linhas: cada linha = (altura, [(cartao, x_relativo, largura, largo)])."""
     largos = [c for c in cartoes if eh_largo(c)]
     itens = [c for c in cartoes if not eh_largo(c)]
+    imagens = imagens or {}
+
+    def alt_largo(cs, larg):
+        """Altura da faixa: acompanha a proporcao da arte (ate um limite), para nao cortar o rosto."""
+        hs = []
+        for c in cs:
+            a = imagens.get(c["img"])
+            if a is not None and a.height:
+                hs.append(larg / (a.width / a.height))
+        return int(max(190, min(340, max(hs)))) if hs else 190
+
     linhas = []
     i = 0
     while i < len(largos):
         if len(largos) - i == 1:
-            linhas.append((190, [(largos[i], 0, rw, True)])); i += 1
+            linhas.append((alt_largo([largos[i]], rw), [(largos[i], 0, rw, True)])); i += 1
         else:
             w2 = (rw - gap) // 2
-            linhas.append((190, [(largos[i], 0, w2, True), (largos[i + 1], w2 + gap, w2, True)])); i += 2
+            linhas.append((alt_largo(largos[i:i + 2], w2), [(largos[i], 0, w2, True), (largos[i + 1], w2 + gap, w2, True)])); i += 2
     n = len(itens)
     cols = 3 if n <= 6 else (4 if n <= 16 else 5)
     w = (rw - (cols - 1) * gap) // cols
@@ -661,7 +672,7 @@ def quadros_secao(sec, data, imagens, vb, logo):
     PAD = 24
     X0 = LP + 8
     RW = W - PAD - X0
-    linhas = linhas_do_quadro(cartoes, RW, GAP_Q)
+    linhas = linhas_do_quadro(cartoes, RW, GAP_Q, imagens)
     artes = [u for t, u in artes_da_secao(ents, 1) if t == "corpo"]
     arte = imagens.get(artes[0]) if (artes and sec["nome"] != "Itens avulsos") else None
     H_MIN = 960 if arte is not None else 640
