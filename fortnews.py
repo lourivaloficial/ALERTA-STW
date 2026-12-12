@@ -394,10 +394,10 @@ def enviar(jpgs, legenda):
     abrir(req, 120)
 
 
-def enviar_com_video(url, legenda):
-    """Um post so: o player do YouTube em cima e o texto da noticia embaixo."""
-    dados = {"chat_id": TELEGRAM_CHAT_ID, "text": legenda, "parse_mode": "HTML",
-             "link_preview_options": {"url": url, "prefer_large_media": True, "show_above_text": True}}
+def enviar_video(url):
+    """Segunda mensagem, sem som e sem link aparente: so o titulo e o player do YouTube."""
+    dados = {"chat_id": TELEGRAM_CHAT_ID, "text": "🎬 Assista ao vídeo", "disable_notification": True,
+             "link_preview_options": {"url": url, "prefer_large_media": True}}
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
                                  data=json.dumps(dados).encode(), headers={"Content-Type": "application/json"})
     abrir(req, 60)
@@ -536,15 +536,8 @@ def main():
             if pronto is None:
                 continue
             jpgs, legenda = pronto
-            video = item.get("video")
-            if video in estado.get("videos", []):          # o mesmo trailer nao sai duas vezes: vai com as fotos
-                video = None
             try:
-                if video:
-                    enviar_com_video(video, legenda)
-                    estado["videos"] = (estado.get("videos", []) + [video])[-100:]
-                else:
-                    enviar(jpgs, legenda)
+                enviar(jpgs, legenda)
             except Exception as e:
                 print("nao consegui enviar esta noticia, tento na proxima vez:", item["titulo"], "|", e)
                 continue
@@ -553,6 +546,14 @@ def main():
             json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)       # salva a cada envio
             total += 1
             print(f"noticia enviada ({fonte['nome']}):", item["titulo"])
+            video = item.get("video")
+            if video and video not in estado.get("videos", []):          # o mesmo trailer nao sai duas vezes
+                try:
+                    enviar_video(video)
+                    estado["videos"] = (estado.get("videos", []) + [video])[-100:]
+                    json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
+                except Exception as e:
+                    print("nao consegui enviar o video:", video, "|", e)
         json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
     if not total:
         print("sem noticias novas")
