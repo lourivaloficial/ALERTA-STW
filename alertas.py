@@ -193,11 +193,25 @@ def quantidade(q):
     return n * 1000 if str(q).upper().endswith("K") else n
 
 
+def juntar_iguais(recs):
+    """A mesma recompensa duas vezes na mesma missao vira uma so, com a quantidade somada."""
+    saida, vistos = [], {}
+    for r in recs:
+        if r["tipo"] != "heroi":
+            saida.append(r)
+        elif r["variant"] in vistos:
+            vistos[r["variant"]]["qtd"] += r["qtd"]
+        else:
+            vistos[r["variant"]] = dict(r)
+            saida.append(vistos[r["variant"]])
+    return saida
+
+
 def separar(uni):
     """Uma linha por recompensa que interessa: V-Bucks e lendarios/miticos (raro e epico ficam de fora)."""
     grupos = {g[0]: [] for g in GRUPOS}
     for m in uni:
-        for r in m["rec"]:
+        for r in juntar_iguais(m["rec"]):
             linha = {"power": m["power"], "missao": m["nome"], "tipo_id": m["tipo_id"], "icone": r["icone"],
                      "mitico": False}
             if r["tipo"] == "recurso":
@@ -212,7 +226,7 @@ def separar(uni):
                 continue
             nome = NOMES.get(r["nome"], r["nome"])
             if r["qtd"] > 1:
-                nome += f" x{r['qtd']}"
+                nome = f"{r['qtd']}x " + ("Sobreviventes lendários" if v.startswith("WorkerBasic") and "_SR_" in v else nome)
             linha.update(nome=nome, variant=v, qtd=r["qtd"], mitico="_UR_" in v)
             if v.startswith(("Worker", "Manager")):
                 if linha["nome"].startswith("Sobrevivente"):
@@ -297,7 +311,12 @@ def desenhar(linhas, data, titulo, cor, chave):
         while d.textlength(nome, font=poppins("SemiBold", tam)) > limite and tam > 22:
             tam -= 1
         fn = poppins("SemiBold", tam)
-        d.text((tx, ty + u(34)), nome, font=fn, fill="white", anchor="lm")
+        vezes = re.match(r"\d+x ", nome)          # "2x " em amarelo
+        x_nome = tx
+        if vezes:
+            d.text((tx, ty + u(34)), vezes[0], font=fn, fill=AMARELO, anchor="lm")
+            x_nome += d.textlength(vezes[0], font=fn)
+        d.text((x_nome, ty + u(34)), nome[len(vezes[0]) if vezes else 0:], font=fn, fill="white", anchor="lm")
         if l["mitico"]:
             # na linha grande a etiqueta vai acima do nome
             px, py = (tx, y + 14) if grande else (tx + int(d.textlength(nome, font=fn)) + 18, ty + u(16))
