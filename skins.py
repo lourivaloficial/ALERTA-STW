@@ -155,10 +155,13 @@ def pagina(skins, imagens, logo, titulo):
     d = ImageDraw.Draw(im)
     x = PAD
     if logo:
+        marca.sombra_de(im, logo, PAD, 12)
         im.alpha_composite(logo, (PAD, 12))
         x = PAD + logo.width + 24
     d.text((x, 50), titulo, font=fonte(True, 30), fill="white")
     d.text((x, 108), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=marca.DESTAQUE)
+    marca.sombra_quadros(im, [(PAD + (i % COLS) * (CARD_W + GAP), 180 + (i // COLS) * (CARD_H + GAP), CARD_W, CARD_H)
+                              for i in range(len(skins))], 18)
     for i, s in enumerate(skins):
         cx = PAD + (i % COLS) * (CARD_W + GAP)
         cy = 180 + (i // COLS) * (CARD_H + GAP)
@@ -182,6 +185,7 @@ def destaque(s, img, logo, titulo="VAZOU! SKIN NOVA"):
     d = ImageDraw.Draw(im)
     x = PAD
     if logo:
+        marca.sombra_de(im, logo, PAD, 12)
         im.alpha_composite(logo, (PAD, 12))
         x = PAD + logo.width + 24
     d.text((x, 50), titulo, font=fonte(True, 30), fill="white")
@@ -193,8 +197,11 @@ def destaque(s, img, logo, titulo="VAZOU! SKIN NOVA"):
         sobra = 1160 - p.height
         if p.width > p.height * 1.3:          # arte deitada (tela de carregamento): no meio
             sobra //= 2
+        marca.sombra_de(im, p, (W - p.width) // 2, 180 + sobra, 0.45, 18, 14)
         im.alpha_composite(p, ((W - p.width) // 2, 180 + sobra))
     # faixa baixa com o nome: o destaque e a skin
+    marca.sombra_quadros(im, [(PAD, 1352, W - 2 * PAD, 124)], 20)
+    d = ImageDraw.Draw(im)
     d.rounded_rectangle([PAD, 1352, W - PAD, 1476], 20, fill=marca.CARTAO, outline=cor, width=4)
     nome = s["name"]
     tam = 48

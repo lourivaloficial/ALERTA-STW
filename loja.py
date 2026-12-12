@@ -39,6 +39,7 @@ def fonte(negrito, tam):
 
 
 import marca
+from marca import sombra_de, sombra_quadros
 
 PASTA = os.path.dirname(os.path.abspath(__file__))
 MESES = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]
@@ -661,28 +662,6 @@ def sirene(d, x, y, t):
     d.line([(cx - t * 0.14, y + t * 0.5), (cx - t * 0.14, y + t * 0.34)], fill=(255, 200, 200), width=3)
     for dx, dy in ((-0.5, -0.02), (0.0, -0.12), (0.5, -0.02)):       # raios de luz
         d.line([(cx + dx * t * 0.8, y + t * 0.18 + dy * t), (cx + dx * t * 1.0, y + t * 0.02 + dy * t)], fill=(255, 235, 120), width=3)
-
-
-def sombra_de(im, figura, x, y, forca=0.4, desfoque=12, desce=10):
-    """Sombra leve atras de uma imagem com fundo transparente (logo, personagem)."""
-    folga = desfoque * 3
-    m = Image.new("L", (figura.width + 2 * folga, figura.height + 2 * folga))
-    m.paste(figura.getchannel("A"), (folga, folga))
-    m = m.filter(ImageFilter.GaussianBlur(desfoque)).point(lambda v: int(v * forca))
-    camada = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    camada.paste((0, 12, 60, 255), (x - folga, y - folga + desce), m)
-    im.alpha_composite(camada)
-
-
-def sombra_quadros(im, caixas):
-    """Sombra leve embaixo de cada quadro de item, para destacar do fundo."""
-    m = Image.new("L", im.size)
-    d = ImageDraw.Draw(m)
-    for x, y, w, h in caixas:
-        d.rounded_rectangle([x, y + 8, x + w, y + h + 8], 16, fill=150)
-    camada = Image.new("RGBA", im.size, (0, 12, 60, 0))
-    camada.putalpha(m.filter(ImageFilter.GaussianBlur(10)))
-    im.alpha_composite(camada)
 
 
 def quadros_secao(sec, data, imagens, vb, logo, alerta=False):

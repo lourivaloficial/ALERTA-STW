@@ -136,8 +136,8 @@ def jornal(b, x0, y0, w, h, titulo="NOTÍCIAS"):
 
 # cores
 PELE, PELE_S, PONTA = (255, 168, 190), (232, 120, 150), (246, 96, 130)
-AZUL, AZUL_S = (0, 82, 214), (0, 54, 160)
-MARINHO, MARINHO_S = (22, 40, 104), (10, 24, 72)
+ROUPA, ROUPA_S = (62, 64, 74), (42, 44, 52)     # cinza quase preto: roupa e bone
+MARINHO, MARINHO_S = (40, 42, 52), (26, 28, 36)
 BRANCA, BRANCA_S = (246, 248, 255), (206, 214, 232)
 LARANJA, LARANJA_S = (255, 160, 40), (220, 118, 18)
 VERM, VERM_S = (228, 70, 62), (184, 44, 44)
@@ -164,7 +164,7 @@ def base(roupa, roupa_s, aberto=False, gola=True):
     return b
 
 
-def logo_no_peito(b, y=452, larg=150):
+def logo_no_peito(b, y=474, larg=150):
     lg = marca.logo(larg * K, 120 * K)
     b.im.alpha_composite(lg, (300 * K - lg.width // 2, y * K))
 
@@ -193,16 +193,16 @@ def fones(b, cor, cor_s):
 
 
 def reporter():
-    b = base(AZUL, AZUL_S)
+    b = base(ROUPA, ROUPA_S)
     logo_no_peito(b)
-    bone(b, AZUL, AZUL_S)
-    braco(b, (196, 440), (128, 500), (132, 420), AZUL)
+    bone(b, ROUPA, ROUPA_S)
+    braco(b, (196, 440), (128, 500), (132, 420), ROUPA)
     b.poli([(112, 400), (146, 400), (138, 486), (120, 486)], (96, 102, 130), linha=8)        # microfone
     b.oval(129, 376, 36, 38, (70, 76, 104), sombra=P, desl=(10, 8))
     b.caixa(94, 408, 166, 448, 6, BRANCA, linha=6)
-    b.texto(130, 427, "NEWS", 24, AZUL)
+    b.texto(130, 427, "NEWS", 24, ROUPA)
     mao(b, 130, 466)
-    braco(b, (404, 440), (476, 470), (470, 398), AZUL)
+    braco(b, (404, 440), (476, 470), (470, 398), ROUPA)
     b.caixa(466, 334, 492, 396, 12, PELE, sombra=PELE_S, desl=(6, 4))
     mao(b, 476, 398)
     return b.pronto()
@@ -242,18 +242,18 @@ def alerta():
 
 
 def gamer():
-    b = base(AZUL, AZUL_S, aberto=True)
-    logo_no_peito(b, 436, 138)
-    fones(b, AZUL, AZUL_S)
+    b = base(ROUPA, ROUPA_S, aberto=True)
+    logo_no_peito(b, 446, 128)
+    fones(b, ROUPA, ROUPA_S)
     b.traco([(146, 336), (178, 398), (236, 404)], 11)
     b.oval(248, 404, 20, 16, P)
-    braco(b, (196, 440), (150, 540), (226, 540), AZUL)
-    braco(b, (404, 440), (450, 540), (374, 540), AZUL)
+    braco(b, (196, 440), (150, 540), (226, 540), ROUPA)
+    braco(b, (404, 440), (450, 540), (374, 540), ROUPA)
     b.forma([(226, 514), (300, 524), (374, 514), (410, 572), (382, 600), (340, 564), (260, 564), (218, 600),
              (190, 572)], BRANCA, sombra=BRANCA_S)                                              # controle
     b.traco([(232, 540), (260, 540)], 9)
     b.traco([(246, 526), (246, 554)], 9)
-    for x, y, c in ((354, 532, VERM), (372, 550, AZUL)):
+    for x, y, c in ((354, 532, VERM), (372, 550, ROUPA)):
         b.oval(x, y, 9, 9, c, linha=4)
     mao(b, 204, 560)
     mao(b, 396, 560)
@@ -262,16 +262,16 @@ def gamer():
 
 def lojista():
     b = base(BRANCA, BRANCA_S)
-    b.forma([(196, 386), (260, 396), (286, 576, "v"), (202, 576), (168, 500)], AZUL, sombra=AZUL_S)       # colete
-    b.forma([(404, 386), (340, 396), (314, 576, "v"), (398, 576), (432, 500)], AZUL, sombra=AZUL_S)
-    bone(b, AZUL, AZUL_S, aba=False)
-    braco(b, (196, 440), (126, 470), (104, 432), AZUL)
+    b.forma([(196, 386), (260, 396), (286, 576, "v"), (202, 576), (168, 500)], ROUPA, sombra=ROUPA_S)       # colete
+    b.forma([(404, 386), (340, 396), (314, 576, "v"), (398, 576), (432, 500)], ROUPA, sombra=ROUPA_S)
+    bone(b, ROUPA, ROUPA_S, aba=False)
+    braco(b, (196, 440), (126, 470), (104, 432), ROUPA)
     b.traco([(62, 462), (72, 424), (136, 424), (146, 462)], 14)
-    b.poli([(36, 458), (172, 458), (184, 580), (24, 580)], AZUL, sombra=AZUL_S)                # sacola com a logo
+    b.poli([(36, 458), (172, 458), (184, 580), (24, 580)], ROUPA, sombra=ROUPA_S)                # sacola com a logo
     lg = marca.logo(118 * K, 80 * K)
     b.im.alpha_composite(lg, (104 * K - lg.width // 2, 486 * K))
     mao(b, 104, 424)
-    braco(b, (404, 440), (478, 480), (490, 420), AZUL)
+    braco(b, (404, 440), (478, 480), (490, 420), ROUPA)
     moeda = Image.open(os.path.join(marca.PASTA, "vbuck.png")).convert("RGBA")
     moeda = moeda.crop(moeda.getbbox()).resize((124 * K, 124 * K), Image.LANCZOS)
     b.oval(498, 372, 60, 60, MARINHO)
@@ -282,10 +282,10 @@ def lojista():
 
 def cientista():
     b = base(BRANCA, BRANCA_S, gola=False)
-    b.poli([(250, 408), (350, 408), (300, 500)], AZUL, linha=6)
+    b.poli([(250, 408), (350, 408), (300, 500)], ROUPA, linha=6)
     b.traco([(232, 400), (300, 500), (368, 400)], 9)
     b.traco([(300, 500), (300, 572)], 7, (170, 180, 205))
-    b.caixa(318, 488, 412, 552, 10, AZUL, linha=6)                                            # cracha com a logo
+    b.caixa(318, 488, 412, 552, 10, ROUPA, linha=6)                                            # cracha com a logo
     lg = marca.logo(82 * K, 56 * K)
     b.im.alpha_composite(lg, (365 * K - lg.width // 2, 498 * K))
     braco(b, (196, 440), (130, 496), (140, 424), BRANCA)
@@ -311,9 +311,11 @@ def main():
     for nome, fn in VERSOES.items():
         im = fn()
         im.crop(im.getchannel("A").getbbox()).save(os.path.join(pasta, nome + ".png"), optimize=True)
-    foto = marca.fundo(1280, 1280)                       # foto do bot no Telegram
+    foto = marca.fundo(1280, 1280, claro=120)                      # foto do bot no Telegram
     rep = ImageOps.contain(Image.open(os.path.join(pasta, "reporter.png")), (1000, 1000), Image.LANCZOS)
-    foto.alpha_composite(rep, ((1280 - rep.width) // 2, (1280 - rep.height) // 2))
+    x, y = (1280 - rep.width) // 2, (1280 - rep.height) // 2
+    marca.sombra_de(foto, rep, x, y, 0.45, 18, 14)
+    foto.alpha_composite(rep, (x, y))
     foto.convert("RGB").save(os.path.join(pasta, "foto_do_bot.jpg"), quality=95, subsampling=0)
 
 

@@ -238,7 +238,9 @@ def cabecalho(im, titulo, cor, data):
     x = 56
     logo = carregar_logo(196)
     if logo:
+        marca.sombra_de(im, logo, 48, 18)
         im.alpha_composite(logo, (48, 18))
+        d = ImageDraw.Draw(im)
         x = 48 + logo.width + 34
         d.rounded_rectangle([x, 52, x + 5, 180], 2, fill=DESTAQUE)
         x += 34
@@ -278,6 +280,7 @@ def desenhar(linhas, data, titulo, cor, chave):
     meio = (altura - u(104)) // 2          # centraliza o texto na linha mais alta
     H = TOPO + len(linhas) * (altura + u(10)) + 24
     im = fundo_azul(W, H)
+    marca.sombra_quadros(im, [(30, TOPO + k * (altura + u(10)), W - 60, altura) for k in range(len(linhas))], u(20))
     cabecalho(im, titulo, cor, data)
     d = ImageDraw.Draw(im)
     y = TOPO
@@ -368,6 +371,7 @@ def resumo(grupos, data):
     itens = contagem(grupos)
     H = TOPO + len(itens) * 144 + 24
     im = fundo_azul(W, H)
+    marca.sombra_quadros(im, [(30, TOPO + k * 144, W - 60, 132) for k in range(len(itens))], 26)
     cabecalho(im, "RESUMO DOS ALERTAS", DESTAQUE, data)
     d = ImageDraw.Draw(im)
     y = TOPO

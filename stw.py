@@ -73,7 +73,9 @@ def por_logo(im, altura=250):
     lg = marca.logo(450, altura)
     if lg is None:
         return 0
-    im.alpha_composite(lg, (28, 20 + (altura - lg.height) // 2))
+    y = 20 + (altura - lg.height) // 2
+    marca.sombra_de(im, lg, 28, y)
+    im.alpha_composite(lg, (28, y))
     return 28 + lg.width
 
 
@@ -89,6 +91,7 @@ def banner(linhas, arte=None):
     if arte is not None:
         arte = arte.copy()
         arte.thumbnail((440, 340), Image.LANCZOS)
+        marca.sombra_de(im, arte, (1080 - arte.width) // 2, y)
         im.alpha_composite(arte, ((1080 - arte.width) // 2, y))
         y += arte.height + 20
     else:
@@ -270,12 +273,15 @@ def imagem_loja(itens, dia, titulo="LOJA SEMANAL"):
     x = por_logo(im)
     _centro(im, 55, titulo, 120, DESTAQUE, x)
     _centro(im, 195, f"SALVE O MUNDO  •  {dia}", 46, BRANCO, x)
-    for n, it in enumerate(itens):
+    lugares = []
+    for n in range(len(itens)):
         linha = n // colunas
         na_linha = min(colunas, len(itens) - linha * colunas)    # ultima linha fica centralizada
         esquerda = (1080 - na_linha * larg - (na_linha - 1) * vao) // 2
-        im.alpha_composite(cartao_item(it, larg, alt),
-                           (esquerda + (n % colunas) * (larg + vao), topo + linha * (alt + vao)))
+        lugares.append((esquerda + (n % colunas) * (larg + vao), topo + linha * (alt + vao)))
+    marca.sombra_quadros(im, [(px, py, larg, alt) for px, py in lugares], 20)
+    for it, lugar in zip(itens, lugares):
+        im.alpha_composite(cartao_item(it, larg, alt), lugar)
     _centro(im, H - 75, "CÓDIGO DE CRIADOR: LORIVAS", 40, DESTAQUE)
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=92)

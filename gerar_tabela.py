@@ -28,6 +28,10 @@ def caixa(d, x0, y0, x1, y1, raio, cor, borda=None, esp=0):
     d.rounded_rectangle(p(x0, y0, x1, y1), raio * K, fill=cor, outline=borda, width=esp * K)
 
 
+def sombra(im, x0, y0, x1, y1, raio):
+    marca.sombra_quadros(im, [(x0 * K, y0 * K, (x1 - x0) * K, (y1 - y0) * K)], raio * K, 9 * K, 11 * K)
+
+
 def texto(d, x, y, t, f, cor=marca.BRANCO, ancora="mm", contorno=0):
     d.text((x * K, y * K), t, font=f, fill=cor, anchor=ancora, stroke_width=contorno * K, stroke_fill=marca.MARINHO)
 
@@ -48,9 +52,14 @@ def gerar():
     im = marca.fundo(W * K, H * K)
     d = ImageDraw.Draw(im)
     logo = marca.logo(690 * K, 340 * K)
+    marca.sombra_de(im, logo, 40 * K, 30 * K, desfoque=12 * K, desce=10 * K)
     im.alpha_composite(logo, (40 * K, 30 * K))
     loribo = marca.mascote("loja", 350 * K, 378 * K)                 # feito em mascote.py
+    marca.sombra_de(im, loribo, 892 * K - loribo.width // 2, 18 * K, desfoque=12 * K, desce=10 * K)
     im.alpha_composite(loribo, (892 * K - loribo.width // 2, 18 * K))
+    for x0, y0, x1, y1, r in ((40, 398, 1040, 470, 24), (38, 492, 1042, 1374, 34), (60, 1402, 1020, 1476, 37),
+                              (60, 1502, 1020, 1606, 30)):
+        sombra(im, x0, y0, x1, y1, r)
     d = ImageDraw.Draw(im)
     caixa(d, 40, 398, 1040, 470, 24, marca.DESTAQUE, marca.MARINHO, 4)
     texto(d, 540, 434, "V-BUCKS COM O MELHOR PREÇO", anton(46), marca.MARINHO)
