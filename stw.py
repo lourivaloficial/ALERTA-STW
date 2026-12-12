@@ -36,6 +36,7 @@ CLASSES = {"outlanders": "FORASTEIROS", "ninjas": "NINJAS", "soldiers": "SOLDADO
 ROXO1, ROXO2 = (88, 50, 165), (24, 14, 48)
 AMARELO, BRANCO, AZUL = (255, 200, 40), (255, 255, 255), (70, 150, 255)
 CONTORNO = (36, 22, 90)
+RODAPE = "\n\n💜 Use o código <b>lorivas</b>"
 
 
 def baixar_texto(url):
@@ -282,14 +283,7 @@ def imagem_loja(itens, dia, titulo="LOJA SEMANAL"):
 
 
 def montar_loja(itens, dia):
-    linhas = [f"▪️ {html.escape(nome_pt(i['nome']))}: <b>{i['preco']}</b>" for i in itens]
-    legenda = ("🛒 <b>LOJA SEMANAL DO SALVE O MUNDO</b>\n\nPreços em ouro:\n" + "\n".join(linhas)
-               + "\n\n💜 Use o código <b>lorivas</b>")
-    while len(legenda) > 1000 and linhas:
-        linhas.pop()
-        legenda = ("🛒 <b>LOJA SEMANAL DO SALVE O MUNDO</b>\n\nPreços em ouro:\n" + "\n".join(linhas)
-                   + "\n…e mais na imagem\n\n💜 Use o código <b>lorivas</b>")
-    return imagem_loja(itens, dia), legenda
+    return imagem_loja(itens, dia), "🛒 <b>LOJA SEMANAL DO SALVE O MUNDO</b>" + RODAPE
 
 
 # ---------- herois da loja do evento ----------
@@ -313,14 +307,7 @@ def so_herois(itens):
 
 
 def montar_herois(herois, dia):
-    linhas = [f"▪️ {html.escape(h['nome'])} ({h['classe'].title()}): <b>{h['preco']}</b>" for h in herois]
-    cabeca = "🦸 <b>HERÓIS NA LOJA DO SALVE O MUNDO</b>\n\nPreços em ouro:\n"
-    rodape = "\n\n💜 Use o código <b>lorivas</b>"
-    legenda = cabeca + "\n".join(linhas) + rodape
-    while len(legenda) > 880 and linhas:
-        linhas.pop()
-        legenda = cabeca + "\n".join(linhas) + "\n…e mais na imagem" + rodape
-    return imagem_loja(herois, dia, "HERÓIS NA LOJA"), legenda
+    return imagem_loja(herois, dia, "HERÓIS NA LOJA"), "🦸 <b>HERÓIS NA LOJA DO SALVE O MUNDO</b>" + RODAPE
 
 
 # ---------- armas da loja do evento ----------
@@ -342,14 +329,7 @@ def so_armas(itens):
 
 
 def montar_armas(armas, dia):
-    linhas = [f"▪️ {html.escape(a['nome'])}: <b>{a['preco']}</b>" for a in armas]
-    cabeca = "🔫 <b>ARMAS NA LOJA DO SALVE O MUNDO</b>\n\nPreços em ouro:\n"
-    rodape = "\n\n💜 Use o código <b>lorivas</b>"
-    legenda = cabeca + "\n".join(linhas) + rodape
-    while len(legenda) > 880 and linhas:
-        linhas.pop()
-        legenda = cabeca + "\n".join(linhas) + "\n…e mais na imagem" + rodape
-    return imagem_loja(armas, dia, "ARMAS NA LOJA"), legenda
+    return imagem_loja(armas, dia, "ARMAS NA LOJA"), "🔫 <b>ARMAS NA LOJA DO SALVE O MUNDO</b>" + RODAPE
 
 
 # ---------- repeticao da loja do evento ----------
@@ -385,7 +365,7 @@ def nota_prazo(pagina):
 
 def com_prazo(legenda, pagina, vezes):
     extra = nota_prazo(pagina) + ("\n🔁 Lembrete: ainda dá para pegar" if vezes else "")
-    return legenda.replace("Preços em ouro:", extra + "\n\nPreços em ouro:", 1)
+    return legenda.replace(RODAPE, "\n\n" + extra + RODAPE, 1)
 
 
 # ---------- noticias ----------
