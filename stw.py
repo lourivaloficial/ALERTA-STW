@@ -393,10 +393,10 @@ def ler_noticias(xml_texto, agora):
 
 
 def montar_noticia(item):
-    """Titulo, duas frases traduzidas, link e credito. None se a traducao falhar (tenta depois)."""
+    """Post curto: titulo, uma frase traduzida, link e credito. None se a traducao falhar (tenta depois)."""
     pagina = baixar_texto(item["link"])
     artigo = re.search(r"<article.*?</article>", pagina, re.S)
-    partes = [p for p in fn.partes_texto(artigo.group(0) if artigo else pagina) if not p.startswith("• ")][:2]
+    partes = [p for p in fn.partes_texto(artigo.group(0) if artigo else pagina) if not p.startswith("• ")][:1]
     original = re.sub(r"^fortnite\s+|\s+explained$", "", item["titulo"], flags=re.I)
     titulo, ok = fn.traduzir(original)
     blocos = []
@@ -404,7 +404,9 @@ def montar_noticia(item):
         frase = re.split(r"(?<=[.!?])\s+", p)[0]
         texto, o = fn.traduzir(frase[:300])
         ok = ok and o
-        blocos.append(f"🔹 {html.escape(texto)}")
+        if len(texto) > 200:
+            texto = texto[:199].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+        blocos.append(html.escape(texto))
     if not ok:
         return None
     titulo = re.sub(r"^(fortnite )?(salve o mundo )?[:–—-]*\s*", "", titulo, flags=re.I) or titulo
