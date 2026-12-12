@@ -20,7 +20,9 @@ IGNORAR_TITULO_PT = ("como encontrar", "como derrotar", "onde encontrar", "respo
 ESTADO = "fortnews_estado.json"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"}
 IDADE_MAX_HORAS = 36     # noticias mais velhas que isso sao ignoradas
-LIMITE_TEXTO = 450       # caracteres (em ingles) do texto da materia que vao na legenda
+MAX_PARAGRAFOS = 2       # paragrafos (uma frase de cada) no post
+MAX_TOPICOS = 3          # itens de lista (mudancas de patch etc.)
+LIMITE_TEXTO = 800       # caracteres (em ingles) do texto da materia que vao na legenda
 MAX_POR_EXECUCAO = 4     # no maximo 4 noticias por vez (as outras saem na proxima checagem)
 MAX_TENTATIVAS_TRADUCAO = 3   # se a traducao falhar, tenta de novo nas proximas checagens antes de mandar em ingles
 # Noticias que nao interessam ao grupo (palavras no titulo, em minusculo). Edite a vontade.
@@ -425,7 +427,7 @@ def escolher_emoji(texto, tabela, padrao):
 
 
 DETALHE_INUTIL = re.compile(r"trailer|opens (in|with)|shows|wearing|standing|appears? |can be seen|first tile|next up|"
-                            r"tile|teased|screenshot|pictured|looks like|aesthetic", re.I)
+                            r"tile|teased|screenshot|pictured|looks like|aesthetic|features a|cast of", re.I)
 TEM_FATO = re.compile(r"\d|available|coming|arrive|release|launch|free|reward|price|v-bucks|live|now|will |starts?|ends?|"
                       r"added|removed|changes|fixed|nerf|buff|increase|reduc", re.I)
 
@@ -475,14 +477,14 @@ def montar(item, logo, estado):
         jpgs = [cartao(titulo, "", None, "NOTÍCIAS FORTNITE", logo)]
     emoji_titulo = escolher_emoji(item["titulo"] + " " + titulo, EMOJIS_TITULO, "🚨")
     blocos, giro = [], 0
-    for r in resultado[:4]:
+    paragrafos = [r for r in resultado if not r.startswith("• ")][:MAX_PARAGRAFOS]
+    topicos = [r for r in resultado if r.startswith("• ")][:MAX_TOPICOS]
+    for r in [r for r in resultado if r in paragrafos or r in topicos]:     # post curto, na ordem da materia
         lista = r.startswith("• ")
         txt = r[2:] if lista else r
-        if len(txt) > 230:
-            frases = re.split(r"(?<=[.!?])\s+", txt)
-            txt = " ".join(frases[:2])
-            if len(txt) > 260:
-                txt = txt[:259].rsplit(" ", 1)[0] + "…"
+        txt = re.split(r"(?<=[.!?])\s+", txt)[0]          # so a primeira frase de cada paragrafo
+        if len(txt) > 220:
+            txt = txt[:219].rsplit(" ", 1)[0] + "…"
         e = "▪️" if lista else escolher_emoji(txt, EMOJIS_TEXTO, ["🔹", "🔸"][giro % 2])
         giro += 0 if lista else 1
         blocos.append((lista, f"{e} {html.escape(txt)}"))

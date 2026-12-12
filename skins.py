@@ -191,26 +191,26 @@ def destaque(s, img, logo, titulo="VAZOU! SKIN NOVA"):
     d.text((x, 30), titulo, font=fonte(True, 30), fill="white")
     d.text((W - PAD, 34), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=(255, 200, 40), anchor="ra")
     if img is not None:
-        p = ImageOps.contain(img, (1150, 1050), Image.LANCZOS)
-        sobra = 1050 - p.height
+        if img.getbbox():                     # tira a sobra transparente para a skin ficar maior
+            img = img.crop(img.getchannel("A").getbbox())
+        p = ImageOps.contain(img, (W - 2 * PAD, 1240), Image.LANCZOS)
+        sobra = 1240 - p.height
         if p.width > p.height * 1.3:          # arte deitada (tela de carregamento): no meio
             sobra //= 2
-        im.alpha_composite(p, ((W - p.width) // 2, 120 + sobra))
-    # faixa com o nome
-    d.rounded_rectangle([PAD, 1190, W - PAD, 1476], 24, fill=(30, 18, 66), outline=cor, width=5)
+        im.alpha_composite(p, ((W - p.width) // 2, 96 + sobra))
+    # faixa baixa com o nome: o destaque e a skin
+    d.rounded_rectangle([PAD, 1352, W - PAD, 1476], 20, fill=(30, 18, 66), outline=cor, width=4)
     nome = s["name"]
-    tam = 72
+    tam = 48
     f = fonte(True, tam)
-    while d.textlength(nome, font=f) > W - 2 * PAD - 60 and tam > 28:
+    while d.textlength(nome, font=f) > W - 2 * PAD - 60 and tam > 24:
         tam -= 2
         f = fonte(True, tam)
-    d.text((W / 2, 1255), nome, font=f, fill=(255, 200, 40), anchor="mm")
+    d.text((W / 2, 1394), nome, font=f, fill=(255, 200, 40), anchor="mm")
     rar = (s.get("rarity") or {}).get("displayValue") or ""
     colecao = (s.get("set") or {}).get("value")
     sub = rar if not colecao or colecao.startswith("Set_") or colecao == s["name"] else f"{colecao}  •  {rar}"
-    d.text((W / 2, 1325), sub, font=fonte(False, 34), fill=(235, 230, 255), anchor="mm")
-    d.rounded_rectangle([W / 2 - 330, 1375, W / 2 + 330, 1440], 16, fill=(255, 200, 40))
-    d.text((W / 2, 1408), "VAZOU, PODE CHEGAR EM BREVE", font=fonte(True, 28), fill=(40, 22, 90), anchor="mm")
+    d.text((W / 2, 1444), sub, font=fonte(False, 24), fill=(235, 230, 255), anchor="mm")
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=90)
     return buf.getvalue()
