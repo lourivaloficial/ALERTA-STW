@@ -543,6 +543,300 @@ def capa_secao(sec, data, imagens, vb):
     return buf.getvalue()
 
 
+# ---------- um quadro por secao (estilo dos canais profissionais) ----------
+QUADROS_POR_SECAO = True    # True = cada secao da loja vira uma imagem propria com legenda
+MAX_QUADROS = 40            # seguranca: no maximo tantas secoes
+LP = 340                    # largura do painel esquerdo do quadro
+ALTURA_PARTE = 3400         # secao muito grande e dividida em partes (altura maxima de cada imagem)
+PAUSA_ENVIO = 2             # segundos entre uma publicacao e outra (evita limite do Telegram)
+MESES_EXT = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
+             "setembro", "outubro", "novembro", "dezembro"]
+
+
+def ate_quando(sec):
+    datas = [(e.get("outDate") or "")[:10] for e in sec["entradas"] if e.get("outDate")]
+    if not datas:
+        return ""
+    try:
+        _, m, dd = min(datas).split("-")
+        return f"{int(dd)} de {MESES_EXT[int(m) - 1]}"
+    except Exception:
+        return ""
+
+
+def misturar(c1, c2, t):
+    return tuple(int(c1[k] * (1 - t) + c2[k] * t) for k in range(3))
+
+
+def tile_quadro(im, c, x, y, w, h, base_cor, img, vb, largo):
+    ov = Image.new("RGBA", (w, h), base_cor + (255,))
+    if img is not None:
+        ov.alpha_composite(ImageOps.fit(img, (w, h), Image.LANCZOS, centering=(0.5, 0.25)))
+    sombra = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sombra)
+    faixa = 92 if largo else 78
+    for i in range(faixa):
+        sd.line([(0, h - faixa + i), (w, h - faixa + i)], fill=(12, 6, 34, int(215 * (i / faixa) ** 1.2)))
+    ov.alpha_composite(sombra)
+    d = ImageDraw.Draw(ov)
+    desc = (c["regular"] or 0) - (c["final"] or 0)
+    if c["pacote"] and desc > 0:
+        txt = f"{preco(desc)} V-BUCKS DE DESCONTO"
+        f = fonte(True, 12)
+        tw = d.textlength(txt, font=f)
+        d.rounded_rectangle([10, 10, 10 + tw + 18, 32], 11, fill=(255, 255, 255))
+        d.text((19, 21), txt, font=f, fill=(25, 15, 60), anchor="lm")
+    # nome
+    tam = 22 if largo else 17
+    f = fonte(True, tam)
+    nome = c["nome"]
+    while d.textlength(nome, font=f) > w - 24 and tam > 11:
+        tam -= 1
+        f = fonte(True, tam)
+    while d.textlength(nome, font=f) > w - 24 and len(nome) > 3:
+        nome = nome[:-2]
+    if nome != c["nome"]:
+        nome = nome.rstrip() + "…"
+    yn = h - (50 if largo else 44)
+    d.text((12, yn), nome, font=f, fill="white", anchor="lm")
+    # preco
+    ic = 22 if largo else 19
+    yp = h - (24 if largo else 21)
+    xp = 12
+    if vb is not None:
+        ov.alpha_composite(vb.resize((ic, ic), Image.LANCZOS), (xp, yp - ic // 2))
+    else:
+        d.ellipse([xp, yp - ic // 2, xp + ic, yp + ic // 2], fill=(70, 150, 255), outline=(215, 238, 255), width=2)
+        d.text((xp + ic / 2, yp), "V", font=fonte(True, int(ic * 0.65)), fill="white", anchor="mm")
+    fp = fonte(True, 20 if largo else 17)
+    p = preco(c["final"])
+    d.text((xp + ic + 6, yp), p, font=fp, fill="white", anchor="lm")
+    if c["regular"] and c["regular"] > c["final"]:
+        fr = fonte(False, 14 if largo else 12)
+        r = preco(c["regular"])
+        xr = xp + ic + 6 + d.textlength(p, font=fp) + 8
+        d.text((xr, yp), r, font=fr, fill=(200, 190, 225), anchor="lm")
+        d.line([xr, yp, xr + d.textlength(r, font=fr), yp], fill=(200, 190, 225), width=2)
+    mask = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, w - 1, h - 1], 16, fill=255)
+    im.paste(ov, (x, y), mask)
+
+
+def linhas_do_quadro(cartoes, rw, gap=12):
+    """Devolve lista de linhas: cada linha = (altura, [(cartao, x_relativo, largura, largo)])."""
+    pacotes = [c for c in cartoes if c["pacote"]]
+    itens = [c for c in cartoes if not c["pacote"]]
+    linhas = []
+    i = 0
+    while i < len(pacotes):
+        if len(pacotes) - i == 1 or (len(pacotes) - i) % 2 == 1 and i == 0 and len(pacotes) == 1:
+            linhas.append((190, [(pacotes[i], 0, rw, True)])); i += 1
+        else:
+            w2 = (rw - gap) // 2
+            linhas.append((190, [(pacotes[i], 0, w2, True), (pacotes[i + 1], w2 + gap, w2, True)])); i += 2
+    cols = 4 if len(itens) <= 16 else 5
+    w = (rw - (cols - 1) * gap) // cols
+    for j in range(0, len(itens), cols):
+        grupo = itens[j:j + cols]
+        linhas.append((w, [(c, k * (w + gap), w, False) for k, c in enumerate(grupo)]))
+    return linhas
+
+
+def quadros_secao(sec, data, imagens, vb, logo):
+    ents = sec["entradas"]
+    cartoes = montar_cartoes(ents)
+    c0 = (ents[0].get("colors") or {})
+    cor_a = hex_cor(c0.get("color1"), (88, 50, 165))
+    cor_b = hex_cor(c0.get("color3") or c0.get("color2"), (60, 36, 120))
+    topo = cor_escura(cor_a, 0.62)
+    fundo_b = cor_escura(cor_b, 0.40)
+    tile_cor = misturar(cor_escura(cor_a, 0.85), (255, 255, 255), 0.10)
+    GAP_Q = 12
+    PAD = 24
+    X0 = LP + 8
+    RW = W - PAD - X0
+    linhas = linhas_do_quadro(cartoes, RW, GAP_Q)
+    artes = [u for t, u in artes_da_secao(ents, 1) if t == "corpo"]
+    arte = imagens.get(artes[0]) if (artes and sec["nome"] != "Itens avulsos") else None
+    H_MIN = 880 if arte is not None else 700
+    fixo = sum(l[0] for l in linhas if l[1][0][3])
+    var = sum(l[0] for l in linhas if not l[1][0][3])
+    total = 2 * PAD + fixo + var + GAP_Q * (len(linhas) - 1)
+    if var and total < H_MIN:                     # poucos itens: deixa os quadradinhos mais altos para preencher
+        f_alt = min(1.4, 1 + (H_MIN - total) / var)
+        linhas = [(l[0] if l[1][0][3] else int(l[0] * f_alt), l[1]) for l in linhas]
+    # divide em partes se for muito alta
+    partes, atual, h = [], [], 0
+    for ln in linhas:
+        if atual and h + ln[0] + GAP_Q > ALTURA_PARTE - 2 * PAD:
+            partes.append(atual); atual, h = [], 0
+        atual.append(ln); h += ln[0] + GAP_Q
+    if atual:
+        partes.append(atual)
+    mes, dia = dia_mes(data)
+    saidas = []
+    for pi, parte in enumerate(partes, 1):
+        corpo_h = sum(l[0] + GAP_Q for l in parte)
+        H = max(H_MIN, 2 * PAD + corpo_h - GAP_Q)
+        g = Image.linear_gradient("L").resize((W, H), Image.BICUBIC)
+        im = ImageOps.colorize(g, topo, fundo_b).convert("RGBA")
+        d = ImageDraw.Draw(im)
+        # --- painel esquerdo ---
+        y = 28
+        xt = 28
+        if logo is not None:
+            im.alpha_composite(logo, (28, y))
+            xt = 28 + logo.width + 14
+        d.text((xt, y + 4), "LOJA DE", font=fonte_titulo(30), fill=(235, 230, 255))
+        d.text((xt, y + 38), "ITENS", font=fonte_titulo(30), fill=(235, 230, 255))
+        y += (logo.height if logo is not None else 80) + 22
+        d.text((28, y), f"{mes} {dia}", font=fonte_titulo(52), fill=(255, 200, 40))
+        y += 74
+        larg_nome = LP - 56
+        for tam_max in range(92, 35, -4):
+            f, ls = encaixar(d, sec["nome"].upper(), larg_nome, tam_max, tam_max, 4, fonte_titulo)
+            if all(d.textlength(l, font=f) <= larg_nome for l in ls) and len(ls) * f.size * 1.08 <= 330:
+                break
+        # arte do personagem fica atras do texto, colada no rodape
+        y_nome_fim = y + int(len(ls) * f.size * 1.08) + 20
+        chips = [(f"{len(cartoes)} ITEM" if len(cartoes) == 1 else f"{len(cartoes)} ITENS", (255, 200, 40), (30, 18, 66))]
+        if sec.get("nova"):
+            chips.append(("NOVO", (60, 200, 120), (10, 40, 25)))
+        if sec.get("ultimo"):
+            chips.append(("ÚLTIMO DIA", (230, 60, 60), (255, 255, 255)))
+        if len(partes) > 1:
+            chips.append((f"PARTE {pi}/{len(partes)}", (255, 255, 255), (30, 18, 66)))
+        if arte is not None and H >= 760:
+            a = ImageOps.contain(arte, (LP + 30, min(620, H - 330)))
+            im.alpha_composite(a, ((LP - a.width) // 2 + 4, H - 70 - a.height))
+        sh = Image.new("RGBA", (LP + 40, H), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(sh)
+        for xx in range(LP + 40):
+            sd.line([(xx, 0), (xx, H)], fill=(0, 0, 0, int(70 * (1 - xx / (LP + 40)))))
+        im.alpha_composite(sh)
+        for l in ls:
+            texto_inclinado(im, (28, y), l, f, (255, 255, 255, 255))
+            y += int(f.size * 1.08)
+        d = ImageDraw.Draw(im)
+        y += 30
+        fw = fonte(True, 20)
+        xc = 28
+        for tc, fc, cc in chips:
+            tw = d.textlength(tc, font=fw)
+            if xc + tw + 30 > LP - 8 and xc > 28:
+                xc = 28; y += 46
+            d.rounded_rectangle([xc, y, xc + tw + 30, y + 38], 19, fill=fc)
+            d.text((xc + 15, y + 19), tc, font=fw, fill=cc, anchor="lm")
+            xc += tw + 30 + 10
+        # selo do codigo no rodape
+        txt = "USE O CÓDIGO LORIVAS"
+        fb = fonte(True, 19)
+        tw = d.textlength(txt, font=fb)
+        d.rounded_rectangle([28, H - 66, 28 + tw + 28, H - 26], 20, fill=(255, 200, 40))
+        d.text((42, H - 46), txt, font=fb, fill=(40, 22, 90), anchor="lm")
+        # --- itens ---
+        yy = PAD
+        for alt, tiles in parte:
+            for c, xr, wt, largo in tiles:
+                tile_quadro(im, c, X0 + xr, yy, wt, alt, tile_cor, imagens.get(c["img"]), vb, largo)
+            yy += alt + GAP_Q
+        d = ImageDraw.Draw(im)
+        buf = io.BytesIO()
+        im.convert("RGB").save(buf, "JPEG", quality=88)
+        saidas.append(buf.getvalue())
+    return saidas
+
+
+MAX_NOMES = 6               # no maximo tantos nomes de skins na legenda de cada banner
+
+
+def nomes_legenda(sec, limite=MAX_NOMES):
+    nomes = []
+    for e in sec["entradas"]:
+        for it in (e.get("brItems") or [])[:1]:
+            if (it.get("type") or {}).get("value") == "outfit" and it.get("name") and it["name"] not in nomes:
+                nomes.append(it["name"])
+    sn = sec["nome"].lower()
+    nomes = [n for n in nomes if n.lower() not in sn and sn not in n.lower()]
+    if sec["nome"] == "Itens avulsos":
+        return [], 0
+    return nomes[:limite], max(0, len(nomes) - limite)
+
+
+def legenda_quadro(sec, data):
+    n = len(sec["entradas"])
+    linhas = [f"🛍️ <b>{html.escape(sec['nome'])}</b>"]
+    nm, resto_n = nomes_legenda(sec)
+    if nm:
+        nomes = ", ".join(nm[:-1]) + " e " + nm[-1] if len(nm) > 1 else nm[0]
+        if resto_n:
+            nomes = ", ".join(nm) + f" e mais {resto_n}"
+        linhas.append(html.escape(nomes))
+    info = f"{n} item" if n == 1 else f"{n} itens"
+    ate = ate_quando(sec)
+    if sec.get("ultimo"):
+        info += " • 🔴 último dia na Loja"
+    elif ate and sec["nome"] != "Itens avulsos":
+        info += f" • na Loja até {ate}"
+    if sec.get("nova"):
+        info = "🆕 Novo na Loja • " + info
+    linhas.append(info)
+    linhas.append("")
+    linhas.append("💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!")
+    return "\n".join(linhas)
+
+
+def gerar_quadros(dados):
+    secoes = marcar_secoes(agrupar_secoes(dados["entries"]), dados["date"][:10])[:MAX_QUADROS]
+    urls = set()
+    for sec in secoes:
+        for c in montar_cartoes(sec["entradas"]):
+            if c["img"]:
+                urls.add(c["img"])
+        urls |= {u for _, u in artes_da_secao(sec["entradas"], 1)}
+    urls = list(urls)
+    with ThreadPoolExecutor(16) as ex:
+        res = list(ex.map(baixar, urls))
+    imagens = dict(zip(urls, res))
+    vb = baixar(dados.get("vbuckIcon") or "https://fortnite-api.com/images/vbuck.png")
+    data = data_brasilia(dados)
+    logo = carregar_logo_capa(86)
+    out = []
+    for sec in secoes:
+        try:
+            out.append((sec, quadros_secao(sec, data, imagens, vb, logo), legenda_quadro(sec, data)))
+        except Exception as e:
+            print("falha ao montar quadro de", sec.get("nome"), ":", e)
+    return out
+
+
+def enviar_foto(jpg, legenda):
+    b = uuid.uuid4().hex
+    corpo = b""
+    for k, v in (("chat_id", TELEGRAM_CHAT_ID), ("caption", legenda), ("parse_mode", "HTML")):
+        corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+    corpo += (f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="secao.jpg"\r\n'
+              f'Content-Type: image/jpeg\r\n\r\n').encode() + jpg + b"\r\n"
+    corpo += f"--{b}--\r\n".encode()
+    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendPhoto", data=corpo,
+                                 headers={"Content-Type": f"multipart/form-data; boundary={b}"})
+    return json.loads(abrir(req, 120).decode())["result"]["message_id"]
+
+
+def enviar_quadros(quadros):
+    ids = []
+    for sec, jpgs, leg in quadros:
+        try:
+            if len(jpgs) == 1:
+                ids.append(enviar_foto(jpgs[0], leg))
+            else:
+                ids += enviar_album(jpgs, leg)
+        except Exception as e:
+            print("falha ao enviar", sec.get("nome"), ":", e)
+        time.sleep(PAUSA_ENVIO)
+    return ids
+
+
 def nomes_destaque(sec, limite=4):
     """Nomes das skins da secao (so quando sao poucas), como o canal concorrente faz."""
     nomes = []
@@ -692,12 +986,21 @@ def main():
     data_loja = dados["date"][:10]
     ids = []
     capas, (legenda, resto), data, _ = gerar_capas(dados)
-    ids += enviar_album(capas, legenda)          # capas por secao + lista de secoes
+    if QUADROS_POR_SECAO:                        # cada secao tem seu proprio banner: nao precisa da lista
+        legenda = (f"🛍️ <b>#Fortnite: Loja de hoje | {data}</b>\n\n"
+                   "Cada seção vem logo abaixo, com todos os itens e preços 👇\n\n"
+                   "💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!")
+        resto = ""
+    ids += enviar_album(capas, legenda)          # capas por secao (+ lista, se os quadros estiverem desligados)
     try:
         if resto:
             ids.append(enviar_texto(resto))
         n_itens = 0
-        if INCLUIR_GRADE:
+        if QUADROS_POR_SECAO:
+            quadros = gerar_quadros(dados)
+            ids += enviar_quadros(quadros)
+            n_itens = sum(len(sc["entradas"]) for sc, _, _ in quadros)
+        elif INCLUIR_GRADE:
             jpgs, _, n_itens, _ = gerar(dados)
             leg2 = (f"💎 <b>Preço de cada item | {data}</b>\n"
                     f"🛍️ {n_itens} itens na loja hoje\n\n"
@@ -724,7 +1027,10 @@ if __name__ == "__main__":
             open(f"capa_{i}.jpg", "wb").write(j)
         print(len(capas), "capas |", total, "itens |", data)
         print(lista[0]); print("--- resto:", lista[1])
-        jpgs, _, n, _ = gerar(dados)
-        print(len(jpgs), "paginas da grade |", n, "cartoes")
+        qs = gerar_quadros(dados)
+        for i, (sc, js, leg) in enumerate(qs, 1):
+            for k, j in enumerate(js, 1):
+                open(f"quadro_{i}_{k}.jpg", "wb").write(j)
+            print(i, sc["nome"], len(js), "img |", leg.replace("\n", " / "))
     else:
         main()
