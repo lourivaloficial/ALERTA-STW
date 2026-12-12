@@ -110,8 +110,8 @@ def cartao_noticia(titulo, corpo, img, rotulo, logo):
     if logo:
         im.alpha_composite(logo, (PAD, 10))
         x = PAD + logo.width + 20
-    d.text((x, 42), rotulo, font=fonte(True, 30), fill="white", **marca.borda(30))
-    d.text((x, 90), "USE O CÓDIGO LORIVAS", font=fonte(True, 24), fill="white", **marca.borda(24))
+    d.text((x, 42), rotulo, font=fonte(True, 26), fill="white")
+    d.text((x, 90), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=marca.DESTAQUE)
     base = Image.new("RGBA", (iw, ih), (0, 70, 180, 255))
     if img is not None:
         base.alpha_composite(ImageOps.fit(img, (iw, ih), Image.LANCZOS))
@@ -119,10 +119,10 @@ def cartao_noticia(titulo, corpo, img, rotulo, logo):
     ImageDraw.Draw(m).rounded_rectangle([0, 0, iw - 1, ih - 1], 18, fill=255)
     im.paste(base, (PAD, TOPO), m)
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle([PAD, TOPO, PAD + iw - 1, TOPO + ih - 1], 18, outline=marca.BRANCO, width=3)
+    d.rounded_rectangle([PAD, TOPO, PAD + iw - 1, TOPO + ih - 1], 18, outline=marca.DESTAQUE, width=3)
     y = TOPO + ih + 24
     for l in lt:
-        d.text((PAD, y), l, font=ft, fill="white", **marca.borda(40))
+        d.text((PAD, y), l, font=ft, fill=marca.DESTAQUE)
         y += 50
     if lc:
         y += 14
@@ -316,7 +316,7 @@ def legenda_aviso(titulo, corpo, rotulo):
             texto += (" " if texto else "") + f
         texto = texto or " ".join(corpo.split())[:479].rsplit(" ", 1)[0] + "…"
     return (f"{emoji} <b>{html.escape(titulo.upper())}</b>\n\n{html.escape(texto)}"
-            f"\n\n💙 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!")
+            f"\n\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!")
 
 
 def enviar_aviso(jpg, legenda):
@@ -384,7 +384,7 @@ def main():
                     leg = "🗺️ <b>O MAPA DO FORTNITE MUDOU!</b>\n"
                     if novos:
                         leg += "\n📍 Lugares novos: " + html.escape(", ".join(novos[:10])) + "\n"
-                    leg += "\n💙 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
+                    leg += "\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
                     tg("sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, "caption": leg[:1024], "parse_mode": "HTML"},
                        [("photo", buf.getvalue())])
                     print("mapa enviado")

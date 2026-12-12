@@ -34,9 +34,9 @@ QUERO = ("patch notes", "update", "hotfix", "event", "reward", "season", "ventur
 NAO_QUERO = ("how to", "where to", "how do", "guide", "best ", "why ")
 CLASSES = {"outlanders": "FORASTEIROS", "ninjas": "NINJAS", "soldiers": "SOLDADOS", "constructors": "CONSTRUTORES"}
 
-BRANCO, AZUL, CONTORNO = marca.BRANCO, marca.CIANO, marca.MARINHO
-DESTAQUE = marca.BRANCO
-RODAPE = "\n\n💙 Use o código <b>lorivas</b>"
+BRANCO, AZUL, CONTORNO = marca.DESTAQUE, marca.CIANO, marca.MARINHO
+DESTAQUE = marca.DESTAQUE
+RODAPE = "\n\n💜 Use o código <b>lorivas</b>"
 
 
 def baixar_texto(url):
@@ -84,9 +84,11 @@ def banner(linhas, arte=None):
     d = ImageDraw.Draw(im)
     _centro(im, 95, "SALVE O MUNDO", 100, BRANCO, x)
     y = 280
+    loribo = marca.mascote("alerta", 440, 340)
+    arte = loribo or arte
     if arte is not None:
         arte = arte.copy()
-        arte.thumbnail((320, 320), Image.LANCZOS)
+        arte.thumbnail((440, 340), Image.LANCZOS)
         im.alpha_composite(arte, ((1080 - arte.width) // 2, y))
         y += arte.height + 20
     else:
@@ -131,7 +133,7 @@ def montar_poder(ev):
             detalhes.append(f"{emoji} {html.escape(texto)}")
     if detalhes:
         blocos.append("\n".join(detalhes))
-    blocos.append("💙 Use o código <b>lorivas</b>")
+    blocos.append("💜 Use o código <b>lorivas</b>")
     return jpg, "\n\n".join(blocos)
 
 
@@ -166,7 +168,7 @@ def montar_lhama(inicio, fim):
     jpg = banner([("LHAMA GRÁTIS", 130, DESTAQUE), (f"PEGUE ATÉ {ate}", 80, BRANCO),
                   (f"{inicio:%d/%m}", 56, AZUL)])
     legenda = (f"🦙 <b>LHAMA GRÁTIS NO SALVE O MUNDO</b>\n\n⏰ {inicio:%d/%m}: pegue até {ate} (horário de Brasília)"
-               "\n👉 Entre no jogo e abra a loja de Lhamas\n\n💙 Use o código <b>lorivas</b>")
+               "\n👉 Entre no jogo e abra a loja de Lhamas\n\n💜 Use o código <b>lorivas</b>")
     return jpg, legenda
 
 
@@ -413,10 +415,10 @@ def montar_noticia(item):
     if img is not None:
         jpg = fn.foto_limpa(img, None)
     else:
-        jpg = banner([("NOVIDADES", 130, DESTAQUE), (item["data"].astimezone(BRT).strftime("%d/%m"), 70, BRANCO)])
+        jpg = None                                  # sem imagem do jogo: vai so o texto
     legenda = (f"⛈️ <b>SALVE O MUNDO | {html.escape(titulo.upper())}</b>\n\n" + "\n\n".join(blocos)
                + f"\n\n🔗 <a href=\"{html.escape(item['link'])}\">Matéria completa</a> (TheClick)"
-               + "\n💙 Use o código <b>lorivas</b>")
+               + "\n💜 Use o código <b>lorivas</b>")
     return jpg, legenda
 
 
@@ -506,7 +508,7 @@ def main():
             pronto = montar_noticia(item)
             if pronto is None:
                 continue
-            fn.enviar([pronto[0]], pronto[1])
+            fn.enviar([pronto[0]] if pronto[0] else [], pronto[1])
             estado["ids"] = (estado.get("ids", []) + [item["id"]])[-200:]
             estado["no_dia"] += 1
             gravar(estado)
@@ -541,7 +543,8 @@ def previa(pasta):
         if pronto is None:
             print(nome, ": traducao falhou")
             continue
-        open(os.path.join(pasta, nome + ".jpg"), "wb").write(pronto[0])
+        if pronto[0]:
+            open(os.path.join(pasta, nome + ".jpg"), "wb").write(pronto[0])
         print(f"===== {nome}\n{pronto[1]}")
 
 

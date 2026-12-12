@@ -126,7 +126,7 @@ def cartao(im, x, y, s, img):
     ImageDraw.Draw(m).rounded_rectangle([0, 0, base.width - 1, base.height + 30], 14, fill=255)
     im.paste(base, (x + 4, y + 4), m)
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle([x + 12, y + 12, x + 100, y + 42], 10, fill=marca.BRANCO)
+    d.rounded_rectangle([x + 12, y + 12, x + 100, y + 42], 10, fill=marca.DESTAQUE)
     d.text((x + 56, y + 27), "VAZOU", font=fonte(True, 16), fill=marca.MARINHO, anchor="mm")
     nome = s["name"]
     tam = 28
@@ -157,8 +157,8 @@ def pagina(skins, imagens, logo, titulo):
     if logo:
         im.alpha_composite(logo, (PAD, 12))
         x = PAD + logo.width + 24
-    d.text((x, 50), titulo, font=fonte(True, 36), fill="white", **marca.borda(36))
-    d.text((x, 108), "USE O CÓDIGO LORIVAS", font=fonte(True, 26), fill="white", **marca.borda(26))
+    d.text((x, 50), titulo, font=fonte(True, 30), fill="white")
+    d.text((x, 108), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=marca.DESTAQUE)
     for i, s in enumerate(skins):
         cx = PAD + (i % COLS) * (CARD_W + GAP)
         cy = 180 + (i // COLS) * (CARD_H + GAP)
@@ -184,8 +184,8 @@ def destaque(s, img, logo, titulo="VAZOU! SKIN NOVA"):
     if logo:
         im.alpha_composite(logo, (PAD, 12))
         x = PAD + logo.width + 24
-    d.text((x, 50), titulo, font=fonte(True, 36), fill="white", **marca.borda(36))
-    d.text((x, 108), "USE O CÓDIGO LORIVAS", font=fonte(True, 26), fill="white", **marca.borda(26))
+    d.text((x, 50), titulo, font=fonte(True, 30), fill="white")
+    d.text((x, 108), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=marca.DESTAQUE)
     if img is not None:
         if img.getbbox():                     # tira a sobra transparente para a skin ficar maior
             img = img.crop(img.getchannel("A").getbbox())
@@ -202,7 +202,7 @@ def destaque(s, img, logo, titulo="VAZOU! SKIN NOVA"):
     while d.textlength(nome, font=f) > W - 2 * PAD - 60 and tam > 24:
         tam -= 2
         f = fonte(True, tam)
-    d.text((W / 2, 1394), nome, font=f, fill=marca.BRANCO, anchor="mm")
+    d.text((W / 2, 1394), nome, font=f, fill=marca.DESTAQUE, anchor="mm")
     rar = (s.get("rarity") or {}).get("displayValue") or ""
     colecao = (s.get("set") or {}).get("value")
     sub = rar if not colecao or colecao.startswith("Set_") or colecao == s["name"] else f"{colecao}  •  {rar}"

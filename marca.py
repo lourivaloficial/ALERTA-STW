@@ -12,7 +12,8 @@ CARTAO_CLARO = (0, 50, 165)    # linhas dos alertas
 BRANCO = (255, 255, 255)
 GELO = (222, 239, 255)         # texto secundario
 APAGADO = (165, 200, 245)      # preco riscado, fonte da materia
-CIANO = (130, 235, 255)        # segundo destaque (V-Bucks, classe, "2x")
+CIANO = (130, 235, 255)        # V-Bucks e classe (o azul antigo sumiria no fundo)
+DESTAQUE = (255, 200, 40)      # amarelo de sempre
 
 
 def fundo(largura, altura):
@@ -28,6 +29,15 @@ def logo(largura, altura):
     except Exception:
         return None
     return ImageOps.contain(lg, (largura, altura), Image.LANCZOS)
+
+
+def mascote(nome, largura, altura):
+    """Loribo pronto (pasta mascotes/, criada por mascote.py) no maior tamanho que couber na caixa."""
+    try:
+        m = Image.open(os.path.join(PASTA, "mascotes", nome + ".png")).convert("RGBA")
+    except Exception:
+        return None
+    return ImageOps.contain(m, (largura, altura), Image.LANCZOS)
 
 
 def borda(tam):

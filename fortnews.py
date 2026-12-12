@@ -317,8 +317,8 @@ def cartao(titulo, corpo, img, rotulo, logo):
     if logo:
         im.alpha_composite(logo, (PAD, 10))
         x = PAD + logo.width + 20
-    d.text((x, 42), rotulo, font=fonte(True, 30), fill="white", **marca.borda(30))
-    d.text((x, 90), "USE O CÓDIGO LORIVAS", font=fonte(True, 24), fill="white", **marca.borda(24))
+    d.text((x, 42), rotulo, font=fonte(True, 26), fill="white")
+    d.text((x, 90), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=marca.DESTAQUE)
     base = Image.new("RGBA", (iw, ih), (0, 70, 180, 255))
     if img is not None:
         base.alpha_composite(ImageOps.fit(img, (iw, ih), Image.LANCZOS))
@@ -326,10 +326,10 @@ def cartao(titulo, corpo, img, rotulo, logo):
     ImageDraw.Draw(m).rounded_rectangle([0, 0, iw - 1, ih - 1], 18, fill=255)
     im.paste(base, (PAD, TOPO), m)
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle([PAD, TOPO, PAD + iw - 1, TOPO + ih - 1], 18, outline=marca.BRANCO, width=3)
+    d.rounded_rectangle([PAD, TOPO, PAD + iw - 1, TOPO + ih - 1], 18, outline=marca.DESTAQUE, width=3)
     y = TOPO + ih + 24
     for l in lt:
-        d.text((PAD, y), l, font=ft, fill="white", **marca.borda(40))
+        d.text((PAD, y), l, font=ft, fill=marca.DESTAQUE)
         y += 50
     if lc:
         y += 14
@@ -377,6 +377,11 @@ def _multipart(campos, arquivos):
 
 
 def enviar(jpgs, legenda):
+    if not jpgs:                                   # materia sem imagem: vai so o texto
+        dados = {"chat_id": TELEGRAM_CHAT_ID, "text": legenda[:4000], "parse_mode": "HTML"}
+        abrir(urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
+                                     data=json.dumps(dados).encode(), headers={"Content-Type": "application/json"}), 60)
+        return
     if len(jpgs) == 1:
         corpo, tipo = _multipart({"chat_id": TELEGRAM_CHAT_ID, "caption": legenda, "parse_mode": "HTML"}, {"photo": jpgs[0]})
         metodo = "sendPhoto"
@@ -472,8 +477,6 @@ def montar(item, logo, estado):
         im = baixar(u)
         if im is not None:
             jpgs.append(foto_limpa(im, logo))
-    if not jpgs:
-        jpgs = [cartao(titulo, "", None, "NOTÍCIAS FORTNITE", logo)]
     emoji_titulo = escolher_emoji(item["titulo"] + " " + titulo, EMOJIS_TITULO, "🚨")
     blocos, giro = [], 0
     paragrafos = [r for r in resultado if not r.startswith("• ")][:MAX_PARAGRAFOS]
@@ -491,7 +494,7 @@ def montar(item, logo, estado):
     cabeca = f"{emoji_titulo} <b>{prefixo}{html.escape(titulo.upper())}</b>\n\n"
     credito = "" if item.get("fonte") in (None, "Fortnite News") else f" ({html.escape(item['fonte'])})"
     rodape = (f"\n\n🔗 <a href=\"{html.escape(item['link'])}\">Matéria completa</a>{credito}"
-              f"\n💙 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!")
+              f"\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!")
 
     def juntar(bl):
         t = ""

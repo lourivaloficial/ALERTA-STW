@@ -123,16 +123,16 @@ def eh_vbucks(nome):
 
 
 PASTA = os.path.dirname(os.path.abspath(__file__))
-URL_VBUCK = "https://fortnite-api.com/images/vbuck.png"   # icone oficial do V-Bucks
 W = 1080
 POUCAS_LINHAS = 4                    # ate aqui as linhas saem maiores
 TOPO = 230                           # altura do cabecalho
 POR_IMAGEM = 9                       # linhas por imagem (assim o Telegram nao encolhe)
-DESTAQUE = marca.BRANCO
+DESTAQUE = marca.DESTAQUE
+MITICO_FUNDO = (184, 130, 0)            # dourado vivo do quadro mitico
 BORDA_MITICO, BORDA_LENDARIO = (255, 222, 50), (255, 128, 20)
 GRUPOS = (("vbucks", "V-BUCKS", marca.CIANO),
-          ("sobreviventes", "SOBREVIVENTES", marca.BRANCO),
-          ("herois", "HERÓIS E DEFENSORES", marca.BRANCO))
+          ("sobreviventes", "SOBREVIVENTES", DESTAQUE),
+          ("herois", "HERÓIS E DEFENSORES", DESTAQUE))
 
 
 def poppins(peso, tam):
@@ -156,13 +156,10 @@ def moeda_vbucks(d, x, y, t):
 
 def icone_vbucks(tam):
     if "vbuck" not in CACHE:
-        img = None
-        if not os.environ.get("SEM_ICONES"):
-            try:
-                req = urllib.request.Request(URL_VBUCK, headers=UA)
-                img = Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=20).read())).convert("RGBA")
-            except Exception:
-                img = None
+        try:                                     # moeda oficial salva no projeto
+            img = Image.open(os.path.join(PASTA, "vbuck.png")).convert("RGBA")
+        except Exception:
+            img = None
         CACHE["vbuck"] = img
     img = CACHE["vbuck"]
     return img.resize((tam, tam), Image.LANCZOS) if img else None
@@ -248,8 +245,10 @@ def cabecalho(im, titulo, cor, data):
     tam = 62
     while d.textlength(titulo, font=anton(tam)) > W - x - 30 and tam > 36:
         tam -= 2
-    d.text((x, 76), titulo, font=anton(tam), fill=cor, anchor="lm", **marca.borda(tam))
-    d.text((x, 130), f"Salve o Mundo  •  {data}", font=poppins("SemiBold", 27), fill=marca.BRANCO, anchor="lm", **marca.borda(27))
+    for desce, enche in ((6, marca.MARINHO), (0, cor)):       # contorno e sombra destacam o titulo
+        d.text((x, 76 + desce), titulo, font=anton(tam), fill=enche, anchor="lm", stroke_width=5,
+               stroke_fill=marca.MARINHO)
+    d.text((x, 130), f"Salve o Mundo  •  {data}", font=poppins("Regular", 27), fill=marca.GELO, anchor="lm")
     f = poppins("SemiBold", 21)
     w = int(d.textlength("USE O CÓDIGO LORIVAS", font=f)) + 36
     d.rounded_rectangle([x, 152, x + w, 190], 19, fill=DESTAQUE)
@@ -285,7 +284,7 @@ def desenhar(linhas, data, titulo, cor, chave):
     for l in linhas:
         caixa = [30, y, W - 30, y + altura]
         if l["mitico"]:
-            d.rounded_rectangle(caixa, u(20), fill=(112, 82, 22), outline=BORDA_MITICO, width=4)
+            d.rounded_rectangle(caixa, u(20), fill=MITICO_FUNDO, outline=BORDA_MITICO, width=4)
         else:
             d.rounded_rectangle(caixa, u(20), fill=marca.CARTAO_CLARO)
         fy = y + (altura - foto) // 2
@@ -300,9 +299,9 @@ def desenhar(linhas, data, titulo, cor, chave):
         elif chave == "vbucks":
             moeda_vbucks(d, 56, fy + u(4), u(80))
         d = ImageDraw.Draw(im)
-        # risco na lateral: laranja = lendario, amarelo = mitico, azul = V-Bucks
-        risco = BORDA_MITICO if l["mitico"] else cor if chave == "vbucks" else BORDA_LENDARIO
-        d.rounded_rectangle([30, y + u(24), 39, y + altura - u(24)], 4, fill=risco)
+        if chave != "vbucks":           # moldura da foto: laranja = lendario, amarelo = mitico
+            d.rounded_rectangle([49, fy - 3, 52 + foto + 3, fy + foto + 3], 10,
+                                outline=BORDA_MITICO if l["mitico"] else BORDA_LENDARIO, width=5)
         tx = 52 + foto + 24
         ty = y + meio
         nome, tam = l["nome"], u(34)
@@ -313,7 +312,7 @@ def desenhar(linhas, data, titulo, cor, chave):
         vezes = re.match(r"\d+x ", nome)          # "2x " em amarelo
         x_nome = tx
         if vezes:
-            d.text((tx, ty + u(34)), vezes[0], font=fn, fill=marca.CIANO, anchor="lm")
+            d.text((tx, ty + u(34)), vezes[0], font=fn, fill=DESTAQUE, anchor="lm")
             x_nome += d.textlength(vezes[0], font=fn)
         d.text((x_nome, ty + u(34)), nome[len(vezes[0]) if vezes else 0:], font=fn, fill="white", anchor="lm")
         if l["mitico"]:
@@ -328,7 +327,8 @@ def desenhar(linhas, data, titulo, cor, chave):
             xm = tx + u(50)
         d.text((xm, ty + u(77)), MISSOES.get(l["missao"], l["missao"]), font=poppins("Regular", u(25)),
                fill=marca.GELO, anchor="lm")
-        d.text((W - 100, ty + u(44)), str(l["power"]), font=anton(u(48)), fill=DESTAQUE, anchor="mm")
+        d.text((W - 100, ty + u(44)), str(l["power"]), font=anton(u(48)),
+               fill="white" if l["mitico"] else DESTAQUE, anchor="mm")
         d.text((W - 100, ty + u(82)), "PODER", font=poppins("Medium", u(16)), fill=marca.GELO, anchor="mm")
         y += altura + u(10)
     buf = io.BytesIO()
@@ -373,7 +373,7 @@ def resumo(grupos, data):
     y = TOPO
     for rotulo, total, cor, chave, linha in itens:
         mitico = bool(linha and linha["mitico"])
-        d.rounded_rectangle([30, y, W - 30, y + 132], 26, fill=(112, 82, 22) if mitico else marca.CARTAO_CLARO)
+        d.rounded_rectangle([30, y, W - 30, y + 132], 26, fill=MITICO_FUNDO if mitico else marca.CARTAO_CLARO)
         d.rounded_rectangle([30, y + 26, 39, y + 106], 4, fill=cor)
         ic = None
         if chave == "vbucks":
@@ -388,7 +388,7 @@ def resumo(grupos, data):
         d = ImageDraw.Draw(im)
         d.text((196, y + 66), rotulo, font=poppins("SemiBold", 40), fill="white", anchor="lm")
         d.text((W - 70, y + 66), str(total) if total else "nenhum", font=anton(76 if total else 46),
-               fill=DESTAQUE if total else marca.APAGADO, anchor="rm")
+               fill="white" if mitico else DESTAQUE if total else marca.APAGADO, anchor="rm")
         y += 144
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=92)
