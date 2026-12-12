@@ -660,7 +660,18 @@ def linhas_do_quadro(cartoes, rw, gap=12, imagens=None):
     return linhas
 
 
-def quadros_secao(sec, data, imagens, vb, logo):
+def sirene(d, x, y, t):
+    """Desenha uma sirene de alerta (estilo do emoji) com t pixels de altura."""
+    cx = x + t / 2
+    d.rounded_rectangle([x + t * 0.08, y + t * 0.74, x + t * 0.92, y + t * 0.98], int(t * 0.08), fill=(40, 90, 200), outline="white", width=2)
+    d.pieslice([x + t * 0.14, y + t * 0.18, x + t * 0.86, y + t * 1.0], 180, 360, fill=(255, 60, 60), outline="white", width=2)
+    d.rectangle([x + t * 0.14 + 2, y + t * 0.59, x + t * 0.86 - 2, y + t * 0.74], fill=(255, 60, 60))
+    d.line([(cx - t * 0.14, y + t * 0.5), (cx - t * 0.14, y + t * 0.34)], fill=(255, 200, 200), width=3)
+    for dx, dy in ((-0.5, -0.02), (0.0, -0.12), (0.5, -0.02)):       # raios de luz
+        d.line([(cx + dx * t * 0.8, y + t * 0.18 + dy * t), (cx + dx * t * 1.0, y + t * 0.02 + dy * t)], fill=(255, 235, 120), width=3)
+
+
+def quadros_secao(sec, data, imagens, vb, logo, alerta=False):
     ents = sec["entradas"]
     cartoes = montar_cartoes(ents)
     c0 = (ents[0].get("colors") or {})
@@ -668,6 +679,12 @@ def quadros_secao(sec, data, imagens, vb, logo):
     cor_b = hex_cor(c0.get("color3") or c0.get("color2"), (60, 36, 120))
     topo = cor_escura(cor_a, 0.62)
     fundo_b = cor_escura(cor_b, 0.40)
+    if alerta:                                  # tom avermelhado para diferenciar da loja normal
+        topo = misturar(topo, (150, 20, 30), 0.45)
+        fundo_b = misturar(fundo_b, (70, 6, 14), 0.5)
+    FAIXA_ALERTA = False                        # True = faixa vermelha no topo
+    EX = 52 if (alerta and FAIXA_ALERTA) else 0
+    base_res = 150 if alerta else 70
     tile_cor = misturar(cor_escura(cor_a, 0.85), (255, 255, 255), 0.10)
     GAP_Q = 12
     PAD = 24
@@ -694,12 +711,12 @@ def quadros_secao(sec, data, imagens, vb, logo):
     saidas = []
     for pi, parte in enumerate(partes, 1):
         corpo_h = sum(l[0] + GAP_Q for l in parte)
-        H = max(H_MIN, 2 * PAD + corpo_h - GAP_Q)
+        H = max(H_MIN, 2 * PAD + corpo_h - GAP_Q) + EX
         g = Image.linear_gradient("L").resize((W, H), Image.BICUBIC)
         im = ImageOps.colorize(g, topo, fundo_b).convert("RGBA")
         d = ImageDraw.Draw(im)
         # --- painel esquerdo ---
-        y = 28
+        y = 28 + EX
         xt = 28
         if logo is not None:
             im.alpha_composite(logo, (28, y))
@@ -729,7 +746,7 @@ def quadros_secao(sec, data, imagens, vb, logo):
             if bb:
                 a = a.crop(bb)
             topo_min = y_nome_fim + 50
-            alt_max = H - 70 - topo_min
+            alt_max = H - base_res - topo_min
             if alt_max >= 220:
                 a = ImageOps.contain(a, (LP + 50, min(1000, alt_max)))
                 y_art = topo_min + (alt_max - a.height) // 2     # centralizado na area livre (imagens altas)
@@ -754,6 +771,11 @@ def quadros_secao(sec, data, imagens, vb, logo):
             d.text((xc + 15, y + 19), tc, font=fw, fill=cc, anchor="lm")
             xc += tw + 30 + 10
         # selo do codigo no rodape
+        if alerta:
+            fa = fonte_titulo(52)
+            d.rounded_rectangle([28, H - 132, LP - 12, H - 36], 18, fill=(215, 35, 45), outline=(255, 255, 255), width=3)
+            d.text((LP // 2 + 8, H - 88), "SAI ÀS 21H", font=fa, fill="white", anchor="mm")
+            d.text((LP // 2 + 8, H - 52), "HORÁRIO DE BRASÍLIA", font=fonte(True, 13), fill=(255, 225, 225), anchor="mm")
         if SELO_NO_QUADRO:
             txt = "USE O CÓDIGO LORIVAS"
             fb = fonte(True, 19)
@@ -761,12 +783,22 @@ def quadros_secao(sec, data, imagens, vb, logo):
             d.rounded_rectangle([28, H - 66, 28 + tw + 28, H - 26], 20, fill=(255, 200, 40))
             d.text((42, H - 46), txt, font=fb, fill=(40, 22, 90), anchor="lm")
         # --- itens ---
-        yy = PAD + max(0, (H - 2 * PAD - (corpo_h - GAP_Q)) // 2)
+        yy = PAD + EX + max(0, (H - EX - 2 * PAD - (corpo_h - GAP_Q)) // 2)
         for alt, tiles in parte:
             for c, xr, wt, largo in tiles:
                 tile_quadro(im, c, X0 + xr, yy, wt, alt, tile_cor, imagens.get(c["img"]), vb, largo)
             yy += alt + GAP_Q
         d = ImageDraw.Draw(im)
+        if alerta and FAIXA_ALERTA:                 # faixa vermelha de alerta no topo
+            d.rectangle([0, 0, W, EX], fill=(205, 30, 40))
+            d.rectangle([0, EX - 5, W, EX], fill=(255, 200, 40))
+            ft = fonte_titulo(32)
+            texto_f = "ÚLTIMA CHANCE   •   SAI DA LOJA ÀS 21H"
+            tw = d.textlength(texto_f, font=ft)
+            xc = (W - tw) / 2
+            d.text((xc, (EX - 5) / 2), texto_f, font=ft, fill="white", anchor="lm")
+            sirene(d, xc - 56, 9, 36)
+            sirene(d, xc + tw + 18, 9, 36)
         buf = io.BytesIO()
         im.convert("RGB").save(buf, "JPEG", quality=88)
         saidas.append(buf.getvalue())
@@ -1043,12 +1075,12 @@ def main():
             print("loja de hoje ja enviada"); return
     data_loja = dados["date"][:10]
     ids = []
-    capas, (legenda, resto), data, _ = gerar_capas(dados)
-    if QUADROS_POR_SECAO:                        # cada secao tem seu proprio banner: nao precisa da lista
-        legenda = (f"🛍️ <b>#Fortnite: Loja de hoje | {data}</b>\n\n"
-                   "Cada seção vem logo abaixo, com todos os itens e preços 👇")
-        resto = ""
-    ids += enviar_album(capas, legenda)          # capas por secao (+ lista, se os quadros estiverem desligados)
+    if QUADROS_POR_SECAO:                        # cada secao tem seu proprio banner: sem album de capas nem lista
+        capas, resto = [], ""
+        data = data_brasilia(dados)
+    else:
+        capas, (legenda, resto), data, _ = gerar_capas(dados)
+        ids += enviar_album(capas, legenda)      # capas por secao + lista de secoes
     try:
         if resto:
             ids.append(enviar_texto(resto))
