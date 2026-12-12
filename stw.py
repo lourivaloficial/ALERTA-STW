@@ -283,7 +283,7 @@ def imagem_loja(itens, dia, titulo="LOJA SEMANAL"):
 
 
 def montar_loja(itens, dia):
-    return imagem_loja(itens, dia), "🛒 <b>LOJA SEMANAL DO SALVE O MUNDO</b>" + RODAPE
+    return imagem_loja(itens, dia), "🛒 <b>LOJA SEMANAL DO SALVE O MUNDO</b>"
 
 
 # ---------- herois da loja do evento ----------
@@ -307,7 +307,7 @@ def so_herois(itens):
 
 
 def montar_herois(herois, dia):
-    return imagem_loja(herois, dia, "HERÓIS NA LOJA"), "🦸 <b>HERÓIS NA LOJA DO SALVE O MUNDO</b>" + RODAPE
+    return imagem_loja(herois, dia, "HERÓIS NA LOJA"), "🦸 <b>HERÓIS NA LOJA DO SALVE O MUNDO</b>"
 
 
 # ---------- armas da loja do evento ----------
@@ -364,8 +364,12 @@ def nota_prazo(pagina):
 
 
 def com_prazo(legenda, pagina, vezes):
-    extra = nota_prazo(pagina) + ("\n🔁 Lembrete: ainda dá para pegar" if vezes else "")
-    return legenda.replace(RODAPE, "\n\n" + extra + RODAPE, 1)
+    extra = []
+    if "HERÓIS" in legenda:
+        extra.append(nota_prazo(pagina))
+    if vezes:
+        extra.append("🔁 Lembrete: ainda dá para pegar")
+    return legenda + ("\n\n" + "\n".join(extra) if extra else "")
 
 
 # ---------- noticias ----------
