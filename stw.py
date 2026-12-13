@@ -1,4 +1,4 @@
-"""Salve o Mundo: Hora do Poder, Lhama gratis, loja semanal e noticias (atualizacoes, eventos e recompensas).
+"""Salve o Mundo: Hora do Poder, loja semanal e noticias (atualizacoes, eventos e recompensas).
 
 Uso normal:   python stw.py
 Previa local: python stw.py previa <pasta>   (nao envia nada e nao grava estado)
@@ -147,6 +147,7 @@ def poder_para_avisar(agenda, agora, avisados):
 
 
 # ---------- Lhama gratis ----------
+AVISAR_LHAMA = False  # o dono pediu para tirar o aviso (12/12/2026); True liga de novo
 def ler_lhamas(pagina, agora):
     """Janelas (inicio, fim) das Lhamas gratis de hoje (o site informa em UTC)."""
     i = pagina.find("First Appearance")
@@ -461,7 +462,7 @@ def main():
         loja = ""
 
     try:
-        for inicio, fim in ler_lhamas(loja, agora):
+        for inicio, fim in (ler_lhamas(loja, agora) if AVISAR_LHAMA else []):
             chave = inicio.isoformat()
             if inicio <= agora < fim - timedelta(minutes=5) and chave not in estado.get("lhamas", []):
                 jpg, legenda = montar_lhama(inicio, fim)
