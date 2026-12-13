@@ -56,13 +56,13 @@ def sombra_de(im, figura, x, y, forca=0.4, desfoque=12, desce=10):
     im.alpha_composite(camada)
 
 
-def sombra_quadros(im, caixas, raio=16, desce=8, desfoque=10):
+def sombra_quadros(im, caixas, raio=16, desce=8, desfoque=10, cor=(0, 12, 60)):
     """Sombra leve embaixo de cada quadro (x, y, largura, altura), para destacar do fundo."""
     m = Image.new("L", im.size)
     d = ImageDraw.Draw(m)
     for x, y, w, h in caixas:
         d.rounded_rectangle([x, y + desce, x + w, y + h + desce], raio, fill=150)
-    camada = Image.new("RGBA", im.size, (0, 12, 60, 0))
+    camada = Image.new("RGBA", im.size, cor + (0,))
     camada.putalpha(m.filter(ImageFilter.GaussianBlur(desfoque)))
     im.alpha_composite(camada)
 

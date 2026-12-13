@@ -1,12 +1,19 @@
-import json, os, sys, time, html
+import io, json, os, html
 from concurrent.futures import ThreadPoolExecutor
-import loja                      # reaproveita o visual e o envio da loja
+from PIL import Image, ImageDraw, ImageOps
+import loja                      # reaproveita os quadros e o envio da loja
 import marca
 
 ESTADO = "ultima_chance_estado.json"
-CONTATO_URL = loja.CONTATO_URL
-TEXTO_BOTAO = loja.TEXTO_BOTAO
 APAGAR_ANTERIOR = True
+
+# Uma imagem so, em grade, cinza com topo vermelho: assim nao se confunde com a loja (azul)
+W, PAD, GAP = 1280, 24, 12
+CAB = 250                                   # altura do topo vermelho
+CINZA_CLARO, CINZA = (112, 116, 124), (42, 44, 50)
+QUADRO = (78, 82, 90)
+DEGRADE = (14, 15, 18)                      # escurece o pe de cada quadro e faz a sombra
+VERMELHO = (200, 28, 40)
 
 
 def ler_estado():
@@ -17,18 +24,60 @@ def ler_estado():
         return "", []
 
 
-def legenda(sec):
-    n = len(sec["entradas"])
-    linhas = [marca.emojis("🚨", {"🚨": "ultima_chance"}) + f" <b>ÚLTIMA CHANCE: {html.escape(sec['nome'])}</b>"]
-    nm, resto = loja.nomes_legenda(sec)
-    if nm:
-        nomes = ", ".join(nm[:-1]) + " e " + nm[-1] if len(nm) > 1 else nm[0]
-        if resto:
-            nomes = ", ".join(nm) + f" e mais {resto}"
-        linhas.append(html.escape(nomes))
-    linhas.append(f"{n} item" if n == 1 else f"{n} itens")
-    linhas.append("🚨 Sai da Loja às 21h (horário de Brasília)")
-    return "\n".join(linhas)
+def fundo(h):
+    g = Image.radial_gradient("L").resize((W, h), Image.BICUBIC)
+    return ImageOps.colorize(g, CINZA_CLARO, CINZA).convert("RGBA")
+
+
+def grade(cartoes, imagens, vb, data):
+    n = len(cartoes)
+    cols = 3 if n <= 9 else 4 if n <= 16 else 5 if n <= 30 else 6 if n <= 48 else 7
+    w = (W - 2 * PAD - (cols - 1) * GAP) // cols
+    linhas = (n + cols - 1) // cols
+    H = CAB + linhas * (w + GAP) - GAP + PAD + 70
+    im = fundo(H)
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, W, CAB - 24], fill=VERMELHO)
+    d.rectangle([0, CAB - 30, W, CAB - 24], fill=marca.DESTAQUE)
+    cx = W // 2
+    logo = marca.logo(280, 170)
+    if logo is not None:
+        y = (CAB - 30 - logo.height) // 2
+        marca.sombra_de(im, logo, PAD, y)
+        im.alpha_composite(logo, (PAD, y))
+        cx = (PAD + logo.width + W) // 2
+    d = ImageDraw.Draw(im)
+    mes, dia = loja.dia_mes(data)
+    d.text((cx, 78), "ÚLTIMA CHANCE", font=loja.fonte_titulo(110), fill="white", anchor="mm")
+    d.text((cx, 170), f"SAI ÀS 21H  •  LOJA DE {mes} {dia}", font=loja.fonte_titulo(46), fill=marca.DESTAQUE, anchor="mm")
+
+    caixas = []
+    for i in range(n):
+        lin, col = divmod(i, cols)
+        na_linha = min(cols, n - lin * cols)
+        x0 = (W - (na_linha * w + (na_linha - 1) * GAP)) // 2      # ultima linha centralizada
+        caixas.append((x0 + col * (w + GAP), CAB + lin * (w + GAP), w, w))
+    marca.sombra_quadros(im, caixas, cor=DEGRADE)
+    for c, (x, y, _, _) in zip(cartoes, caixas):
+        loja.tile_quadro(im, c, x, y, w, w, QUADRO, imagens.get(c["img"]), vb, False,
+                         degrade=DEGRADE, selo_cor=(30, 32, 38), riscado=(185, 188, 195))
+    d = ImageDraw.Draw(im)
+    d.text((W // 2, H - 36), "USE O CÓDIGO LORIVAS", font=loja.fonte_titulo(34), fill=marca.DESTAQUE, anchor="mm")
+    buf = io.BytesIO()
+    im.convert("RGB").save(buf, "JPEG", quality=90)
+    return buf.getvalue()
+
+
+def legenda(secoes, n, data):
+    nomes = [s["nome"] for s in secoes]
+    if len(nomes) > 8:
+        nomes = nomes[:8] + [f"mais {len(nomes) - 8}"]
+    texto = ", ".join(nomes[:-1]) + " e " + nomes[-1] if len(nomes) > 1 else nomes[0]
+    itens = f"{n} item sai" if n == 1 else f"{n} itens saem"
+    return (marca.emojis("🚨", {"🚨": "ultima_chance"}) + f" <b>ÚLTIMA CHANCE | Loja de {data}</b>\n\n"
+            f"{html.escape(texto)}\n"
+            f"{itens} às 21h (horário de Brasília)\n\n"
+            "💎 Quer garantir antes de sair? Compre seus V-Bucks comigo 👇")
 
 
 def main():
@@ -39,42 +88,20 @@ def main():
     if ult_data == data_loja and not forcar:
         print("ultima chance de hoje ja enviada"); return
     secoes = loja.marcar_secoes(loja.agrupar_secoes(dados["entries"]), data_loja)
-    saindo = [s for s in secoes if s.get("ultimo")][:loja.MAX_QUADROS]
-    print(f"loja de {data_loja}: {len(secoes)} secoes, {len(saindo)} saindo")
-    if not saindo:
+    saindo = [s for s in secoes if s.get("ultimo")]
+    cartoes = [c for s in saindo for c in loja.montar_cartoes(s["entradas"])]
+    print(f"loja de {data_loja}: {len(secoes)} secoes, {len(saindo)} saindo, {len(cartoes)} itens")
+    if not cartoes:
         print("nenhuma secao sai hoje; nada a postar"); return
-    urls = set()
-    for sec in saindo:
-        for c in loja.montar_cartoes(sec["entradas"]):
-            if c["img"]:
-                urls.add(c["img"])
-        urls |= {u for _, u in loja.artes_da_secao(sec["entradas"], 1)}
-    urls = list(urls)
+    urls = list({c["img"] for c in cartoes if c["img"]})
     with ThreadPoolExecutor(16) as ex:
-        res = list(ex.map(loja.baixar, urls))
-    imagens = dict(zip(urls, res))
+        imagens = dict(zip(urls, ex.map(loja.baixar, urls)))
     vb = loja.baixar(dados.get("vbuckIcon") or "https://fortnite-api.com/images/vbuck.png")
     data = loja.data_brasilia(dados)
-    logo = loja.carregar_logo_capa(160)
-    quadros = []
-    for sec in saindo:
-        try:
-            quadros.append((sec, loja.quadros_secao(sec, data, imagens, vb, logo), legenda(sec)))
-        except Exception as e:
-            print("falha ao montar", sec.get("nome"), ":", e)
-    if not quadros:
-        return
-    ids = [loja.enviar_texto(f"🚨🚨 <b>ÚLTIMA CHANCE | Loja de {data}</b> 🚨🚨\n\n"
-                             f"{len(quadros)} " + ("coleção sai" if len(quadros) == 1 else "coleções saem") +
-                             " da Loja às 21h. Quem quer, é agora! 👇")]
-    ids += loja.enviar_quadros(quadros)
-    try:
-        ids.append(loja.enviar_texto("💎 Quer garantir antes de sair? Compre seus V-Bucks comigo 👇",
-                                     botao=(TEXTO_BOTAO, CONTATO_URL)))
-    except Exception as e:
-        print("falha no botao final:", e)
+    ids = [loja.enviar_foto(grade(cartoes, imagens, vb, data), legenda(saindo, len(cartoes), data),
+                            botao=(loja.TEXTO_BOTAO, loja.CONTATO_URL))]
     json.dump({"date": data_loja, "ids": ids}, open(ESTADO, "w"))
-    print("ultima chance enviada:", len(quadros), "colecoes,", len(ids), "mensagens")
+    print("ultima chance enviada:", len(saindo), "colecoes em 1 imagem")
     if APAGAR_ANTERIOR and ult_ids:
         loja.apagar_mensagens(ult_ids)
 

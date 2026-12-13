@@ -562,7 +562,7 @@ def misturar(c1, c2, t):
     return tuple(int(c1[k] * (1 - t) + c2[k] * t) for k in range(3))
 
 
-def tile_quadro(im, c, x, y, w, h, base_cor, img, vb, largo):
+def tile_quadro(im, c, x, y, w, h, base_cor, img, vb, largo, degrade=(0, 14, 58), selo_cor=marca.MARINHO, riscado=marca.APAGADO):
     ov = Image.new("RGBA", (w, h), base_cor + (255,))
     if img is not None:
         ov.alpha_composite(ImageOps.fit(img, (w, h), Image.LANCZOS, centering=(0.5, 0.0 if largo else 0.1)))   # corta por baixo: rosto sempre visivel
@@ -570,7 +570,7 @@ def tile_quadro(im, c, x, y, w, h, base_cor, img, vb, largo):
     sd = ImageDraw.Draw(sombra)
     faixa = 104 if largo else 86
     for i in range(faixa):
-        sd.line([(0, h - faixa + i), (w, h - faixa + i)], fill=(0, 14, 58, int(235 * (i / faixa) ** 1.1)))
+        sd.line([(0, h - faixa + i), (w, h - faixa + i)], fill=degrade + (int(235 * (i / faixa) ** 1.1),))
     ov.alpha_composite(sombra)
     d = ImageDraw.Draw(ov)
     desc = (c["regular"] or 0) - (c["final"] or 0)
@@ -579,7 +579,7 @@ def tile_quadro(im, c, x, y, w, h, base_cor, img, vb, largo):
         f = fonte(True, 12)
         tw = d.textlength(txt, font=f)
         d.rounded_rectangle([10, 10, 10 + tw + 18, 32], 11, fill=(255, 255, 255))
-        d.text((19, 21), txt, font=f, fill=marca.MARINHO, anchor="lm")
+        d.text((19, 21), txt, font=f, fill=selo_cor, anchor="lm")
     # nome
     tam = 22 if largo else 17
     f = fonte(True, tam)
@@ -609,8 +609,8 @@ def tile_quadro(im, c, x, y, w, h, base_cor, img, vb, largo):
         fr = fonte(False, 14 if largo else 12)
         r = preco(c["regular"])
         xr = xp + ic + 6 + d.textlength(p, font=fp) + 8
-        d.text((xr, yp), r, font=fr, fill=marca.APAGADO, anchor="lm")
-        d.line([xr, yp, xr + d.textlength(r, font=fr), yp], fill=marca.APAGADO, width=2)
+        d.text((xr, yp), r, font=fr, fill=riscado, anchor="lm")
+        d.line([xr, yp, xr + d.textlength(r, font=fr), yp], fill=riscado, width=2)
     mask = Image.new("L", (w, h), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, w - 1, h - 1], 16, fill=255)
     im.paste(ov, (x, y), mask)
@@ -887,10 +887,13 @@ def gerar_quadros(dados):
     return out
 
 
-def enviar_foto(jpg, legenda):
+def enviar_foto(jpg, legenda, botao=None):
     b = uuid.uuid4().hex
     corpo = b""
-    for k, v in (("chat_id", TELEGRAM_CHAT_ID), ("caption", marca.emojis(legenda)), ("parse_mode", "HTML")):
+    campos = [("chat_id", TELEGRAM_CHAT_ID), ("caption", marca.emojis(legenda)), ("parse_mode", "HTML")]
+    if botao:
+        campos.append(("reply_markup", json.dumps({"inline_keyboard": [[{"text": botao[0], "url": botao[1]}]]})))
+    for k, v in campos:
         corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
     corpo += (f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="secao.jpg"\r\n'
               f'Content-Type: image/jpeg\r\n\r\n').encode() + jpg + b"\r\n"
