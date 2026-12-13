@@ -21,13 +21,13 @@ def api(metodo, campos, arquivos=()):
     try:
         return json.loads(urllib.request.urlopen(req, timeout=120).read())["result"]
     except urllib.error.HTTPError as e:
-        raise SystemExit(f"Telegram recusou {metodo}: {json.loads(e.read()).get('description')}")
+        raise SystemExit(f"Telegram recusou {metodo} (erro {e.code}): {e.read().decode(errors='replace')[:300]}")
 
 
 def main():
     nomes = sorted((f for f in os.listdir(PASTA) if f.endswith(".png")), key=lambda f: int(f.split("_")[0]))
     dono = next(a["user"]["id"] for a in api("getChatAdministrators", {"chat_id": GRUPO}) if a["status"] == "creator")
-    pacote = "lorivas_stw_by_" + api("getMe", {})["username"]
+    pacote = "lorivas_stw_by_" + api("getMe", {"v": 1})["username"]      # pedido sem campo nenhum e recusado
     figuras = [{"sticker": f"attach://e{i}", "format": "static", "emoji_list": ["⭐"]} for i in range(len(nomes))]
     arquivos = [(f"e{i}", open(os.path.join(PASTA, f), "rb").read()) for i, f in enumerate(nomes)]
     api("createNewStickerSet", {"user_id": dono, "name": pacote, "title": "Lorivas Fortnite BR",
