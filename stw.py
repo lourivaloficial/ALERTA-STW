@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+import epic
 import fortnews as fn
 import marca
 
@@ -147,32 +148,15 @@ def poder_para_avisar(agenda, agora, avisados):
 
 
 # ---------- Lhama gratis ----------
-AVISAR_LHAMA = False  # o dono pediu para tirar o aviso (12/12/2026); True liga de novo
-def ler_lhamas(pagina, agora):
-    """Janelas (inicio, fim) das Lhamas gratis de hoje (o site informa em UTC)."""
-    i = pagina.find("First Appearance")
-    if i < 0:
-        return []
-    tabela = pagina[i:pagina.find("</table>", i)]
-    hoje = agora.astimezone(timezone.utc).date()
-    janelas = []
-    for linha in re.findall(r"<tr>(.*?)</tr>", tabela, re.S):
-        horas = re.findall(r"(\d\d):(\d\d):\d\d UTC", linha)
-        if len(horas) < 2:
-            continue
-        a, b = (datetime(hoje.year, hoje.month, hoje.day, int(h), int(m), tzinfo=timezone.utc) for h, m in horas[:2])
-        if b <= a:
-            b += timedelta(days=1)
-        janelas.append((a.astimezone(BRT), b.astimezone(BRT)))
-    return janelas
-
-
-def montar_lhama(inicio, fim):
-    ate = f"{fim:%Hh%M}".replace("h00", "h")
-    jpg = banner([("LHAMA GRÁTIS", 130, DESTAQUE), (f"PEGUE ATÉ {ate}", 80, BRANCO),
-                  (f"{inicio:%d/%m}", 56, AZUL)])
-    legenda = (f"🦙 <b>LHAMA GRÁTIS NO SALVE O MUNDO</b>\n\n⏰ {inicio:%d/%m}: pegue até {ate} (horário de Brasília)"
-               "\n👉 Entre no jogo e abra a loja de Lhamas\n\n💜 Use o código <b>lorivas</b>")
+def montar_lhama(dia, fim=""):
+    """fim: data ISO de termino, quando a Epic informa."""
+    prazo = "disponível agora na loja de Lhamas"
+    if fim:
+        ate = datetime.fromisoformat(fim.replace("Z", "+00:00")).astimezone(BRT)
+        prazo = f"pegue até {ate:%d/%m} às {ate:%Hh%M} (horário de Brasília)"
+    jpg = banner([("LHAMA GRÁTIS", 130, DESTAQUE), ("PEGUE NO JOGO", 80, BRANCO), (dia, 56, AZUL)])
+    legenda = (f"🦙 <b>LHAMA GRÁTIS NO SALVE O MUNDO</b>\n\n⏰ {dia}: {prazo}"
+               "\n👉 Entre no jogo e pegue a sua\n\n💜 Use o código <b>lorivas</b>")
     return jpg, legenda
 
 
@@ -462,14 +446,15 @@ def main():
         loja = ""
 
     try:
-        for inicio, fim in (ler_lhamas(loja, agora) if AVISAR_LHAMA else []):
-            chave = inicio.isoformat()
-            if inicio <= agora < fim - timedelta(minutes=5) and chave not in estado.get("lhamas", []):
-                jpg, legenda = montar_lhama(inicio, fim)
+        if epic.credenciais():                          # direto da loja do jogo
+            gratis = epic.lhamas_gratis()
+            avisadas = estado.get("lhamas_epic", [])
+            if any(g["id"] not in avisadas for g in gratis):
+                jpg, legenda = montar_lhama(agora.strftime("%d/%m"), min((g["fim"] for g in gratis if g["fim"]), default=""))
                 fn.enviar([jpg], legenda)
-                estado["lhamas"] = (estado.get("lhamas", []) + [chave])[-20:]
-                gravar(estado)
-                print("Lhama gratis avisada:", chave)
+                print("Lhama gratis avisada:", [g["titulo"] for g in gratis])
+            estado["lhamas_epic"] = [g["id"] for g in gratis]      # se sair e voltar, avisa de novo
+            gravar(estado)
     except Exception as e:
         print("erro na Lhama gratis:", e)
 
@@ -533,10 +518,7 @@ def previa(pasta):
     print("sessoes futuras:", len(proximos), "| noticias que passam no filtro:", [n["titulo"] for n in noticias])
     prontos = []
     loja = baixar_texto(URL_LOJA)
-    janelas = ler_lhamas(loja, agora)
-    print("lhamas gratis hoje:", [f"{a:%H:%M}-{b:%H:%M}" for a, b in janelas])
-    if janelas:
-        prontos.append(("lhama", montar_lhama(*janelas[-1])))
+    prontos.append(("lhama", montar_lhama(agora.strftime("%d/%m"))))          # exemplo do visual
     prontos.append(("loja_semanal", montar_loja(ler_loja(loja), agora.strftime("%d/%m"))))
     if proximos:
         prontos.append(("hora_do_poder", montar_poder(proximos[0])))

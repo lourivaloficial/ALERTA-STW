@@ -255,6 +255,7 @@ def legenda(skins, data, extras=()):
 
 
 def tg(metodo, campos, arquivos):
+    campos = marca.nos_campos(campos)
     b = uuid.uuid4().hex
     corpo = b""
     for k, v in campos.items():

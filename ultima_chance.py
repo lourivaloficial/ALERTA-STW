@@ -1,6 +1,7 @@
 import json, os, sys, time, html
 from concurrent.futures import ThreadPoolExecutor
 import loja                      # reaproveita o visual e o envio da loja
+import marca
 
 ESTADO = "ultima_chance_estado.json"
 CONTATO_URL = loja.CONTATO_URL
@@ -18,7 +19,7 @@ def ler_estado():
 
 def legenda(sec):
     n = len(sec["entradas"])
-    linhas = [f"🚨 <b>ÚLTIMA CHANCE: {html.escape(sec['nome'])}</b>"]
+    linhas = [marca.emojis("🚨", {"🚨": "ultima_chance"}) + f" <b>ÚLTIMA CHANCE: {html.escape(sec['nome'])}</b>"]
     nm, resto = loja.nomes_legenda(sec)
     if nm:
         nomes = ", ".join(nm[:-1]) + " e " + nm[-1] if len(nm) > 1 else nm[0]

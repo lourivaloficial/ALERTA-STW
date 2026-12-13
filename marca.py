@@ -1,5 +1,8 @@
 """Cores e logo da marca Lorivas (azul e branco), usadas por todos os robos."""
+import html
+import json
 import os
+import re
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 PASTA = os.path.dirname(os.path.abspath(__file__))
@@ -67,3 +70,43 @@ def sombra_quadros(im, caixas, raio=16, desce=8, desfoque=10):
 def borda(tam):
     """Contorno azul-marinho proporcional ao tamanho da letra (usar como **borda(tam))."""
     return {"stroke_width": max(1, round(tam * 0.07)), "stroke_fill": MARINHO}
+
+
+# ---------- Emojis proprios no Telegram ----------
+# emoji comum -> imagem do pacote (codigos em emojis/ids.json, criados por criar_emojis.py)
+TROCAS = {"🛍": "loja", "🛒": "loja", "🚨": "alerta", "🔴": "alerta", "💜": "lorivas", "🎁": "gratis",
+          "🆕": "novidades", "🚀": "novidades", "👕": "skins", "👀": "vazamento", "🦙": "lhama",
+          "🦸": "heroi", "🧍": "sobrevivente", "💎": "vbucks_vendas"}
+
+
+def emojis(texto, troca=None):
+    """Troca emojis comuns pelos do Lorivas (texto HTML). troca muda a imagem de algum: {"🚨": "noticias"}."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "emojis", "ids.json"), encoding="utf-8") as f:
+            ids = json.load(f)
+    except Exception:
+        return texto
+    mapa = {**TROCAS, **(troca or {})}
+    achar = re.compile("(" + "|".join(mapa) + ")\ufe0f?")
+
+    def novo(m):
+        codigo = ids.get(mapa[m[1]])
+        return f'<tg-emoji emoji-id="{codigo}">{m[0]}</tg-emoji>' if codigo else m[0]
+    partes = re.split(r"(<tg-emoji.*?</tg-emoji>)", texto)          # nao troca o que ja foi trocado
+    return "".join(p if p.startswith("<tg-emoji") else achar.sub(novo, p) for p in partes)
+
+
+def nos_campos(campos, troca=None):
+    """Aplica emojis() no texto e nas legendas de um envio. Texto simples vira HTML (com os simbolos protegidos)."""
+    saida = dict(campos)
+    for chave in ("text", "caption"):
+        if not saida.get(chave):
+            continue
+        if not saida.get("parse_mode"):
+            saida[chave] = html.escape(saida[chave], quote=False)
+            saida["parse_mode"] = "HTML"
+        saida[chave] = emojis(saida[chave], troca)
+    if "media" in saida:
+        midia = json.loads(saida["media"])
+        saida["media"] = json.dumps([nos_campos(item, troca) if item.get("caption") else item for item in midia])
+    return saida

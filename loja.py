@@ -325,7 +325,7 @@ def enviar_album(imagens_jpg, legenda):
     for i in range(len(imagens_jpg)):
         item = {"type": "photo", "media": f"attach://f{i}"}
         if i == 0 and legenda:
-            item["caption"] = legenda
+            item["caption"] = marca.emojis(legenda)
             item["parse_mode"] = "HTML"
         midia.append(item)
     corpo = b""
@@ -890,7 +890,7 @@ def gerar_quadros(dados):
 def enviar_foto(jpg, legenda):
     b = uuid.uuid4().hex
     corpo = b""
-    for k, v in (("chat_id", TELEGRAM_CHAT_ID), ("caption", legenda), ("parse_mode", "HTML")):
+    for k, v in (("chat_id", TELEGRAM_CHAT_ID), ("caption", marca.emojis(legenda)), ("parse_mode", "HTML")):
         corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
     corpo += (f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="secao.jpg"\r\n'
               f'Content-Type: image/jpeg\r\n\r\n').encode() + jpg + b"\r\n"
@@ -987,7 +987,7 @@ def gerar_capas(dados):
 
 
 def enviar_texto(html_texto, botao=None):
-    dados = {"chat_id": TELEGRAM_CHAT_ID, "text": html_texto[:4000], "parse_mode": "HTML",
+    dados = {"chat_id": TELEGRAM_CHAT_ID, "text": marca.emojis(html_texto[:4000]), "parse_mode": "HTML",
              "disable_web_page_preview": True}
     if botao:
         dados["reply_markup"] = {"inline_keyboard": [[{"text": botao[0], "url": botao[1]}]]}

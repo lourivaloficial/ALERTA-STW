@@ -24,6 +24,7 @@ jobs:
       - run: pip install pillow
       - run: python stw.py
         env:
+          EPIC_LOGIN: ${{ secrets.EPIC_LOGIN }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       - run: |

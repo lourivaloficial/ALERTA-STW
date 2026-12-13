@@ -1,6 +1,7 @@
 import io, json, os, re, sys, time, urllib.error, urllib.request, uuid
 from datetime import datetime, timedelta, timezone
 from PIL import Image, ImageOps
+import marca
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
@@ -144,6 +145,7 @@ def esc(t):
 
 
 def tg(metodo, campos, arquivos=()):
+    campos = marca.nos_campos(campos)
     b = uuid.uuid4().hex
     corpo = b""
     for k, v in campos.items():

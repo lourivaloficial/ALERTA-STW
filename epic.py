@@ -6,6 +6,7 @@ import base64, json, os, re, urllib.parse, urllib.request
 
 CONTAS = "https://account-public-service-prod.ol.epicgames.com/account/api/oauth/token"
 MUNDO = "https://fortnite-public-service-prod11.ol.epicgames.com/fortnite/api/game/v2/world/info"
+LOJA = "https://fortnite-public-service-prod11.ol.epicgames.com/fortnite/api/storefront/v2/catalog"
 AQUI = os.path.dirname(os.path.abspath(__file__))
 LOGIN_PC = os.path.join(os.path.expanduser("~"), ".alerta-stw", "epic_login.json")
 
@@ -42,7 +43,8 @@ def credenciais():
     return json.loads(texto) if texto.strip() else None
 
 
-def baixar_mundo():
+def consultar(url):
+    """GET autenticado na Epic com o login salvo."""
     c = credenciais()
     basico = base64.b64encode(f"{c['client_id']}:{c['client_secret']}".encode()).decode()
     form = urllib.parse.urlencode({"grant_type": "device_auth", "account_id": c["account_id"],
@@ -50,8 +52,24 @@ def baixar_mundo():
     req = urllib.request.Request(CONTAS, data=form, headers={
         "Authorization": f"Basic {basico}", "Content-Type": "application/x-www-form-urlencoded"})
     token = json.loads(urllib.request.urlopen(req, timeout=60).read())["access_token"]
-    req = urllib.request.Request(MUNDO, headers={"Authorization": f"Bearer {token}", "Accept-Language": "pt-BR"})
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}", "Accept-Language": "pt-BR"})
     return json.loads(urllib.request.urlopen(req, timeout=60).read())
+
+
+def baixar_mundo():
+    return consultar(MUNDO)
+
+
+def lhamas_gratis(catalogo=None):
+    """Ofertas de Lhama por preco zero na loja do jogo. A fixa ("Always...") nao conta."""
+    catalogo = catalogo or consultar(LOJA)
+    def fim(e):                     # "9999-..." quer dizer sem data de termino
+        data = e["prices"][0].get("saleExpiration", "")
+        return "" if not data or data.startswith("9999") else data
+    return [{"id": e["offerId"], "titulo": e.get("title") or "Lhama", "fim": fim(e)}
+            for loja in catalogo["storefronts"] if loja["name"] == "CardPackStorePreroll"
+            for e in loja["catalogEntries"]
+            if e.get("prices") and e["prices"][0].get("finalPrice") == 0 and "always" not in e.get("devName", "").lower()]
 
 
 def validade(mundo):

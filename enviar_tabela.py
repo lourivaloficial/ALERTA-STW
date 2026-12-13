@@ -1,4 +1,5 @@
 import time, json, os, sys, uuid, urllib.request, urllib.error
+import marca
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
@@ -45,7 +46,8 @@ def enviar_foto(png, legenda, botao_texto, botao_url):
     b = uuid.uuid4().hex
     markup = json.dumps({"inline_keyboard": [[{"text": botao_texto, "url": botao_url}]]})
     corpo = b""
-    for k, v in (("chat_id", TELEGRAM_CHAT_ID), ("caption", legenda), ("reply_markup", markup)):
+    campos = marca.nos_campos({"chat_id": TELEGRAM_CHAT_ID, "caption": legenda, "reply_markup": markup})
+    for k, v in campos.items():
         corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
     corpo += (f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="tabela.png"\r\n'
               f'Content-Type: image/png\r\n\r\n').encode() + png + f"\r\n--{b}--\r\n".encode()

@@ -147,6 +147,7 @@ def multipart(campos, arquivos):
 
 
 def tg(metodo, campos, arquivos):
+    campos = marca.nos_campos(campos, {"🚨": "noticias"})
     corpo, ct = multipart(campos, arquivos)
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{metodo}", data=corpo,
                                  headers={"Content-Type": ct})

@@ -378,12 +378,14 @@ def _multipart(campos, arquivos):
 
 def enviar(jpgs, legenda):
     if not jpgs:                                   # materia sem imagem: vai so o texto
-        dados = {"chat_id": TELEGRAM_CHAT_ID, "text": legenda[:4000], "parse_mode": "HTML"}
+        dados = marca.nos_campos({"chat_id": TELEGRAM_CHAT_ID, "text": legenda[:4000], "parse_mode": "HTML"},
+                                 {"🚨": "noticias"})
         abrir(urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
                                      data=json.dumps(dados).encode(), headers={"Content-Type": "application/json"}), 60)
         return
     if len(jpgs) == 1:
-        corpo, tipo = _multipart({"chat_id": TELEGRAM_CHAT_ID, "caption": legenda, "parse_mode": "HTML"}, {"photo": jpgs[0]})
+        campos = marca.nos_campos({"chat_id": TELEGRAM_CHAT_ID, "caption": legenda, "parse_mode": "HTML"}, {"🚨": "noticias"})
+        corpo, tipo = _multipart(campos, {"photo": jpgs[0]})
         metodo = "sendPhoto"
     else:
         midia = []
@@ -392,7 +394,7 @@ def enviar(jpgs, legenda):
             if k == 0:
                 m.update({"caption": legenda, "parse_mode": "HTML"})
             midia.append(m)
-        corpo, tipo = _multipart({"chat_id": TELEGRAM_CHAT_ID, "media": json.dumps(midia)},
+        corpo, tipo = _multipart(marca.nos_campos({"chat_id": TELEGRAM_CHAT_ID, "media": json.dumps(midia)}, {"🚨": "noticias"}),
                                  {f"f{k}": j for k, j in enumerate(jpgs)})
         metodo = "sendMediaGroup"
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{metodo}", data=corpo,

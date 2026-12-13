@@ -520,6 +520,7 @@ def http_json(url, dados=None, cab=None):
 def enviar_foto(jpg, silencioso=False, texto=""):
     b = uuid.uuid4().hex
     campos = {"chat_id": TELEGRAM_CHAT_ID, "disable_notification": "true" if silencioso else "false"}
+    texto = marca.emojis(texto, {"💎": "estilha"})
     if texto:
         campos.update(caption=texto, parse_mode="HTML")
     corpo = b""
