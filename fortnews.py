@@ -113,7 +113,16 @@ def _mymemory(texto):
     return " ".join(saida)
 
 
-TRADUTORES = (("google", _google), ("mymemory", _mymemory))
+def _google2(texto):
+    """Outro endereco do Google, com limite separado."""
+    url = ("https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=en&tl=pt&q="
+           + urllib.parse.quote(texto))
+    dados = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30).read().decode())
+    saida = dados[0]
+    return saida[0] if isinstance(saida, list) else saida
+
+
+TRADUTORES = (("google", _google), ("google2", _google2), ("mymemory", _mymemory))
 
 
 def traduzir(texto):
@@ -646,8 +655,13 @@ def videos_oficiais(estado):
             titulo, ok = traduzir(titulo)
             descricao, ok2 = traduzir(resumo_video(descricao))
             if not (ok and ok2):
-                print("sem traducao, tento depois:", video["titulo"])
-                continue
+                tent = estado.setdefault("tentativas", {})
+                tent[video["url"]] = tent.get(video["url"], 0) + 1
+                if tent[video["url"]] < MAX_TENTATIVAS_TRADUCAO:
+                    json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
+                    print("sem traducao, tento depois:", video["titulo"])
+                    continue
+                print("traducao indisponivel, enviando em ingles:", video["titulo"])
         else:
             descricao = resumo_video(descricao)
         try:
