@@ -1,4 +1,4 @@
-import html, io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, uuid
+import html, io, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, uuid
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from datetime import datetime, timedelta, timezone
@@ -11,8 +11,8 @@ TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 # "max" = limite de posts por execucao; "horas" = so noticias mais novas que isso.
 FONTES = [
     {"nome": "Fortnite News", "url": "https://fortnitenews.com/feed", "idioma": "en", "max": 4, "horas": 36},
-    {"nome": "CriticalHits", "url": "https://criticalhits.com.br/tag/fortnite/feed/", "idioma": "pt", "max": 2, "horas": 12},
-    {"nome": "Dexerto", "url": "https://www.dexerto.com/fortnite/feed/", "idioma": "en", "max": 2, "horas": 12},
+    # {"nome": "CriticalHits", "url": "https://criticalhits.com.br/tag/fortnite/feed/", "idioma": "pt", "max": 2, "horas": 12},   # desligado: texto de blog, atrasado e sem video
+    # {"nome": "Dexerto", "url": "https://www.dexerto.com/fortnite/feed/", "idioma": "en", "max": 2, "horas": 12},   # desligado: texto de blog, atrasado e sem video
 ]
 NOME_FONTE = "Fortnite News"   # aparece no rodape das imagens-cartao
 MAX_TOTAL = 6            # limite geral de posts por execucao
@@ -27,7 +27,7 @@ LIMITE_TEXTO = 800       # caracteres (em ingles) do texto da materia que vao na
 MAX_POR_EXECUCAO = 4     # no maximo 4 noticias por vez (as outras saem na proxima checagem)
 MAX_TENTATIVAS_TRADUCAO = 3   # se a traducao falhar, tenta de novo nas proximas checagens antes de mandar em ingles
 # Noticias que nao interessam ao grupo (palavras no titulo, em minusculo). Edite a vontade.
-IGNORAR_TITULO = ("tim sweeney", "executives", "lawsuit", "layoffs", "stock", "artificial intelligence", "ai critics")
+IGNORAR_TITULO = ("tim sweeney", "executives", "lawsuit", "layoffs", "stock", "artificial intelligence", "ai critics", "use of ai")
 IGNORAR_PALAVRA_AI = True    # ignora titulos com a palavra "AI"
 # Termos que a traducao automatica nao deve mexer, ou que tem traducao fixa.
 TERMOS = {
@@ -35,6 +35,7 @@ TERMOS = {
     "Reanimal": "Reanimal", "Epic Games Store": "Epic Games Store", "Epic Games": "Epic Games",
     "V-Bucks": "V-Bucks", "Save the World": "Salve o Mundo", "Item Shop": "Loja de Itens",
     "Battle Royale": "Battle Royale", "Rocket League": "Rocket League", "The Game Awards": "The Game Awards",
+    "Doctor Doom": "Doutor Destino", "Reload": "Reload", "Winterfest": "Festival Invernal",
     "Icon Series": "Série Ícones", "Chapter": "Capítulo", "Crew": "Crew", "Fortnite Festival": "Fortnite Festival",
 }
 W = 1280
@@ -494,10 +495,7 @@ def montar(item, logo, estado):
         blocos.append((lista, f"{e} {html.escape(txt)}"))
     prefixo = "" if "FORTNITE" in titulo.upper() else "FORTNITE | "
     cabeca = f"{emoji_titulo} <b>{prefixo}{html.escape(titulo.upper())}</b>\n\n"
-    credito = "" if item.get("fonte") in (None, "Fortnite News") else f" ({html.escape(item['fonte'])})"
-    rodape = (f"\n\n🔗 <a href=\"{html.escape(item['link'])}\">Matéria completa</a>{credito}"
-              f"\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!")
-
+    rodape = "\n\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"      # sem link de materia
     def juntar(bl):
         t = ""
         for k, (lista, b) in enumerate(bl):
@@ -508,6 +506,142 @@ def montar(item, logo, estado):
         blocos.pop()
         texto = juntar(blocos)
     return jpgs, cabeca + texto + rodape
+
+
+# ---------- videos oficiais (canais da Epic no YouTube) ----------
+CANAL_BR = "UCaqLTryO8w6MQwpkFRVS4ow"        # Fortnite Brasil (ja vem em portugues)
+CANAL_GLOBAL = "UClG8odDC8TS6Zpqk9CGVQiQ"    # Fortnite (ingles, costuma sair primeiro)
+VIDEO_HORAS = 24          # so videos publicados ha menos que isso
+ESPERA_BR_MIN = 20        # quanto espera a versao brasileira antes de mandar a inglesa
+MAX_VIDEOS = 3            # por execucao
+ATOM = {"a": "http://www.w3.org/2005/Atom", "m": "http://search.yahoo.com/mrss/"}
+
+
+def ler_canal(xml_texto):
+    """Videos normais do canal (Shorts ficam de fora)."""
+    itens = []
+    for e in ET.fromstring(xml_texto).findall("a:entry", ATOM):
+        link = e.find("a:link", ATOM).get("href")
+        m = re.search(r"watch\?v=([A-Za-z0-9_-]{11})", link)
+        if not m:
+            continue
+        itens.append({"url": f"https://youtu.be/{m.group(1)}",
+                      "titulo": (e.findtext("a:title", "", ATOM)).strip(),
+                      "descricao": e.findtext("m:group/m:description", "", ATOM),
+                      "data": datetime.fromisoformat(e.findtext("a:published", "", ATOM))})
+    return itens
+
+
+def escolher_videos(br, ingles, enviados, agora):
+    """Lista de (video, em_ingles, urls_para_marcar). A versao brasileira tem preferencia."""
+    def perto(a, b):
+        return abs((a["data"] - b["data"]).total_seconds()) <= 600
+
+    def novo(v):
+        return v["url"] not in enviados and agora - v["data"] <= timedelta(hours=VIDEO_HORAS)
+    saida = []
+    for v in br:
+        if novo(v):
+            saida.append((v, False, [v["url"]] + [g["url"] for g in ingles if perto(g, v)]))
+    for v in ingles:
+        if novo(v) and agora - v["data"] >= timedelta(minutes=ESPERA_BR_MIN) and not any(perto(v, b) for b in br):
+            saida.append((v, True, [v["url"]]))
+    return sorted(saida, key=lambda x: x[0]["data"])
+
+
+def resumo_video(descricao):
+    """Primeiras linhas uteis da descricao (antes das redes sociais), ex.: data + frase."""
+    uteis = []
+    for l in (x.strip() for x in descricao.split("\n")):
+        if re.match(r"(follow|siga)\b", l, re.I):
+            break
+        if l and "http" not in l and not l.startswith("#"):
+            uteis.append(l)
+    return " ".join(uteis[:2])[:300]
+
+
+def legenda_video(titulo, resumo):
+    texto = f"🎬 <b>{html.escape(titulo.upper())}</b>"
+    if resumo and resumo.lower().rstrip(".!") != titulo.lower().rstrip(".!"):
+        texto += f"\n\n{html.escape(resumo)}"
+    return texto + "\n\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
+
+
+def baixar_video(url):
+    """Baixa o video em MP4 (ate 720p e 49 MB, o limite do bot). Devolve os bytes, ou None se nao der."""
+    with tempfile.TemporaryDirectory() as pasta:
+        saida = os.path.join(pasta, "video.mp4")
+        cmd = [sys.executable, "-m", "yt_dlp", "--no-playlist", "--js-runtimes", "node", "--max-filesize", "49M",
+               "-f", "bv*[height<=720][vcodec^=avc1]+ba[ext=m4a]/b[height<=720][ext=mp4]",
+               "--merge-output-format", "mp4", "-o", saida, url]
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
+            if os.path.exists(saida) and os.path.getsize(saida) <= 49 * 1024 * 1024:
+                with open(saida, "rb") as f:
+                    return f.read()
+            print("nao baixou o video:", (r.stderr or r.stdout)[-400:])
+        except Exception as e:
+            print("nao baixou o video:", e)
+    return None
+
+
+def enviar_mp4(mp4, legenda):
+    campos = marca.nos_campos({"chat_id": TELEGRAM_CHAT_ID, "caption": legenda, "parse_mode": "HTML",
+                               "supports_streaming": "true", "width": "1280", "height": "720"}, {"🚨": "noticias"})
+    b = uuid.uuid4().hex
+    corpo = b"".join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+                     for k, v in campos.items())
+    corpo += (f'--{b}\r\nContent-Disposition: form-data; name="video"; filename="video.mp4"\r\n'
+              f'Content-Type: video/mp4\r\n\r\n').encode() + mp4 + f"\r\n--{b}--\r\n".encode()
+    abrir(urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendVideo", data=corpo,
+                                 headers={"Content-Type": f"multipart/form-data; boundary={b}"}), 180, tentativas=2)
+
+
+def postar_video(url, legenda):
+    """Envia o proprio video; se o download falhar, vai o player do YouTube em cima do texto."""
+    mp4 = baixar_video(url)
+    if mp4:
+        try:
+            enviar_mp4(mp4, legenda)
+            print("enviado como video")
+            return
+        except urllib.error.HTTPError as e:          # o Telegram recusou: usa o player
+            print("telegram recusou o video:", e)
+    dados = marca.nos_campos({"chat_id": TELEGRAM_CHAT_ID, "text": legenda, "parse_mode": "HTML",
+                              "link_preview_options": {"url": url, "prefer_large_media": True,
+                                                       "show_above_text": True}}, {"🚨": "noticias"})
+    abrir(urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
+                                 data=json.dumps(dados).encode(), headers={"Content-Type": "application/json"}), 60)
+
+
+def videos_oficiais(estado):
+    canais = []
+    for canal in (CANAL_BR, CANAL_GLOBAL):
+        try:
+            req = urllib.request.Request("https://www.youtube.com/feeds/videos.xml?channel_id=" + canal, headers=UA)
+            canais.append(ler_canal(abrir(req, 60).decode("utf-8", errors="replace")))
+        except Exception as e:
+            print("nao consegui ler o canal", canal, e)
+            return                              # sem os dois canais nao da para saber o que e repetido
+    escolhidos = escolher_videos(canais[0], canais[1], set(estado.get("videos", [])), datetime.now(timezone.utc))
+    for video, em_ingles, urls in escolhidos[:MAX_VIDEOS]:
+        titulo, descricao = video["titulo"], video["descricao"]
+        if em_ingles:
+            titulo, ok = traduzir(titulo)
+            descricao, ok2 = traduzir(resumo_video(descricao))
+            if not (ok and ok2):
+                print("sem traducao, tento depois:", video["titulo"])
+                continue
+        else:
+            descricao = resumo_video(descricao)
+        try:
+            postar_video(video["url"], legenda_video(titulo, descricao))
+        except Exception as e:
+            print("nao consegui enviar o video:", video["url"], "|", e)
+            continue
+        estado["videos"] = (estado.get("videos", []) + urls)[-100:]
+        json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
+        print("video oficial enviado:", video["titulo"])
 
 
 def ler_estado():
@@ -521,6 +655,7 @@ def main():
     estado = ler_estado()
     logo = logo_pequena()
     total = 0
+    videos_oficiais(estado)
     for fonte in FONTES:
         if total >= MAX_TOTAL:
             break
@@ -538,6 +673,9 @@ def main():
         else:
             novos = novos[:limite_fonte]
         for item in novos:
+            if item.get("video") and item["video"] in estado.get("videos", []):   # o trailer oficial ja saiu
+                estado.setdefault("ignorados", []).append(item["id"])
+                continue
             pronto = montar(item, logo, estado)
             if pronto is None:
                 continue
