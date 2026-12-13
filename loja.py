@@ -562,13 +562,14 @@ def misturar(c1, c2, t):
     return tuple(int(c1[k] * (1 - t) + c2[k] * t) for k in range(3))
 
 
-def tile_quadro(im, c, x, y, w, h, base_cor, img, vb, largo, degrade=(0, 14, 58), selo_cor=marca.MARINHO, riscado=marca.APAGADO):
+def tile_quadro(im, c, x, y, w, h, base_cor, img, vb, largo, degrade=(0, 14, 58), selo_cor=marca.MARINHO, riscado=marca.APAGADO, escala=1.0):
+    px = lambda v: int(round(v * escala))     # textos crescem junto com o quadro
     ov = Image.new("RGBA", (w, h), base_cor + (255,))
     if img is not None:
         ov.alpha_composite(ImageOps.fit(img, (w, h), Image.LANCZOS, centering=(0.5, 0.0 if largo else 0.1)))   # corta por baixo: rosto sempre visivel
     sombra = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     sd = ImageDraw.Draw(sombra)
-    faixa = 104 if largo else 86
+    faixa = px(104 if largo else 86)
     for i in range(faixa):
         sd.line([(0, h - faixa + i), (w, h - faixa + i)], fill=degrade + (int(235 * (i / faixa) ** 1.1),))
     ov.alpha_composite(sombra)
@@ -576,39 +577,39 @@ def tile_quadro(im, c, x, y, w, h, base_cor, img, vb, largo, degrade=(0, 14, 58)
     desc = (c["regular"] or 0) - (c["final"] or 0)
     if c["pacote"] and desc > 0:
         txt = f"{preco(desc)} V-BUCKS DE DESCONTO"
-        f = fonte(True, 12)
+        f = fonte(True, px(12))
         tw = d.textlength(txt, font=f)
-        d.rounded_rectangle([10, 10, 10 + tw + 18, 32], 11, fill=(255, 255, 255))
-        d.text((19, 21), txt, font=f, fill=selo_cor, anchor="lm")
+        d.rounded_rectangle([px(10), px(10), px(10) + tw + px(18), px(32)], px(11), fill=(255, 255, 255))
+        d.text((px(19), px(21)), txt, font=f, fill=selo_cor, anchor="lm")
     # nome
-    tam = 22 if largo else 17
+    tam = px(22 if largo else 17)
     f = fonte(True, tam)
     nome = c["nome"]
-    while d.textlength(nome, font=f) > w - 24 and tam > 11:
+    while d.textlength(nome, font=f) > w - px(24) and tam > 11:
         tam -= 1
         f = fonte(True, tam)
-    while d.textlength(nome, font=f) > w - 24 and len(nome) > 3:
+    while d.textlength(nome, font=f) > w - px(24) and len(nome) > 3:
         nome = nome[:-2]
     if nome != c["nome"]:
         nome = nome.rstrip() + "…"
-    yn = h - (50 if largo else 44)
-    d.text((12, yn), nome, font=f, fill="white", anchor="lm")
+    yn = h - px(50 if largo else 44)
+    d.text((px(12), yn), nome, font=f, fill="white", anchor="lm")
     # preco
-    ic = 22 if largo else 19
-    yp = h - (24 if largo else 21)
-    xp = 12
+    ic = px(22 if largo else 19)
+    yp = h - px(24 if largo else 21)
+    xp = px(12)
     if vb is not None:
         ov.alpha_composite(vb.resize((ic, ic), Image.LANCZOS), (xp, yp - ic // 2))
     else:
         d.ellipse([xp, yp - ic // 2, xp + ic, yp + ic // 2], fill=(70, 150, 255), outline=(215, 238, 255), width=2)
         d.text((xp + ic / 2, yp), "V", font=fonte(True, int(ic * 0.65)), fill="white", anchor="mm")
-    fp = fonte(True, 20 if largo else 17)
+    fp = fonte(True, px(20 if largo else 17))
     p = preco(c["final"])
-    d.text((xp + ic + 6, yp), p, font=fp, fill="white", anchor="lm")
+    d.text((xp + ic + px(6), yp), p, font=fp, fill="white", anchor="lm")
     if c["regular"] and c["regular"] > c["final"]:
-        fr = fonte(False, 14 if largo else 12)
+        fr = fonte(False, px(14 if largo else 12))
         r = preco(c["regular"])
-        xr = xp + ic + 6 + d.textlength(p, font=fp) + 8
+        xr = xp + ic + px(6) + d.textlength(p, font=fp) + px(8)
         d.text((xr, yp), r, font=fr, fill=riscado, anchor="lm")
         d.line([xr, yp, xr + d.textlength(r, font=fr), yp], fill=riscado, width=2)
     mask = Image.new("L", (w, h), 0)
@@ -653,6 +654,24 @@ def linhas_do_quadro(cartoes, rw, gap=12, imagens=None):
     return linhas
 
 
+def linhas_poucos(cartoes, rw, util, gap=12):
+    """Ate 4 itens: cartoes grandes e centralizados (mesmo formato de linhas_do_quadro)."""
+    n = len(cartoes)
+    if n == 1:
+        w = min(rw, 560)                                    # grande, sem exagero
+        return [(min(util, int(w * 1.3)), [(cartoes[0], (rw - w) // 2, w, False)])]
+    w = (rw - gap) // 2
+    if n == 2:
+        return [(min(util, int(w * 1.5)), [(c, k * (w + gap), w, False) for k, c in enumerate(cartoes)])]
+    lado = min(w, (util - gap) // 2)
+    linhas = []
+    for j in range(0, n, 2):
+        par = cartoes[j:j + 2]
+        x0 = (rw - len(par) * lado - (len(par) - 1) * gap) // 2
+        linhas.append((lado, [(c, x0 + k * (lado + gap), lado, False) for k, c in enumerate(par)]))
+    return linhas
+
+
 def sirene(d, x, y, t):
     """Desenha uma sirene de alerta (estilo do emoji) com t pixels de altura."""
     cx = x + t / 2
@@ -677,13 +696,16 @@ def quadros_secao(sec, data, imagens, vb, logo, alerta=False):
     PAD = 24
     X0 = LP + 8
     RW = W - PAD - X0
-    linhas = linhas_do_quadro(cartoes, RW, GAP_Q, imagens)
     artes = [u for t, u in artes_da_secao(ents, 1) if t == "corpo"]
     arte = imagens.get(artes[0]) if (artes and sec["nome"] != "Itens avulsos") else None
     H_MIN = 1040 if arte is not None else 760
+    poucos = 0 < len(cartoes) <= 4 and not any(eh_largo(c) for c in cartoes)
+    escala = {1: 1.6, 2: 1.6}.get(len(cartoes), 1.4) if poucos else 1.0
+    linhas = (linhas_poucos(cartoes, RW, H_MIN - 2 * PAD, GAP_Q) if poucos
+              else linhas_do_quadro(cartoes, RW, GAP_Q, imagens))
     base = sum(l[0] for l in linhas)
     total = 2 * PAD + base + GAP_Q * (len(linhas) - 1)
-    if base and total < H_MIN:                    # poucos itens: estica os cartoes para preencher o quadro
+    if base and total < H_MIN and not poucos:                    # poucos itens: estica os cartoes para preencher o quadro
         f_alt = min(1.7, (H_MIN - 2 * PAD - GAP_Q * (len(linhas) - 1)) / base)
         linhas = [(int(l[0] * f_alt), l[1]) for l in linhas]
     # divide em partes se for muito alta
@@ -773,7 +795,7 @@ def quadros_secao(sec, data, imagens, vb, logo, alerta=False):
         sombra_quadros(im, caixas)
         for alt, tiles in parte:
             for c, xr, wt, largo in tiles:
-                tile_quadro(im, c, X0 + xr, yy, wt, alt, tile_cor, imagens.get(c["img"]), vb, largo)
+                tile_quadro(im, c, X0 + xr, yy, wt, alt, tile_cor, imagens.get(c["img"]), vb, largo, escala=escala)
             yy += alt + GAP_Q
         d = ImageDraw.Draw(im)
         if alerta and FAIXA_ALERTA:                 # faixa vermelha de alerta no topo
