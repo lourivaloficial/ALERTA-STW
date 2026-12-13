@@ -579,7 +579,11 @@ def legenda_video(titulo, resumo):
 def arrumar_cookies(texto):
     """Devolve o texto no formato Netscape (cookies.txt), ou "" se nao der. Nunca mostra o conteudo."""
     linhas = [l for l in texto.replace("\ufeff", "").replace("\r", "").split("\n") if l.strip()]
-    boas = [l for l in linhas if len(l.split("\t")) == 7]
+    boas = []
+    for l in linhas:                      # ao copiar e colar, as tabulacoes podem virar espacos
+        c = l.strip().split(None, 6)
+        if len(c) >= 6 and c[1] in ("TRUE", "FALSE") and c[3] in ("TRUE", "FALSE") and c[4].isdigit():
+            boas.append("\t".join(c if len(c) == 7 else c + [""]))
     if not boas:
         jeito = "esta em JSON" if texto.lstrip()[:1] in ("[", "{") else "nao tem as colunas do cookies.txt"
         print(f"YOUTUBE_COOKIES no formato errado: {jeito} ({len(linhas)} linhas)")
