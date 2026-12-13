@@ -430,13 +430,14 @@ def linha_legenda(l):
 
 
 def legendas(grupos, data):
-    """Uma por imagem, na mesma ordem de [resumo] + imagens(). So as de V-Bucks levam texto."""
-    saida = [""]
+    """Uma por imagem, na mesma ordem de [resumo] + imagens(). Mini titulo em todas; a lista so nos V-Bucks."""
+    titulos = {"vbucks": "💰 ALERTA DE V-BUCKS", "sobreviventes": "🧍 ALERTA DE SOBREVIVENTES",
+               "herois": "🦸 ALERTA DE HERÓIS E DEFENSORES", "materiais": "💎 ALERTA DE MATERIAIS 4X OU MAIS"}
+    saida = [f"<b>📋 RESUMO DOS ALERTAS {data[:5]}</b>"]
     for chave, _, _ in GRUPOS:
-        linhas = grupos[chave]
-        for parte in fatias(linhas):
-            saida.append(legenda("💰 ALERTA DE V-BUCKS", data, [linha_legenda(l) for l in parte])
-                         if chave == "vbucks" else "")
+        for parte in fatias(grupos[chave]):
+            saida.append(legenda(titulos[chave], data, [linha_legenda(l) for l in parte]) if chave == "vbucks"
+                         else f"<b>{titulos[chave]} {data[:5]}</b>")
     return saida[:11]
 
 
