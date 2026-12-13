@@ -431,15 +431,21 @@ def linha_legenda(l):
     return f"{inicio} - {texto_missao(l['missao'])} - {html.escape(premio)}"
 
 
+def icones_materiais(linhas):
+    """Os emojis dos materiais que estao na imagem (gota, relampago, estilha)."""
+    simbolos = "".join("💧⚡🔮"[k] for k in sorted({l["ordem"] for l in linhas}))
+    return marca.emojis(simbolos, {"💧": "gota", "⚡": "relampago", "🔮": "estilha"}) + " "
+
+
 def legendas(grupos, data):
     """Uma por imagem, na mesma ordem de [resumo] + imagens(). Mini titulo em todas; a lista so nos V-Bucks."""
     titulos = {"vbucks": f"ALERTA DE V-BUCKS {MOEDA}", "sobreviventes": "🧍 ALERTA DE SOBREVIVENTES",
-               "herois": "🦸 ALERTA DE HERÓIS E DEFENSORES", "materiais": "💎 ALERTA DE MATERIAIS 4X OU MAIS"}
+               "herois": "🦸 ALERTA DE HERÓIS E DEFENSORES", "materiais": "ALERTA DE MATERIAIS 4X OU MAIS"}
     saida = [f"<b>📋 RESUMO DOS ALERTAS {data[:5]}</b>"]
     for chave, _, _ in GRUPOS:
         for parte in fatias(grupos[chave]):
             saida.append(legenda(titulos[chave], data, [linha_legenda(l) for l in parte]) if chave == "vbucks"
-                         else f"<b>{titulos[chave]} {data[:5]}</b>")
+                         else f"<b>{icones_materiais(parte) if chave == 'materiais' else ''}{titulos[chave]} {data[:5]}</b>")
     return saida[:11]
 
 
@@ -520,7 +526,7 @@ def http_json(url, dados=None, cab=None):
 def enviar_foto(jpg, silencioso=False, texto=""):
     b = uuid.uuid4().hex
     campos = {"chat_id": TELEGRAM_CHAT_ID, "disable_notification": "true" if silencioso else "false"}
-    texto = marca.emojis(texto, {"💎": "estilha"})
+    texto = marca.emojis(texto)
     if texto:
         campos.update(caption=texto, parse_mode="HTML")
     corpo = b""
