@@ -574,12 +574,20 @@ def baixar_video(url):
         cmd = [sys.executable, "-m", "yt_dlp", "--no-playlist", "--js-runtimes", "node", "--max-filesize", "49M",
                "-f", "bv*[height<=720][vcodec^=avc1]+ba[ext=m4a]/b[height<=720][ext=mp4]",
                "--merge-output-format", "mp4", "-o", saida, url]
+        cookies = os.environ.get("YOUTUBE_COOKIES", "").strip()      # Secret do GitHub: login de uma conta do YouTube
+        if cookies:
+            arquivo = os.path.join(pasta, "cookies.txt")             # apagado junto com a pasta
+            with open(arquivo, "w", encoding="utf-8", newline="\n") as f:
+                f.write(cookies.replace("\r", "") + "\n")
+            cmd[-1:-1] = ["--cookies", arquivo]
         try:
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
             if os.path.exists(saida) and os.path.getsize(saida) <= 49 * 1024 * 1024:
                 with open(saida, "rb") as f:
                     return f.read()
-            print("nao baixou o video:", (r.stderr or r.stdout)[-400:])
+            erros = [l for l in r.stderr.splitlines()       # so erros e avisos, nunca linhas dos cookies
+                     if l.startswith(("ERROR", "WARNING")) and "cookie file entry" not in l]
+            print("nao baixou o video:", " | ".join(erros)[-400:])
         except Exception as e:
             print("nao baixou o video:", e)
     return None
@@ -598,7 +606,7 @@ def enviar_mp4(mp4, legenda):
 
 
 def postar_video(url, legenda):
-    """Envia o proprio video; se o download falhar, vai o player do YouTube em cima do texto."""
+    """Envia o proprio video; se o download falhar, vai a imagem do trailer com um botao para assistir."""
     mp4 = baixar_video(url)
     if mp4:
         try:
@@ -607,11 +615,19 @@ def postar_video(url, legenda):
             return
         except urllib.error.HTTPError as e:          # o Telegram recusou: usa o player
             print("telegram recusou o video:", e)
-    dados = marca.nos_campos({"chat_id": TELEGRAM_CHAT_ID, "text": legenda, "parse_mode": "HTML",
-                              "link_preview_options": {"url": url, "prefer_large_media": True,
-                                                       "show_above_text": True}}, {"🚨": "noticias"})
-    abrir(urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
-                                 data=json.dumps(dados).encode(), headers={"Content-Type": "application/json"}), 60)
+    botao = json.dumps({"inline_keyboard": [[{"text": "▶️ Assistir ao trailer", "url": url}]]})
+    capa = url.rsplit("/", 1)[-1]
+    for tamanho in ("maxresdefault", "hqdefault"):       # nem todo video tem a capa grande
+        dados = marca.nos_campos({"chat_id": TELEGRAM_CHAT_ID, "photo": f"https://i.ytimg.com/vi/{capa}/{tamanho}.jpg",
+                                  "caption": legenda, "parse_mode": "HTML", "reply_markup": botao}, {"🚨": "noticias"})
+        try:
+            abrir(urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendPhoto",
+                                         data=json.dumps(dados).encode(), headers={"Content-Type": "application/json"}), 60)
+            return
+        except urllib.error.HTTPError as e:
+            if tamanho == "hqdefault":
+                raise
+            print("sem capa grande:", e)
 
 
 def videos_oficiais(estado):
