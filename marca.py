@@ -74,7 +74,7 @@ def borda(tam):
 
 # ---------- Emojis proprios no Telegram ----------
 # emoji comum -> imagem do pacote (codigos em emojis/ids.json, criados por criar_emojis.py)
-TROCAS = {"🛍": "loja", "🛒": "loja", "🚨": "alerta", "🔴": "alerta", "💜": "lorivas", "🎁": "gratis",
+TROCAS = {"🛍": "loja", "🛒": "loja", "🚨": "alerta", "💜": "lorivas", "🎁": "gratis",
           "🆕": "novidades", "🚀": "novidades", "👕": "skins", "👀": "vazamento", "🦙": "lhama",
           "🦸": "heroi", "🧍": "sobrevivente", "💎": "vbucks_vendas"}
 
