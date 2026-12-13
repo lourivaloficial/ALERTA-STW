@@ -84,22 +84,73 @@ def recompensa(item, itens):
         v = v.replace("_SR_", "_UR_")
     padrao = {"Hero": "Herói", "Defender": "Defensor", "Worker": "Sobrevivente"}[tipo]
     nome = "Sobrevivente" if v.startswith("WorkerBasic") else info.get("nome", padrao)
-    foto = os.path.join(AQUI, "stw", "fotos", info["foto"]) if info.get("foto") else ""
+    arquivo = info.get("foto") or ("GenericWorker.webp" if v.startswith("Manager") else "")     # lider sem retrato
+    foto = os.path.join(AQUI, "stw", "fotos", arquivo) if arquivo else ""
     return {"tipo": "heroi", "nome": nome, "variant": v, "icone": foto, "qtd": qtd}
 
 
-def missoes(mundo):
-    with open(os.path.join(AQUI, "stw", "itens.json"), encoding="utf-8") as f:
-        itens = json.load(f)
-    por_mapa = {t["theaterId"]: {m["tileIndex"]: m for m in t["availableMissions"]} for t in mundo["missions"]}
+MATERIAIS = {"reagent_c_t01": "Gota Pura de Chuva", "reagent_c_t02": "Relâmpago Engarrafado",
+             "reagent_c_t04": "Estilha de Tempestade"}
+MINIMO = 4                                  # so missoes que dao 4 ou mais
+
+
+def mapas_validos(mundo):
+    """theaterId -> (nome do mapa, se e Area de Aventura)."""
+    total = {t["theaterId"]: len(t["availableMissions"]) for t in mundo["missions"]}
     mapas = {}
     for t in mundo["theaters"]:
         nome = t.get("displayName", "")
         if isinstance(nome, dict):
             nome = nome.get("pt-BR") or nome.get("en", "")
         aventura = t.get("missionRewardNamedWeightsRowName") == "Theater.Phoenix"
-        if aventura or (nome in CAMPANHA and len(por_mapa.get(t["uniqueId"], {})) > 1):
-            mapas[t["uniqueId"]] = nome.replace("Área de Aventura ", "")
+        if aventura or (nome in CAMPANHA and total.get(t["uniqueId"], 0) > 1):
+            mapas[t["uniqueId"]] = (nome.replace("Área de Aventura ", ""), aventura)
+    return mapas
+
+
+def montar_missao(m, mapa, recs):
+    """Uma missao no formato do alertas.py (None se a dificuldade for desconhecida)."""
+    linha = m["missionDifficultyInfo"]["rowName"].replace("Theater_", "").replace("_Group", "")
+    poder = PODER.get(re.sub(r"_Dudebro$", "", linha))
+    if poder is None:
+        print("dificuldade desconhecida:", linha)
+        return None
+    gerador = m["missionGenerator"].split(".")[-1]
+    icone, nome = next(((i, n) for p, i, n in TIPOS if p in gerador), ("", "Missão"))
+    arquivo = os.path.join(AQUI, "stw", "missoes", icone + ("_grupo" if "Group" in gerador else "") + ".webp")
+    if not os.path.exists(arquivo):
+        arquivo = os.path.join(AQUI, "stw", "missoes", icone + ".webp")
+    return {"power": poder, "nome": nome, "tipo_id": arquivo, "mapa": mapa[0], "aventura": mapa[1],
+            "rec": recs, "extras": []}
+
+
+def materiais(mundo, mapas):
+    """Missoes (com ou sem alerta) que dao 4x ou mais de um material de evolucao."""
+    saida = []
+    for t in mundo["missions"]:
+        if t["theaterId"] not in mapas:
+            continue
+        for m in t["availableMissions"]:
+            soma = {}
+            for i in m["missionRewards"]["items"]:
+                achado = re.search(r"reagent_c_t0\d", i["itemType"].lower())
+                if achado and achado[0] in MATERIAIS:
+                    soma[achado[0]] = soma.get(achado[0], 0) + i.get("quantity", 1)
+            recs = [{"tipo": "material", "ordem": list(MATERIAIS).index(k), "nome": f"{q}x {MATERIAIS[k]}",
+                     "icone": os.path.join(AQUI, "stw", "materiais", k + ".webp"), "qtd": 1}
+                    for k, q in soma.items() if q >= MINIMO]
+            if recs:
+                missao = montar_missao(m, mapas[t["theaterId"]], recs)
+                if missao:
+                    saida.append(missao)
+    return saida
+
+
+def missoes(mundo):
+    with open(os.path.join(AQUI, "stw", "itens.json"), encoding="utf-8") as f:
+        itens = json.load(f)
+    por_mapa = {t["theaterId"]: {m["tileIndex"]: m for m in t["availableMissions"]} for t in mundo["missions"]}
+    mapas = mapas_validos(mundo)
     saida = []
     for t in mundo["missionAlerts"]:
         if t["theaterId"] not in mapas:
@@ -108,18 +159,10 @@ def missoes(mundo):
             m = por_mapa.get(t["theaterId"], {}).get(a["tileIndex"])
             if not m:
                 continue
-            linha = m["missionDifficultyInfo"]["rowName"].replace("Theater_", "").replace("_Group", "")
-            poder = PODER.get(re.sub(r"_Dudebro$", "", linha))
-            if poder is None:
-                print("dificuldade desconhecida:", linha)
-                continue
-            gerador = m["missionGenerator"].split(".")[-1]
-            icone, nome = next(((i, n) for p, i, n in TIPOS if p in gerador), ("", "Missão"))
-            arquivo = os.path.join(AQUI, "stw", "missoes", icone + ("_grupo" if "Group" in gerador else "") + ".webp")
-            if not os.path.exists(arquivo):
-                arquivo = os.path.join(AQUI, "stw", "missoes", icone + ".webp")
             recs = [r for r in (recompensa(i, itens) for i in a["missionAlertRewards"]["items"]) if r]
-            saida.append({"power": poder, "nome": nome, "tipo_id": arquivo, "mapa": mapas[t["theaterId"]],
-                          "rec": recs, "extras": []})
+            missao = montar_missao(m, mapas[t["theaterId"]], recs)
+            if missao:
+                saida.append(missao)
+    saida += materiais(mundo, mapas)
     saida.sort(key=lambda m: -m["power"])
     return saida

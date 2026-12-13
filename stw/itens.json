@@ -1272,6 +1272,7 @@
 "nome": "Gregson \"Noctor\" Holmes"
 },
 "managerdoctor_sr_treky_t01": {
+"foto": "T-SR-MayJenson-L.webp",
 "mitico": true,
 "nome": "May \"Treky\" Jenson"
 },
@@ -1284,6 +1285,7 @@
 "nome": "Lacey \"Condessa\" Ads"
 },
 "managerengineer_sr_maths_t01": {
+"foto": "T-SR-EmmaNolen-L.webp",
 "mitico": true,
 "nome": "Emma \"Matemágica\" Nolen"
 },
@@ -1312,14 +1314,17 @@
 "nome": "Líder Sobrevivente"
 },
 "managergadgeteer_sr_fixer_t01": {
+"foto": "T-SR-HamletMcKinney-L.webp",
 "mitico": true,
 "nome": "Hamlet \"Gambiarra\" McKinney"
 },
 "managergadgeteer_sr_flak_t01": {
+"foto": "T-SR-KellySolek-L.webp",
 "mitico": true,
 "nome": "Kelly \"Metralha\" Solek"
 },
 "managergadgeteer_sr_zapps_t01": {
+"foto": "T-SR-EllieClerk-L.webp",
 "mitico": true,
 "nome": "Ellie \"Zapps\" Clerk"
 },
@@ -1328,10 +1333,12 @@
 "nome": "Líder Sobrevivente"
 },
 "managerinventor_sr_frequency_t01": {
+"foto": "T-SR-NickGolub-L.webp",
 "mitico": true,
 "nome": "Nick \"Frequência\" Golub"
 },
 "managerinventor_sr_rad_t01": {
+"foto": "T-SR-CaryMary-L.webp",
 "mitico": true,
 "nome": "Cary \"Radiação\" Mary"
 },
@@ -1344,6 +1351,7 @@
 "nome": "Líder Sobrevivente"
 },
 "managermartialartist_sr_dragon_t01": {
+"foto": "T-SR-SieLung-L.webp",
 "mitico": true,
 "nome": "Sie \"Dragão\" Lung"
 },
@@ -1360,6 +1368,7 @@
 "nome": "Líder Sobrevivente"
 },
 "managersoldier_sr_malcolm_t01": {
+"foto": "T-SR-Malcolm-L.webp",
 "mitico": true,
 "nome": "Malcolm"
 },
@@ -1384,6 +1393,7 @@
 "nome": "Cara \"Indiana\" Loft"
 },
 "managertrainer_sr_yoglattes_t01": {
+"foto": "T-SR-MichelleJillard-L.webp",
 "mitico": true,
 "nome": "Michelle \"Yoglattes\" Jillard"
 },

@@ -1,4 +1,4 @@
-import urllib.error, io, json, math, os, re, sys, time, uuid, urllib.request
+import html, urllib.error, io, json, math, os, re, sys, time, uuid, urllib.request
 from datetime import datetime, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 import epic
@@ -15,8 +15,8 @@ UA = {"User-Agent": "DiscordBot (alertas-stw, 1.0)"}
 MISSOES = {
     "Evacuate the Shelter": "Evacue o Abrigo", "Hunt the Titan": "Cace o Titã",
     "Repair the Shelter": "Repare o Abrigo", "Refuel the Homebase": "Reabasteça a Base Inicial",
-    "Fight Category 1 Storm": "Atlas 1", "Fight Category 2 Storm": "Atlas 2",
-    "Fight Category 3 Storm": "Atlas 3", "Fight Category 4 Storm": "Atlas 4",
+    "Fight Category 1 Storm": "Enfrente a Tempestade 1", "Fight Category 2 Storm": "Enfrente a Tempestade 2",
+    "Fight Category 3 Storm": "Enfrente a Tempestade 3", "Fight Category 4 Storm": "Enfrente a Tempestade 4",
     "Retrieve the Data": "Recupere os Dados", "Ride The Lightning": "Domine o Relâmpago",
     "Rescue the Survivors": "Resgate os Sobreviventes", "Build the Radar Grid": "Construa Grade Radar",
     "Eliminate and Collect": "Elimine e Colete", "Destroy the Encampments": "Destrua Agrupamentos", "Fight the Storm": "Enfrente a Tempestade",
@@ -136,7 +136,8 @@ MITICO_FUNDO = (184, 130, 0)            # dourado vivo do quadro mitico
 BORDA_MITICO, BORDA_LENDARIO = (255, 222, 50), (255, 128, 20)
 GRUPOS = (("vbucks", "V-BUCKS", marca.CIANO),
           ("sobreviventes", "SOBREVIVENTES", DESTAQUE),
-          ("herois", "HERÓIS E DEFENSORES", DESTAQUE))
+          ("herois", "HERÓIS E DEFENSORES", DESTAQUE),
+          ("materiais", "MATERIAIS 4X OU MAIS", DESTAQUE))
 
 
 def poppins(peso, tam):
@@ -204,13 +205,49 @@ def juntar_iguais(recs):
     return saida
 
 
+ORDEM_MAPAS = ("Floresta Pétrea", "Plankerton", "Canny Valley", "Twine Peaks")
+ALTURA_MAX = 1280                    # acima disso o Telegram encolhe a imagem
+ALT_TITULO = 58                      # faixa com o nome do mapa
+
+
+def ordem_linha(l):
+    """Floresta, Plankerton, Canny, Twine e por fim a Aventura; dentro do mapa, do menor Poder ao maior."""
+    mapa = len(ORDEM_MAPAS) if l["aventura"] else ORDEM_MAPAS.index(l["mapa"]) if l["mapa"] in ORDEM_MAPAS else 0
+    return (mapa, l["power"] if l["mapa"] else -l["power"], l.get("ordem", 0), not l["mitico"])
+
+
+def titulo_mapa(l):
+    if not l["mapa"]:
+        return ""                    # Discord nao informa o mapa
+    return ("AVENTURA  •  " if l["aventura"] else "") + l["mapa"].upper()
+
+
+def fatias(linhas):
+    """Divide as linhas em imagens que cabem na altura, contando os titulos de mapa."""
+    saida, atual, altura, mapa = [], [], TOPO + 24, None
+    for l in linhas:
+        nova = 114 + (ALT_TITULO if titulo_mapa(l) != mapa and titulo_mapa(l) else 0)
+        if atual and (altura + nova > ALTURA_MAX or len(atual) >= POR_IMAGEM):
+            saida.append(atual)
+            atual, altura = [], TOPO + 24
+            nova = 114 + (ALT_TITULO if titulo_mapa(l) else 0)
+        atual.append(l)
+        altura += nova
+        mapa = titulo_mapa(l)
+    return saida + ([atual] if atual else [])
+
+
 def separar(uni):
     """Uma linha por recompensa que interessa: V-Bucks e lendarios/miticos (raro e epico ficam de fora)."""
     grupos = {g[0]: [] for g in GRUPOS}
     for m in uni:
         for r in juntar_iguais(m["rec"]):
             linha = {"power": m["power"], "missao": m["nome"], "tipo_id": m["tipo_id"], "icone": r["icone"],
-                     "mitico": False, "mapa": m.get("mapa", "")}
+                     "mitico": False, "mapa": m.get("mapa", ""), "aventura": m.get("aventura", False)}
+            if r["tipo"] == "material":
+                linha.update(nome=r["nome"], ordem=r["ordem"])
+                grupos["materiais"].append(linha)
+                continue
             if r["tipo"] == "recurso":
                 if eh_vbucks(r["nome"]):
                     linha.update(nome=f"{quantidade(r['qtd'])} V-Bucks", vbucks=quantidade(r["qtd"]))
@@ -232,7 +269,7 @@ def separar(uni):
             else:
                 grupos["herois"].append(linha)
     for linhas in grupos.values():
-        linhas.sort(key=lambda x: (not x["mitico"], -x["power"]))      # miticos sempre no topo
+        linhas.sort(key=ordem_linha)
     return grupos
 
 
@@ -274,21 +311,38 @@ def etiqueta_mitico(d, x, y, alt):
 
 
 def desenhar(linhas, data, titulo, cor, chave):
+    titulos = []                                           # titulo do mapa antes de cada linha ("" = nenhum)
+    for k, l in enumerate(linhas):
+        t = titulo_mapa(l)
+        titulos.append(t if k == 0 or t != titulo_mapa(linhas[k - 1]) else "")
     z = 1.4 if len(linhas) <= POUCAS_LINHAS else 1.0       # poucas linhas: tudo maior
-
-    def u(v):
-        return int(round(v * z))
-    grande = chave == "sobreviventes" and len(linhas) <= POUCAS_LINHAS     # mosaico bem visivel
-    foto = 190 if grande else u(88)
-    altura = foto + 24 if grande else u(104)
+    while True:
+        def u(v, z=z):
+            return int(round(v * z))
+        grande = chave == "sobreviventes" and len(linhas) <= POUCAS_LINHAS and z > 1     # mosaico bem visivel
+        foto = 170 if grande else u(88)
+        altura = foto + 24 if grande else u(104)
+        H = TOPO + len(linhas) * (altura + u(10)) + sum(u(ALT_TITULO) for t in titulos if t) + 24
+        if H <= ALTURA_MAX or z <= 1:
+            break
+        z = max(1.0, z - 0.1)
     meio = (altura - u(104)) // 2          # centraliza o texto na linha mais alta
-    H = TOPO + len(linhas) * (altura + u(10)) + 24
     im = fundo_azul(W, H)
-    marca.sombra_quadros(im, [(30, TOPO + k * (altura + u(10)), W - 60, altura) for k in range(len(linhas))], u(20))
+    topos, y = [], TOPO
+    for t in titulos:
+        y += u(ALT_TITULO) if t else 0
+        topos.append(y)
+        y += altura + u(10)
+    marca.sombra_quadros(im, [(30, topo, W - 60, altura) for topo in topos], u(20))
     cabecalho(im, titulo, cor, data)
     d = ImageDraw.Draw(im)
-    y = TOPO
-    for l in linhas:
+    for l, t, y in zip(linhas, titulos, topos):
+        if t:                                             # faixa com o nome do mapa
+            cy = y - u(30)
+            f = anton(u(34))
+            d.text((44, cy), t, font=f, fill=DESTAQUE, anchor="lm", stroke_width=3, stroke_fill=marca.MARINHO)
+            x_fim = 44 + d.textlength(t, font=f) + u(18)
+            d.rounded_rectangle([x_fim, cy - 2, W - 36, cy + 2], 2, fill=DESTAQUE)
         caixa = [30, y, W - 30, y + altura]
         if l["mitico"]:
             d.rounded_rectangle(caixa, u(20), fill=MITICO_FUNDO, outline=BORDA_MITICO, width=4)
@@ -306,9 +360,8 @@ def desenhar(linhas, data, titulo, cor, chave):
         elif chave == "vbucks":
             moeda_vbucks(d, 56, fy + u(4), u(80))
         d = ImageDraw.Draw(im)
-        if chave != "vbucks":           # moldura da foto: laranja = lendario, amarelo = mitico
-            d.rounded_rectangle([49, fy - 3, 52 + foto + 3, fy + foto + 3], 10,
-                                outline=BORDA_MITICO if l["mitico"] else BORDA_LENDARIO, width=5)
+        cor_risco = marca.CIANO if chave in ("vbucks", "materiais") else BORDA_MITICO if l["mitico"] else BORDA_LENDARIO
+        d.rounded_rectangle([30, y + u(22), 39, y + altura - u(22)], 4, fill=cor_risco)     # risco lateral, como no resumo
         tx = 52 + foto + 24
         ty = y + meio
         nome, tam = l["nome"], u(34)
@@ -332,15 +385,11 @@ def desenhar(linhas, data, titulo, cor, chave):
             im.alpha_composite(im_missao, (tx, ty + u(56)))
             d = ImageDraw.Draw(im)
             xm = tx + u(50)
-        local = "  •  ".join(t for t in (MISSOES.get(l["missao"], l["missao"]), l["mapa"]) if t)
-        tam_local = u(25)
-        while d.textlength(local, font=poppins("Regular", tam_local)) > W - 180 - xm and tam_local > 18:
-            tam_local -= 1
-        d.text((xm, ty + u(77)), local, font=poppins("Regular", tam_local), fill=marca.GELO, anchor="lm")
+        d.text((xm, ty + u(77)), MISSOES.get(l["missao"], l["missao"]), font=poppins("Regular", u(25)),
+               fill=marca.GELO, anchor="lm")
         d.text((W - 100, ty + u(44)), str(l["power"]), font=anton(u(48)),
                fill="white" if l["mitico"] else DESTAQUE, anchor="mm")
         d.text((W - 100, ty + u(82)), "PODER", font=poppins("Medium", u(16)), fill=marca.GELO, anchor="mm")
-        y += altura + u(10)
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=92)
     return buf.getvalue()
@@ -351,9 +400,44 @@ def imagens(grupos, data):
     saida = []
     for chave, titulo, cor in GRUPOS:
         linhas = grupos[chave]
-        for i in range(0, len(linhas), POR_IMAGEM):
-            saida.append(desenhar(linhas[i:i + POR_IMAGEM], data, titulo, cor, chave))
+        for parte in fatias(linhas):
+            saida.append(desenhar(parte, data, titulo, cor, chave))
     return saida[:10]
+
+
+def texto_missao(nome):
+    """'Fight Category 1 Storm' -> 'enfrente a tempestade categoria 1'; as demais em minusculas."""
+    m = re.match(r"Fight Category (\d) Storm", nome)
+    return f"enfrente a tempestade categoria {m[1]}" if m else MISSOES.get(nome, nome).lower()
+
+
+def legenda(titulo, data, linhas):
+    """Texto embaixo da imagem. O Telegram aceita ate 1024 caracteres: corta por linha inteira."""
+    saida = [f"<b>{titulo} {data[:5]}</b>", ""]
+    for l in linhas:
+        saida.append(l)
+        if len(re.sub(r"<[^>]+>", "", "\n".join(saida))) > 1000:
+            saida[-1] = "…"
+            break
+    return "\n".join(saida)
+
+
+def linha_legenda(l):
+    onde = f"<u>{html.escape(l['mapa'])}</u>" + (" (Aventura)" if l["aventura"] else "") if l["mapa"] else ""
+    premio = f"{l['vbucks']} v-bucks" if "vbucks" in l else l["nome"] + (" (mítico)" if l["mitico"] else "")
+    inicio = f"{onde} ⚡<u>{l['power']}</u>".strip()
+    return f"{inicio} - {texto_missao(l['missao'])} - {html.escape(premio)}"
+
+
+def legendas(grupos, data):
+    """Uma por imagem, na mesma ordem de [resumo] + imagens(). So as de V-Bucks levam texto."""
+    saida = [""]
+    for chave, _, _ in GRUPOS:
+        linhas = grupos[chave]
+        for parte in fatias(linhas):
+            saida.append(legenda("💰 ALERTA DE V-BUCKS", data, [linha_legenda(l) for l in parte])
+                         if chave == "vbucks" else "")
+    return saida[:11]
 
 
 def contagem(grupos):
@@ -370,7 +454,8 @@ def contagem(grupos):
              item("Heróis míticos", "herois", lambda l: l["mitico"], BORDA_MITICO),
              item("Sobreviventes lendários", "sobreviventes", lendario("Worker"), BORDA_LENDARIO),
              item("Defensores lendários", "herois", lendario("DID_"), BORDA_LENDARIO),
-             item("Heróis lendários", "herois", lendario("HID_"), BORDA_LENDARIO)]
+             item("Heróis lendários", "herois", lendario("HID_"), BORDA_LENDARIO),
+             item("Missões 4x materiais", "materiais", lambda l: True, marca.CIANO)]
     return [i for i in itens if i[1] or i[0] == "V-Bucks"]
 
 
@@ -429,9 +514,11 @@ def http_json(url, dados=None, cab=None):
     return json.loads(abrir(req, 30).decode())
 
 
-def enviar_foto(jpg, silencioso=False):
+def enviar_foto(jpg, silencioso=False, texto=""):
     b = uuid.uuid4().hex
     campos = {"chat_id": TELEGRAM_CHAT_ID, "disable_notification": "true" if silencioso else "false"}
+    if texto:
+        campos.update(caption=texto, parse_mode="HTML")
     corpo = b""
     for k, v in campos.items():
         corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
@@ -453,16 +540,23 @@ def ler_lote(lote):
     return ler_missoes([e["description"] for m in lote for e in m["embeds"] if e.get("description")])
 
 
+def montar(grupos, data):
+    """Imagens e legendas na ordem de envio: V-Bucks, sobreviventes, herois e o resumo por ultimo."""
+    jpgs = imagens(grupos, data) + [resumo(grupos, data)]
+    textos = legendas(grupos, data)
+    return jpgs, textos[1:] + textos[:1]
+
+
 def enviar_lote(uni, marcar):
     """Desenha e envia; marcar() grava o estado logo apos o primeiro envio (evita repetir)."""
     data = datetime.now(timezone.utc).strftime("%d/%m/%y")   # mesma data que a loja usa (padrao do jogo, UTC)
     grupos = separar(uni)
-    jpgs = [resumo(grupos, data)] + imagens(grupos, data)
-    enviar_foto(jpgs[0])                          # so a primeira toca o celular
+    jpgs, textos = montar(grupos, data)
+    enviar_foto(jpgs[0], texto=textos[0])         # so a primeira toca o celular
     marcar()
-    for j in jpgs[1:]:
+    for j, t in zip(jpgs[1:], textos[1:]):
         try:
-            enviar_foto(j, silencioso=True)
+            enviar_foto(j, silencioso=True, texto=t)
         except Exception as e:
             print("nao consegui enviar uma das imagens:", e)
     print("enviado:", len(uni), "missoes,", len(jpgs), "imagens")
@@ -511,10 +605,13 @@ def testar(arquivo, pasta):
         uni = ler_lote(escolher_lote(msgs, 0))
         data = datetime.fromisoformat(msgs[-1]["timestamp"]).strftime("%d/%m/%y")
     grupos = separar(uni)
-    for i, j in enumerate([resumo(grupos, data)] + imagens(grupos, data)):
+    jpgs, textos = montar(grupos, data)
+    for i, j in enumerate(jpgs):
         open(os.path.join(pasta, f"alertas_{i}.jpg"), "wb").write(j)
         print(f"alertas_{i}.jpg", Image.open(io.BytesIO(j)).size)
     print([(i[0], i[1]) for i in contagem(grupos)])
+    for t in textos:
+        print("\n" + t, f"\n[{len(t)} caracteres]")
 
 
 if __name__ == "__main__":

@@ -46,6 +46,12 @@ def salvar(url, destino, tam):
         img.save(destino, "WEBP", quality=88)
 
 
+def chave_nome(texto):
+    """'Marty "Doc" Kingsly' e 'T-SR-MartyKingsly-L' viram 'martykingsly'."""
+    texto = re.sub(r'["\u201c].*?["\u201d]', "", texto)
+    return re.sub(r"[^a-z]", "", re.sub(r"^T[-_]SR[-_]|[-_]L$", "", texto).lower())
+
+
 def main():
     os.makedirs(os.path.join(PASTA, "fotos"), exist_ok=True)
     os.makedirs(os.path.join(PASTA, "missoes"), exist_ok=True)
@@ -53,6 +59,7 @@ def main():
     fotos = json.loads(baixar(BRUTO + "assets/data/stw-items.json"))
     arvore = json.loads(baixar(f"https://api.github.com/repos/{REPO}/git/trees/main?recursive=1"))["tree"]
     caminhos = {x["path"].split("/")[-1][:-5]: x["path"] for x in arvore if x["path"].endswith(".webp")}
+    lideres = {chave_nome(n): n for n in caminhos if re.match(r"T[-_]SR[-_]", n)}
     itens, faltou = {}, 0
     for chave, v in nomes.items():
         tipo, _, ident = chave.partition(":")
@@ -64,6 +71,8 @@ def main():
             nome = next((n for k, n in DEFENSORES.items() if k in ident), nome)
         item = {"nome": nome, "mitico": v["rarity"] == "mythic"}
         icone = fotos.get(re.sub(r"^(hid|did)_", "", ident.rsplit("_t", 1)[0]), {}).get("icon")
+        if ident.startswith("manager") and item["mitico"]:          # lider mitico: retrato pelo nome
+            icone = lideres.get(chave_nome(v["name"].get("en", "")), icone)
         if icone in caminhos and icone != "GenericWorker":
             try:
                 salvar(BRUTO + caminhos[icone], os.path.join(PASTA, "fotos", icone + ".webp"), 192)
@@ -73,6 +82,7 @@ def main():
         if "foto" not in item:
             faltou += 1
         itens[ident] = item
+    salvar(BRUTO + caminhos["GenericWorker"], os.path.join(PASTA, "fotos", "GenericWorker.webp"), 192)
     for tipo, par in ICONES.items():
         for sufixo, icone in zip(("", "_grupo"), par):
             if not icone:
@@ -81,6 +91,10 @@ def main():
                 salvar(BRUTO + caminhos[icone], os.path.join(PASTA, "missoes", tipo + sufixo + ".webp"), 128)
             else:
                 print("icone de missao nao encontrado:", icone)
+    os.makedirs(os.path.join(PASTA, "materiais"), exist_ok=True)
+    for t in ("t01", "t02", "t03", "t04"):          # materiais de evolucao
+        salvar(BRUTO + caminhos[f"T-Items-Reagent-C-{t.upper()}-L"],
+               os.path.join(PASTA, "materiais", f"reagent_c_{t}.webp"), 128)
     with open(os.path.join(PASTA, "itens.json"), "w", encoding="utf-8") as f:
         json.dump(itens, f, ensure_ascii=False, indent=0, sort_keys=True)
     print(len(itens), "itens;", faltou, "sem foto propria")
