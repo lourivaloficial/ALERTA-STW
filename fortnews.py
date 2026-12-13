@@ -598,24 +598,28 @@ def baixar_video(url):
         saida = os.path.join(pasta, "video.mp4")
         cmd = [sys.executable, "-m", "yt_dlp", "--no-playlist", "--js-runtimes", "node", "--max-filesize", "49M",
                "-f", "bv*[height<=720][vcodec^=avc1]+ba[ext=m4a]/b[height<=720][ext=mp4]",
-               "--merge-output-format", "mp4", "-o", saida, url]
+               "--merge-output-format", "mp4", "-o", saida]
         cookies = os.environ.get("YOUTUBE_COOKIES", "").strip()      # Secret do GitHub: login de uma conta do YouTube
         cookies = arrumar_cookies(cookies) if cookies else ""
+        tentativas = []
         if cookies:
             arquivo = os.path.join(pasta, "cookies.txt")             # apagado junto com a pasta
             with open(arquivo, "w", encoding="utf-8", newline="\n") as f:
                 f.write(cookies)
-            cmd[-1:-1] = ["--cookies", arquivo]
-        try:
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
-            if os.path.exists(saida) and os.path.getsize(saida) <= 49 * 1024 * 1024:
-                with open(saida, "rb") as f:
-                    return f.read()
-            erros = [l for l in r.stderr.splitlines()       # so erros e avisos, nunca linhas dos cookies
-                     if l.startswith(("ERROR", "WARNING")) and "cookie file entry" not in l]
-            print("nao baixou o video:", " | ".join(erros)[-400:])
-        except Exception as e:
-            print("nao baixou o video:", e)
+            tentativas.append(("com login", ["--cookies", arquivo]))
+        for cliente in ("default", "tv", "web_embedded", "android_vr"):     # jeitos diferentes de pedir o video
+            tentativas.append((cliente, ["--extractor-args", "youtube:player_client=" + cliente]))
+        for nome, extra in tentativas:
+            try:
+                r = subprocess.run(cmd + extra + [url], capture_output=True, text=True, timeout=90)
+                if os.path.exists(saida) and os.path.getsize(saida) <= 49 * 1024 * 1024:
+                    print("video baixado:", nome)
+                    with open(saida, "rb") as f:
+                        return f.read()
+                erros = [l for l in r.stderr.splitlines() if l.startswith("ERROR")]   # nunca linhas dos cookies
+                print(f"nao baixou ({nome}):", " | ".join(erros)[:200])
+            except Exception as e:
+                print(f"nao baixou ({nome}):", type(e).__name__)
     return None
 
 
