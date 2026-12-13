@@ -523,7 +523,7 @@ CANAL_GLOBAL = "UClG8odDC8TS6Zpqk9CGVQiQ"    # Fortnite (ingles, costuma sair pr
 VIDEO_HORAS = 24          # so videos publicados ha menos que isso
 ESPERA_BR_MIN = 20        # quanto espera a versao brasileira antes de mandar a inglesa
 MAX_VIDEOS = 3            # por execucao
-TENTATIVAS_DOWNLOAD = 3   # rodadas tentando baixar antes de mandar so a imagem (cada uma usa outro servidor)
+TENTATIVAS_DOWNLOAD = 2   # rodadas tentando baixar antes de mandar so a imagem (cada uma usa outro servidor)
 ATOM = {"a": "http://www.w3.org/2005/Atom", "m": "http://search.yahoo.com/mrss/"}
 
 
