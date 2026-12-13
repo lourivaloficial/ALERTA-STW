@@ -1,5 +1,5 @@
 """Cria o pacote de emojis do Lorivas com as imagens de emojis/ e salva os codigos em emojis/ids.json.
-Roda uma vez pelo workflow "Criar emojis". O dono do pacote e o criador do grupo."""
+Roda pelo workflow "Criar emojis": cria o pacote ou acrescenta as imagens novas. O dono do pacote e o criador do grupo."""
 import json, os, urllib.error, urllib.request, uuid
 
 TOKEN = os.environ["TELEGRAM_TOKEN"]
@@ -28,17 +28,33 @@ def main():
     nomes = sorted((f for f in os.listdir(PASTA) if f.endswith(".png")), key=lambda f: int(f.split("_")[0]))
     dono = next(a["user"]["id"] for a in api("getChatAdministrators", {"chat_id": GRUPO}) if a["status"] == "creator")
     pacote = "lorivas_stw_by_" + api("getMe", {"v": 1})["username"]      # pedido sem campo nenhum e recusado
-    figuras = [{"sticker": f"attach://e{i}", "format": "static", "emoji_list": ["⭐"]} for i in range(len(nomes))]
-    arquivos = [(f"e{i}", open(os.path.join(PASTA, f), "rb").read()) for i, f in enumerate(nomes)]
-    api("createNewStickerSet", {"user_id": dono, "name": pacote, "title": "Lorivas Fortnite BR",
-                                "sticker_type": "custom_emoji", "stickers": json.dumps(figuras)}, arquivos)
+    chave = lambda f: f[:-4].split("_", 1)[1]
+    figura = lambda i: {"sticker": f"attach://e{i}", "format": "static", "emoji_list": ["⭐"]}
+    ler = lambda f: open(os.path.join(PASTA, f), "rb").read()
+    destino = os.path.join(PASTA, "ids.json")
+    try:
+        with open(destino, encoding="utf-8") as f:
+            ids = json.load(f)
+    except Exception:
+        ids = {}
+    if ids:                                  # o pacote ja existe: so acrescenta o que falta
+        novos = [f for f in nomes if chave(f) not in ids]
+        for f in novos:
+            api("addStickerToSet", {"user_id": dono, "name": pacote, "sticker": json.dumps(figura(0))}, [("e0", ler(f))])
+            ids[chave(f)] = api("getStickerSet", {"name": pacote})["stickers"][-1]["custom_emoji_id"]
+            with open(destino, "w", encoding="utf-8") as g:
+                json.dump(ids, g, indent=1)
+        print("acrescentados:", [chave(f) for f in novos] or "nenhum")
+        return
+    api("createNewStickerSet", {"user_id": dono, "name": pacote, "title": "Lorivas Fortnite BR", "sticker_type": "custom_emoji",
+                                "stickers": json.dumps([figura(i) for i in range(len(nomes))])},
+        [(f"e{i}", ler(f)) for i, f in enumerate(nomes)])
     feitos = api("getStickerSet", {"name": pacote})["stickers"]
-    ids = {f[:-4].split("_", 1)[1]: s["custom_emoji_id"] for f, s in zip(nomes, feitos)}
-    with open(os.path.join(PASTA, "ids.json"), "w", encoding="utf-8") as f:
+    ids = {chave(f): s["custom_emoji_id"] for f, s in zip(nomes, feitos)}
+    with open(destino, "w", encoding="utf-8") as f:
         json.dump(ids, f, indent=1)
     print(f"pacote criado: https://t.me/addemoji/{pacote}")
     print(ids)
-
 
 if __name__ == "__main__":
     main()
