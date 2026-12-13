@@ -597,7 +597,8 @@ def baixar_video(url):
     with tempfile.TemporaryDirectory() as pasta:
         saida = os.path.join(pasta, "video.mp4")
         cmd = [sys.executable, "-m", "yt_dlp", "--no-playlist", "--js-runtimes", "node", "--max-filesize", "49M",
-               "-f", "bv*[height<=720][vcodec^=avc1]+ba[ext=m4a]/b[height<=720][ext=mp4]",
+               "-f", "bv*[height<=720][vcodec^=avc1]+ba[language^=pt][ext=m4a]/"     # dublagem em portugues, se houver
+                     "bv*[height<=720][vcodec^=avc1]+ba[ext=m4a]/b[height<=720][ext=mp4]",
                "--merge-output-format", "mp4", "-o", saida]
         try:                                                         # junta o video com o som
             import imageio_ffmpeg
