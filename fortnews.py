@@ -576,6 +576,18 @@ def legenda_video(titulo, resumo):
     return texto + "\n\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
 
 
+def arrumar_cookies(texto):
+    """Devolve o texto no formato Netscape (cookies.txt), ou "" se nao der. Nunca mostra o conteudo."""
+    linhas = [l for l in texto.replace("\ufeff", "").replace("\r", "").split("\n") if l.strip()]
+    boas = [l for l in linhas if len(l.split("\t")) == 7]
+    if not boas:
+        jeito = "esta em JSON" if texto.lstrip()[:1] in ("[", "{") else "nao tem as colunas do cookies.txt"
+        print(f"YOUTUBE_COOKIES no formato errado: {jeito} ({len(linhas)} linhas)")
+        return ""
+    print(f"cookies lidos: {len(boas)} linhas")
+    return "# Netscape HTTP Cookie File\n" + "\n".join(boas) + "\n"
+
+
 def baixar_video(url):
     """Baixa o video em MP4 (ate 720p e 49 MB, o limite do bot). Devolve os bytes, ou None se nao der."""
     with tempfile.TemporaryDirectory() as pasta:
@@ -584,10 +596,11 @@ def baixar_video(url):
                "-f", "bv*[height<=720][vcodec^=avc1]+ba[ext=m4a]/b[height<=720][ext=mp4]",
                "--merge-output-format", "mp4", "-o", saida, url]
         cookies = os.environ.get("YOUTUBE_COOKIES", "").strip()      # Secret do GitHub: login de uma conta do YouTube
+        cookies = arrumar_cookies(cookies) if cookies else ""
         if cookies:
             arquivo = os.path.join(pasta, "cookies.txt")             # apagado junto com a pasta
             with open(arquivo, "w", encoding="utf-8", newline="\n") as f:
-                f.write(cookies.replace("\r", "") + "\n")
+                f.write(cookies)
             cmd[-1:-1] = ["--cookies", arquivo]
         try:
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
