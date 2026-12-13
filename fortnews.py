@@ -1,4 +1,4 @@
-import html, io, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, uuid
+import html, io, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, uuid
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from datetime import datetime, timedelta, timezone
@@ -523,6 +523,7 @@ CANAL_GLOBAL = "UClG8odDC8TS6Zpqk9CGVQiQ"    # Fortnite (ingles, costuma sair pr
 VIDEO_HORAS = 24          # so videos publicados ha menos que isso
 ESPERA_BR_MIN = 20        # quanto espera a versao brasileira antes de mandar a inglesa
 MAX_VIDEOS = 3            # por execucao
+TENTATIVAS_DOWNLOAD = 3   # rodadas tentando baixar antes de mandar so a imagem (cada uma usa outro servidor)
 ATOM = {"a": "http://www.w3.org/2005/Atom", "m": "http://search.yahoo.com/mrss/"}
 
 
@@ -592,6 +593,70 @@ def arrumar_cookies(texto):
     return "# Netscape HTTP Cookie File\n" + "\n".join(boas) + "\n"
 
 
+def traduzir_falas(textos):
+    """Traduz as falas num pedido so (uma por linha); se as linhas se misturarem, traduz uma a uma."""
+    tudo, ok = traduzir("\n".join(textos))
+    linhas = [l.strip() for l in tudo.split("\n") if l.strip()]
+    if ok and len(linhas) == len(textos):
+        return linhas
+    saida = []
+    for t in textos:
+        tr, ok = traduzir(t)
+        if not ok:
+            raise RuntimeError("sem traducao")
+        saida.append(tr)
+    return saida
+
+
+def srt_das_legendas(dados):
+    """Converte a legenda em ingles do YouTube (json3) em SRT em portugues, sem [Music] e sem linhas sobrepostas."""
+    falas = []
+    for e in dados.get("events", []):
+        texto = "".join(s.get("utf8", "") for s in e.get("segs", []))
+        texto = " ".join(re.sub(r"\[[^\]]*\]|>>|♪", " ", texto).split())
+        if texto:
+            ini = e.get("tStartMs", 0)
+            falas.append([ini, ini + e.get("dDurationMs", 2000), texto])
+    if not falas:
+        return ""
+    for a, b in zip(falas, falas[1:]):
+        a[1] = min(a[1], b[0])
+    for fala, pt in zip(falas, traduzir_falas([f[2] for f in falas])):
+        fala[2] = pt
+
+    def hora(ms):
+        return f"{ms // 3600000:02}:{ms // 60000 % 60:02}:{ms // 1000 % 60:02},{ms % 1000:03}"
+    return "".join(f"{n}\n{hora(i)} --> {hora(f)}\n{t}\n\n" for n, (i, f, t) in enumerate(falas, 1))
+
+
+def legendar(pasta, video, url, extra, ffmpeg):
+    """Grava a legenda em portugues (fala em ingles traduzida) no video. Devolve o arquivo que vai ser enviado."""
+    try:
+        cmd = [sys.executable, "-m", "yt_dlp", "--no-playlist", "--js-runtimes", "node", "--skip-download",
+               "--write-subs", "--write-auto-subs", "--sub-langs", "en-orig,en", "--sub-format", "json3",
+               "-o", os.path.join(pasta, "leg"), *extra, url]
+        subprocess.run(cmd, capture_output=True, text=True, timeout=90)
+        achadas = [os.path.join(pasta, f"leg.{i}.json3") for i in ("en-orig", "en")]
+        with open(next(a for a in achadas if os.path.exists(a)), encoding="utf-8") as f:
+            srt = srt_das_legendas(json.load(f))
+        if not srt:
+            return video
+        with open(os.path.join(pasta, "leg.srt"), "w", encoding="utf-8") as f:
+            f.write(srt)
+        fonte_leg = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Anton-Regular.ttf")
+        shutil.copy(fonte_leg, pasta)
+        saida = os.path.join(pasta, "legendado.mp4")
+        estilo = "FontName=Anton,FontSize=18,Outline=1.5,Shadow=0.5,MarginV=20"
+        subprocess.run([ffmpeg, "-y", "-i", video, "-vf", f"subtitles=leg.srt:fontsdir=.:force_style='{estilo}'",
+                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-c:a", "copy",
+                        "-movflags", "+faststart", saida], cwd=pasta, check=True, capture_output=True, timeout=300)
+        print("legenda gravada no video")
+        return saida
+    except Exception as e:
+        print("sem legenda:", type(e).__name__)
+        return video
+
+
 def baixar_video(url):
     """Baixa o video em MP4 (ate 720p e 49 MB, o limite do bot). Devolve os bytes, ou None se nao der."""
     with tempfile.TemporaryDirectory() as pasta:
@@ -600,11 +665,14 @@ def baixar_video(url):
                "-f", "bv*[height<=720][vcodec^=avc1]+ba[language^=pt][ext=m4a]/"     # dublagem em portugues, se houver
                      "bv*[height<=720][vcodec^=avc1]+ba[ext=m4a]/b[height<=720][ext=mp4]",
                "--merge-output-format", "mp4", "-o", saida]
+        ffmpeg, idioma = "ffmpeg", os.path.join(pasta, "idioma.txt")
         try:                                                         # junta o video com o som
             import imageio_ffmpeg
-            cmd += ["--ffmpeg-location", imageio_ffmpeg.get_ffmpeg_exe()]
+            ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+            cmd += ["--ffmpeg-location", ffmpeg]
         except ImportError:
             pass
+        cmd += ["--print-to-file", "%(language)s", idioma]           # idioma do audio escolhido
         cookies = os.environ.get("YOUTUBE_COOKIES", "").strip()      # Secret do GitHub: login de uma conta do YouTube
         cookies = arrumar_cookies(cookies) if cookies else ""
         tentativas = []
@@ -613,14 +681,20 @@ def baixar_video(url):
             with open(arquivo, "w", encoding="utf-8", newline="\n") as f:
                 f.write(cookies)
             tentativas.append(("com login", ["--cookies", arquivo]))
-        for cliente in ("default", "tv", "web_embedded", "android_vr"):     # jeitos diferentes de pedir o video
+        for cliente in ("default",):     # poucos pedidos: insistir demais faz o YouTube bloquear o login
             tentativas.append((cliente, ["--extractor-args", "youtube:player_client=" + cliente]))
         for nome, extra in tentativas:
             try:
                 r = subprocess.run(cmd + extra + [url], capture_output=True, text=True, timeout=90)
                 if os.path.exists(saida) and os.path.getsize(saida) <= 49 * 1024 * 1024:
                     print("video baixado:", nome)
-                    with open(saida, "rb") as f:
+                    pronto = saida
+                    with open(idioma, encoding="utf-8") as f:
+                        if f.read().startswith("en"):                # sem dublagem: legenda em portugues
+                            pronto = legendar(pasta, saida, url, extra, ffmpeg)
+                    if os.path.getsize(pronto) > 49 * 1024 * 1024:
+                        pronto = saida
+                    with open(pronto, "rb") as f:
                         return f.read()
                 linhas = [l for l in r.stderr.splitlines() if "cookie file entry" not in l]   # registro e publico
                 erros = [l for l in linhas if l.startswith("ERROR")] or [l for l in linhas if l.startswith("WARNING")]
@@ -642,8 +716,9 @@ def enviar_mp4(mp4, legenda):
                                  headers={"Content-Type": f"multipart/form-data; boundary={b}"}), 180, tentativas=2)
 
 
-def postar_video(url, legenda):
-    """Envia o proprio video; se o download falhar, vai a imagem do trailer com um botao para assistir."""
+def postar_video(url, legenda, insistir=False):
+    """Envia o proprio video; se o download falhar, vai a imagem do trailer com um botao para assistir.
+    Com insistir=True nao manda a reserva: devolve False para tentar o video na proxima rodada."""
     mp4 = baixar_video(url)
     if mp4:
         try:
@@ -652,6 +727,8 @@ def postar_video(url, legenda):
             return
         except urllib.error.HTTPError as e:          # o Telegram recusou: usa o player
             print("telegram recusou o video:", e)
+    if insistir:
+        return False
     botao = json.dumps({"inline_keyboard": [[{"text": "▶️ Assistir ao trailer", "url": url}]]})
     capa = url.rsplit("/", 1)[-1]
     for tamanho in ("maxresdefault", "hqdefault"):       # nem todo video tem a capa grande
@@ -692,8 +769,15 @@ def videos_oficiais(estado):
                 print("traducao indisponivel, enviando em ingles:", video["titulo"])
         else:
             descricao = resumo_video(descricao)
+        falhas = estado.setdefault("downloads", {})
         try:
-            postar_video(video["url"], legenda_video(titulo, descricao))
+            insistir = falhas.get(video["url"], 0) < TENTATIVAS_DOWNLOAD - 1
+            if postar_video(video["url"], legenda_video(titulo, descricao), insistir) is False:
+                falhas[video["url"]] = falhas.get(video["url"], 0) + 1
+                json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
+                print("video nao baixou, tento na proxima rodada:", video["url"])
+                continue
+            falhas.pop(video["url"], None)
         except Exception as e:
             print("nao consegui enviar o video:", video["url"], "|", e)
             continue
