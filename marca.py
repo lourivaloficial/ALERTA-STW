@@ -76,7 +76,7 @@ def borda(tam):
 # emoji comum -> imagem do pacote (codigos em emojis/ids.json, criados por criar_emojis.py)
 TROCAS = {"🛍": "loja", "🛒": "loja", "🚨": "alerta", "🔴": "alarm", "💜": "lorivas", "🎁": "gratis",
           "🆕": "uau", "🚀": "uau", "👕": "skins", "👀": "vazamento", "🦙": "lhama",
-          "🦸": "heroi", "🧍": "sobrevivente", "💎": "vbucks_vendas"}
+          "🦸": "heroi", "🧍": "sobrevivente", "💎": "vbucks_vendas", "🎟": "bilhete"}
 
 
 def emojis(texto, troca=None):

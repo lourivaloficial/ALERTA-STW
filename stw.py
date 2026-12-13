@@ -157,7 +157,7 @@ def montar_lhama(dia, fim=""):
         prazo = f"pegue até {ate:%d/%m} às {ate:%Hh%M} (horário de Brasília)"
     jpg = banner([("LHAMA GRÁTIS", 130, DESTAQUE), ("PEGUE NO JOGO", 80, BRANCO), (dia, 56, AZUL)])
     legenda = (f"🦙 <b>LHAMA GRÁTIS NO SALVE O MUNDO</b>\n\n⏰ {dia}: {prazo}"
-               "\n👉 Entre no jogo e pegue a sua\n\n💜 Use o código <b>lorivas</b>")
+               "\n🎟 De 50 por <b>0</b> Bilhetes de Raio-X\n👉 Entre no jogo e pegue a sua 🦙\n\n💜 Use o código <b>lorivas</b>")
     return jpg, legenda
 
 
