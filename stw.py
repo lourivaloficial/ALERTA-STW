@@ -148,16 +148,25 @@ def poder_para_avisar(agenda, agora, avisados):
 
 
 # ---------- Lhama gratis ----------
-AVISAR_LHAMA = False  # pausado em 13/12/2026 a pedido do dono, para melhorar o banner; True liga de novo
-def montar_lhama(dia, fim=""):
-    """fim: data ISO de termino, quando a Epic informa."""
+AVISAR_LHAMA = True   # False desliga o aviso
+ARTE_APRIMORAMENTO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stw", "lhama_aprimoramento.jpg")
+def montar_lhama(dia, fim="", titulos=()):
+    """fim: data ISO de termino, quando a Epic informa. titulos: nomes (em ingles) das Lhamas gratis.
+    A de Aprimoramento tem arte pronta; as outras usam o banner comum."""
     prazo = "disponível agora na loja de Lhamas"
     if fim:
         ate = datetime.fromisoformat(fim.replace("Z", "+00:00")).astimezone(BRT)
         prazo = f"pegue até {ate:%d/%m} às {ate:%Hh%M} (horário de Brasília)"
-    jpg = banner([("LHAMA GRÁTIS", 130, DESTAQUE), ("PEGUE NO JOGO", 80, BRANCO), (dia, 56, AZUL)])
-    legenda = (f"🦙 <b>LHAMA GRÁTIS NO SALVE O MUNDO</b>\n\n⏰ {dia}: {prazo}"
-               "\n🎟 De 50 por <b>0</b> Bilhetes de Raio-X\n👉 Entre no jogo e pegue a sua 🦙\n\n💜 Use o código <b>lorivas</b>")
+    preco = ""
+    if any("Upgrade Llama" in n for n in titulos):
+        with open(ARTE_APRIMORAMENTO, "rb") as f:
+            jpg = f.read()
+        nome, preco = " DE APRIMORAMENTO", "\n🎟 De 50 por <b>0</b> Bilhetes de Raio-X"
+    else:
+        jpg = banner([("LHAMA GRÁTIS", 130, DESTAQUE), ("PEGUE NO JOGO", 80, BRANCO), (dia, 56, AZUL)])
+        nome = ""
+    legenda = (f"🦙 <b>LHAMA{nome} GRÁTIS NO SALVE O MUNDO</b>\n\n⏰ {dia}: {prazo}{preco}"
+               "\n👉 Entre no jogo e pegue a sua 🦙\n\n💜 Use o código <b>lorivas</b>")
     return jpg, legenda
 
 
@@ -451,7 +460,8 @@ def main():
             gratis = epic.lhamas_gratis()
             avisadas = estado.get("lhamas_epic", [])
             if any(g["id"] not in avisadas for g in gratis):
-                jpg, legenda = montar_lhama(agora.strftime("%d/%m"), min((g["fim"] for g in gratis if g["fim"]), default=""))
+                jpg, legenda = montar_lhama(agora.strftime("%d/%m"), min((g["fim"] for g in gratis if g["fim"]), default=""),
+                                           [g["titulo"] for g in gratis])
                 fn.enviar([jpg], legenda)
                 print("Lhama gratis avisada:", [g["titulo"] for g in gratis])
             estado["lhamas_epic"] = [g["id"] for g in gratis]      # se sair e voltar, avisa de novo
@@ -519,7 +529,7 @@ def previa(pasta):
     print("sessoes futuras:", len(proximos), "| noticias que passam no filtro:", [n["titulo"] for n in noticias])
     prontos = []
     loja = baixar_texto(URL_LOJA)
-    prontos.append(("lhama", montar_lhama(agora.strftime("%d/%m"))))          # exemplo do visual
+    prontos.append(("lhama", montar_lhama(agora.strftime("%d/%m"), titulos=["Upgrade Llama"])))          # exemplo do visual
     prontos.append(("loja_semanal", montar_loja(ler_loja(loja), agora.strftime("%d/%m"))))
     if proximos:
         prontos.append(("hora_do_poder", montar_poder(proximos[0])))
