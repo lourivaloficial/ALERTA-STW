@@ -1,10 +1,7 @@
 name: Tabela V-Bucks
 
 on:
-  schedule:
-    - cron: "0 15 * * *"   # 12h de Brasilia
-    - cron: "0 22 * * *"   # 19h de Brasilia
-  workflow_dispatch:
+  workflow_dispatch:   # disparado pelo cron-job.org as 12h e 19h de Brasilia
 
 permissions:
   contents: write
