@@ -599,6 +599,11 @@ def baixar_video(url):
         cmd = [sys.executable, "-m", "yt_dlp", "--no-playlist", "--js-runtimes", "node", "--max-filesize", "49M",
                "-f", "bv*[height<=720][vcodec^=avc1]+ba[ext=m4a]/b[height<=720][ext=mp4]",
                "--merge-output-format", "mp4", "-o", saida]
+        try:                                                         # junta o video com o som
+            import imageio_ffmpeg
+            cmd += ["--ffmpeg-location", imageio_ffmpeg.get_ffmpeg_exe()]
+        except ImportError:
+            pass
         cookies = os.environ.get("YOUTUBE_COOKIES", "").strip()      # Secret do GitHub: login de uma conta do YouTube
         cookies = arrumar_cookies(cookies) if cookies else ""
         tentativas = []
@@ -616,7 +621,8 @@ def baixar_video(url):
                     print("video baixado:", nome)
                     with open(saida, "rb") as f:
                         return f.read()
-                erros = [l for l in r.stderr.splitlines() if l.startswith("ERROR")]   # nunca linhas dos cookies
+                linhas = [l for l in r.stderr.splitlines() if "cookie file entry" not in l]   # registro e publico
+                erros = [l for l in linhas if l.startswith("ERROR")] or [l for l in linhas if l.startswith("WARNING")]
                 print(f"nao baixou ({nome}):", " | ".join(erros)[:200])
             except Exception as e:
                 print(f"nao baixou ({nome}):", type(e).__name__)
