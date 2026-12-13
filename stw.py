@@ -148,6 +148,7 @@ def poder_para_avisar(agenda, agora, avisados):
 
 
 # ---------- Lhama gratis ----------
+AVISAR_LHAMA = False  # pausado em 13/12/2026 a pedido do dono, para melhorar o banner; True liga de novo
 def montar_lhama(dia, fim=""):
     """fim: data ISO de termino, quando a Epic informa."""
     prazo = "disponível agora na loja de Lhamas"
@@ -446,7 +447,7 @@ def main():
         loja = ""
 
     try:
-        if epic.credenciais():                          # direto da loja do jogo
+        if AVISAR_LHAMA and epic.credenciais():         # direto da loja do jogo
             gratis = epic.lhamas_gratis()
             avisadas = estado.get("lhamas_epic", [])
             if any(g["id"] not in avisadas for g in gratis):
