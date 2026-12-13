@@ -1,0 +1,26 @@
+name: Criar emojis
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  criar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python criar_emojis.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - name: Salvar codigos
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add emojis/ids.json
+          git commit -m "salva codigos dos emojis" && git pull --rebase && git push
