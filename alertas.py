@@ -5,6 +5,8 @@ import epic
 import marca
 
 ESTADO_EPIC = "ultimo_epic.txt"
+# Emoji animado de V-Bucks (so aparece se o dono do bot tiver Telegram Premium); o 💰 e o reserva
+MOEDA = '<tg-emoji emoji-id="5359530877967670669">💰</tg-emoji>'
 DISCORD_TOKEN = os.environ.get("DISCORD_TOKEN", "")
 DISCORD_CHANNEL_ID = os.environ.get("DISCORD_CHANNEL_ID", "")
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
@@ -431,7 +433,7 @@ def linha_legenda(l):
 
 def legendas(grupos, data):
     """Uma por imagem, na mesma ordem de [resumo] + imagens(). Mini titulo em todas; a lista so nos V-Bucks."""
-    titulos = {"vbucks": "💰 ALERTA DE V-BUCKS", "sobreviventes": "🧍 ALERTA DE SOBREVIVENTES",
+    titulos = {"vbucks": f"ALERTA DE V-BUCKS {MOEDA}", "sobreviventes": "🧍 ALERTA DE SOBREVIVENTES",
                "herois": "🦸 ALERTA DE HERÓIS E DEFENSORES", "materiais": "💎 ALERTA DE MATERIAIS 4X OU MAIS"}
     saida = [f"<b>📋 RESUMO DOS ALERTAS {data[:5]}</b>"]
     for chave, _, _ in GRUPOS:
@@ -527,7 +529,13 @@ def enviar_foto(jpg, silencioso=False, texto=""):
               f'Content-Type: image/jpeg\r\n\r\n').encode() + jpg + f"\r\n--{b}--\r\n".encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendPhoto", data=corpo,
                                  headers={"Content-Type": f"multipart/form-data; boundary={b}"})
-    abrir(req, 120)
+    try:
+        abrir(req, 120)
+    except urllib.error.HTTPError as e:
+        if e.code != 400 or "<tg-emoji" not in texto:
+            raise
+        print("Telegram recusou o emoji animado; enviando o comum")
+        enviar_foto(jpg, silencioso, re.sub(r"</?tg-emoji[^>]*>", "", texto))
 
 
 def escolher_lote(msgs, ultimo):
