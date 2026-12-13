@@ -22,6 +22,7 @@ jobs:
       - name: Enviar alertas
         run: python alertas.py
         env:
+          EPIC_LOGIN: ${{ secrets.EPIC_LOGIN }}
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
           DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
@@ -31,4 +32,5 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add ultimo_id.txt || true
-          git diff --staged --quiet || (git commit -m "atualiza ultimo id" && git push)
+          git add ultimo_epic.txt || true
+          git diff --staged --quiet || (git commit -m "atualiza estado dos alertas" && git push)

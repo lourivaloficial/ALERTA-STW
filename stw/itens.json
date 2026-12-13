@@ -1,0 +1,1431 @@
+{
+"did_defenderassault_basic_m_sr_t01": {
+"foto": "T-Defenders-Defender-Assault2-L.webp",
+"mitico": false,
+"nome": "Defensor Assalto"
+},
+"did_defenderassault_basic_sr_t01": {
+"foto": "T-Defenders-Defender-Assault-L.webp",
+"mitico": false,
+"nome": "Defensor Assalto"
+},
+"did_defendermelee_basic_f_sr_t01": {
+"foto": "T-Defenders-Defender-Melee-Val-Survivor-L.webp",
+"mitico": false,
+"nome": "Defensor Corpo a Corpo"
+},
+"did_defendermelee_basic_sr_t01": {
+"foto": "T-Defenders-Defender-Melee-L.webp",
+"mitico": false,
+"nome": "Defensor Corpo a Corpo"
+},
+"did_defenderpistol_basic_f_sr_t01": {
+"foto": "T-Defenders-Defender-Pistol2-L.webp",
+"mitico": false,
+"nome": "Defensor Pistola"
+},
+"did_defenderpistol_basic_sr_t01": {
+"foto": "T-Defenders-Defender-Pistol-L.webp",
+"mitico": false,
+"nome": "Defensor Pistola"
+},
+"did_defendershotgun_basic_f_sr_t01": {
+"foto": "T-Defenders-Defender-Shotgun2-F-L.webp",
+"mitico": false,
+"nome": "Defensor Escopeta"
+},
+"did_defendershotgun_basic_sr_t01": {
+"foto": "T-Defenders-Defender-Shotgun-L.webp",
+"mitico": false,
+"nome": "Defensor Escopeta"
+},
+"did_defendersniper_basic_m_sr_t01": {
+"foto": "T-Defenders-Defender-Sniper2-M-L.webp",
+"mitico": false,
+"nome": "Defensor Sniper"
+},
+"did_defendersniper_basic_sr_t01": {
+"foto": "T-Defenders-Defender-Sniper-L.webp",
+"mitico": false,
+"nome": "Defensor Sniper"
+},
+"hid_commando_007_sr_t01": {
+"foto": "T-Soldier-HID-Commando-007-SR-T01-L.webp",
+"mitico": false,
+"nome": "Falcão — Especialista em Suporte"
+},
+"hid_commando_007hw_rs01_sr_t01": {
+"foto": "T-Soldier-HID-254-Athena-Commando-M-Zombie-L.webp",
+"mitico": false,
+"nome": "Jonesy — Miolo-mole"
+},
+"hid_commando_007hw_sr_t01": {
+"foto": "T-Soldier-HID-Commando-007HW-SR-T01-L.webp",
+"mitico": false,
+"nome": "Ramirez — Patrulheira Carniçal"
+},
+"hid_commando_008_foundersf_sr_t01": {
+"foto": "T-Soldier-HID-Commando-GunTough-Founders-SR-T01-L.webp",
+"mitico": false,
+"nome": "Ramirez — Forças Especiais"
+},
+"hid_commando_008_foundersm_sr_t01": {
+"foto": "T-Soldier-HID-Commando-008-Founders-SR-T01-L.webp",
+"mitico": false,
+"nome": "Jonesy — Forças Especiais"
+},
+"hid_commando_008_sr_t01": {
+"foto": "T-Soldier-HID-Commando-008-SR-T01-L.webp",
+"mitico": false,
+"nome": "Banshee — Forças Especiais"
+},
+"hid_commando_009_m_sr_t01": {
+"foto": "T-Soldier-HID-Commando-009-M-SR-T01-L.webp",
+"mitico": false,
+"nome": "Falcão — Centurião"
+},
+"hid_commando_009_sr_t01": {
+"foto": "T-Soldier-HID-Commando-009-SR-T01-L.webp",
+"mitico": false,
+"nome": "Felina — Coronel"
+},
+"hid_commando_010_bday_sr_t01": {
+"foto": "T-Soldier-HID-Commando-010-Bday-SR-T01-L.webp",
+"mitico": false,
+"nome": "Ramirez — Artilharia de Aniversário"
+},
+"hid_commando_010_sr_t01": {
+"foto": "T-Soldier-HID-Commando-010-SR-T01-L.webp",
+"mitico": false,
+"nome": "Jonesy — Sargento"
+},
+"hid_commando_011_f_v1_roadtrip_sr_t01": {
+"foto": "T-Soldier-HID-162-Athena-Commando-F-StreetRacer-L.webp",
+"mitico": false,
+"nome": "Ramirez — Acelerada"
+},
+"hid_commando_011_m_easter_sr_t01": {
+"foto": "T-Soldier-HID-Commando-011-M-Easter-SR-T01-L.webp",
+"mitico": false,
+"nome": "Jonesy — Saqueador Coelho"
+},
+"hid_commando_011_m_sr_t01": {
+"foto": "T-Soldier-HID-Commando-011-M-SR-T01-L.webp",
+"mitico": false,
+"nome": "Raptor — Chumbo Grosso"
+},
+"hid_commando_011_sr_t01": {
+"foto": "T-Soldier-HID-Commando-011-SR-T01-L.webp",
+"mitico": false,
+"nome": "Caçadora de Cabeças — Estilhaço"
+},
+"hid_commando_013_sr_t01": {
+"foto": "T-Soldier-HID-Commando-013-SR-T01-L.webp",
+"mitico": false,
+"nome": "Jonesy — Demolidor"
+},
+"hid_commando_013_stpatricks_f_v1_sr_t01": {
+"foto": "T-Soldier-HID-098-Athena-Commando-F-StPatty-L.webp",
+"mitico": false,
+"nome": "Felina — Quatro-folhas"
+},
+"hid_commando_013_stpatricks_f_v2_sr_t01": {
+"foto": "T-Soldier-HID-099-Athena-Commando-F-Scathach-L.webp",
+"mitico": false,
+"nome": "Felina — Guerreira da Colina"
+},
+"hid_commando_013_stpatricks_m_sr_t01": {
+"foto": "T-Soldier-HID-100-Athena-Commando-M-CuChulainn-L.webp",
+"mitico": false,
+"nome": "Jonesy — Cão de Combate"
+},
+"hid_commando_014_m_sr_t01": {
+"foto": "T-Soldier-HID-Commando-014-M-SR-T01-L.webp",
+"mitico": false,
+"nome": "Renegado — Berserker"
+},
+"hid_commando_014_sr_t01": {
+"foto": "T-Soldier-HID-Commando-014-SR-T01-L.webp",
+"mitico": false,
+"nome": "Caçadora de Cabeças — Massacre"
+},
+"hid_commando_014_wukong_sr_t01": {
+"foto": "T-Soldier-HID-Commando-014-Wukong-SR-T01-L.webp",
+"mitico": true,
+"nome": "Wukong"
+},
+"hid_commando_015_f_v1_blockbuster_sr_t01": {
+"foto": "T-Soldier-HID-Commando-015-F-V1-BlockBuster-SR-T02-L.webp",
+"mitico": false,
+"nome": "Ramirez — Cromada"
+},
+"hid_commando_015_m_v1_blockbuster_sr_t01": {
+"foto": "T-Soldier-HID-122-Athena-Commando-M-Metal-L.webp",
+"mitico": false,
+"nome": "Jonesy — Forjado"
+},
+"hid_commando_015_m_v1_sr_t01": {
+"foto": "T-Soldier-HID-042-Athena-Commando-M-Cyberpunk-L.webp",
+"mitico": false,
+"nome": "Jonesy — Tempestade de Balas"
+},
+"hid_commando_016_f_v1_sr_t01": {
+"foto": "T-Soldier-HID-Commando-016-F-V1-SR-T02-L.webp",
+"mitico": false,
+"nome": "Evelynn — Agente Dupla"
+},
+"hid_commando_016_m_v1_sr_t01": {
+"foto": "T-Soldier-HID-Commando-016-M-V1-SR-T02-L.webp",
+"mitico": false,
+"nome": "Vaughn — Infiltrado"
+},
+"hid_commando_017_f_v1_sr_t01": {
+"foto": "T-Soldier-HID-Commando-017-F-V1-SR-T02-L.webp",
+"mitico": false,
+"nome": "Rio — Primeiro Disparo"
+},
+"hid_commando_018_sr_t01": {
+"foto": "T-Soldier-HID-Commando-018-SR-T01-L.webp",
+"mitico": true,
+"nome": "Calamidade — Rápida no Gatilho"
+},
+"hid_commando_019_sr_t01": {
+"foto": "T-Soldier-HID-131-Athena-Commando-M-WarPaint-L.webp",
+"mitico": true,
+"nome": "Carlos — Steel Wool"
+},
+"hid_commando_021_sr_t01": {
+"foto": "T-Soldier-HID-126-Athena-Commando-M-AuroraGlow-L.webp",
+"mitico": false,
+"nome": "Cospe-fogo — Show de Luzes"
+},
+"hid_commando_022_sr_t01": {
+"foto": "T-Soldier-HID-182-Athena-Commando-M-ModernMilitary-L.webp",
+"mitico": false,
+"nome": "Caos — Arquétipo"
+},
+"hid_commando_023_sr_t01": {
+"foto": "T-Soldier-HID-316-Athena-Commando-F-WinterHoliday-L.webp",
+"mitico": false,
+"nome": "Caçadora de Cabeças — Festiva"
+},
+"hid_commando_024_sr_t01": {
+"foto": "T-Soldier-HID-279-Athena-Commando-M-TacticalSanta-L.webp",
+"mitico": false,
+"nome": "Sargento Inverno"
+},
+"hid_commando_025_sr_t01": {
+"foto": "T-Soldier-HID-050-Athena-Commando-M-HolidayNutcracker-L.webp",
+"mitico": false,
+"nome": "Atira-nozes"
+},
+"hid_commando_026_sr_t01": {
+"foto": "T-Soldier-HID-343-Athena-Commando-M-CupidDark-L.webp",
+"mitico": false,
+"nome": "Jonesy — Guarda do Amor Caído"
+},
+"hid_commando_027_piratesoldier_sr_t01": {
+"foto": "T-Soldier-HID-373-Athena-Commando-M-Pirate01-L.webp",
+"mitico": false,
+"nome": "Jonesy — Bucaneiro"
+},
+"hid_commando_028_bunnybrawler_sr_t01": {
+"foto": "T-Soldier-HID-104-Athena-Commando-F-Bunny-L.webp",
+"mitico": false,
+"nome": "Luna — Lutadora Coelhinha"
+},
+"hid_commando_029_dinosoldier_sr_t01": {
+"foto": "T-Soldier-HID-093-Athena-Commando-M-Dinosaur-L.webp",
+"mitico": false,
+"nome": "Jonesy — Rex"
+},
+"hid_commando_030_retroscifisoldier_sr_t01": {
+"foto": "T-Soldier-HID-Commando-030-RetroSciFiSoldier-SR-T01-L.webp",
+"mitico": false,
+"nome": "Rio — Extraterrestre"
+},
+"hid_commando_031_radsoldier_sr_t01": {
+"foto": "T-Soldier-HID-205-Athena-Commando-F-GarageBand-L.webp",
+"mitico": false,
+"nome": "Felina — Quebra-batida"
+},
+"hid_commando_032_halloweensoldier_sr_t01": {
+"foto": "T-Soldier-HID-Soldier-Seebot-L.webp",
+"mitico": false,
+"nome": "Jonesybô"
+},
+"hid_commando_033_halloweenquestsoldier_sr_t01": {
+"foto": "T-Soldier-HID-Commando-033-HalloweenQuestSoldier-L.webp",
+"mitico": false,
+"nome": "Cavaleiro do Pântano"
+},
+"hid_commando_034_toytinkerer_sr_t01": {
+"foto": "T-Soldier-HID-Commando-034-ToyTinkerer-VR-T01-L.webp",
+"mitico": false,
+"nome": "Ted"
+},
+"hid_commando_035_caped_valentine_sr_t01": {
+"foto": "T-Soldier-HID-Commando-035-CapedValentine-SR-T01-L.webp",
+"mitico": false,
+"nome": "Falcão — Elegante"
+},
+"hid_commando_038_shock_wave_sr_t01": {
+"foto": "T-Soldier-HID-Commando-038-Shock-Wave-SR-T01-L.webp",
+"mitico": false,
+"nome": "Poderoso"
+},
+"hid_commando_039_pajama_party_sr_t01": {
+"foto": "T-Soldier-HID-107-Athena-Commando-F-PajamaParty-L.webp",
+"mitico": false,
+"nome": "Ramirez — Tricera-Top"
+},
+"hid_commando_040_pirate_br_sr_t01": {
+"foto": "T-Soldier-HID-372-Athena-Commando-F-Pirate01-L.webp",
+"mitico": false,
+"nome": "Ramirez — Bucaneira"
+},
+"hid_commando_041_pirate_02_br_sr_t01": {
+"foto": "T-Variant-M-Pirate-01-V2.webp",
+"mitico": false,
+"nome": "Jonesy — Lobo do Mar"
+},
+"hid_commando_042_major_sr_t01": {
+"foto": "T-Soldier-HID-Commando-042-Major.webp",
+"mitico": false,
+"nome": "Major Oswald"
+},
+"hid_commando_044_gumshoe_dark_sr_t01": {
+"foto": "T-Soldier-HID-159-Athena-Commando-M-GumshoeDark-L.webp",
+"mitico": false,
+"nome": "Noir"
+},
+"hid_commando_045_chaos_agent_sr_t01": {
+"foto": "T-Soldier-HID-598-Athena-Commando-M-Mastermind-L.webp",
+"mitico": false,
+"nome": "Agente do Caos"
+},
+"hid_commando_046_forestqueen_sr_t01": {
+"foto": "T-Soldier-HID-617-Athena-Commando-F-ForestQueen-L.webp",
+"mitico": false,
+"nome": "Rainha Outonal"
+},
+"hid_commando_047_prickly_patroller_sr_t01": {
+"foto": "T-Soldier-HID-383-Athena-Commando-F-Cacti-L.webp",
+"mitico": false,
+"nome": "Patrulheira Espinhosa Ramirez"
+},
+"hid_commando_gcgrenade_sr_t01": {
+"foto": "T-Soldier-HID-Commando-GCGrenade-SR-T01-L.webp",
+"mitico": false,
+"nome": "Cospe-fogo — Comando"
+},
+"hid_commando_gcgrenade_t_sr_t01": {
+"foto": "T-Soldier-HID-085-Athena-Commando-M-Twitch-L.webp",
+"mitico": false,
+"nome": "Jonesy — Subcomando"
+},
+"hid_commando_grenadegun_m_t_sr_t01": {
+"foto": "T-Soldier-HID-089-Athena-Commando-M-RetroGrey-L.webp",
+"mitico": false,
+"nome": "Caos — Patrulheiro de Resgate"
+},
+"hid_commando_grenadegun_sr_t01": {
+"foto": "T-Soldier-HID-Commando-GrenadeGun-SR-T01-L.webp",
+"mitico": false,
+"nome": "Ramirez — Patrulheira de Resgate"
+},
+"hid_commando_grenademaster_sr_t01": {
+"foto": "T-Soldier-HID-Commando-GrenadeMaster-SR-T01-L.webp",
+"mitico": true,
+"nome": "Ramirez — Mestra Granadeira"
+},
+"hid_commando_gunheadshot_m_v1_roadtrip_sr_t01": {
+"foto": "T-Soldier-HID-167-Athena-Commando-M-TacticalBadass-L.webp",
+"mitico": false,
+"nome": "Marreta — Assalto Tático"
+},
+"hid_commando_gunheadshot_sr_t01": {
+"foto": "T-Soldier-HID-Commando-GunHeadshot-SR-T01-L.webp",
+"mitico": false,
+"nome": "Caçadora de Cabeças — Assalto Urbano"
+},
+"hid_commando_gunheadshot_starter_m_sr_t01": {
+"foto": "T-Soldier-HID-Commando-GunHeadShot-Starter-M-SR-T01-L.webp",
+"mitico": false,
+"nome": "Jonesy — Agente Corrupto"
+},
+"hid_commando_gunheadshothw_rs01_sr_t01": {
+"foto": "T-Soldier-HID-246-Athena-Commando-F-Grave-L.webp",
+"mitico": false,
+"nome": "Ramirez — Guarda-caveira"
+},
+"hid_commando_gunheadshothw_sr_t01": {
+"foto": "T-Soldier-HID-Commando-GunHeadshotHW-SR-T01-L.webp",
+"mitico": false,
+"nome": "Jonesy — Patrulheiro-caveira"
+},
+"hid_commando_guntough_f_4thjuly_sr_t01": {
+"foto": "T-Soldier-HID-Commando-GunTough-F-4thJuly-SR-T02-L.webp",
+"mitico": false,
+"nome": "Caçadora de Cabeças — Estrelada"
+},
+"hid_commando_guntough_m_4thjuly_sr_t01": {
+"foto": "T-Soldier-HID-Commando-GunTough-M-4thJuly-L.webp",
+"mitico": false,
+"nome": "Jonesy — Patriota"
+},
+"hid_commando_guntough_rs01_sr_t01": {
+"foto": "T-Soldier-HID-Commando-GunTough-RS01-SR-T01-L.webp",
+"mitico": false,
+"nome": "Jonesy — Artilharia de Aniversário"
+},
+"hid_commando_guntough_sr_t01": {
+"foto": "T-Soldier-HID-Commando-GunTough-SR-T01-L.webp",
+"mitico": false,
+"nome": "Jonesy — Sobrevivencialista"
+},
+"hid_commando_guntough_valentine_sr_t01": {
+"foto": "T-Soldier-HID-Commando-GunTough-Valentine-SR-T01-L.webp",
+"mitico": false,
+"nome": "Jonesy — Guarda do Amor"
+},
+"hid_commando_myth02_sr_t01": {
+"foto": "T-Soldier-HID-102-Athena-Commando-M-Raven-L.webp",
+"mitico": true,
+"nome": "Corvo"
+},
+"hid_commando_myth03_sr_t01": {
+"foto": "T-Soldier-HID-115-Athena-Commando-M-CarbideBlue-L.webp",
+"mitico": true,
+"nome": "Carboneto"
+},
+"hid_commando_shockdamage_sr_t01": {
+"foto": "T-Soldier-HID-Commando-ShockDamage-SR-T01-L.webp",
+"mitico": false,
+"nome": "Renegado — Patrulheiro de Choque"
+},
+"hid_commando_sony_sr_t01": {
+"foto": "T-Soldier-HID-Commando-Sony-R-T01-L.webp",
+"mitico": false,
+"nome": "Ramirez — Comando"
+},
+"hid_commando_xbox_sr_t01": {
+"foto": "T-Soldier-HID-Commando-XBOX-R-T01-L.webp",
+"mitico": false,
+"nome": "Renegado — Comando"
+},
+"hid_constructor_007_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-007-SR-T01-L.webp",
+"mitico": false,
+"nome": "Harper — Controladora"
+},
+"hid_constructor_007hw_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-007HW-SR-T01-L.webp",
+"mitico": false,
+"nome": "Kyle-feira 13"
+},
+"hid_constructor_008_foundersf_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-008-Founders-SR-T01-L.webp",
+"mitico": false,
+"nome": "Penny — B.A.S.E. Poderosa"
+},
+"hid_constructor_008_foundersm_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-007-Founders-SR-T02-L.webp",
+"mitico": false,
+"nome": "Kyle — B.A.S.E. Poderosa"
+},
+"hid_constructor_008_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-008-SR-T01-L.webp",
+"mitico": false,
+"nome": "Knox — B.A.S.E. Poderosa"
+},
+"hid_constructor_009_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-009-SR-T01-L.webp",
+"mitico": false,
+"nome": "Hype — Sentinela"
+},
+"hid_constructor_010_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-010-SR-T01-L.webp",
+"mitico": false,
+"nome": "Touro — Guardião"
+},
+"hid_constructor_011_f_v1_roadtrip_sr_t01": {
+"foto": "T-Soldier-HID-163-Athena-Commando-F-Viking-L.webp",
+"mitico": false,
+"nome": "Thora — Trovão"
+},
+"hid_constructor_011_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-011-SR-T01-L.webp",
+"mitico": false,
+"nome": "Harper — Maquinista"
+},
+"hid_constructor_013_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-013-SR-T01-L.webp",
+"mitico": false,
+"nome": "Kyle — Protetor"
+},
+"hid_constructor_014_f_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-014-F-SR-T01-L.webp",
+"mitico": false,
+"nome": "Izza — Controle de Protesto"
+},
+"hid_constructor_014_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-014-SR-T01-L.webp",
+"mitico": false,
+"nome": "Perigo — Antiprotesto"
+},
+"hid_constructor_015_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-015-R-T01-L.webp",
+"mitico": false,
+"nome": "Kyle — B.A.S.E. Pesada"
+},
+"hid_constructor_016_f_v1_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-016-F-V1-VR-T02-L.webp",
+"mitico": false,
+"nome": "Penny — Demolicionista"
+},
+"hid_constructor_016_m_v1_blockbuster_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-016-M-V1-Blockbuster-SR_T02-L.webp",
+"mitico": false,
+"nome": "Demolicionista — 8 Bits"
+},
+"hid_constructor_016_m_v1_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-016-M-V1-SR-T02-L.webp",
+"mitico": false,
+"nome": "Touro — Sabotador"
+},
+"hid_constructor_017_f_v1_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-017-F-V1-SR-T02-L.webp",
+"mitico": false,
+"nome": "Penny — Tecnologia das Antigas"
+},
+"hid_constructor_018_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-018-SR-BlackKnight-T01-L.webp",
+"mitico": true,
+"nome": "Garridan — Cavaleiro Negro"
+},
+"hid_constructor_019_sr_t01": {
+"foto": "T-Soldier-HID-224-Athena-Commando-F-Dieselpunk-L.webp",
+"mitico": false,
+"nome": "Airheart — Artilheira de Sentinela"
+},
+"hid_constructor_020_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-020-SR-T01-L.webp",
+"mitico": false,
+"nome": "Krampus — Artilheiro de Sentinela"
+},
+"hid_constructor_021_sr_t01": {
+"foto": "T-Soldier-HID-105-Athena-Commando-F-SpaceBlackFemale-L.webp",
+"mitico": false,
+"nome": "Airheart — Vanguarda Escura"
+},
+"hid_constructor_022_sr_t01": {
+"foto": "T-Soldier-HID-164-Athena-Commando-M-Viking-L.webp",
+"mitico": false,
+"nome": "Magnus — Conquistador"
+},
+"hid_constructor_023_sr_t01": {
+"foto": "T-Soldier-HID-288-Athena-Commando-M-IceKing-L.webp",
+"mitico": false,
+"nome": "O Rei do Gelo"
+},
+"hid_constructor_024_pirateconstructor_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-024-PirateConstructor-SR-T01-L.webp",
+"mitico": false,
+"nome": "Hype — Corsária"
+},
+"hid_constructor_025_progressivepirateconstructor_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-025-ProgressivePirate-SR-T01-L.webp",
+"mitico": true,
+"nome": "Barba Molhada — Coração Enegrecido"
+},
+"hid_constructor_026_bombsquadconstructor_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-026-BombSquadConstructor-SR-T01-L.webp",
+"mitico": false,
+"nome": "Kyle — Esquadrão Antibombas"
+},
+"hid_constructor_027_dinoconstructor_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-027-DinoConstructor-SR-T01-L.webp",
+"mitico": false,
+"nome": "Izza — Pré-histórica"
+},
+"hid_constructor_028_retroscificonstructor_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-028-RetroSciFiConstructor-SR-T01-L.webp",
+"mitico": false,
+"nome": "ED-EE"
+},
+"hid_constructor_029_radstoryconstructor_sr_t01": {
+"foto": "T-Soldier-HID-204-Athena-Commando-M-GarageBand-L.webp",
+"mitico": true,
+"nome": "Dennis Jr."
+},
+"hid_constructor_030_radconstructor_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-030-RadConstructor-SR-T01-L.webp",
+"mitico": false,
+"nome": "Penny — Poder do Pop"
+},
+"hid_constructor_031_halloweenconstructor_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-031-HalloweenConstructor-SR-T01-L.webp",
+"mitico": false,
+"nome": "Izza — \"Arrlene\""
+},
+"hid_constructor_032_prokatto_sr_t01": {
+"mitico": false,
+"nome": ".Y,"
+},
+"hid_constructor_032_toyconstructor_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-032-ToyConstructor-VR-T01-L.webp",
+"mitico": false,
+"nome": "Sargento Tanque Metralha"
+},
+"hid_constructor_033_villain_fleming_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-033-Villain-Fleming-SR-T01-L.webp",
+"mitico": false,
+"nome": "Knox — Dourado"
+},
+"hid_constructor_034_mechstructor_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-034-Mechstructor-SR-T01-L.webp",
+"mitico": false,
+"nome": "Mina — Maquinista"
+},
+"hid_constructor_035_birthday_constructor_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-035-Birthday-Constructor-SR-T01-L.webp",
+"mitico": false,
+"nome": "Penny — Artilharia de Aniversário"
+},
+"hid_constructor_036_dino_constructor_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-036-Dino-Constructor-SR-T01-L.webp",
+"mitico": false,
+"nome": "Kyle — Anquilossauro"
+},
+"hid_constructor_037_director_sr_t01": {
+"foto": "T-Director.webp",
+"mitico": false,
+"nome": "Diretor Riggs"
+},
+"hid_constructor_038_gumshoe_sr_t01": {
+"foto": "T-Soldier-HID-154-Athena-Commando-M-Gumshoe-L.webp",
+"mitico": false,
+"nome": "Investigador"
+},
+"hid_constructor_039_assemble_l_sr_t01": {
+"foto": "T-Soldier-HID-A-102-Athena-Commando-M-AssembleL-L.webp",
+"mitico": false,
+"nome": "Lokbô"
+},
+"hid_constructor_040_lars_sr_t01": {
+"foto": "T-Soldier-HID-A-186-Athena-Commando-M-Lars-L.webp",
+"mitico": false,
+"nome": "Lars"
+},
+"hid_constructor_042_butterfly_sr_t01": {
+"foto": "T-Soldier-HID-450-Athena-Commando-F-Butterfly-L.webp",
+"mitico": false,
+"nome": "Esvoaçante"
+},
+"hid_constructor_043_hotwire_sr_t01": {
+"foto": "T-Soldier-HID-537-Athena-Commando-M-Jumpstart-L.webp",
+"mitico": false,
+"nome": "Ligação Direta"
+},
+"hid_constructor_41_alien_agent_sr_t01": {
+"foto": "T-Soldier-HID-A-190-Athena-Commando-M-AlienAgent-L.webp",
+"mitico": false,
+"nome": "Craniano"
+},
+"hid_constructor_basebig_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-BASEBig-SR-T01-L.webp",
+"mitico": true,
+"nome": "Kyle — M.E.G.A.B.A.S.E."
+},
+"hid_constructor_basehyper_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-BaseHyper-SR-T01-L.webp",
+"mitico": false,
+"nome": "Perigo — Ajustador"
+},
+"hid_constructor_basehyperhw_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-BaseHyperHW-SR-T01-L.webp",
+"mitico": false,
+"nome": "Penny — Miaustrutora"
+},
+"hid_constructor_hammerplasma_4thjuly_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-HammerPlasma-4thJuly-SR-T02-L.webp",
+"mitico": false,
+"nome": "Penny — Patriótica"
+},
+"hid_constructor_hammerplasma_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-HammerPlasma-SR-T01-L.webp",
+"mitico": false,
+"nome": "Penny — Pulso Elétrico"
+},
+"hid_constructor_hammertank_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-HammerTank-SR-T01-L.webp",
+"mitico": false,
+"nome": "Penny — Tanque"
+},
+"hid_constructor_myth02_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-Myth02-SR-T01-L.webp",
+"mitico": true,
+"nome": "Syd — Steel Wool"
+},
+"hid_constructor_plasmadamage_easter_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-PlasmaDamage-Easter-SR-T01-L.webp",
+"mitico": false,
+"nome": "Penny — Coelhinha"
+},
+"hid_constructor_plasmadamage_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-PlasmaDamage-SR-T01-L.webp",
+"mitico": false,
+"nome": "Izza — Especialista em Plasma"
+},
+"hid_constructor_rushbase_f_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-RushBASE-F-SR-T01-L.webp",
+"mitico": false,
+"nome": "Hype — Maratonista"
+},
+"hid_constructor_rushbase_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-RushBASE-SR-T01-L.webp",
+"mitico": false,
+"nome": "Kyle — B.A.S.E."
+},
+"hid_constructor_sony_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-Sony-R-T01-L.webp",
+"mitico": false,
+"nome": "Penny — Guardiã"
+},
+"hid_constructor_xbox_sr_t01": {
+"foto": "T-Constructor-HID-Constructor-XBOX-R-T01-L.webp",
+"mitico": false,
+"nome": "Knox — Guardião"
+},
+"hid_ninja_007_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-007-SR-T01-L.webp",
+"mitico": false,
+"nome": "Luna — Lutadora"
+},
+"hid_ninja_008_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-008-SR-T01-L.webp",
+"mitico": false,
+"nome": "Pancada — Pé-de-pedra"
+},
+"hid_ninja_009_f_valentine_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-009-F-Valentine-SR-T01-L.webp",
+"mitico": false,
+"nome": "Sarah — Especialista em Carinho"
+},
+"hid_ninja_009_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-009-SR-T01-L.webp",
+"mitico": false,
+"nome": "Navalha — Combatente"
+},
+"hid_ninja_010_f_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-010-F-SR-T01-L.webp",
+"mitico": false,
+"nome": "Pancada — Lâmina Mortífera"
+},
+"hid_ninja_010_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-010-SR-T01-L.webp",
+"mitico": false,
+"nome": "Escorpião — Shurikens Mortíferas"
+},
+"hid_ninja_011_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-011-SR-T01-L.webp",
+"mitico": false,
+"nome": "Mari — Ladra de Energia"
+},
+"hid_ninja_013_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-013-SR-T01-L.webp",
+"mitico": false,
+"nome": "Sarah — Alquimista"
+},
+"hid_ninja_014_f_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-014-F-SR-T01-L.webp",
+"mitico": false,
+"nome": "Mari — Ataque Trovejante"
+},
+"hid_ninja_014_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-014-SR-T01-L.webp",
+"mitico": false,
+"nome": "Fogaréu — Redemoinho"
+},
+"hid_ninja_015_f_v1_roadtrip_sr_t01": {
+"foto": "T-Soldier-HID-188-Athena-Commando-F-StreetRacerWhite-L.webp",
+"mitico": false,
+"nome": "Fiona — Mestra da Arrancada"
+},
+"hid_ninja_015_f_v1_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-015-F-V1-UC-T01-L.webp",
+"mitico": false,
+"nome": "Sarah — Coletora"
+},
+"hid_ninja_016_f_v1_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-016-F-V1-SR-T02-L.webp",
+"mitico": false,
+"nome": "Luna — Lótus Mortífera"
+},
+"hid_ninja_016_m_v1_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-016-M-V1-VR-T02-L.webp",
+"mitico": false,
+"nome": "Navalha — Lótus Perfurante"
+},
+"hid_ninja_017_m_v1_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-017-M-V1-SR-T02-L.webp",
+"mitico": false,
+"nome": "Ken — Infiltrador"
+},
+"hid_ninja_018_sr_t01": {
+"foto": "T-Soldier-HID-241-Athena-Commando-M-Plague-L.webp",
+"mitico": false,
+"nome": "Igor — Médico do Flagelo"
+},
+"hid_ninja_019_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-019-SR-T01-L.webp",
+"mitico": true,
+"nome": "Lupino"
+},
+"hid_ninja_020_sr_t01": {
+"foto": "T-Soldier-HID-317-Athena-Commando-M-WinterGhoul-L.webp",
+"mitico": false,
+"nome": "Sombra Oculta"
+},
+"hid_ninja_021_sr_t01": {
+"foto": "T-Soldier-HID-143-Athena-Commando-F-DarkNinja-L.webp",
+"mitico": false,
+"nome": "Destino — Forjada"
+},
+"hid_ninja_022_sr_t01": {
+"foto": "T-Soldier-HID-190-Athena-Commando-M-StreetRacerWhite-L.webp",
+"mitico": false,
+"nome": "Hiro — Mestre da Ultrapassagem"
+},
+"hid_ninja_023_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-023-SR-T01-L.webp",
+"mitico": true,
+"nome": "Kassandra — Lince"
+},
+"hid_ninja_024_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-024-SR-T01-L.webp",
+"mitico": false,
+"nome": "Sarah — Antiabraço"
+},
+"hid_ninja_025_pirateninja_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-025-PirateNinja-SR-T01-L.webp",
+"mitico": false,
+"nome": "Quilhada — Duelista"
+},
+"hid_ninja_026_reddragonninja_sr_t01": {
+"foto": "T-Variant-DragonNinja-V1-Green-L.webp",
+"mitico": false,
+"nome": "Híbrido"
+},
+"hid_ninja_027_bunnyninja_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-027-BunnyNinja-SR-T01-L.webp",
+"mitico": false,
+"nome": "Ken — Lebre Elegante"
+},
+"hid_ninja_028_razor_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-028-Razor-SR-T01-L.webp",
+"mitico": false,
+"nome": "Navalha"
+},
+"hid_ninja_029_dinoninja_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-029-DinoNinja-SR-T01-L.webp",
+"mitico": false,
+"nome": "Luna — Paleolítica"
+},
+"hid_ninja_030_retroscifininja_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-030-RetroSciFiNinja-SR-T01-L.webp",
+"mitico": false,
+"nome": "Ken — Intergaláctico"
+},
+"hid_ninja_031_radninja_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-031-RadNinja-SR-T01.webp",
+"mitico": false,
+"nome": "Hiro — Time Universitário"
+},
+"hid_ninja_033_halloweenninja_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-033-HalloweenNinja-L.webp",
+"mitico": false,
+"nome": "Ken — Tritão Monstruoso"
+},
+"hid_ninja_034_toymonkey_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-034-ToyMonkey-VR-T01-L.webp",
+"mitico": false,
+"nome": "Chiquita"
+},
+"hid_ninja_035_f_cupid_sr_t01": {
+"foto": "T-Soldier-HID-523-Athena-Commando-F-Cupid-L.webp",
+"mitico": false,
+"nome": "Farrah — Coração de Pedra"
+},
+"hid_ninja_037_junk_samurai_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-037-Junk-Samurai-SR-T01-L.webp",
+"mitico": false,
+"nome": "Samurai da Sucata"
+},
+"hid_ninja_038_male_ninja_pirate_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-038-Male-Pirate-Ninja-SR-T01-L.webp",
+"mitico": false,
+"nome": "Ken — Flibusteiro"
+},
+"hid_ninja_039_dino_ninja_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-039-Dino-Ninja-SR-T01-L.webp",
+"mitico": false,
+"nome": "Ken — Jurássico"
+},
+"hid_ninja_040_dennis_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-040-Dennis-SR-T01-L.webp",
+"mitico": false,
+"nome": "Dennis"
+},
+"hid_ninja_041_deco_sr_t01": {
+"foto": "T-Soldier-HID-129-Athena-Commando-M-Deco-Retouch-L.webp",
+"mitico": false,
+"nome": "Aventurião"
+},
+"hid_ninja_042_assembler_sr_t01": {
+"foto": "T-Soldier-HID-A-046-Athena-Commando-F-AssembleR-L.webp",
+"mitico": false,
+"nome": "Ray Robô"
+},
+"hid_ninja_043_cranium_sr_t01": {
+"foto": "T-Soldier-HID-A-071-Athena-Commando-M-Cranium-L.webp",
+"mitico": false,
+"nome": "Deimos"
+},
+"hid_ninja_044_fennix_sr_t01": {
+"foto": "T-Soldier-HID-504-Athena-Commando-M-Lopex-L.webp",
+"mitico": false,
+"nome": "Fênnix"
+},
+"hid_ninja_045_snowstrike_sr_t01": {
+"foto": "T-Soldier-HID-329-Athena-Commando-F-SnowNinja-L.webp",
+"mitico": false,
+"nome": "Atacante Nevada"
+},
+"hid_ninja_eternalwanderer_sr_t01": {
+"foto": "T-Soldier-HID-A-419-Athena-Commando-F-EternalVanguard-L.webp",
+"mitico": false,
+"nome": "Andarilha Eterna"
+},
+"hid_ninja_exercise_sr_t01": {
+"foto": "T-Soldier-HID-189-Athena-Commando-F-Exercise-L.webp",
+"mitico": false,
+"nome": "Assassina Aeróbica"
+},
+"hid_ninja_myth02_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-Myth02-SR-T02-L.webp",
+"mitico": true,
+"nome": "O Estrela Oculta"
+},
+"hid_ninja_myth03_sr_t01": {
+"foto": "T-Soldier-HID-200-Athena-Commando-M-DarkPaintballer-L.webp",
+"mitico": true,
+"nome": "Algoz da Tempestade de Lâminas"
+},
+"hid_ninja_slashbreath_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-SlashBreath-SR-T01-L.webp",
+"mitico": false,
+"nome": "Fogaréu — Dragão"
+},
+"hid_ninja_slashbreathhw_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-SlashBreathHW-SR-T01-L.webp",
+"mitico": false,
+"nome": "Saraó Hotep"
+},
+"hid_ninja_slashtail_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-SlashTail-SR-T01-L.webp",
+"mitico": false,
+"nome": "Ken — Pé-de-vento"
+},
+"hid_ninja_smokedimmak_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-SmokeDimMak-SR-T01-L.webp",
+"mitico": false,
+"nome": "Mari — Dim Mak"
+},
+"hid_ninja_sony_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-Sony-R-T01-L.webp",
+"mitico": false,
+"nome": "Ken — Azulão"
+},
+"hid_ninja_starsassassin_foundersf_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-SlashBreath-Founders-SR-T01-L.webp",
+"mitico": false,
+"nome": "Sarah — Assassina da Lótus"
+},
+"hid_ninja_starsassassin_foundersm_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-StarsAssassin-Founders-SR-T01-L.webp",
+"mitico": false,
+"nome": "Ken — Assassino da Lótus"
+},
+"hid_ninja_starsassassin_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-StarsAssassin-SR-T01-L.webp",
+"mitico": false,
+"nome": "Sarah — Assassina"
+},
+"hid_ninja_starsrain_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-StarsRain-SR-T01-L.webp",
+"mitico": false,
+"nome": "Sarah — Mestra das Shurikens"
+},
+"hid_ninja_starsrainhw_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-StarsRainHW-SR-T01-L.webp",
+"mitico": false,
+"nome": "Lhamurai — Shuriken Veloz"
+},
+"hid_ninja_swordmaster_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-Swordmaster-SR-T01-L.webp",
+"mitico": true,
+"nome": "Ken — Espadachim"
+},
+"hid_ninja_xbox_sr_t01": {
+"foto": "T-Ninja-HID-Ninja-XBOX-R-T01-L.webp",
+"mitico": false,
+"nome": "Sarah — Assassina Jade"
+},
+"hid_outlander_007_rs01_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-007-RS01-SR-T01-L.webp",
+"mitico": false,
+"nome": "Jess — Sinete"
+},
+"hid_outlander_007_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-007-SR-T01-L.webp",
+"mitico": false,
+"nome": "Grizzly — Algoz"
+},
+"hid_outlander_008_foundersf_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-009-Founders-SR-T01-L.webp",
+"mitico": false,
+"nome": "Jess — Batedora de Reconhecimento"
+},
+"hid_outlander_008_foundersm_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-008-Founders-SR-T01-L.webp",
+"mitico": false,
+"nome": "A.C. — Batedor de Reconhecimento"
+},
+"hid_outlander_008_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-008-SR-T01-L.webp",
+"mitico": false,
+"nome": "Olho de Águia — Batedora de Reconhecimento"
+},
+"hid_outlander_009_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-009-SR-T01-L.webp",
+"mitico": false,
+"nome": "Southie — Vanguarda"
+},
+"hid_outlander_010_m_4thjuly_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-010-M-4thJuly-SR-T02-L.webp",
+"mitico": false,
+"nome": "A.C. — Bandeira Gloriosa"
+},
+"hid_outlander_010_m_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-010-M-SR-T01-L.webp",
+"mitico": false,
+"nome": "A.C. — Rompe-trilhas"
+},
+"hid_outlander_010_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-010-SR-T01-L.webp",
+"mitico": false,
+"nome": "Buzz — Rompe-choque"
+},
+"hid_outlander_011_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-011-SR-T01-L.webp",
+"mitico": false,
+"nome": "Southie — Pistoleiro"
+},
+"hid_outlander_013_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-013-SR-T01-L.webp",
+"mitico": false,
+"nome": "Jess — Enxurrada de Fragmentos"
+},
+"hid_outlander_013_stpatricks_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-013-StPatricks-SR-T01-L.webp",
+"mitico": false,
+"nome": "Southie — Mal-encarado"
+},
+"hid_outlander_014_m_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-014-M-SR-T01-L.webp",
+"mitico": false,
+"nome": "A.C. — Clarão"
+},
+"hid_outlander_014_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-014-SR-T01-L.webp",
+"mitico": false,
+"nome": "Olho de Águia — Flor de Fogo"
+},
+"hid_outlander_015_f_v1_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-015-F-V1-SR-T02-L.webp",
+"mitico": false,
+"nome": "Jess — Lançamento de T.E.D.D.Y."
+},
+"hid_outlander_016_f_v1_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-016-F-V1-SR-T02-L.webp",
+"mitico": false,
+"nome": "Buzz — Emboscada"
+},
+"hid_outlander_016_m_v1_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-016-M-V1-SR-T02-L.webp",
+"mitico": false,
+"nome": "Grizzly — Artilheiro de Choque"
+},
+"hid_outlander_017_m_v1_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-017-M-V1-SR-L.webp",
+"mitico": false,
+"nome": "Mira Certa — Fragmento Selvagem"
+},
+"hid_outlander_018_sr_t01": {
+"foto": "T-Soldier-HID-227-Athena-Commando-F-Vampire-L.webp",
+"mitico": false,
+"nome": "Crepúsculo — Sanguínea"
+},
+"hid_outlander_020_sr_t01": {
+"foto": "T-Soldier-HID-222-Athena-Commando-F-DarkViking-L.webp",
+"mitico": false,
+"nome": "Rio — Valquíria"
+},
+"hid_outlander_021_sr_t01": {
+"foto": "T-Soldier-HID-133-Athena-Commando-F-Deco-L.webp",
+"mitico": false,
+"nome": "Ramirez — Ventura"
+},
+"hid_outlander_022_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-022-SR-T01-L.webp",
+"mitico": true,
+"nome": "Zênite — Subzero"
+},
+"hid_outlander_023_sr_t01": {
+"foto": "T-Soldier-HID-330-Athena-Commando-F-IceQueen-L.webp",
+"mitico": false,
+"nome": "A Rainha do Gelo"
+},
+"hid_outlander_024_sr_t01": {
+"foto": "T-Soldier-HID-177-Athena-Commando-M-StreetRacerCobra-L.webp",
+"mitico": true,
+"nome": "Anthony — Steel Wool"
+},
+"hid_outlander_025_pirateoutlander_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-025-PirateOutlander-SR-T01-L.webp",
+"mitico": false,
+"nome": "Barret — Ossos Cruzados"
+},
+"hid_outlander_026_bunnyoutlander_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-026-BunnyOutlander-SR-T01-L.webp",
+"mitico": false,
+"nome": "Olho de Águia — Cauda-de-algodão"
+},
+"hid_outlander_027_dinooutlander_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-027-DinoOutlander-SR-T01-L.webp",
+"mitico": false,
+"nome": "Southie — Fóssil"
+},
+"hid_outlander_028_retroscifistoryoutlander_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-028-RetroSciFiStoryOutlander-SR-T01-L.webp",
+"mitico": true,
+"nome": "Azalea Clark"
+},
+"hid_outlander_029_retroscifioutlander_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-029-RetroSciFiOutlander-SR-T01-L.webp",
+"mitico": false,
+"nome": "Ciclope Cibernético"
+},
+"hid_outlander_030_radoutlander_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-030-RadOutlander-SR-T01-L.webp",
+"mitico": false,
+"nome": "Quinn — Palco Principal"
+},
+"hid_outlander_031_halloweenoutlander_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-031-HalloweenOutlander-SR-T01-L.webp",
+"mitico": false,
+"nome": "Willow"
+},
+"hid_outlander_032_toyoutlander_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-032-ToyOutlander-SR-T01-L.webp",
+"mitico": false,
+"nome": "Xica Xicrinha"
+},
+"hid_outlander_033_kurohomura_sr_t01": {
+"foto": "T-Soldier-HID-544-Athena-Commando-M-Kurohomura.webp",
+"mitico": false,
+"nome": "Kurohomura"
+},
+"hid_outlander_034_period_fleming_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-034-Period-Fleming-SR-T01-L.webp",
+"mitico": false,
+"nome": "Buzz — Infiltrada"
+},
+"hid_outlander_035_palespooky_outlander_holiday_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-035-Palespooky-Outlander-Holiday-SR-T01-L.webp",
+"mitico": false,
+"nome": "Willow Vermelha"
+},
+"hid_outlander_036_dino_outlander_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-036-Dino-Outlander-L.webp",
+"mitico": false,
+"nome": "Jess — Parassauro"
+},
+"hid_outlander_037_fuzzy_bear_teddy_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-037-Fuzzy-Bear-Teddy-SR-T01-L.webp",
+"mitico": false,
+"nome": "Líder da Equipe Metal"
+},
+"hid_outlander_038_clip_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-038-Clip.webp",
+"mitico": false,
+"nome": "Cassie \"Clip\" Lipman"
+},
+"hid_outlander_039_female_gumshoe_sr_t01": {
+"foto": "T-Soldier-HID-155-Athena-Commando-F-Gumshoe-L.webp",
+"mitico": false,
+"nome": "Detetive"
+},
+"hid_outlander_040_assemblek_sr_t01": {
+"foto": "T-Soldier-HID-A-268-Athena-Commando-M-AssembleK-L.webp",
+"mitico": false,
+"nome": "Kevinbô"
+},
+"hid_outlander_041_dinocollector_sr_t01": {
+"foto": "T-Soldier-HID-A-076-Athena-Commando-F-DinoCollector-L.webp",
+"mitico": false,
+"nome": "Gia"
+},
+"hid_outlander_042_madcap_sr_t01": {
+"foto": "T-Soldier-HID-610-Athena-Commando-M-ShiitakeShaolin-L.webp",
+"mitico": false,
+"nome": "Portobello"
+},
+"hid_outlander_043_madcommander_sr_t01": {
+"foto": "T-Soldier-HID-263-Athena-Commando-F-MadCommander.webp",
+"mitico": false,
+"nome": "Confusão"
+},
+"hid_outlander_myth02_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-Myth02-SR-T05-L.webp",
+"mitico": true,
+"nome": "Ragnarok"
+},
+"hid_outlander_myth03_sr_t01": {
+"foto": "T-Soldier-HID-173-Athena-Commando-F-StarfishUniform-L.webp",
+"mitico": true,
+"nome": "Rio — Agente de Campo"
+},
+"hid_outlander_punchdamage_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-PunchDamage-SR-T01-L.webp",
+"mitico": false,
+"nome": "A.C. — Atacante"
+},
+"hid_outlander_punchphase_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-PunchPhase-SR-T01-L.webp",
+"mitico": false,
+"nome": "A.C. — Especialista em Choque"
+},
+"hid_outlander_sony_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-Sony-R-T01-L.webp",
+"mitico": false,
+"nome": "A.C. — Trilheiro"
+},
+"hid_outlander_spherefragment_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-SphereFragment-SR-T01-L.webp",
+"mitico": false,
+"nome": "Quinn — Trilheira"
+},
+"hid_outlander_xbox_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-XBOX-R-T01-L.webp",
+"mitico": false,
+"nome": "Jess — Trilheira"
+},
+"hid_outlander_zonefragment_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-ZoneFragment-SR-T01-L.webp",
+"mitico": true,
+"nome": "Jess — Batedora Fásica"
+},
+"hid_outlander_zoneharvest_blockbuster_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-ZoneHarvest-BlockBuster-SR-T02-L.webp",
+"mitico": false,
+"nome": "Jess — Arqueóloga"
+},
+"hid_outlander_zoneharvest_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-ZoneHarvest-SR-T01-L.webp",
+"mitico": false,
+"nome": "Jess — Desbravadora"
+},
+"hid_outlander_zoneharvesthw_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-ZoneHarvestHW-SR-T01-L.webp",
+"mitico": false,
+"nome": "A.C. — Rastreador de Sangue"
+},
+"hid_outlander_zonepistol_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-ZonePistol-SR-T01-L.webp",
+"mitico": false,
+"nome": "Mira Certa — Guarda"
+},
+"hid_outlander_zonepistolhw_sr_t01": {
+"foto": "T-Outlander-HID-Outlander-ZonePistolHW-SR-T01-L.webp",
+"mitico": false,
+"nome": "Joaninhassuco"
+},
+"managerdoctor_sr_kingsly_t01": {
+"mitico": true,
+"nome": "Marlin Kingsly"
+},
+"managerdoctor_sr_noctor_t01": {
+"mitico": true,
+"nome": "Gregson \"Noctor\" Holmes"
+},
+"managerdoctor_sr_treky_t01": {
+"mitico": true,
+"nome": "May \"Treky\" Jenson"
+},
+"managerdoctor_vr_t01": {
+"mitico": false,
+"nome": "Líder Sobrevivente"
+},
+"managerengineer_sr_countess_t01": {
+"mitico": true,
+"nome": "Lacey \"Condessa\" Ads"
+},
+"managerengineer_sr_maths_t01": {
+"mitico": true,
+"nome": "Emma \"Matemágica\" Nolen"
+},
+"managerengineer_sr_sobs_t01": {
+"mitico": true,
+"nome": "Jeev Sobs"
+},
+"managerengineer_vr_t01": {
+"mitico": false,
+"nome": "Líder Sobrevivente"
+},
+"managerexplorer_sr_birdie_t01": {
+"mitico": true,
+"nome": "Saka \"Pássaro\" Gale"
+},
+"managerexplorer_sr_eagle_t01": {
+"mitico": true,
+"nome": "Amy \"Águia\" Deerhart"
+},
+"managerexplorer_sr_spacebound_t01": {
+"mitico": true,
+"nome": "Ned \"Elo Espacial\" Legstrong"
+},
+"managerexplorer_vr_t01": {
+"mitico": false,
+"nome": "Líder Sobrevivente"
+},
+"managergadgeteer_sr_fixer_t01": {
+"mitico": true,
+"nome": "Hamlet \"Gambiarra\" McKinney"
+},
+"managergadgeteer_sr_flak_t01": {
+"mitico": true,
+"nome": "Kelly \"Metralha\" Solek"
+},
+"managergadgeteer_sr_zapps_t01": {
+"mitico": true,
+"nome": "Ellie \"Zapps\" Clerk"
+},
+"managergadgeteer_vr_t01": {
+"mitico": false,
+"nome": "Líder Sobrevivente"
+},
+"managerinventor_sr_frequency_t01": {
+"mitico": true,
+"nome": "Nick \"Frequência\" Golub"
+},
+"managerinventor_sr_rad_t01": {
+"mitico": true,
+"nome": "Cary \"Radiação\" Mary"
+},
+"managerinventor_sr_square_t01": {
+"mitico": true,
+"nome": "Alfred \"Quadrado\" Winestein"
+},
+"managerinventor_vr_t01": {
+"mitico": false,
+"nome": "Líder Sobrevivente"
+},
+"managermartialartist_sr_dragon_t01": {
+"mitico": true,
+"nome": "Sie \"Dragão\" Lung"
+},
+"managermartialartist_sr_samurai_t01": {
+"mitico": true,
+"nome": "Mishiro \"Samurai\" Tofune"
+},
+"managermartialartist_sr_tiger_t01": {
+"mitico": true,
+"nome": "Misha \"Tigre\" Yu"
+},
+"managermartialartist_vr_t01": {
+"mitico": false,
+"nome": "Líder Sobrevivente"
+},
+"managersoldier_sr_malcolm_t01": {
+"mitico": true,
+"nome": "Malcolm"
+},
+"managersoldier_sr_princess_t01": {
+"mitico": true,
+"nome": "Lacy \"Princesa\" Luw"
+},
+"managersoldier_sr_ramsie_t01": {
+"mitico": true,
+"nome": "Joe \"Ramsie\" Bo"
+},
+"managersoldier_vr_t01": {
+"mitico": false,
+"nome": "Líder Sobrevivente"
+},
+"managertrainer_sr_jumpy_t01": {
+"mitico": true,
+"nome": "Damon \"Nocaute\" Fitch"
+},
+"managertrainer_sr_raider_t01": {
+"mitico": true,
+"nome": "Cara \"Indiana\" Loft"
+},
+"managertrainer_sr_yoglattes_t01": {
+"mitico": true,
+"nome": "Michelle \"Yoglattes\" Jillard"
+},
+"managertrainer_vr_t01": {
+"mitico": false,
+"nome": "Líder Sobrevivente"
+},
+"worker_halloween_lobber_sr_t01": {
+"foto": "Icon-Class-Husk-Lobber-Headshot.webp",
+"mitico": false,
+"nome": "Morteira"
+},
+"worker_halloween_smasher_sr_t01": {
+"foto": "Icon-Class-Husk-Smasher-Headshot.webp",
+"mitico": false,
+"nome": "Esmagador"
+},
+"worker_halloween_troll_sr_t01": {
+"foto": "Icon-Class-Husk-Troll-Headshot.webp",
+"mitico": false,
+"nome": "Troll"
+},
+"worker_joel_ur_t01": {
+"foto": "T_SR_Joel_L.webp",
+"mitico": true,
+"nome": "Joel"
+},
+"worker_karolina_ur_t01": {
+"foto": "T_SR_Karolina_L.webp",
+"mitico": true,
+"nome": "Karolina"
+},
+"workerbasic_sr_t01": {
+"mitico": false,
+"nome": "Sobrevivente"
+},
+"workerhalloween_alt_sr_t01": {
+"mitico": false,
+"nome": "Troll"
+},
+"workerhalloween_sr_t01": {
+"mitico": false,
+"nome": "Esmagador"
+}
+}

@@ -1,0 +1,90 @@
+"""Baixa nomes (pt-BR) e fotos do Salve o Mundo para a pasta stw/. Rodar no PC so quando sair heroi novo.
+
+Fontes: nomes de PRO100KatYT/SaveTheWorldClaimer; ligacao item -> foto e imagens de Ciensprog/Aerial-Launcher.
+A arte e da Epic Games."""
+import io, json, os, re, urllib.request
+from PIL import Image
+
+NOMES = "https://raw.githubusercontent.com/PRO100KatYT/SaveTheWorldClaimer/main/stringlist.json"
+REPO = "Ciensprog/Aerial-Launcher"
+BRUTO = f"https://raw.githubusercontent.com/{REPO}/main/"
+PASTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stw")
+
+DEFENSORES = {"assault": "Defensor Assalto", "pistol": "Defensor Pistola", "melee": "Defensor Corpo a Corpo",
+              "sniper": "Defensor Sniper", "shotgun": "Defensor Escopeta"}
+ICONES = {   # tipo de missao: (solo, grupo de 4)
+    "rtl": ("T-Icon-Ride-128", "T-Icon-4Player-RideTheLightning-128"),
+    "rtd": ("T-Icon-Data-Retrieval-128", "T-Icon-4Player-RetrieveTheData-128"),
+    "rts": ("T-Icon-Shelter-Repair-128", "T-Icon-4Player-RepairTheShelter-128"),
+    "ets": ("T-Icon-Shelter-Rescue-128", "T-Icon-4Player-EvacuateTheShelter-128"),
+    "dtb": ("T-Icon-Deliver-128", "T-Icon-4Player-DeliverTheBomb-128"),
+    "atlas1": ("T-Icon-Single-128", "T-Icon-4Player-FightTheStorm-Lvl1-128"),
+    "atlas2": ("T-Icon-Double-128", "T-Icon-4Player-FightTheStorm-Lvl2-128"),
+    "atlas3": ("T-Icon-Triple-128", "T-Icon-4Player-FightTheStorm-Lvl3-128"),
+    "atlas4": ("T-Icon-Quadruple-128", "T-Icon-4Player-FightTheStorm-Lvl4-128"),
+    "resgate": ("Icon-Mission-RescueSurvivors-XL", None),
+    "radar": ("Icon-Mission-RadarTower-128", None),
+    "destrua": ("Icon-Mission-DestroyEncampments-128", None),
+    "elimine": ("T-Icon-EliminateAndCollect-128", None),
+    "reabastecimento": ("T-Icon-Resupply-128", None),
+    "base": ("T-Icon-BluGloSiphon-128", None),
+    "tita": ("T_Icon_HuntTheTitan_128", "T_Icon_4Player_HuntTheTitan_128"),
+    "presentes": ("T_Icon_ProtectThePresent_128", None),
+    "chefe": ("T-Icon-Miniboss-128", None),
+}
+
+
+def baixar(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "alertas-stw"})
+    return urllib.request.urlopen(req, timeout=60).read()
+
+
+def salvar(url, destino, tam):
+    if not os.path.exists(destino):
+        img = Image.open(io.BytesIO(baixar(url))).convert("RGBA")
+        img.thumbnail((tam, tam), Image.LANCZOS)
+        img.save(destino, "WEBP", quality=88)
+
+
+def main():
+    os.makedirs(os.path.join(PASTA, "fotos"), exist_ok=True)
+    os.makedirs(os.path.join(PASTA, "missoes"), exist_ok=True)
+    nomes = json.loads(baixar(NOMES).decode("utf-8-sig"))["Items"]
+    fotos = json.loads(baixar(BRUTO + "assets/data/stw-items.json"))
+    arvore = json.loads(baixar(f"https://api.github.com/repos/{REPO}/git/trees/main?recursive=1"))["tree"]
+    caminhos = {x["path"].split("/")[-1][:-5]: x["path"] for x in arvore if x["path"].endswith(".webp")}
+    itens, faltou = {}, 0
+    for chave, v in nomes.items():
+        tipo, _, ident = chave.partition(":")
+        if tipo not in ("Hero", "Defender", "Worker") or v.get("rarity") not in ("legendary", "mythic"):
+            continue
+        ident = ident.lower()
+        nome = v["name"].get("pt-BR") or v["name"].get("en")
+        if tipo == "Defender":
+            nome = next((n for k, n in DEFENSORES.items() if k in ident), nome)
+        item = {"nome": nome, "mitico": v["rarity"] == "mythic"}
+        icone = fotos.get(re.sub(r"^(hid|did)_", "", ident.rsplit("_t", 1)[0]), {}).get("icon")
+        if icone in caminhos and icone != "GenericWorker":
+            try:
+                salvar(BRUTO + caminhos[icone], os.path.join(PASTA, "fotos", icone + ".webp"), 192)
+                item["foto"] = icone + ".webp"
+            except Exception as e:
+                print("sem foto:", ident, e)
+        if "foto" not in item:
+            faltou += 1
+        itens[ident] = item
+    for tipo, par in ICONES.items():
+        for sufixo, icone in zip(("", "_grupo"), par):
+            if not icone:
+                continue
+            if icone in caminhos:
+                salvar(BRUTO + caminhos[icone], os.path.join(PASTA, "missoes", tipo + sufixo + ".webp"), 128)
+            else:
+                print("icone de missao nao encontrado:", icone)
+    with open(os.path.join(PASTA, "itens.json"), "w", encoding="utf-8") as f:
+        json.dump(itens, f, ensure_ascii=False, indent=0, sort_keys=True)
+    print(len(itens), "itens;", faltou, "sem foto propria")
+
+
+if __name__ == "__main__":
+    main()

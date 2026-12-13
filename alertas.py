@@ -1,8 +1,10 @@
 import urllib.error, io, json, math, os, re, sys, time, uuid, urllib.request
 from datetime import datetime, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+import epic
 import marca
 
+ESTADO_EPIC = "ultimo_epic.txt"
 DISCORD_TOKEN = os.environ.get("DISCORD_TOKEN", "")
 DISCORD_CHANNEL_ID = os.environ.get("DISCORD_CHANNEL_ID", "")
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
@@ -97,7 +99,9 @@ CACHE = {}
 def icone(id_, tam):
     if id_ not in CACHE:
         img = None
-        if not os.environ.get("SEM_ICONES"):
+        if os.path.isfile(id_):                      # foto salva no projeto (dados da Epic)
+            img = Image.open(id_).convert("RGBA")
+        elif id_.isdigit() and not os.environ.get("SEM_ICONES"):
             try:
                 req = urllib.request.Request(f"https://cdn.discordapp.com/emojis/{id_}.png?size=128", headers=UA)
                 img = Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=20).read())).convert("RGBA")
@@ -206,7 +210,7 @@ def separar(uni):
     for m in uni:
         for r in juntar_iguais(m["rec"]):
             linha = {"power": m["power"], "missao": m["nome"], "tipo_id": m["tipo_id"], "icone": r["icone"],
-                     "mitico": False}
+                     "mitico": False, "mapa": m.get("mapa", "")}
             if r["tipo"] == "recurso":
                 if eh_vbucks(r["nome"]):
                     linha.update(nome=f"{quantidade(r['qtd'])} V-Bucks", vbucks=quantidade(r["qtd"]))
@@ -328,8 +332,11 @@ def desenhar(linhas, data, titulo, cor, chave):
             im.alpha_composite(im_missao, (tx, ty + u(56)))
             d = ImageDraw.Draw(im)
             xm = tx + u(50)
-        d.text((xm, ty + u(77)), MISSOES.get(l["missao"], l["missao"]), font=poppins("Regular", u(25)),
-               fill=marca.GELO, anchor="lm")
+        local = "  •  ".join(t for t in (MISSOES.get(l["missao"], l["missao"]), l["mapa"]) if t)
+        tam_local = u(25)
+        while d.textlength(local, font=poppins("Regular", tam_local)) > W - 180 - xm and tam_local > 18:
+            tam_local -= 1
+        d.text((xm, ty + u(77)), local, font=poppins("Regular", tam_local), fill=marca.GELO, anchor="lm")
         d.text((W - 100, ty + u(44)), str(l["power"]), font=anton(u(48)),
                fill="white" if l["mitico"] else DESTAQUE, anchor="mm")
         d.text((W - 100, ty + u(82)), "PODER", font=poppins("Medium", u(16)), fill=marca.GELO, anchor="mm")
@@ -446,8 +453,37 @@ def ler_lote(lote):
     return ler_missoes([e["description"] for m in lote for e in m["embeds"] if e.get("description")])
 
 
+def enviar_lote(uni, marcar):
+    """Desenha e envia; marcar() grava o estado logo apos o primeiro envio (evita repetir)."""
+    data = datetime.now(timezone.utc).strftime("%d/%m/%y")   # mesma data que a loja usa (padrao do jogo, UTC)
+    grupos = separar(uni)
+    jpgs = [resumo(grupos, data)] + imagens(grupos, data)
+    enviar_foto(jpgs[0])                          # so a primeira toca o celular
+    marcar()
+    for j in jpgs[1:]:
+        try:
+            enviar_foto(j, silencioso=True)
+        except Exception as e:
+            print("nao consegui enviar uma das imagens:", e)
+    print("enviado:", len(uni), "missoes,", len(jpgs), "imagens")
+
+
+def main_epic():
+    mundo = epic.baixar_mundo()
+    ate = epic.validade(mundo)
+    feito = open(ESTADO_EPIC).read().strip() if os.path.exists(ESTADO_EPIC) else ""
+    if not ate or datetime.fromisoformat(ate.replace("Z", "+00:00")) <= datetime.now(timezone.utc):
+        print("alertas do dia ainda nao viraram, aguarda a proxima execucao"); return
+    if ate == feito:
+        print("nada novo"); return
+    uni = epic.missoes(mundo)
+    if not uni:
+        print("nenhuma missao encontrada"); return
+    enviar_lote(uni, lambda: open(ESTADO_EPIC, "w").write(ate))
+
+
 def main():
-    ultimo = int(open(ESTADO).read().strip() or 0) if os.path.exists(ESTADO) else 0
+    ultimo =int(open(ESTADO).read().strip() or 0) if os.path.exists(ESTADO) else 0
     msgs = http_json(f"https://discord.com/api/v10/channels/{DISCORD_CHANNEL_ID}/messages?limit=30",
                      cab={"Authorization": f"Bot {DISCORD_TOKEN}"})
     msgs = sorted((m for m in msgs if m.get("embeds")), key=lambda m: int(m["id"]))
@@ -462,34 +498,29 @@ def main():
     uni = ler_lote(escolher_lote(msgs, ultimo))
     if not uni:
         print("nenhuma missao encontrada"); return
-    data = datetime.now(timezone.utc).strftime("%d/%m/%y")   # mesma data que a loja usa (padrao do jogo, UTC)
+    enviar_lote(uni, lambda: open(ESTADO, "w").write(novo["id"]))
+
+
+def testar(arquivo, pasta):
+    """Gera as imagens sem enviar, a partir de um discord.json ou do world.json da Epic."""
+    dados = json.load(open(arquivo, encoding="utf-8"))
+    if isinstance(dados, dict):
+        uni, data = epic.missoes(dados), datetime.now(timezone.utc).strftime("%d/%m/%y")
+    else:
+        msgs = sorted((m for m in dados if m.get("embeds")), key=lambda m: int(m["id"]))
+        uni = ler_lote(escolher_lote(msgs, 0))
+        data = datetime.fromisoformat(msgs[-1]["timestamp"]).strftime("%d/%m/%y")
     grupos = separar(uni)
-    jpgs = [resumo(grupos, data)] + imagens(grupos, data)
-    enviar_foto(jpgs[0])                          # so a primeira toca o celular
-    open(ESTADO, "w").write(novo["id"])          # salva logo apos o primeiro envio (evita repetir)
-    for j in jpgs[1:]:
-        try:
-            enviar_foto(j, silencioso=True)
-        except Exception as e:
-            print("nao consegui enviar uma das imagens:", e)
-    print("enviado:", len(uni), "missoes,", len(jpgs), "imagens")
-
-
-def timedelta_br():
-    from datetime import timedelta
-    return timedelta(hours=-3)
+    for i, j in enumerate([resumo(grupos, data)] + imagens(grupos, data)):
+        open(os.path.join(pasta, f"alertas_{i}.jpg"), "wb").write(j)
+        print(f"alertas_{i}.jpg", Image.open(io.BytesIO(j)).size)
+    print([(i[0], i[1]) for i in contagem(grupos)])
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 2 and sys.argv[1] == "teste":      # teste discord.json [pasta]: gera as imagens sem enviar
-        msgs = json.load(open(sys.argv[2], encoding="utf-8"))
-        msgs = sorted((m for m in msgs if m.get("embeds")), key=lambda m: int(m["id"]))
-        pasta = sys.argv[3] if len(sys.argv) > 3 else "."
-        data = datetime.fromisoformat(msgs[-1]["timestamp"]).strftime("%d/%m/%y")
-        grupos = separar(ler_lote(escolher_lote(msgs, 0)))
-        for i, j in enumerate([resumo(grupos, data)] + imagens(grupos, data)):
-            open(os.path.join(pasta, f"alertas_{i}.jpg"), "wb").write(j)
-            print(f"alertas_{i}.jpg", Image.open(io.BytesIO(j)).size)
-        print([(i[0], i[1]) for i in contagem(grupos)])
+    if len(sys.argv) > 2 and sys.argv[1] == "teste":      # teste arquivo.json [pasta]
+        testar(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else ".")
+    elif epic.credenciais():                             # com o login da Epic, nao usa o Discord
+        main_epic()
     else:
         main()
