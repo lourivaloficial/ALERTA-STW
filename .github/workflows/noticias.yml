@@ -22,6 +22,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pillow
+      - run: python robos/eventos.py
+        continue-on-error: true
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       - run: python robos/proxima_loja.py
         continue-on-error: true
         env:
@@ -35,5 +40,6 @@ jobs:
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
           git add estado/noticias_estado.json || true
+          git add estado/eventos_estado.json || true
           git add estado/proxima_loja_estado.json || true
           git diff --staged --quiet || (git commit -m "atualiza noticias" && git pull --rebase && git push)
