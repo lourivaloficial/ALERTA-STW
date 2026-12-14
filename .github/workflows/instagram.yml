@@ -29,6 +29,12 @@ jobs:
           EPIC_LOGIN: ${{ secrets.EPIC_LOGIN }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - name: Gravar no Google Drive
+        if: always()
+        run: python ferramentas/instagram_alertas.py --drive ${{ github.event_name == 'workflow_dispatch' && '--de-novo' || '' }}
+        env:
+          EPIC_LOGIN: ${{ secrets.EPIC_LOGIN }}
+          GDRIVE_LOGIN: ${{ secrets.GDRIVE_LOGIN }}
       - name: Salvar estado
         run: |
           git config user.name "github-actions"

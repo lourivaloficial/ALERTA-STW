@@ -1,12 +1,15 @@
 """Gera os alertas do dia no formato do Instagram e Threads (1080x1350), para postar a mao.
   python ferramentas/instagram_alertas.py [pasta]     salva numa pasta do HD (no PC, com o login da Epic salvo nele)
   python ferramentas/instagram_alertas.py --telegram  manda para a conversa privada do dono com o bot, 1x por dia (--de-novo repete)
+  python ferramentas/instagram_alertas.py --drive      grava no Google Drive (Lorivas/Alertas Salve o Mundo/data),
+      em ordem, 1x por dia (--de-novo repete). Secret GDRIVE_LOGIN.
 Para o bot conseguir escrever no privado, o dono precisa ter tocado em "Iniciar" na conversa dele uma vez."""
 import io, json, os, random, sys, urllib.error, urllib.request, uuid
 from datetime import datetime, timezone
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, "robos"))
+sys.path.insert(1, os.path.join(RAIZ, "ferramentas"))
 import alertas, epic
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
@@ -223,6 +226,22 @@ def mandar(paginas, texto, agora):
                  [(f"f{i}", nomes[i], jpg) for i, jpg in enumerate(paginas)])
 
 
+def para_o_drive(mundo, agora):
+    login = os.environ.get("GDRIVE_LOGIN")
+    if not login:
+        print("sem o Secret GDRIVE_LOGIN: nada a enviar para o Drive"); return
+    import drive_nuvem
+    nuvem = drive_nuvem.Drive(login)
+    destino = nuvem.pasta("Lorivas", "Alertas Salve o Mundo", f"{agora:%d-%m-%Y}")
+    if "--de-novo" not in sys.argv and nuvem.achar("legenda.txt", destino):
+        print("os alertas deste dia já estão no Drive"); return
+    paginas, texto = gerar(mundo, agora)
+    for n, jpg in enumerate(paginas, 1):
+        nuvem.enviar(destino, f"{n:02d}.jpg", jpg)
+    nuvem.enviar(destino, "legenda.txt", texto.encode("utf-8-sig"))     # por ultimo: marca que terminou
+    print("no Google Drive:", len(paginas), "imagens dos alertas")
+
+
 def main():
     no_telegram = "--telegram" in sys.argv
     mundo = epic.baixar_mundo()
@@ -230,7 +249,9 @@ def main():
     agora = datetime.now(timezone.utc)
     if not ate or datetime.fromisoformat(ate.replace("Z", "+00:00")) <= agora:
         print("Os alertas novos ainda não saíram. Tente daqui a alguns minutos.")
-        sys.exit(0 if no_telegram else 1)
+        sys.exit(0 if no_telegram or "--drive" in sys.argv else 1)
+    if "--drive" in sys.argv:
+        para_o_drive(mundo, agora); return
     if no_telegram and "--de-novo" not in sys.argv and os.path.exists(ESTADO) and open(ESTADO).read().strip() == ate:
         print("as artes de hoje já foram enviadas"); return
     paginas, texto = gerar(mundo, agora)
