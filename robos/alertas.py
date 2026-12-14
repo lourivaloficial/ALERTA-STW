@@ -176,11 +176,32 @@ def icone_vbucks(tam):
 
 
 def foto_sobrevivente(tam):
-    """Sobrevivente comum e aleatorio (o Discord manda so a silhueta): mosaico com alguns rostos."""
+    """Sobrevivente comum e aleatorio (o Discord manda so a silhueta): um rosto grande e dois pequenos,
+    em circulos com o aro laranja de lendario (sem o quadrado do mosaico)."""
     try:
-        return Image.open(os.path.join(PASTA, "sobrevivente.png")).convert("RGBA").resize((tam, tam), Image.LANCZOS)
+        base = Image.open(os.path.join(PASTA, "sobrevivente.png")).convert("RGBA").resize((256, 256), Image.LANCZOS)
     except Exception:
         return None
+    t = tam * 4                                     # desenha grande e reduz: circulo sem serrilhado
+    im = Image.new("RGBA", (t, t))
+    grande, peq = t * 78 // 100, t * 46 // 100
+
+    def bola(x, y, lado, corte):                    # corte: canto do mosaico (rosto) que vai dentro
+        rosto = base.crop((corte[0], corte[1], corte[0] + 128, corte[1] + 128)).resize((lado, lado), Image.LANCZOS)
+        m = Image.new("L", (lado, lado))
+        ImageDraw.Draw(m).ellipse([0, 0, lado - 1, lado - 1], fill=255)
+        rosto.putalpha(m)
+        ImageDraw.Draw(rosto).ellipse([0, 0, lado - 1, lado - 1], outline=BORDA_LENDARIO, width=max(2, t // 34))
+        folga = t // 40                             # abre um espaco em volta, por cima do circulo grande
+        vao = Image.new("L", im.size)
+        ImageDraw.Draw(vao).ellipse([x - folga, y - folga, x + lado + folga, y + lado + folga], fill=255)
+        im.paste((0, 0, 0, 0), (0, 0), vao)
+        im.alpha_composite(rosto, (x, y))
+
+    bola(0, (t - grande) // 2, grande, (128, 128))
+    bola(t - peq, t // 40, peq, (128, 0))
+    bola(t - peq, t - peq - t // 40, peq, (0, 128))
+    return im.resize((tam, tam), Image.LANCZOS)
 
 
 def carregar_logo(altura):
