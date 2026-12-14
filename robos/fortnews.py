@@ -550,6 +550,8 @@ CANAL_GLOBAL = "UClG8odDC8TS6Zpqk9CGVQiQ"    # Fortnite (ingles, costuma sair pr
 VIDEO_HORAS = 24          # so videos publicados ha menos que isso
 ESPERA_BR_MIN = 30        # o video em ingles so sai se o canal BR e o Discord (discord_noticias.py) nao mandarem antes
 MAX_VIDEOS = 3            # por execucao
+ESPERA_PC_MIN = 0         # por 15 quando a tarefa do PC estiver instalada. o PC do dono (videos_pc.py) tem esse tempo para mandar o video; depois vai o link
+NO_PC = False             # videos_pc.py muda para True: la so vai video de verdade, nunca o link
 TENTATIVAS_DOWNLOAD = 2   # rodadas tentando baixar antes de mandar so a imagem (cada uma usa outro servidor)
 ATOM = {"a": "http://www.w3.org/2005/Atom", "m": "http://search.yahoo.com/mrss/"}
 
@@ -754,7 +756,7 @@ def postar_video(url, legenda, insistir=False, repetido=False):
             return True
         except urllib.error.HTTPError as e:          # o Telegram recusou: usa o player
             print("telegram recusou o video:", e)
-    if insistir:
+    if insistir or NO_PC:
         return False
     if repetido:                     # sem o video, a imagem so repetiria o que o grupo ja viu
         print("video nao baixou e o assunto ja saiu; nao mando a imagem")
@@ -783,7 +785,16 @@ def videos_oficiais(estado):
         except Exception as e:
             print("nao consegui ler o canal", canal, e)
             return                              # sem os dois canais nao da para saber o que e repetido
-    escolhidos = escolher_videos(canais[0], canais[1], set(estado.get("videos", [])), datetime.now(timezone.utc))
+    enviados = set(estado.get("videos", []))
+    try:
+        enviados |= set(json.load(open("estado/pc_estado.json")).get("videos", []))     # o que o PC ja mandou
+    except Exception:
+        pass
+    agora = datetime.now(timezone.utc)
+    escolhidos = escolher_videos(canais[0], canais[1], enviados, agora)
+    if not NO_PC:                                        # da a vez ao PC antes de mandar o link
+        escolhidos = [e for e in escolhidos if agora - e[0]["data"] >=
+                      timedelta(minutes=ESPERA_PC_MIN + (ESPERA_BR_MIN if e[1] else 0))]
     for video, em_ingles, urls in escolhidos[:MAX_VIDEOS]:
         original = video["titulo"]
         if assuntos.ja_saiu(original, video=True):

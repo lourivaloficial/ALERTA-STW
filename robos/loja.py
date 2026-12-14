@@ -683,6 +683,9 @@ def sirene(d, x, y, t):
         d.line([(cx + dx * t * 0.8, y + t * 0.18 + dy * t), (cx + dx * t * 1.0, y + t * 0.02 + dy * t)], fill=(255, 235, 120), width=3)
 
 
+ALTURA_ALTA = 1400          # a partir desta altura o lado esquerdo desce para o meio
+
+
 def quadros_secao(sec, data, imagens, vb, logo, alerta=False):
     ents = sec["entradas"]
     cartoes = montar_cartoes(ents)
@@ -725,22 +728,12 @@ def quadros_secao(sec, data, imagens, vb, logo, alerta=False):
         im = ImageOps.colorize(g, topo, fundo_b).convert("RGBA")
         d = ImageDraw.Draw(im)
         # --- painel esquerdo ---
-        y = 28 + EX
-        if logo is not None:                       # logo grande, na largura do painel
-            sombra_de(im, logo, (LP - logo.width) // 2, y)
-            im.alpha_composite(logo, ((LP - logo.width) // 2, y))
-            y += logo.height + 14
-        d.text((28, y), "LOJA DE ITENS", font=fonte_titulo(30), fill=marca.GELO)
-        y += 48
-        d.text((28, y), f"{mes} {dia}", font=fonte_titulo(52), fill=marca.DESTAQUE)
-        y += 74
+        mes_dia = f"{mes} {dia}"
         larg_nome = LP - 56
         for tam_max in range(92, 35, -4):
             f, ls = encaixar(d, sec["nome"].upper(), larg_nome, tam_max, tam_max, 4, fonte_titulo)
             if all(d.textlength(l, font=f) <= larg_nome for l in ls) and len(ls) * f.size * 1.08 <= 330:
                 break
-        # arte do personagem fica atras do texto, colada no rodape
-        y_nome_fim = y + int(len(ls) * f.size * 1.08) + 20
         chips = [(f"{len(cartoes)} ITEM" if len(cartoes) == 1 else f"{len(cartoes)} ITENS", marca.DESTAQUE, marca.CARTAO)]
         if sec.get("nova"):
             chips.append(("NOVO", (60, 200, 120), (10, 40, 25)))
@@ -748,18 +741,38 @@ def quadros_secao(sec, data, imagens, vb, logo, alerta=False):
             chips.append(("ÚLTIMO DIA", (230, 60, 60), (255, 255, 255)))
         if len(partes) > 1:
             chips.append((f"PARTE {pi}/{len(partes)}", (255, 255, 255), marca.CARTAO))
+        y = 28 + EX
+        alt_logo = logo.height + 14 if logo is not None else 0
+        y_nome_fim = y + alt_logo + 48 + 74 + int(len(ls) * f.size * 1.08) + 20
+        # arte do personagem (se houver) e quanto descer o bloco nas imagens altas
+        a, desce = None, 0
         if arte is not None and H >= 760:
             a = arte
             bb = a.getbbox()                       # tira a margem transparente para o personagem ficar grande
             if bb:
                 a = a.crop(bb)
+            alt_max = H - base_res - (y_nome_fim + 50)
+            a = ImageOps.contain(a, (LP + 50, min(1000, alt_max))) if alt_max >= 220 else None
+        if H >= ALTURA_ALTA:                       # imagem alta: logo, nome e arte descem juntos para o meio
+            fim = y_nome_fim + (50 + a.height if a is not None else 64)
+            desce = max(0, (H - base_res - fim) // 2)
+        y += desce
+        y_nome_fim += desce
+        if logo is not None:                       # logo grande, na largura do painel
+            sombra_de(im, logo, (LP - logo.width) // 2, y)
+            im.alpha_composite(logo, ((LP - logo.width) // 2, y))
+            y += alt_logo
+        d.text((28, y), "LOJA DE ITENS", font=fonte_titulo(30), fill=marca.GELO)
+        y += 48
+        d.text((28, y), mes_dia, font=fonte_titulo(52), fill=marca.DESTAQUE)
+        y += 74
+        # arte do personagem fica atras do texto
+        if a is not None:
             topo_min = y_nome_fim + 50
-            alt_max = H - base_res - topo_min
-            if alt_max >= 220:
-                a = ImageOps.contain(a, (LP + 50, min(1000, alt_max)))
-                y_art = topo_min + (alt_max - a.height) // 2     # centralizado na area livre (imagens altas)
-                sombra_de(im, a, max(-6, (LP - a.width) // 2 + 4), y_art, 0.45, 16, 14)
-                im.alpha_composite(a, (max(-6, (LP - a.width) // 2 + 4), y_art))
+            alt_livre = H - base_res - topo_min
+            y_art = topo_min + max(0, alt_livre - a.height) // 2 if H < ALTURA_ALTA else topo_min
+            sombra_de(im, a, max(-6, (LP - a.width) // 2 + 4), y_art, 0.45, 16, 14)
+            im.alpha_composite(a, (max(-6, (LP - a.width) // 2 + 4), y_art))
         for l in ls:
             texto_inclinado(im, (28, y), l, f, (255, 255, 255, 255))
             y += int(f.size * 1.08)
