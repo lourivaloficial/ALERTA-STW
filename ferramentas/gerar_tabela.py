@@ -1,8 +1,9 @@
 """Gera a tabela.png (precos de V-Bucks). Mude os precos aqui e rode:  python ferramentas/gerar_tabela.py
 Somente para o Telegram: nunca publicar em outra rede.
 """
+import io
 import os
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "robos"))
 import marca
@@ -12,6 +13,7 @@ W, H = 1080, 1700
 QUANTIDADES = [200, 300, 400, 500, 600, 800, 900, 1000, 1200, 1500, 1600, 2000, 2100,
                2200, 2400, 2600, 2800, 3000, 3500, 4000, 5000, 5500, 6000, 7500, 10000]
 CENTAVOS_POR_VBUCK = 2.3                # 1.000 V-Bucks = R$ 23,00
+QUADRO, SOMBRA = (0, 30, 120), (0, 30, 95)     # mudam com o tema do heroi do dia
 
 
 def fonte(nome, tam):
@@ -43,13 +45,13 @@ def vidro(im, caixas, raio):
     camada = Image.new("RGBA", im.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(camada)
     for c in caixas:
-        d.rounded_rectangle(p(*c), raio * K, fill=(0, 30, 120, 95), outline=(255, 255, 255, 40), width=2 * K)
+        d.rounded_rectangle(p(*c), raio * K, fill=QUADRO + (105,), outline=(255, 255, 255, 40), width=2 * K)
     im.alpha_composite(camada)
 
 
 def leve(d, x, y, t, f, cor, ancora="mm"):
     """Texto com sombra curta, sem contorno."""
-    texto(d, x, y + 2, t, f, (0, 30, 95), ancora)
+    texto(d, x, y + 2, t, f, SOMBRA, ancora)
     texto(d, x, y, t, f, cor, ancora)
 
 
@@ -65,8 +67,16 @@ def reais(q):
     return f"R$ {v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def gerar():
-    im = marca.fundo(W * K, H * K)
+def gerar(tema=None):
+    """Sem tema: azul da marca, salvo em arte/tabela.png. Com tema {fundo, quadro}: devolve o PNG nas cores dele."""
+    global QUADRO, SOMBRA
+    if tema:
+        QUADRO = SOMBRA = tema["quadro"]
+        g = Image.radial_gradient("L").resize((W * K, H * K), Image.BICUBIC)
+        im = ImageOps.colorize(g, *tema["fundo"]).convert("RGBA")
+    else:
+        QUADRO, SOMBRA = (0, 30, 120), (0, 30, 95)
+        im = marca.fundo(W * K, H * K)
     d = ImageDraw.Draw(im)
     logo = marca.logo(690 * K, 340 * K)
     marca.sombra_de(im, logo, 40 * K, 30 * K, desfoque=12 * K, desce=10 * K)
@@ -111,7 +121,13 @@ def gerar():
     moeda(im, 100, 1520, 40)
     moeda(im, 984, 1578, 46)
     texto(d, 540, 1668, "Conteúdo de fã, não afiliado à Epic Games", fonte("Poppins-Regular", 17), marca.GELO)
-    im.convert("RGB").resize((W, H), Image.LANCZOS).save(os.path.join(marca.PASTA, "tabela.png"), optimize=True)
+    im = im.convert("RGB").resize((W, H), Image.LANCZOS)
+    if not tema:
+        im.save(os.path.join(marca.PASTA, "tabela.png"), optimize=True)
+        return None
+    buf = io.BytesIO()
+    im.save(buf, "PNG", optimize=True)
+    return buf.getvalue()
 
 
 if __name__ == "__main__":

@@ -56,6 +56,20 @@ def enviar_foto(png, legenda, botao_texto, botao_url):
     return json.loads(abrir(req, 60).decode())
 
 
+def imagem_do_dia():
+    """A tabela nas cores do heroi do dia (o mesmo dos alertas). Se algo falhar, vai a azul salva."""
+    try:
+        from datetime import datetime, timezone
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ferramentas"))
+        import alertas, gerar_tabela
+        alertas.usar_heroi(datetime.now(timezone.utc).strftime("%d/%m/%y"))     # mesma data usada nos alertas
+        if alertas.TEMA["fundo"]:
+            return gerar_tabela.gerar(alertas.TEMA)
+    except Exception as e:
+        print("sem tema do dia:", e)
+    return open(IMAGEM, "rb").read()
+
+
 def main():
     if not CONTATO_URL.startswith("http"):
         print("Falta colocar o seu link em CONTATO_URL no arquivo enviar_tabela.py"); sys.exit(1)
@@ -64,7 +78,7 @@ def main():
     anterior = None
     if APAGAR_ANTERIOR and os.path.exists(ESTADO):
         anterior = open(ESTADO).read().strip() or None
-    resp = enviar_foto(open(IMAGEM, "rb").read(), LEGENDA, TEXTO_BOTAO, CONTATO_URL)
+    resp = enviar_foto(imagem_do_dia(), LEGENDA, TEXTO_BOTAO, CONTATO_URL)
     novo_id = resp["result"]["message_id"]
     open(ESTADO, "w").write(str(novo_id))
     print("tabela enviada, message_id", novo_id)
