@@ -6,6 +6,7 @@ Teste sem enviar:  python robos/discord_noticias.py teste mensagem.json
 """
 import html, json, os, re, sys, urllib.request
 from datetime import datetime, timedelta, timezone
+import assuntos
 import fortnews
 
 TOKEN = os.environ.get("DISCORD_TOKEN", "")
@@ -16,7 +17,6 @@ UA = {"User-Agent": "DiscordBot (alertas-stw, 1.0)"}
 BRT = timezone(timedelta(hours=-3))
 LIMITE_MB = 49            # o bot do Telegram aceita ate 50 MB
 MAX_POR_VEZ = 5
-GENERICAS = {"drop", "island", "trailer", "reload", "battle", "royale", "season", "chapter", "doctor", "into"}
 
 
 def api(caminho):
@@ -31,17 +31,6 @@ def achar_canal():
         if c.get("name") == NOME_CANAL and c.get("type") in (0, 5):
             return c["id"]
     raise RuntimeError(f"canal #{NOME_CANAL} nao encontrado no servidor")
-
-
-def assunto(texto):
-    """Nomes proprios do texto em ingles, para nao mandar o mesmo trailer duas vezes."""
-    return sorted(fortnews.nomes_proprios(texto) - GENERICAS)
-
-
-def video_ja_saiu(palavras, quando, videos):
-    """True se um video do mesmo assunto ja foi enviado ha menos de 3 horas desta mensagem."""
-    return any(set(palavras) & set(p) and abs(quando - datetime.fromisoformat(d)) <= timedelta(hours=3)
-               for p, d in videos)
 
 
 def limpar(texto):
@@ -149,18 +138,17 @@ def main():
         print("canal encontrado; a partir de agora os anuncios novos serao enviados")
         return
     msgs = api(f"channels/{estado['canal']}/messages?limit=20&after={estado['ultimo']}")
-    do_youtube = ler(fortnews.ESTADO).get("video_titulos", [])
     for msg in sorted(msgs, key=lambda m: int(m["id"]))[:MAX_POR_VEZ]:
         teste = bool(msg.get("message_snapshots"))   # encaminhada a mao no Discord = teste, vai so no privado
         if teste:
             msg = {**msg["message_snapshots"][0]["message"], "id": msg["id"], "timestamp": msg["timestamp"]}
         original = texto_da_mensagem(msg)
         video, imagens = midias(msg)
-        quando = datetime.fromisoformat(msg["timestamp"])
+        titulo = original.split("\n")[0]
         if not original and not video and not imagens:
             print("mensagem vazia (confira a permissao Message Content Intent do bot):", msg["id"])
-        elif video and not teste and video_ja_saiu(assunto(original), quando, do_youtube):
-            print("o trailer ja saiu pelo YouTube:", msg["id"])
+        elif not teste and assuntos.ja_saiu(titulo, video=bool(video)):
+            print("esse assunto ja saiu:", msg["id"])
         else:
             texto, ok = traduzir_linhas(original or "Novidade no Fortnite")
             if not ok:
@@ -177,8 +165,8 @@ def main():
                 enviar(video, imagens, legenda(texto))    # se falhar, o estado nao anda e tenta de novo
             finally:
                 fortnews.TELEGRAM_CHAT_ID = grupo
-            if video and not teste:
-                estado["videos"] = (estado.get("videos", []) + [[assunto(original), msg["timestamp"]]])[-30:]
+            if not teste:
+                assuntos.anotar(estado, titulo, video=bool(video))
             print("anuncio enviado:", msg["id"])
         estado["ultimo"] = msg["id"]
         estado.pop("tentativas", None)
@@ -189,7 +177,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "teste":
         sys.stdout.reconfigure(encoding="utf-8")
         m = json.load(open(sys.argv[2], encoding="utf-8"))
-        print(midias(m), assunto(texto_da_mensagem(m)))
+        print(midias(m), assuntos.palavras(texto_da_mensagem(m)))
         print(legenda(traduzir_linhas(texto_da_mensagem(m))[0]))
     else:
         main()

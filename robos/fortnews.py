@@ -4,6 +4,7 @@ from email.utils import parsedate_to_datetime
 from datetime import datetime, timedelta, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 import marca
+import assuntos
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
@@ -11,6 +12,11 @@ TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 # "max" = limite de posts por execucao; "horas" = so noticias mais novas que isso.
 FONTES = [
     {"nome": "Fortnite News", "url": "https://fortnitenews.com/feed", "idioma": "en", "max": 4, "horas": 36},
+    # The Click: o feed so traz o titulo; "pagina" busca a imagem e o texto na materia.
+    {"nome": "The Click", "url": "https://www.theclick.gg/category/games/fortnite/feed/", "idioma": "en",
+     "max": 3, "horas": 8, "pagina": True,
+     "ignorar": ("how ", "where", "all ", "why ", "quests", "locations", "week ", "recipes", "guide", "lego", "best ",
+                 "explained", "controversy", "save the world", "mastery monday", "infinite hours")},
     # {"nome": "CriticalHits", "url": "https://criticalhits.com.br/tag/fortnite/feed/", "idioma": "pt", "max": 2, "horas": 12},   # desligado: texto de blog, atrasado e sem video
     # {"nome": "Dexerto", "url": "https://www.dexerto.com/fortnite/feed/", "idioma": "en", "max": 2, "horas": 12},   # desligado: texto de blog, atrasado e sem video
 ]
@@ -36,7 +42,7 @@ TERMOS = {
     "V-Bucks": "V-Bucks", "Save the World": "Salve o Mundo", "Item Shop": "Loja de Itens",
     "Battle Royale": "Battle Royale", "Rocket League": "Rocket League", "The Game Awards": "The Game Awards",
     "Doctor Doom": "Doutor Destino", "Reload": "Reload", "Winterfest": "Festival Invernal",
-    "Icon Series": "Série Ícones", "Doomsday Island": "Ilha Doutor Destino",
+    "Icon Series": "Série Ícones", "Trailer": "Trailer", "Doomsday Island": "Ilha Doutor Destino",
     "Doomsday": "Doutor Destino", "Mastery Monday": "Segunda da Dominação", "Chapter": "Capítulo", "Crew": "Crew", "Fortnite Festival": "Fortnite Festival",
 }
 W = 1280
@@ -219,6 +225,14 @@ def video_da_materia(conteudo):
     return f"https://youtu.be/{m.group(1)}" if m else None
 
 
+def da_pagina(pagina):
+    """(paragrafos, imagens) tirados da pagina da materia."""
+    capa = re.search(r'property="og:image" content="([^"]+)"', pagina)
+    corpo = re.search(r'class="entry-content single-content.*?(?=</article>|<footer|$)', pagina, re.S)
+    corpo = re.split(r"<h[23][^>]*>[^<]*(?:Related|Frequently)", corpo[0])[0] if corpo else ""
+    return partes_texto(corpo), [html.unescape(capa[1])] if capa else []
+
+
 def ler_feed(xml_texto, fonte=None):
     fonte = fonte or FONTES[0]
     raiz = ET.fromstring(xml_texto)
@@ -231,6 +245,8 @@ def ler_feed(xml_texto, fonte=None):
         try:
             dt = parsedate_to_datetime(data)
         except Exception:
+            continue
+        if any(p in titulo.lower() for p in fonte.get("ignorar", ())):      # guias e o que outro robo ja cobre
             continue
         cont = it.findtext("{%s}encoded" % NS["content"]) or it.findtext("description") or ""
         capa_el = it.find("media:content", NS)
@@ -471,13 +487,13 @@ def montar(item, logo, estado):
     resultado = []
     partes = item["partes"][:2] if pt else escolher_partes(item["partes"])
     for p in recortar(partes, LIMITE_TEXTO):
-        marca = "• " if p.startswith("• ") else ""
+        item_lista = "• " if p.startswith("• ") else ""
         if pt:
             resultado.append(p)
             continue
-        t, o = traduzir(p[len(marca):])
+        t, o = traduzir(p[len(item_lista):])
         ok = ok and o
-        resultado.append(marca + t)
+        resultado.append(item_lista + t)
     if not ok:
         tent = estado.setdefault("tentativas", {})
         tent[item["id"]] = tent.get(item["id"], 0) + 1
@@ -717,7 +733,7 @@ def enviar_mp4(mp4, legenda):
                                  headers={"Content-Type": f"multipart/form-data; boundary={b}"}), 180, tentativas=2)
 
 
-def postar_video(url, legenda, insistir=False):
+def postar_video(url, legenda, insistir=False, repetido=False):
     """Envia o proprio video; se o download falhar, vai a imagem do trailer com um botao para assistir.
     Com insistir=True nao manda a reserva: devolve False para tentar o video na proxima rodada."""
     mp4 = baixar_video(url)
@@ -730,6 +746,9 @@ def postar_video(url, legenda, insistir=False):
             print("telegram recusou o video:", e)
     if insistir:
         return False
+    if repetido:                     # sem o video, a imagem so repetiria o que o grupo ja viu
+        print("video nao baixou e o assunto ja saiu; nao mando a imagem")
+        return "repetido"
     botao = json.dumps({"inline_keyboard": [[{"text": "▶️ Assistir ao trailer", "url": url}]]})
     capa = url.rsplit("/", 1)[-1]
     for tamanho in ("maxresdefault", "hqdefault"):       # nem todo video tem a capa grande
@@ -755,15 +774,10 @@ def videos_oficiais(estado):
             print("nao consegui ler o canal", canal, e)
             return                              # sem os dois canais nao da para saber o que e repetido
     escolhidos = escolher_videos(canais[0], canais[1], set(estado.get("videos", [])), datetime.now(timezone.utc))
-    do_discord = []
-    try:
-        do_discord = json.load(open("estado/discord_estado.json")).get("videos", [])
-    except Exception:
-        pass
     for video, em_ingles, urls in escolhidos[:MAX_VIDEOS]:
-        import discord_noticias
-        if discord_noticias.video_ja_saiu(discord_noticias.assunto(video["titulo"]), video["data"], do_discord):
-            print("o trailer ja saiu pelo Discord:", video["titulo"])
+        original = video["titulo"]
+        if assuntos.ja_saiu(original, video=True):
+            print("esse trailer ja saiu:", original)
             estado["videos"] = (estado.get("videos", []) + urls)[-100:]
             continue
         titulo, descricao = video["titulo"], video["descricao"]
@@ -783,16 +797,16 @@ def videos_oficiais(estado):
         falhas = estado.setdefault("downloads", {})
         try:
             insistir = falhas.get(video["url"], 0) < TENTATIVAS_DOWNLOAD - 1
-            resultado = postar_video(video["url"], legenda_video(titulo, descricao), insistir)
+            resultado = postar_video(video["url"], legenda_video(titulo, descricao), insistir,
+                                     assuntos.ja_saiu(original))
             if resultado is False:
                 falhas[video["url"]] = falhas.get(video["url"], 0) + 1
                 json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
                 print("video nao baixou, tento na proxima rodada:", video["url"])
                 continue
             falhas.pop(video["url"], None)
-            if resultado:                    # so conta como video enviado (a reserva com imagem nao)
-                estado["video_titulos"] = (estado.get("video_titulos", []) +
-                                           [[discord_noticias.assunto(video["titulo"]), video["data"].isoformat()]])[-30:]
+            if resultado != "repetido":
+                assuntos.anotar(estado, original, video=resultado is True)
         except Exception as e:
             print("nao consegui enviar o video:", video["url"], "|", e)
             continue
@@ -833,6 +847,13 @@ def main():
             if item.get("video") and item["video"] in estado.get("videos", []):   # o trailer oficial ja saiu
                 estado.setdefault("ignorados", []).append(item["id"])
                 continue
+            if fonte.get("pagina"):
+                try:
+                    req = urllib.request.Request(item["link"], headers=UA)
+                    item["partes"], item["imagens"] = da_pagina(abrir(req, 60).decode("utf-8", errors="replace"))
+                except Exception as e:
+                    print("nao consegui abrir a materia, tento na proxima vez:", item["titulo"], "|", e)
+                    continue
             pronto = montar(item, logo, estado)
             if pronto is None:
                 continue

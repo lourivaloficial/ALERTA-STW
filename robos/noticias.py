@@ -2,6 +2,7 @@ import html, re, hashlib, io, json, os, sys, time, uuid, urllib.error, urllib.pa
 from datetime import datetime, timedelta, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 import marca
+import assuntos
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
@@ -357,12 +358,17 @@ def main():
     if avisos:
         enviados = 0
         for ident, t, c, u, rot in avisos[:5]:
+            if rot != "SALVE O MUNDO" and assuntos.ja_saiu(t):      # outro robo ja postou esse assunto
+                estado["ids"] = (estado.get("ids", []) + [ident])[-200:]
+                print("assunto ja saiu:", t)
+                continue
             try:
                 enviar_aviso(imagem_limpa(baixar(u)), legenda_aviso(t, c, rot))
             except Exception as e:
                 print("nao consegui enviar este aviso, tento na proxima vez:", t, "|", e)
                 continue
             estado["ids"] = (estado.get("ids", []) + [ident])[-200:]
+            assuntos.anotar(estado, t)
             json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)   # salva a cada envio
             enviados += 1
         print("avisos enviados:", enviados)
