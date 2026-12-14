@@ -82,10 +82,14 @@ def gerar():
     vidro(im, [(x, y, x + 492, y + 60) for _, x, y in linhas], 18)
     vidro(im, [(60, 1394, 1020, 1464)], 35)
     d = ImageDraw.Draw(im)
-    f = fonte("Poppins-SemiBold", 34)
-    larg = d.textlength("V-Bucks com o melhor preço", font=f) / K + 90
-    caixa(d, 540 - larg / 2, 402, 540 + larg / 2, 464, 31, marca.DESTAQUE)
-    texto(d, 540, 433, "V-Bucks com o melhor preço", f, marca.MARINHO)
+    f = fonte("Poppins-SemiBold", 44)                        # titulo em duas cores, entre duas linhas
+    branco, amarelo = "V-Bucks com o ", "melhor preço"
+    wb, wa = d.textlength(branco, font=f) / K, d.textlength(amarelo, font=f) / K
+    x = 540 - (wb + wa) / 2
+    leve(d, x, 434, branco, f, marca.BRANCO, "lm")
+    leve(d, x + wb, 434, amarelo, f, marca.DESTAQUE, "lm")
+    for x0, x1 in ((60, x - 24), (x + wb + wa + 24, 1020)):
+        d.rounded_rectangle(p(x0, 433, x1, 436), 2 * K, fill=marca.DESTAQUE)
 
     for q, x, y in linhas:
         moeda(im, x + 36, int(y + 30), 22)
