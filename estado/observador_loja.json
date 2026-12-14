@@ -1,14 +1,31 @@
 {
- "historico": [],
- "loja_data": "2026-12-13T00:00:00Z",
+ "historico": [
+  {
+   "data": "2026-12-14",
+   "entraram": [
+    "Family Guy",
+    "Loserfruit",
+    "Os Simpsons",
+    "Pacotão Vestiário do Dakotaz",
+    "Typical Gamer"
+   ],
+   "onde": "loja",
+   "sairam": [
+    "Bugha",
+    "Game of Thrones",
+    "Mongraal"
+   ],
+   "visto": "13/12 21:53"
+  }
+ ],
+ "loja_data": "2026-12-14T00:00:00Z",
  "loja_secoes": [
   "99 Noites na Floresta ",
   "BLEACH",
   "Bombando no Vestiário",
-  "Bugha",
   "Drake",
+  "Family Guy",
   "GMC Sierra 2500 AT4X",
-  "Game of Thrones",
   "Gestos Icônicos",
   "Hatsune Miku",
   "Hello Neighbor",
@@ -18,17 +35,20 @@
   "Lendas do Inverno",
   "Lendas dos Jogos",
   "Loja de Envelopamentos",
+  "Loserfruit",
   "Marvel",
   "Master Chief",
-  "Mongraal",
   "Músicas",
   "Nem Suei",
   "O Esquadrão dos Mascotes",
+  "Os Simpsons",
+  "Pacotão Vestiário do Dakotaz",
   "Pegue Seus Calçados",
   "Post Malone",
   "Redline",
   "Stampede",
-  "TMNT"
+  "TMNT",
+  "Typical Gamer"
  ],
  "pagina": {
   "99 Noites na Floresta ": 2,
