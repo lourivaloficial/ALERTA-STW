@@ -116,14 +116,14 @@ def desenhar(lista, data, ate):
     a.quadros_vidro(im, [(30, y, W - 60, passo - 12) for y in topos], 22)
     for (m, alerta, base), y in zip(linhas, topos):
         meio = y + (passo - 12) // 2
-        simbolo = a.icone(m["tipo_id"], 124)
+        simbolo = a.icone(m["tipo_id"], 92)
         if simbolo:
-            im.alpha_composite(simbolo, (46, meio - 62))
+            im.alpha_composite(simbolo, (50, meio - 46))
         d = ImageDraw.Draw(im)
         partes = a.MISSOES.get(m["nome"], m["nome"]).split(" ")      # nome em duas linhas
         corte = (len(partes) + 1) // 2
         for n, linha in enumerate((" ".join(partes[:corte]), " ".join(partes[corte:]))):
-            d.text((188, meio - 20 + n * 42), linha, font=cabe(d, linha, 236, 36), fill="white", anchor="lm")
+            d.text((162, meio - 20 + n * 40), linha, font=cabe(d, linha, 262, 34), fill="white", anchor="lm")
         celulas = [(585, base, "5x", ITENS[base][0])] if base else []
         if alerta:
             celulas.append((875, alerta[0], str(alerta[1]), alerta[2]))
