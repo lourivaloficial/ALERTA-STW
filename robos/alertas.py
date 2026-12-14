@@ -1,6 +1,6 @@
-import html, urllib.error, urllib.parse, io, json, math, os, re, sys, time, uuid, urllib.request
+import html, urllib.error, urllib.parse, io, json, math, os, random, re, sys, time, uuid, urllib.request
 from datetime import datetime, timezone
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 import epic
 import marca
 
@@ -522,6 +522,58 @@ def usar_heroi(data):
             return
 
 
+def cenario(im, data):
+    """Fundo do Salve o Mundo (ceu de tempestade, cidade em ruinas e chao) nas cores do heroi do dia."""
+    W, H = im.size
+    claro, escuro = TEMA["fundo"]
+    sorte = random.Random(data)
+    tom = lambda cor, para, q: tuple(int(a + (b - a) * q) for a, b in zip(cor, para))
+
+    def pintar(mascara, cor):
+        camada = Image.new("RGBA", im.size, cor + (0,))
+        camada.putalpha(mascara)
+        im.alpha_composite(camada)
+
+    def ruido(cols, lins):
+        g = Image.frombytes("L", (cols, lins), bytes(sorte.randrange(256) for _ in range(cols * lins)))
+        return g.resize((W, H), Image.BICUBIC)
+
+    nuvens = ruido(4, 9)
+    for cols, lins, peso in ((8, 18, 0.5), (17, 38, 0.27), (36, 80, 0.14), (80, 170, 0.07)):
+        nuvens = Image.blend(nuvens, ruido(cols, lins), peso / (1 + peso))
+    nuvens = nuvens.filter(ImageFilter.GaussianBlur(4))
+    ceu = Image.linear_gradient("L").resize((W, H)).point(lambda v: max(0, 255 - int(v * 1.9)))      # so em cima
+    for ruim, cor, forca in ((nuvens, tom(claro, (255, 255, 255), 0.3), 0.55), (ImageOps.invert(nuvens), tom(escuro, (0, 0, 0), 0.3), 0.6)):
+        pintar(ImageChops.multiply(ruim.point(lambda v: max(0, min(255, (v - 118) * 6))), ceu).point(lambda v: int(v * forca)), cor)
+
+    for base, alto, cor, opaco in ((H - 75, 230, tom(escuro, claro, 0.3), 120), (H - 45, 145, tom(escuro, (0, 0, 0), 0.3), 200)):
+        predios, janelas = Image.new("L", im.size), Image.new("L", im.size)
+        d, j = ImageDraw.Draw(predios), ImageDraw.Draw(janelas)
+        x = -20
+        while x < W:
+            larg, alt = sorte.randint(55, 120), sorte.randint(int(alto * 0.4), alto)
+            topo = base - alt
+            d.rectangle([x, topo, x + larg, base], fill=opaco)
+            caixa = sorte.randint(14, max(15, larg - 24))          # casa de maquinas ou antena no telhado
+            d.rectangle([x + 10, topo - 14, x + 10 + caixa // 2, topo], fill=opaco)
+            if sorte.random() < 0.3:
+                d.line([(x + larg - 16, topo), (x + larg - 16, topo - 40)], fill=opaco, width=3)
+            if sorte.random() < 0.4:                               # canto desabado
+                d.polygon([(x + larg - 30, topo), (x + larg + 1, topo), (x + larg + 1, topo + 34)], fill=0)
+            for wx in range(x + 10, x + larg - 14, 20):
+                for wy in range(int(topo) + 40, base - 16, 28):
+                    if x > 560 and sorte.random() < 0.12:
+                        j.rectangle([wx, wy, wx + 6, wy + 9], fill=120)
+            x += larg + sorte.randint(-6, 22)
+        d.rectangle([0, base, W, H], fill=opaco)
+        pintar(predios, cor)
+        pintar(janelas, DESTAQUE)
+
+    nevoa = Image.new("L", im.size)
+    ImageDraw.Draw(nevoa).ellipse([560, H - 150, 1180, H + 40], fill=110)
+    pintar(nevoa.filter(ImageFilter.GaussianBlur(40)), tom(claro, (255, 255, 255), 0.3))
+
+
 def pagina_materiais(linhas, data):
     """Lista compacta (mapa, material, 4x/5x, missao e Poder) com um personagem do lado direito."""
     titulos, anterior = [], None
@@ -536,9 +588,14 @@ def pagina_materiais(linhas, data):
         y += MAT_TITULO if t else 0
         topos.append(y)
         y += MAT_LINHA
+    if TEMA["fundo"]:
+        cenario(im, data)
     if TEMA["heroi"] is not None:                        # heroi do dia do lado direito
         arte = ImageOps.contain(TEMA["heroi"], (500, H - MAT_TOPO + 30), Image.LANCZOS)
-        x, ya = max(640, 862 - arte.width // 2), H - arte.height + 10
+        # centraliza o corpo no espaco livre (a sombra do chao e transparente e nao conta)
+        corpo = arte.getchannel("A").crop((0, 0, arte.width, int(arte.height * 0.8))).point(lambda v: 255 if v > 200 else 0)
+        esq, _, dir_, _ = corpo.getbbox() or (0, 0, arte.width, 0)
+        x, ya = 865 - (esq + dir_) // 2, H - arte.height + 10
         marca.sombra_de(im, arte, x, ya)
         im.alpha_composite(arte, (x, ya))
     quadros_vidro(im, [(30, y, 620, MAT_LINHA - 6) for y in topos], 14)
