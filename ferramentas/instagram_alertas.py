@@ -1,6 +1,6 @@
 """Gera os alertas do dia no formato do Instagram e Threads (1080x1350), para postar a mao.
   python ferramentas/instagram_alertas.py [pasta]     salva numa pasta do HD (no PC, com o login da Epic salvo nele)
-  python ferramentas/instagram_alertas.py --telegram  manda para a conversa privada do dono com o bot, 1x por dia
+  python ferramentas/instagram_alertas.py --telegram  manda para a conversa privada do dono com o bot, 1x por dia (--de-novo repete)
 Para o bot conseguir escrever no privado, o dono precisa ter tocado em "Iniciar" na conversa dele uma vez."""
 import io, json, os, sys, urllib.error, urllib.request, uuid
 from datetime import datetime, timezone
@@ -84,7 +84,7 @@ def main():
     if not ate or datetime.fromisoformat(ate.replace("Z", "+00:00")) <= agora:
         print("Os alertas novos ainda não saíram. Tente daqui a alguns minutos.")
         sys.exit(0 if no_telegram else 1)
-    if no_telegram and os.path.exists(ESTADO) and open(ESTADO).read().strip() == ate:
+    if no_telegram and "--de-novo" not in sys.argv and os.path.exists(ESTADO) and open(ESTADO).read().strip() == ate:
         print("as artes de hoje já foram enviadas"); return
     paginas, texto = gerar(mundo, agora)
     if not no_telegram:

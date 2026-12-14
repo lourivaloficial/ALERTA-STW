@@ -1,0 +1,37 @@
+name: Instagram e Threads
+
+# Manda no privado do dono as artes dos alertas (1080x1350) para postar a mao.
+# Roda sozinho depois dos "Alertas STW"; pelo botao "Run workflow" manda de novo.
+on:
+  workflow_run:
+    workflows: ["Alertas STW"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Enviar artes
+        run: python ferramentas/instagram_alertas.py --telegram ${{ github.event_name == 'workflow_dispatch' && '--de-novo' || '' }}
+        env:
+          EPIC_LOGIN: ${{ secrets.EPIC_LOGIN }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - name: Salvar estado
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add estado/ultimo_instagram.txt || true
+          git diff --staged --quiet || (git commit -m "atualiza estado do instagram" && git pull --rebase && git push)
