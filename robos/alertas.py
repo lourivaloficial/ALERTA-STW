@@ -275,6 +275,52 @@ def separar(uni):
     return grupos
 
 
+def quadros_vidro(im, caixas, raio):
+    """Quadros escuros suaves, meio transparentes: o azul do fundo aparece atras."""
+    camada = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(camada)
+    for x, y, w, h in caixas:
+        d.rounded_rectangle([x, y, x + w, y + h], raio, fill=(0, 30, 120, 95), outline=(255, 255, 255, 40), width=2)
+    im.alpha_composite(camada)
+
+
+def texto_leve(d, x, y, texto, f, cor, ancora="lm"):
+    """Texto com sombra curta, sem contorno grosso. Devolve onde ele termina."""
+    d.text((x, y + 2), texto, font=f, fill=(0, 30, 95), anchor=ancora)
+    d.text((x, y), texto, font=f, fill=cor, anchor=ancora)
+    return x + d.textlength(texto, font=f)
+
+
+COR_PALAVRA = {"lendário": (255, 176, 80), "lendários": (255, 176, 80), "lendária": (255, 176, 80),
+               "mítico": BORDA_MITICO, "míticos": BORDA_MITICO, "v-bucks": (150, 225, 255)}
+
+
+def escrever_nome(d, x, cy, nome, limite, tam):
+    """Nome da recompensa: raridade em cor suave e a repeticao ("2x") numa etiqueta pequena no fim.
+    Devolve a largura usada."""
+    vezes = re.match(r"(\d+x) ", nome)
+    texto = nome[vezes.end():] if vezes else nome
+    while True:
+        f, fp = poppins("SemiBold", tam), poppins("SemiBold", int(tam * 0.66))
+        alt = int(tam * 0.88)
+        larg_v = int(d.textlength(vezes[1], font=fp) + tam * 0.6) if vezes else 0
+        folga = int(tam * 0.44) if vezes else 0
+        total = d.textlength(texto, font=f) + folga + larg_v
+        if total <= limite or tam <= 20:
+            break
+        tam -= 1
+    px = x
+    for k, palavra in enumerate(texto.split(" ")):
+        cor = COR_PALAVRA.get(palavra.lower().strip("(),"), "white")
+        px = texto_leve(d, px, cy, (" " if k else "") + palavra, f, cor)
+    if vezes:
+        px += folga
+        d.rounded_rectangle([px, cy - alt // 2, px + larg_v, cy + alt // 2], alt // 2, fill=DESTAQUE)
+        d.text((px + larg_v / 2, cy), vezes[1], font=fp, fill=marca.MARINHO, anchor="mm")
+        px += larg_v
+    return int(px - x)
+
+
 def cabecalho(im, titulo, cor, data):
     """Logo com espaco em volta, um filete amarelo e os textos ao lado."""
     d = ImageDraw.Draw(im)
@@ -285,19 +331,17 @@ def cabecalho(im, titulo, cor, data):
         im.alpha_composite(logo, (48, 18))
         d = ImageDraw.Draw(im)
         x = 48 + logo.width + 34
-        d.rounded_rectangle([x, 52, x + 5, 180], 2, fill=DESTAQUE)
+        d.rounded_rectangle([x, 56, x + 3, 176], 1, fill=DESTAQUE)
         x += 34
-    tam = 62
-    while d.textlength(titulo, font=anton(tam)) > W - x - 30 and tam > 36:
+    tam = 52
+    while d.textlength(titulo, font=poppins("SemiBold", tam)) > W - x - 30 and tam > 30:
         tam -= 2
-    for desce, enche in ((6, marca.MARINHO), (0, cor)):       # contorno e sombra destacam o titulo
-        d.text((x, 76 + desce), titulo, font=anton(tam), fill=enche, anchor="lm", stroke_width=5,
-               stroke_fill=marca.MARINHO)
-    d.text((x, 130), f"Salve o Mundo  •  {data}", font=poppins("Regular", 27), fill=marca.GELO, anchor="lm")
-    f = poppins("SemiBold", 21)
-    w = int(d.textlength("USE O CÓDIGO LORIVAS", font=f)) + 36
-    d.rounded_rectangle([x, 152, x + w, 190], 19, fill=DESTAQUE)
-    d.text((x + w / 2, 171), "USE O CÓDIGO LORIVAS", font=f, fill=marca.MARINHO, anchor="mm")
+    texto_leve(d, x, 78, titulo, poppins("SemiBold", tam), cor)
+    d.text((x, 128), f"Salve o Mundo  •  {data}", font=poppins("Regular", 25), fill=marca.GELO, anchor="lm")
+    f = poppins("Medium", 19)
+    w = int(d.textlength("USE O CÓDIGO LORIVAS", font=f)) + 32
+    d.rounded_rectangle([x, 152, x + w, 186], 17, fill=DESTAQUE)
+    d.text((x + w / 2, 169), "USE O CÓDIGO LORIVAS", font=f, fill=marca.MARINHO, anchor="mm")
 
 
 def etiqueta_mitico(d, x, y, alt):
@@ -335,21 +379,18 @@ def desenhar(linhas, data, titulo, cor, chave):
         y += u(ALT_TITULO) if t else 0
         topos.append(y)
         y += altura + u(10)
-    marca.sombra_quadros(im, [(30, topo, W - 60, altura) for topo in topos], u(20))
+    quadros_vidro(im, [(30, topo, W - 60, altura) for topo in topos], u(20))
     cabecalho(im, titulo, cor, data)
     d = ImageDraw.Draw(im)
     for l, t, y in zip(linhas, titulos, topos):
         if t:                                             # faixa com o nome do mapa
             cy = y - u(30)
-            f = anton(u(34))
-            d.text((44, cy), t, font=f, fill=DESTAQUE, anchor="lm", stroke_width=3, stroke_fill=marca.MARINHO)
-            x_fim = 44 + d.textlength(t, font=f) + u(18)
-            d.rounded_rectangle([x_fim, cy - 2, W - 36, cy + 2], 2, fill=DESTAQUE)
+            f = poppins("SemiBold", u(28))
+            x_fim = texto_leve(d, 44, cy, t.title(), f, DESTAQUE) + u(18)
+            d.rounded_rectangle([x_fim, cy - 1, W - 36, cy + 1], 1, fill=DESTAQUE)
         caixa = [30, y, W - 30, y + altura]
         if l["mitico"]:
             d.rounded_rectangle(caixa, u(20), fill=MITICO_FUNDO, outline=BORDA_MITICO, width=4)
-        else:
-            d.rounded_rectangle(caixa, u(20), fill=marca.CARTAO_CLARO)
         fy = y + (altura - foto) // 2
         ic = None
         if chave == "vbucks":
@@ -366,20 +407,11 @@ def desenhar(linhas, data, titulo, cor, chave):
         d.rounded_rectangle([30, y + u(22), 39, y + altura - u(22)], 4, fill=cor_risco)     # risco lateral, como no resumo
         tx = 52 + foto + 24
         ty = y + meio
-        nome, tam = l["nome"], u(34)
         limite = W - 180 - tx - (u(122) if l["mitico"] and not grande else 0)
-        while d.textlength(nome, font=poppins("SemiBold", tam)) > limite and tam > 22:
-            tam -= 1
-        fn = poppins("SemiBold", tam)
-        vezes = re.match(r"\d+x ", nome)          # "2x " em amarelo
-        x_nome = tx
-        if vezes:
-            d.text((tx, ty + u(34)), vezes[0], font=fn, fill=DESTAQUE, anchor="lm")
-            x_nome += d.textlength(vezes[0], font=fn)
-        d.text((x_nome, ty + u(34)), nome[len(vezes[0]) if vezes else 0:], font=fn, fill="white", anchor="lm")
+        largura = escrever_nome(d, tx, ty + u(34), l["nome"], limite, u(32))
         if l["mitico"]:
             # na linha grande a etiqueta vai acima do nome
-            px, py = (tx, y + 14) if grande else (tx + int(d.textlength(nome, font=fn)) + 18, ty + u(16))
+            px, py = (tx, y + 14) if grande else (tx + largura + 18, ty + u(16))
             etiqueta_mitico(d, px, py, u(30) if grande else u(36))
         xm = tx
         im_missao = icone(l["tipo_id"], u(42))
@@ -389,7 +421,7 @@ def desenhar(linhas, data, titulo, cor, chave):
             xm = tx + u(50)
         d.text((xm, ty + u(77)), MISSOES.get(l["missao"], l["missao"]), font=poppins("Regular", u(25)),
                fill=marca.GELO, anchor="lm")
-        d.text((W - 100, ty + u(44)), str(l["power"]), font=anton(u(48)),
+        d.text((W - 100, ty + u(44)), str(l["power"]), font=poppins("SemiBold", u(40)),
                fill="white" if l["mitico"] else DESTAQUE, anchor="mm")
         d.text((W - 100, ty + u(82)), "PODER", font=poppins("Medium", u(16)), fill=marca.GELO, anchor="mm")
     buf = io.BytesIO()
@@ -472,13 +504,14 @@ def resumo(grupos, data):
     itens = contagem(grupos)
     H = TOPO + len(itens) * 144 + 24
     im = fundo_azul(W, H)
-    marca.sombra_quadros(im, [(30, TOPO + k * 144, W - 60, 132) for k in range(len(itens))], 26)
+    quadros_vidro(im, [(30, TOPO + k * 144, W - 60, 132) for k in range(len(itens))], 26)
     cabecalho(im, "RESUMO DOS ALERTAS", DESTAQUE, data)
     d = ImageDraw.Draw(im)
     y = TOPO
     for rotulo, total, cor, chave, linha in itens:
         mitico = bool(linha and linha["mitico"])
-        d.rounded_rectangle([30, y, W - 30, y + 132], 26, fill=MITICO_FUNDO if mitico else marca.CARTAO_CLARO)
+        if mitico:
+            d.rounded_rectangle([30, y, W - 30, y + 132], 26, fill=MITICO_FUNDO)
         d.rounded_rectangle([30, y + 26, 39, y + 106], 4, fill=cor)
         ic = None
         if chave == "vbucks":
@@ -491,8 +524,8 @@ def resumo(grupos, data):
         elif chave == "vbucks":
             moeda_vbucks(d, 68, y + 18, 96)
         d = ImageDraw.Draw(im)
-        d.text((196, y + 66), rotulo, font=poppins("SemiBold", 40), fill="white", anchor="lm")
-        d.text((W - 70, y + 66), str(total) if total else "nenhum", font=anton(76 if total else 46),
+        escrever_nome(d, 196, y + 66, rotulo, W - 196 - 220, 36)
+        d.text((W - 70, y + 66), str(total) if total else "nenhum", font=poppins("SemiBold", 56 if total else 32),
                fill="white" if mitico else DESTAQUE if total else marca.APAGADO, anchor="rm")
         y += 144
     buf = io.BytesIO()
