@@ -72,10 +72,12 @@ def gerar(mundo, agora):
     grupos = alertas.separar(epic.missoes(mundo))
     imagens, _ = alertas.montar(grupos, data)
     resumo = imagens.pop()                                  # no carrossel o resumo vem logo depois da capa
-    extra = alertas.extra_160(mundo, data)                  # as 160 de Twine logo depois da capa
-    paginas = [capa(data), resumo] + ([extra[0]] if extra else [])
-    paginas += [j for item in imagens for j in (item if isinstance(item, list) else [item])]
-    return paginas[:10], legenda(grupos, data)              # o carrossel do Instagram vai ate 10
+    # ordem definida pelo dono: capa, resumo, V-Bucks (se houver), sobreviventes, herois, materiais e as 160
+    extra = alertas.extra_160(mundo, data)
+    final = [extra[0]] if extra else []
+    meio = [j for item in imagens for j in (item if isinstance(item, list) else [item])]
+    paginas = [capa(data), resumo] + meio[:8 - len(final)] + final      # o carrossel vai ate 10: as 160 ficam
+    return paginas, legenda(grupos, data)
 
 
 def salvar(paginas, texto, pasta, agora):
