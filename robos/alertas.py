@@ -1,4 +1,4 @@
-import html, urllib.error, io, json, math, os, re, sys, time, uuid, urllib.request
+import html, urllib.error, urllib.parse, io, json, math, os, re, sys, time, uuid, urllib.request
 from datetime import datetime, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 import epic
@@ -185,7 +185,10 @@ def carregar_logo(altura):
 
 
 def fundo_azul(W, H):
-    return marca.fundo(W, H)
+    if not TEMA["fundo"]:
+        return marca.fundo(W, H)
+    g = Image.radial_gradient("L").resize((W, H), Image.BICUBIC)
+    return ImageOps.colorize(g, *TEMA["fundo"]).convert("RGBA")
 
 
 def quantidade(q):
@@ -280,13 +283,13 @@ def quadros_vidro(im, caixas, raio):
     camada = Image.new("RGBA", im.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(camada)
     for x, y, w, h in caixas:
-        d.rounded_rectangle([x, y, x + w, y + h], raio, fill=(0, 30, 120, 95), outline=(255, 255, 255, 40), width=2)
+        d.rounded_rectangle([x, y, x + w, y + h], raio, fill=TEMA["quadro"] + (105,), outline=(255, 255, 255, 40), width=2)
     im.alpha_composite(camada)
 
 
 def texto_leve(d, x, y, texto, f, cor, ancora="lm"):
     """Texto com sombra curta, sem contorno grosso. Devolve onde ele termina."""
-    d.text((x, y + 2), texto, font=f, fill=(0, 30, 95), anchor=ancora)
+    d.text((x, y + 2), texto, font=f, fill=TEMA["quadro"], anchor=ancora)
     d.text((x, y), texto, font=f, fill=cor, anchor=ancora)
     return x + d.textlength(texto, font=f)
 
@@ -429,11 +432,163 @@ def desenhar(linhas, data, titulo, cor, chave):
     return buf.getvalue()
 
 
+MAT_POR_PAGINA = 15                    # linhas de materiais por pagina
+MAT_TOPO, MAT_LINHA, MAT_TITULO = 180, 64, 40
+
+
+# ---------- heroi do dia: sai da loja do evento do Salve o Mundo, entao muda junto com a temporada ----------
+LOJAS_HEROI = ("STWRotationalEventStorefront", "STWSpecialEventStorefront")
+# nome na loja -> nome da skin (a arte de corpo inteiro e a da skin); nome novo e procurado como esta
+SKIN_DO_HEROI = {"Survivalist Jonesy": "Jonesy the First", "Black Knight Garridan": "Black Knight",
+                 "Lynx Kassandra": "Lynx", "Subzero Zenith": "Zenith"}
+# cores que combinam com cada um: (meio do fundo, bordas); heroi novo ganha cor tirada da arte
+CORES_HEROI = {
+    "survivalist_jonesy": ((40, 150, 140), (8, 60, 60)), "powerhouse": ((60, 145, 170), (12, 42, 62)),
+    "lok_bot": ((70, 130, 215), (15, 45, 105)), "snowstrike": ((0, 170, 235), (10, 50, 140)),
+    "machinist_mina": ((200, 120, 35), (80, 40, 8)), "robo_ray": ((25, 175, 170), (0, 72, 85)),
+    "samurai_scrapper": ((180, 55, 50), (55, 10, 14)), "subzero_zenith": ((120, 150, 180), (35, 52, 80)),
+    "robo_kevin": ((185, 140, 30), (70, 45, 5)), "metal_team_leader": ((100, 118, 142), (28, 34, 50)),
+    "black_knight_garridan": ((135, 50, 60), (22, 16, 24)), "lynx_kassandra": ((225, 75, 145), (55, 30, 130)),
+    "lars": ((165, 125, 90), (55, 36, 22)), "the_ice_queen": ((125, 100, 215), (25, 22, 80)),
+}
+TEMA = {"fundo": None, "quadro": (0, 30, 120), "heroi": None}       # sem tema: o azul da marca
+PASTA_HEROIS = os.path.join(PASTA, "stw", "personagens")
+
+
+def apelido(nome):
+    return re.sub(r"[^a-z]+", "_", nome.lower()).strip("_")
+
+
+def herois_a_venda():
+    """Nomes do que se vende na loja do evento (herois e outras coisas; so heroi tem arte)."""
+    try:
+        catalogo = epic.consultar(epic.LOJA)
+        nomes = [re.search(r"1 x (.+?) for \d+", e.get("devName", "")) for loja in catalogo["storefronts"]
+                 if loja["name"] in LOJAS_HEROI for e in loja["catalogEntries"]]
+        return sorted({m[1].strip() for m in nomes if m})
+    except Exception as e:
+        print("nao li a loja do evento:", e)
+        return []
+
+
+def arte_do_heroi(nome):
+    """Arte salva em arte/stw/personagens; heroi novo e baixado na hora. None se nao houver."""
+    caminho = os.path.join(PASTA_HEROIS, apelido(nome) + ".webp")
+    if os.path.exists(caminho):
+        return Image.open(caminho).convert("RGBA")
+    try:
+        busca = urllib.parse.urlencode({"name": SKIN_DO_HEROI.get(nome, nome), "type": "outfit",
+                                        "language": "pt-BR", "searchLanguage": "en"})
+        dados = json.loads(abrir(urllib.request.Request(
+            "https://fortnite-api.com/v2/cosmetics/br/search?" + busca, headers=UA), 30, 1).decode())["data"]
+        img = Image.open(io.BytesIO(abrir(urllib.request.Request(dados["images"]["featured"], headers=UA), 40, 2)))
+        img = img.convert("RGBA")
+        return img.crop(img.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox())
+    except Exception:
+        return None
+
+
+def cores_da_arte(img):
+    """Cor media das partes coloridas, para um heroi que ainda nao tem cores escolhidas."""
+    pontos = [(r, g, b) for r, g, b, a in img.resize((64, 64)).getdata() if a > 200 and max(r, g, b) - min(r, g, b) > 40]
+    if not pontos:
+        return ((100, 118, 142), (28, 34, 50))
+    media = [sum(c) / len(pontos) for c in zip(*pontos)]
+    k = 170 / max(media)
+    return (tuple(int(c * k) for c in media), tuple(int(c * k * 0.35) for c in media))
+
+
+def usar_heroi(data):
+    """Um heroi por dia entre os que estao a venda; todas as imagens do dia saem nas cores dele."""
+    salvos = [f[:-5] for f in os.listdir(PASTA_HEROIS) if f.endswith(".webp")] if os.path.isdir(PASTA_HEROIS) else []
+    nomes = herois_a_venda() or sorted(salvos)
+    if not nomes:
+        return
+    dia = datetime.strptime(data, "%d/%m/%y").toordinal()
+    # primeiro os que ja tem arte salva; os demais so sao procurados se a temporada trouxe nomes novos
+    conhecidos = [n for n in nomes if apelido(n) in salvos]
+    novos = [n for n in nomes if apelido(n) not in salvos]
+    ordem = conhecidos[dia % len(conhecidos):] + conhecidos[:dia % len(conhecidos)] if conhecidos else []
+    if len(conhecidos) < 3:                              # loja trocada: os novos vem na frente
+        ordem = novos + ordem
+    for nome in ordem:
+        img = arte_do_heroi(nome)
+        if img:
+            cores = CORES_HEROI.get(apelido(nome)) or cores_da_arte(img)
+            TEMA.update(heroi=img, fundo=cores, quadro=tuple(int(c * 0.6) for c in cores[1]))
+            print("heroi do dia:", nome)
+            return
+
+
+def pagina_materiais(linhas, data):
+    """Lista compacta (mapa, material, 4x/5x, missao e Poder) com um personagem do lado direito."""
+    titulos, anterior = [], None
+    for l in linhas:
+        t = titulo_mapa(l)
+        titulos.append("" if t == anterior else t)
+        anterior = t
+    H = max(900, MAT_TOPO + len(linhas) * MAT_LINHA + sum(MAT_TITULO for t in titulos if t) + 14)
+    im = fundo_azul(W, H)
+    topos, y = [], MAT_TOPO
+    for t in titulos:
+        y += MAT_TITULO if t else 0
+        topos.append(y)
+        y += MAT_LINHA
+    if TEMA["heroi"] is not None:                        # heroi do dia do lado direito
+        arte = ImageOps.contain(TEMA["heroi"], (500, H - MAT_TOPO + 30), Image.LANCZOS)
+        x, ya = max(640, 862 - arte.width // 2), H - arte.height + 10
+        marca.sombra_de(im, arte, x, ya)
+        im.alpha_composite(arte, (x, ya))
+    quadros_vidro(im, [(30, y, 620, MAT_LINHA - 6) for y in topos], 14)
+    logo = marca.logo(300, 150)
+    marca.sombra_de(im, logo, 36, 16)
+    im.alpha_composite(logo, (36, 16))
+    d = ImageDraw.Draw(im)
+    x = 36 + logo.width + 30
+    d.rounded_rectangle([x - 16, 36, x - 13, 148], 1, fill=DESTAQUE)
+    texto_leve(d, x, 62, "MATERIAIS 4X OU MAIS", poppins("SemiBold", 34), DESTAQUE)
+    d.text((x, 112), f"Salve o Mundo  •  {data}  •  código lorivas", font=poppins("Regular", 20), fill=marca.GELO, anchor="lm")
+    for l, t, y in zip(linhas, titulos, topos):
+        if t:
+            fim = texto_leve(d, 44, y - 22, t.title(), poppins("Medium", 21), DESTAQUE) + 14
+            d.rounded_rectangle([fim, y - 23, 650, y - 21], 1, fill=DESTAQUE)
+        ic = icone(l["icone"], 40)
+        if ic:
+            im.alpha_composite(ic, (50, y + 9))
+            d = ImageDraw.Draw(im)
+        vezes, nome = l["nome"].split(" ", 1)
+        x2 = texto_leve(d, 108, y + 18, nome, poppins("Medium", 22), "white") + 10
+        d.rounded_rectangle([x2, y + 8, x2 + 32, y + 28], 10, fill=DESTAQUE)
+        d.text((x2 + 16, y + 18), vezes, font=poppins("SemiBold", 14), fill=marca.MARINHO, anchor="mm")
+        xm, simbolo = 108, icone(l["tipo_id"], 21)
+        if simbolo:
+            im.alpha_composite(simbolo, (108, y + 31))
+            d = ImageDraw.Draw(im)
+            xm = 136
+        d.text((xm, y + 42), MISSOES.get(l["missao"], l["missao"]), font=poppins("Regular", 18), fill=marca.GELO, anchor="lm")
+        texto_leve(d, 628, y + 24, str(l["power"]), poppins("SemiBold", 25), DESTAQUE, "rm")
+        d.text((628, y + 45), "PODER", font=poppins("Regular", 12), fill=marca.GELO, anchor="rm")
+    buf = io.BytesIO()
+    im.convert("RGB").save(buf, "JPEG", quality=92)
+    return buf.getvalue()
+
+
+def paginas_materiais(linhas, data):
+    """Divide em paginas parecidas; elas vao juntas, em album."""
+    n = math.ceil(len(linhas) / MAT_POR_PAGINA)
+    por = math.ceil(len(linhas) / n) if n else 0
+    return [pagina_materiais(linhas[i * por:(i + 1) * por], data) for i in range(n)][:10]
+
+
 def imagens(grupos, data):
     """Uma imagem por grupo com conteudo (grupo grande vira duas)."""
     saida = []
     for chave, titulo, cor in GRUPOS:
         linhas = grupos[chave]
+        if chave == "materiais":
+            if linhas:
+                saida.append(paginas_materiais(linhas, data))       # lista = album
+            continue
         for parte in fatias(linhas):
             saida.append(desenhar(parte, data, titulo, cor, chave))
     return saida[:10]
@@ -475,7 +630,8 @@ def legendas(grupos, data):
                "herois": "🦸 ALERTA DE HERÓIS E DEFENSORES", "materiais": "ALERTA DE MATERIAIS 4X OU MAIS"}
     saida = [f"<b>📋 RESUMO DOS ALERTAS {data[:5]}</b>"]
     for chave, _, _ in GRUPOS:
-        for parte in fatias(grupos[chave]):
+        partes = [grupos[chave]] if chave == "materiais" and grupos[chave] else fatias(grupos[chave])
+        for parte in partes:
             saida.append(legenda(titulos[chave], data, [linha_legenda(l) for l in parte]) if chave == "vbucks"
                          else f"<b>{icones_materiais(parte) if chave == 'materiais' else ''}{titulos[chave]} {data[:5]}</b>")
     return saida[:11]
@@ -578,6 +734,41 @@ def enviar_foto(jpg, silencioso=False, texto=""):
         enviar_foto(jpg, silencioso, re.sub(r"</?tg-emoji[^>]*>", "", texto))
 
 
+def enviar_album(jpgs, silencioso=False, texto=""):
+    """Varias paginas numa postagem so (a legenda fica na primeira)."""
+    b = uuid.uuid4().hex
+    midia = [{"type": "photo", "media": f"attach://f{i}"} for i in range(len(jpgs))]
+    texto = marca.emojis(texto)
+    if texto:
+        midia[0].update(caption=texto, parse_mode="HTML")
+    campos = {"chat_id": TELEGRAM_CHAT_ID, "disable_notification": "true" if silencioso else "false",
+              "media": json.dumps(midia)}
+    corpo = b""
+    for k, v in campos.items():
+        corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+    for i, jpg in enumerate(jpgs):
+        corpo += (f'--{b}\r\nContent-Disposition: form-data; name="f{i}"; filename="m{i}.jpg"\r\n'
+                  f'Content-Type: image/jpeg\r\n\r\n').encode() + jpg + b"\r\n"
+    corpo += f"--{b}--\r\n".encode()
+    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMediaGroup", data=corpo,
+                                 headers={"Content-Type": f"multipart/form-data; boundary={b}"})
+    try:
+        abrir(req, 120)
+    except urllib.error.HTTPError as e:
+        if e.code != 400 or "<tg-emoji" not in texto:
+            raise
+        enviar_album(jpgs, silencioso, re.sub(r"</?tg-emoji[^>]*>", "", texto))
+
+
+def enviar(jpg, silencioso=False, texto=""):
+    if not isinstance(jpg, list):
+        enviar_foto(jpg, silencioso, texto)
+    elif len(jpg) == 1:
+        enviar_foto(jpg[0], silencioso, texto)
+    else:
+        enviar_album(jpg, silencioso, texto)
+
+
 def escolher_lote(msgs, ultimo):
     """Mensagens novas postadas ate 15 min antes da mais nova."""
     t_novo = datetime.fromisoformat(msgs[-1]["timestamp"])
@@ -591,6 +782,7 @@ def ler_lote(lote):
 
 def montar(grupos, data):
     """Imagens e legendas na ordem de envio: V-Bucks, sobreviventes, herois e o resumo por ultimo."""
+    usar_heroi(data)
     jpgs = imagens(grupos, data) + [resumo(grupos, data)]
     textos = legendas(grupos, data)
     return jpgs, textos[1:] + textos[:1]
@@ -601,11 +793,11 @@ def enviar_lote(uni, marcar):
     data = datetime.now(timezone.utc).strftime("%d/%m/%y")   # mesma data que a loja usa (padrao do jogo, UTC)
     grupos = separar(uni)
     jpgs, textos = montar(grupos, data)
-    enviar_foto(jpgs[0], texto=textos[0])         # so a primeira toca o celular
+    enviar(jpgs[0], texto=textos[0])              # so a primeira toca o celular
     marcar()
     for j, t in zip(jpgs[1:], textos[1:]):
         try:
-            enviar_foto(j, silencioso=True, texto=t)
+            enviar(j, silencioso=True, texto=t)
         except Exception as e:
             print("nao consegui enviar uma das imagens:", e)
     print("enviado:", len(uni), "missoes,", len(jpgs), "imagens")
@@ -655,7 +847,7 @@ def testar(arquivo, pasta):
         data = datetime.fromisoformat(msgs[-1]["timestamp"]).strftime("%d/%m/%y")
     grupos = separar(uni)
     jpgs, textos = montar(grupos, data)
-    for i, j in enumerate(jpgs):
+    for i, j in enumerate(x for item in jpgs for x in (item if isinstance(item, list) else [item])):
         open(os.path.join(pasta, f"alertas_{i}.jpg"), "wb").write(j)
         print(f"alertas_{i}.jpg", Image.open(io.BytesIO(j)).size)
     print([(i[0], i[1]) for i in contagem(grupos)])
