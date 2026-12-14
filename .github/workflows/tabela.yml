@@ -25,4 +25,4 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add estado/ultima_tabela.txt || true
-          git diff --staged --quiet || (git commit -m "atualiza ultima tabela" && git push)
+          git diff --staged --quiet || (git commit -m "atualiza ultima tabela" && git pull --rebase && git push)
