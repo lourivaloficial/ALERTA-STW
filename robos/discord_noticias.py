@@ -140,8 +140,9 @@ def main():
     msgs = api(f"channels/{estado['canal']}/messages?limit=20&after={estado['ultimo']}")
     for msg in sorted(msgs, key=lambda m: int(m["id"]))[:MAX_POR_VEZ]:
         # encaminhada a mao = teste, vai so no privado (a nao ser que o estado peca "grupo": id da mensagem)
-        teste = bool(msg.get("message_snapshots")) and msg["id"] != estado.get("grupo")
-        if teste:
+        encaminhada = bool(msg.get("message_snapshots"))
+        teste = encaminhada and msg["id"] != estado.get("grupo")
+        if encaminhada:                  # o conteudo de uma encaminhada fica dentro dela
             msg = {**msg["message_snapshots"][0]["message"], "id": msg["id"], "timestamp": msg["timestamp"]}
         original = texto_da_mensagem(msg)
         video, imagens = midias(msg)
