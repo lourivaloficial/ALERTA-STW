@@ -1,0 +1,38 @@
+name: Privado
+
+# escuta o bot no privado do dono. Comeca depois de cada rodada das noticias (a cada 5 min) e fica ~4 min.
+on:
+  workflow_run:
+    workflows: [Noticias]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: privado
+  cancel-in-progress: false
+
+jobs:
+  privado:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - run: python robos/privado.py
+        env:
+          ESCUTAR: "270"
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - if: always()
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add estado/privado_estado.json || true
+          git diff --staged --quiet || (git commit -m "atualiza privado" && git pull --rebase && git push)

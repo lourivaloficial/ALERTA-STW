@@ -7,7 +7,8 @@ Cada robo anota no proprio estado o que enviou ("assuntos") e le o dos outros. R
 import json, re
 from datetime import datetime, timedelta, timezone
 
-ESTADOS = ("estado/noticias_estado.json", "estado/fortnews_estado.json", "estado/discord_estado.json")
+ESTADOS = ("estado/noticias_estado.json", "estado/fortnews_estado.json", "estado/discord_estado.json",
+           "estado/pc_estado.json", "estado/privado_estado.json")
 JANELA = timedelta(hours=3)
 # o mesmo nome em portugues e em ingles
 SINONIMOS = (("vingadores: doutor destino", "doomsday"), ("dia do juízo final", "doomsday"), ("juízo final", "doomsday"),

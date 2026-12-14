@@ -1,13 +1,18 @@
 """Publicacao pelo privado: o dono encaminha um post ao bot (ele escreve um anuncio nosso, redator.py) ou
 manda foto/video com a propria frase; o bot devolve a previa com os botoes Publicar e Descartar, e so o que ele tocar em Publicar vai para o grupo.
-So obedece ao dono (criador do grupo). Roda junto com o robo de noticias.
+So obedece ao dono (criador do grupo). Fica escutando no privado.yml, para responder na hora.
 """
-import json, re, urllib.request
+import json, os, re, time, urllib.request
+from datetime import datetime
 import assuntos
 import discord_noticias as discord
 import fortnews
 import marca
 import redator
+
+ESTADO = "estado/privado_estado.json"
+TIPOS = ["message", "callback_query"]
+
 
 def botoes(extra=""):
     return {"inline_keyboard": [[{"text": "✅ Publicar", "callback_data": "publicar" + extra},
@@ -58,6 +63,7 @@ def previa(msgs, dono):
         tg("sendMessage", chat_id=dono, text=AJUDA)
         return
     frase = next((m["caption"] for m in msgs if m.get("caption")), "")
+    tg("sendMessage", chat_id=dono, text="⏳ Recebi! Estou preparando a prévia, aguarde.")
     fotos = [arquivo for tipo, arquivo in midias if tipo == "photo"]
     # post de outro (encaminhado) ou sem frase: o bot escreve. Frase digitada pelo dono vai como esta.
     escrever = not frase or any(m.get("forward_origin") for m in msgs)
@@ -100,6 +106,7 @@ def toque(cb, dono, feitos):
     feitos.add(ident)
     acao, _, album = cb.get("data", "").partition(":")
     if acao == "publicar":
+        tentar("sendMessage", chat_id=dono, text="⏳ Publicando no grupo, aguarde.")
         if album:
             primeiro, ultimo = map(int, album.split("-"))
             tg("copyMessages", chat_id=fortnews.TELEGRAM_CHAT_ID, from_chat_id=dono,
@@ -108,27 +115,26 @@ def toque(cb, dono, feitos):
         else:
             tg("copyMessage", chat_id=fortnews.TELEGRAM_CHAT_ID, from_chat_id=dono, message_id=ident)
             post = msg
-        estado = discord.ler(discord.ESTADO)       # anota o assunto para os outros robos nao repetirem
-        if estado:
-            titulo = post.get("caption", "").split("\n")[0]
-            assuntos.anotar(estado, titulo, video=bool(post.get("video")))
-            discord.gravar(estado)
-        aviso = "✅ Publicado no grupo."
+        estado = discord.ler(ESTADO)       # anota o assunto para os outros robos nao repetirem
+        titulo = post.get("caption", "").split("\n")[0]
+        assuntos.anotar(estado, titulo, video=bool(post.get("video")))
+        json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
+        aviso = f"✅ Publicado no grupo às {datetime.now(discord.BRT):%Hh%M}."
     else:
         aviso = "❌ Descartado. Nada foi para o grupo."
     tentar("editMessageReplyMarkup", chat_id=dono, message_id=ident)
     tentar("sendMessage", chat_id=dono, text=aviso, reply_to_message_id=ident)
 
 
-def main():
-    if not fortnews.TELEGRAM_TOKEN:
-        print("sem a chave do Telegram")
-        return
-    novidades = tg("getUpdates", timeout=0, allowed_updates=["message", "callback_query"])
-    if not novidades:
-        return
-    dono = discord.dono()
-    feitos = set()
+def ler_novidades(espera):
+    novas = tg("getUpdates", timeout=espera, allowed_updates=TIPOS)
+    if any((u.get("message") or {}).get("media_group_id") for u in novas):
+        time.sleep(3)                          # espera o resto do album chegar
+        novas = tg("getUpdates", timeout=0, allowed_updates=TIPOS)
+    return novas
+
+
+def atender(novidades, dono, feitos):
     blocos = []                                # as partes de um album chegam como mensagens separadas
     for u in novidades:
         album = (u.get("message") or {}).get("media_group_id")
@@ -147,8 +153,29 @@ def main():
             print("falhou:", e)
             tentar("sendMessage", chat_id=dono, text="Não consegui fazer isso. Mande de novo, por favor.")
         tg("getUpdates", offset=bloco[-1]["update_id"] + 1, limit=1, timeout=0,     # marca como lido
-           allowed_updates=["message", "callback_query"])
-    print("privado:", len(novidades), "atualizacoes")
+           allowed_updates=TIPOS)
+
+
+def main():
+    if not fortnews.TELEGRAM_TOKEN:
+        print("sem a chave do Telegram")
+        return
+    escutar = int(os.environ.get("ESCUTAR") or 0)
+    if not 7 <= datetime.now(discord.BRT).hour < 24:
+        escutar = 0                            # de madrugada so olha uma vez
+    fim = time.time() + escutar
+    dono, feitos = None, set()
+    while True:
+        try:
+            novidades = ler_novidades(max(0, min(50, int(fim - time.time()))))
+            if novidades:
+                dono = dono or discord.dono()
+                atender(novidades, dono, feitos)
+        except Exception as e:
+            print("falha ao escutar:", e)
+            time.sleep(5)
+        if time.time() >= fim:
+            return
 
 
 if __name__ == "__main__":
