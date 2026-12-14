@@ -225,6 +225,16 @@ def video_da_materia(conteudo):
     return f"https://youtu.be/{m.group(1)}" if m else None
 
 
+# frase de conselho ou opiniao do site (nao informa nada novo)
+CONSELHO = re.compile(r"\b(worth|you should|you may|you might|if you|make sure|we recommend|consider|check(ing)? the|"
+                      r"before (buying|you|purchasing|spending)|keep in mind|remember to|don.t forget)\b", re.I)
+
+
+def sem_conselho(partes):
+    """A frase principal sempre fica; das outras, so as que trazem informacao."""
+    return partes[:1] + [p for p in partes[1:] if not CONSELHO.search(re.split(r"(?<=[.!?])\s+", p)[0])]
+
+
 def da_pagina(pagina):
     """(paragrafos, imagens) tirados da pagina da materia."""
     capa = re.search(r'property="og:image" content="([^"]+)"', pagina)
@@ -851,6 +861,7 @@ def main():
                 try:
                     req = urllib.request.Request(item["link"], headers=UA)
                     item["partes"], item["imagens"] = da_pagina(abrir(req, 60).decode("utf-8", errors="replace"))
+                    item["partes"] = sem_conselho(item["partes"])
                 except Exception as e:
                     print("nao consegui abrir a materia, tento na proxima vez:", item["titulo"], "|", e)
                     continue

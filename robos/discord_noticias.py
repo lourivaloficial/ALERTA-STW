@@ -57,7 +57,7 @@ def traduzir_linhas(texto):
         t, ok = fortnews.traduzir(l[len(marca):]) if l else ("", True)
         certo = certo and ok
         saida.append(marca + t)
-    return "\n".join(saida), certo
+    return re.sub(r"\b([Nn]|[Dd]|[Aa]?)o Ilha\b", r"\1a Ilha", "\n".join(saida)), certo
 
 
 def legenda(texto):
@@ -139,7 +139,8 @@ def main():
         return
     msgs = api(f"channels/{estado['canal']}/messages?limit=20&after={estado['ultimo']}")
     for msg in sorted(msgs, key=lambda m: int(m["id"]))[:MAX_POR_VEZ]:
-        teste = bool(msg.get("message_snapshots"))   # encaminhada a mao no Discord = teste, vai so no privado
+        # encaminhada a mao = teste, vai so no privado (a nao ser que o estado peca "grupo": id da mensagem)
+        teste = bool(msg.get("message_snapshots")) and msg["id"] != estado.get("grupo")
         if teste:
             msg = {**msg["message_snapshots"][0]["message"], "id": msg["id"], "timestamp": msg["timestamp"]}
         original = texto_da_mensagem(msg)
