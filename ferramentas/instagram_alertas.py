@@ -29,7 +29,9 @@ def gerar(mundo, agora):
     grupos = alertas.separar(epic.missoes(mundo))
     imagens, _ = alertas.montar(grupos, data)
     capa = imagens.pop()                                    # o resumo abre o carrossel
-    paginas = [capa] + [j for item in imagens for j in (item if isinstance(item, list) else [item])]
+    extra = alertas.extra_160(mundo, data)                  # as 160 de Twine logo depois da capa
+    paginas = [capa] + ([extra[0]] if extra else [])
+    paginas += [j for item in imagens for j in (item if isinstance(item, list) else [item])]
     return paginas[:10], legenda(grupos, data)              # o carrossel do Instagram vai ate 10
 
 

@@ -872,11 +872,26 @@ def montar(grupos, data):
     return jpgs, textos[1:] + textos[:1]
 
 
-def enviar_lote(uni, marcar):
+def extra_160(mundo, data):
+    """(imagem, legenda) das missoes 160 de Twine; se algo falhar, os alertas vao sem ela."""
+    try:
+        import twine160                                   # ele usa este modulo, por isso o import aqui
+        jpg = twine160.imagem(mundo, data)
+        return (jpg, twine160.legenda(data)) if jpg else None
+    except Exception as e:
+        print("sem a imagem das 160:", e)
+        return None
+
+
+def enviar_lote(uni, marcar, mundo=None):
     """Desenha e envia; marcar() grava o estado logo apos o primeiro envio (evita repetir)."""
     data = datetime.now(timezone.utc).strftime("%d/%m/%y")   # mesma data que a loja usa (padrao do jogo, UTC)
     grupos = separar(uni)
     jpgs, textos = montar(grupos, data)
+    extra = extra_160(mundo, data) if mundo else None
+    if extra:                                     # logo antes do resumo, que fecha o lote
+        jpgs.insert(len(jpgs) - 1, extra[0])
+        textos.insert(len(textos) - 1, extra[1])
     enviar(jpgs[0], texto=textos[0])              # so a primeira toca o celular
     marcar()
     for j, t in zip(jpgs[1:], textos[1:]):
@@ -898,7 +913,7 @@ def main_epic():
     uni = epic.missoes(mundo)
     if not uni:
         print("nenhuma missao encontrada"); return
-    enviar_lote(uni, lambda: open(ESTADO_EPIC, "w").write(ate))
+    enviar_lote(uni, lambda: open(ESTADO_EPIC, "w").write(ate), mundo)
 
 
 def main():
@@ -940,6 +955,7 @@ def testar(arquivo, pasta):
 
 
 if __name__ == "__main__":
+    sys.modules["alertas"] = sys.modules[__name__]
     if len(sys.argv) > 2 and sys.argv[1] == "teste":      # teste arquivo.json [pasta]
         testar(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else ".")
     elif epic.credenciais():                             # com o login da Epic, nao usa o Discord
