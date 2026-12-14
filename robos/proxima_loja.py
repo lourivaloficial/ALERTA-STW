@@ -36,10 +36,15 @@ def secoes_novas(paginas, atuais, dia):
 
 
 def skins(itens, nome):
-    """Skins do conjunto que ja foram vendidas na loja (as de passe ficam de fora)."""
+    """Skins do conjunto que ja foram vendidas na loja (as de passe ficam de fora).
+    Colecao sem skin (ex.: Bob Esponja): usa os ajudantes; sem eles, os outros itens."""
     quer = PREFERIDAS.get(nome, [])
-    trajes = [c for c in itens if ((c.get("set") or {}).get("value") or "").strip() == nome
-              and c["type"]["value"] == "outfit" and c["images"].get("featured") and c.get("shopHistory")]
+    conjunto = [c for c in itens if ((c.get("set") or {}).get("value") or "").strip() == nome
+                and c["images"].get("featured") and c.get("shopHistory")]
+    for tipos in (("outfit",), ("sidekick",), ("pickaxe", "backpack", "shoe")):
+        trajes = [c for c in conjunto if c["type"]["value"] in tipos]
+        if trajes:
+            break
     trajes.sort(key=lambda c: (quer.index(c["name"]) if c["name"] in quer else 99, -len(c["shopHistory"])))
     vistos, urls = set(), []
     for c in trajes:
@@ -48,7 +53,8 @@ def skins(itens, nome):
     return urls[:5]
 
 
-def banner(nome, figs, textura):
+def banner(nome, figs, textura, baixo=False):
+    """baixo=True: ajudantes e itens (largos) ficam abaixo do nome, para ele aparecer inteiro."""
     cor1, cor2 = CORES.get(nome) or OUTRAS[int(hashlib.md5(nome.encode()).hexdigest(), 16) % len(OUTRAS)]
     g = Image.radial_gradient("L").resize((W * 2, H * 2)).crop((W // 2, H // 2, W // 2 + W, H // 2 + H))
     im = ImageOps.colorize(g, cor1, cor2).convert("RGBA")
@@ -60,12 +66,14 @@ def banner(nome, figs, textura):
         tam -= 4
     letras = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(letras).text((W // 2, 115), nome.upper(), font=loja.fonte_titulo(tam),
-                                fill=(255, 255, 255, 140), anchor="mm")
+                                fill=(255, 255, 255, 255 if baixo else 140), anchor="mm")
     im.alpha_composite(letras)
 
     figs = [f.crop(f.getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox()) for f in figs]
     base = {1: [1080], 2: [900, 975], 3: [850, 770, 770], 4: [820, 730, 730, 660],
             5: [800, 710, 710, 640, 640]}[len(figs)]
+    if baixo:
+        base = [H - 215] * len(figs)
     pecas = []
     for f, a in zip(figs, base):
         larg = int(f.width * a / f.height)
@@ -87,7 +95,7 @@ def banner(nome, figs, textura):
     grupo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     for i in reversed(range(len(pecas))):
         p = pecas[i]
-        y0 = topos[i] if len(pecas) > 1 else 40
+        y0 = 215 if baixo else topos[i] if len(pecas) > 1 else 40
         if y0 + p.height < H:                           # faltou altura: aumenta ate a borda de baixo
             p = p.resize((int(p.width * (H - y0) / p.height), H - y0), Image.LANCZOS)
         x0 = int(W // 2 + (xs[i] - meio) * aperto - p.width / 2)
@@ -147,7 +155,9 @@ def main():
             fundo, *figs = ex.map(loja.baixar, [textura] + urls)
         figs = [f for f in figs if f is not None]
         if figs:
-            imagens.append(banner(nome, figs, fundo))
+            tem_skin = any(((c.get("set") or {}).get("value") or "").strip() == nome and c["type"]["value"] == "outfit"
+                           for c in itens)
+            imagens.append(banner(nome, figs, fundo, baixo=not tem_skin))
     imagens = imagens[:10]
     if not imagens:
         print("nenhuma colecao nova com skins"); return
