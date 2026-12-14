@@ -4,14 +4,14 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 import epic
 import marca
 
-ESTADO_EPIC = "ultimo_epic.txt"
+ESTADO_EPIC = "estado/ultimo_epic.txt"
 # Emoji animado de V-Bucks (so aparece se o dono do bot tiver Telegram Premium); o 💰 e o reserva
 MOEDA = '<tg-emoji emoji-id="5359530877967670669">💰</tg-emoji>'
 DISCORD_TOKEN = os.environ.get("DISCORD_TOKEN", "")
 DISCORD_CHANNEL_ID = os.environ.get("DISCORD_CHANNEL_ID", "")
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
-ESTADO = "ultimo_id.txt"
+ESTADO = "estado/ultimo_id.txt"
 UA = {"User-Agent": "DiscordBot (alertas-stw, 1.0)"}
 
 MISSOES = {
@@ -128,7 +128,7 @@ def eh_vbucks(nome):
     return bool(re.search(r"mtx|vbuck|currenc", nome, re.I))
 
 
-PASTA = os.path.dirname(os.path.abspath(__file__))
+PASTA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "arte")   # imagens e fontes
 W = 1080
 POUCAS_LINHAS = 4                    # ate aqui as linhas saem maiores
 TOPO = 230                           # altura do cabecalho

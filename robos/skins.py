@@ -7,7 +7,7 @@ TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 URL_NOVOS = "https://fortnite-api.com/v2/cosmetics/new?language=pt-BR"
 URL_LOJA = "https://fortnite-api.com/v2/shop?language=pt-BR"
-ESTADO = "skins_estado.json"
+ESTADO = "estado/skins_estado.json"
 UA = {"User-Agent": "Mozilla/5.0 (alertas-lorivas)"}
 IDADE_MAX_DIAS = 3       # so avisa skins descobertas nos ultimos 3 dias
 POR_IMAGEM = 12          # 3 colunas x 4 linhas

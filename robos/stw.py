@@ -16,9 +16,9 @@ import marca
 URL_AGENDA = "https://fortnitedb.com/"
 URL_FEED = "https://www.theclick.gg/category/games/fortnite-save-the-world/feed/"
 URL_LOJA = "https://fortnitedb.com/save-the-world-store"
-ESTADO = "stw_estado.json"
+ESTADO = "estado/stw_estado.json"
 SEM_FOTO = "https://b2.fortnitedb.com/file/peepoT/T-Icon-Schematic-CARD.png"  # quando o site nao tem a imagem
-PASTA = os.path.dirname(os.path.abspath(__file__))
+PASTA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "arte")   # imagens e fontes
 BRT = timezone(timedelta(hours=-3))
 AVISAR_ANTES = 60        # minutos antes do inicio em que o aviso ja pode sair
 AVISAR_DEPOIS = 30       # se o robo atrasar, ainda avisa ate tantos minutos depois do inicio
@@ -149,7 +149,7 @@ def poder_para_avisar(agenda, agora, avisados):
 
 # ---------- Lhama gratis ----------
 AVISAR_LHAMA = True   # False desliga o aviso
-ARTE_APRIMORAMENTO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stw", "lhama_aprimoramento.jpg")
+ARTE_APRIMORAMENTO = os.path.join(PASTA, "stw", "lhama_aprimoramento.jpg")
 def montar_lhama(dia, fim="", titulos=()):
     """fim: data ISO de termino, quando a Epic informa. titulos: nomes (em ingles) das Lhamas gratis.
     A de Aprimoramento tem arte pronta; as outras usam o banner comum."""

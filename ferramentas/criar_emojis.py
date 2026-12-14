@@ -5,7 +5,7 @@ import json, os, urllib.error, urllib.request, uuid
 TOKEN = os.environ["TELEGRAM_TOKEN"]
 GRUPO = os.environ["TELEGRAM_CHAT_ID"]
 AQUI = os.path.dirname(os.path.abspath(__file__))
-PASTA = os.path.join(AQUI, "emojis")
+PASTA = os.path.join(os.path.dirname(AQUI), "arte", "emojis")
 
 
 def api(metodo, campos, arquivos=()):

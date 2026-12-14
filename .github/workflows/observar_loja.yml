@@ -21,10 +21,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python observar_loja.py
+      - run: python robos/observar_loja.py
       - name: Salvar anotacoes
         run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
-          git add observador_loja.json
+          git add estado/observador_loja.json
           git diff --staged --quiet || (git commit -m "anota mudancas da loja" && git pull --rebase && git push)

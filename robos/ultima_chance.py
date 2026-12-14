@@ -4,7 +4,7 @@ from PIL import Image, ImageDraw, ImageOps
 import loja                      # reaproveita os quadros e o envio da loja
 import marca
 
-ESTADO = "ultima_chance_estado.json"
+ESTADO = "estado/ultima_chance_estado.json"
 APAGAR_ANTERIOR = True
 
 # Uma imagem so, em grade, cinza com topo vermelho: assim nao se confunde com a loja (azul)

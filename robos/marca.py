@@ -5,7 +5,7 @@ import os
 import re
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
-PASTA = os.path.dirname(os.path.abspath(__file__))
+PASTA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "arte")   # imagens e fontes
 
 AZUL_CLARO = (0, 178, 250)     # meio do fundo
 AZUL = (0, 62, 216)            # bordas do fundo
@@ -82,7 +82,7 @@ TROCAS = {"🛍": "loja", "🛒": "loja", "🚨": "alerta", "🔴": "alarm", "�
 def emojis(texto, troca=None):
     """Troca emojis comuns pelos do Lorivas (texto HTML). troca muda a imagem de algum: {"🚨": "noticias"}."""
     try:
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "emojis", "ids.json"), encoding="utf-8") as f:
+        with open(os.path.join(PASTA, "emojis", "ids.json"), encoding="utf-8") as f:
             ids = json.load(f)
     except Exception:
         return texto

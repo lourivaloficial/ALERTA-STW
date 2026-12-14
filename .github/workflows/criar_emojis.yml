@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python criar_emojis.py
+      - run: python ferramentas/criar_emojis.py
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -22,5 +22,5 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add emojis/ids.json
+          git add arte/emojis/ids.json
           git diff --staged --quiet || (git commit -m "salva codigos dos emojis" && git pull --rebase && git push)

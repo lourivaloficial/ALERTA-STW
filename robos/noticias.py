@@ -7,7 +7,7 @@ TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 URL_NOTICIAS = "https://fortnite-api.com/v2/news?language=pt-BR"
 URL_MAPA = "https://fortnite-api.com/v1/map?language=pt-BR"
-ESTADO = "noticias_estado.json"
+ESTADO = "estado/noticias_estado.json"
 UA = {"User-Agent": "Mozilla/5.0 (alertas-lorivas)"}
 IDADE_MAX_STW = 7        # dias: aviso do Salve o Mundo mais velho que isso e ignorado
 # Avisos que so divulgam itens da loja (a loja e as skins vazadas ja cobrem isso) sao ignorados.

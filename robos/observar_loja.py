@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 PAGINA = "https://fortnitecontent-website-prod07.ol.epicgames.com/content/api/pages/fortnite-game/mp-item-shop?lang=pt-BR"
 LOJA = "https://fortnite-api.com/v2/shop?language=pt-BR"
-ESTADO = "observador_loja.json"
+ESTADO = "estado/observador_loja.json"
 
 
 def baixar(url):

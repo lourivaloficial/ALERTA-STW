@@ -18,7 +18,7 @@ NOME_FONTE = "Fortnite News"   # aparece no rodape das imagens-cartao
 MAX_TOTAL = 6            # limite geral de posts por execucao
 # Titulos em portugues que sao guia/tutorial (nao vao para o grupo). Edite a vontade (minusculo).
 IGNORAR_TITULO_PT = ("como encontrar", "como derrotar", "onde encontrar", "respostas", "dicas", "guia ", "melhores ")
-ESTADO = "fortnews_estado.json"
+ESTADO = "estado/fortnews_estado.json"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"}
 IDADE_MAX_HORAS = 36     # noticias mais velhas que isso sao ignoradas
 MAX_PARAGRAFOS = 2       # paragrafos (uma frase de cada) no post
@@ -643,7 +643,7 @@ def legendar(pasta, video, url, extra, ffmpeg):
             return video
         with open(os.path.join(pasta, "leg.srt"), "w", encoding="utf-8") as f:
             f.write(srt)
-        fonte_leg = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Anton-Regular.ttf")
+        fonte_leg = os.path.join(marca.PASTA, "Anton-Regular.ttf")
         shutil.copy(fonte_leg, pasta)
         saida = os.path.join(pasta, "legendado.mp4")
         estilo = "FontName=Anton,FontSize=18,Outline=1.5,Shadow=0.5,MarginV=20"

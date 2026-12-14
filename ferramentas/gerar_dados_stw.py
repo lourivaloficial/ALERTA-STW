@@ -8,7 +8,7 @@ from PIL import Image
 NOMES = "https://raw.githubusercontent.com/PRO100KatYT/SaveTheWorldClaimer/main/stringlist.json"
 REPO = "Ciensprog/Aerial-Launcher"
 BRUTO = f"https://raw.githubusercontent.com/{REPO}/main/"
-PASTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stw")
+PASTA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "arte", "stw")
 
 DEFENSORES = {"assault": "Defensor Assalto", "pistol": "Defensor Pistola", "melee": "Defensor Corpo a Corpo",
               "sniper": "Defensor Sniper", "shotgun": "Defensor Escopeta"}

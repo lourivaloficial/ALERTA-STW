@@ -10,8 +10,8 @@ TEXTO_BOTAO = "💬 Comprar / Falar comigo"
 APAGAR_ANTERIOR = True                      # apaga a tabela anterior antes de postar a nova
 # ========================
 
-IMAGEM = "tabela.png"
-ESTADO = "ultima_tabela.txt"
+IMAGEM = "arte/tabela.png"
+ESTADO = "estado/ultima_tabela.txt"
 
 LEGENDA = ("💎 Tabela de V-Bucks | Lorivas\n"
            "Pix • Entrega rápida • Suporte\n\n"

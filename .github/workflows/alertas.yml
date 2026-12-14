@@ -20,7 +20,7 @@ jobs:
           python-version: "3.12"
       - run: pip install pillow
       - name: Enviar alertas
-        run: python alertas.py
+        run: python robos/alertas.py
         env:
           EPIC_LOGIN: ${{ secrets.EPIC_LOGIN }}
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
@@ -31,6 +31,6 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add ultimo_id.txt || true
-          git add ultimo_epic.txt || true
+          git add estado/ultimo_id.txt || true
+          git add estado/ultimo_epic.txt || true
           git diff --staged --quiet || (git commit -m "atualiza estado dos alertas" && git push)

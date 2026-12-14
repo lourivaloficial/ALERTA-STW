@@ -6,7 +6,7 @@ import marca
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 URL = "https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=pt-BR&country=BR&allowCountries=BR"
-ESTADO = "gratis_estado.json"
+ESTADO = "estado/gratis_estado.json"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
       "Accept": "application/json, */*;q=0.8"}
 IGNORAR_TITULO = ("mystery",)       # jogos "misteriosos" da liquidacao (o nome real so aparece no dia)

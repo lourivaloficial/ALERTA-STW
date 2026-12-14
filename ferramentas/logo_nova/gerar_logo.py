@@ -1,13 +1,13 @@
 """Gera a logo Lorivas em alta resolucao (mesmo desenho aprovado em 12/12/2026).
 
-Uso:  python logo_nova/gerar_logo.py
-Cria logo.png (usada pelos robos), logo_nova/logo_branca.png e logo_nova/foto_do_grupo.jpg.
+Uso:  python ferramentas/logo_nova/gerar_logo.py
+Cria arte/logo.png (usada pelos robos), ferramentas/logo_nova/logo_branca.png e logo_nova/foto_do_grupo.jpg.
 """
 import os, sys
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-RAIZ = os.path.dirname(AQUI)
+RAIZ = os.path.join(os.path.dirname(os.path.dirname(AQUI)), "arte")
 FONTE = os.path.join(AQUI, "LuckiestGuy-Regular.ttf")
 K = 4                       # o desenho original tem 1000 px; aqui sai 4 vezes maior
 N = 1000 * K

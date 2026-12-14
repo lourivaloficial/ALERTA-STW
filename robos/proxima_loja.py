@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageOps, ImageFilter
 import loja, marca
 
-ESTADO = "proxima_loja_estado.json"
+ESTADO = "estado/proxima_loja_estado.json"
 URL_SECOES = "https://fortnitecontent-website-prod07.ol.epicgames.com/content/api/pages/fortnite-game/mp-item-shop?lang=pt-BR"
 URL_ITENS = "https://fortnite-api.com/v2/cosmetics/br?language=pt-BR&responseFlags=4"
 GENERICAS = {"clube fortnite e passes", "escolhas selecionadas", "os mais vendidos de hoje",

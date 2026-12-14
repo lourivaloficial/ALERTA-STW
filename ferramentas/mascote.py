@@ -1,10 +1,12 @@
 """Loribo, o axolote mascote do grupo (um bichinho, nao um robo; desenho proprio). Um uniforme para cada tipo de aviso.
 
-Uso:  python mascote.py     (recria as imagens da pasta mascotes/)
+Uso:  python ferramentas/mascote.py     (recria as imagens da pasta mascotes/)
 Os robos so usam os PNG prontos, por marca.mascote(nome, largura, altura).
 """
 import os
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "robos"))
 import marca
 
 K = 3

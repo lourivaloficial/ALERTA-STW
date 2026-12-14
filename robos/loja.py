@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 URL_LOJA = "https://fortnite-api.com/v2/shop?language=pt-BR"
-ESTADO = "ultima_loja.txt"
+ESTADO = "estado/ultima_loja.txt"
 UA = {"User-Agent": "Mozilla/5.0 (alertas-lorivas)"}
 
 W = 1280                 # largura das imagens
@@ -41,7 +41,7 @@ def fonte(negrito, tam):
 import marca
 from marca import sombra_de, sombra_quadros
 
-PASTA = os.path.dirname(os.path.abspath(__file__))
+PASTA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "arte")   # imagens e fontes
 MESES = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]
 
 

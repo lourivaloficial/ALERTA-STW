@@ -7,7 +7,7 @@ import base64, json, os, re, urllib.parse, urllib.request
 CONTAS = "https://account-public-service-prod.ol.epicgames.com/account/api/oauth/token"
 MUNDO = "https://fortnite-public-service-prod11.ol.epicgames.com/fortnite/api/game/v2/world/info"
 LOJA = "https://fortnite-public-service-prod11.ol.epicgames.com/fortnite/api/storefront/v2/catalog"
-AQUI = os.path.dirname(os.path.abspath(__file__))
+AQUI = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "arte")
 LOGIN_PC = os.path.join(os.path.expanduser("~"), ".alerta-stw", "epic_login.json")
 
 # Poder recomendado de cada dificuldade (o grupo de 4 usa o mesmo valor)

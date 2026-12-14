@@ -1,8 +1,10 @@
-"""Gera a tabela.png (precos de V-Bucks). Mude os precos aqui e rode:  python gerar_tabela.py
+"""Gera a tabela.png (precos de V-Bucks). Mude os precos aqui e rode:  python ferramentas/gerar_tabela.py
 Somente para o Telegram: nunca publicar em outra rede.
 """
 import os
 from PIL import Image, ImageDraw, ImageFont
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "robos"))
 import marca
 
 K = 2                                   # desenha em dobro e reduz (bordas lisas)
