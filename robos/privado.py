@@ -7,7 +7,9 @@ from datetime import datetime
 import assuntos
 import discord_noticias as discord
 import fortnews
+import insta_post
 import marca
+import noticias
 import redator
 
 ESTADO = "estado/privado_estado.json"
@@ -97,6 +99,29 @@ def previa(msgs, dono):
        reply_to_message_id=ids[0], reply_markup=botoes(f":{ids[0]}-{ids[-1]}"))
 
 
+def para_o_instagram(dono, ids, legenda):
+    """Manda ao dono, como arquivo, a imagem original com a logo e a legenda para copiar."""
+    titulo, texto = insta_post.partes(legenda)
+    if insta_post.VENDA.search(legenda):
+        tg("sendMessage", chat_id=dono, text="Não fiz a arte do Instagram: o texto fala de venda.")
+        return
+    fotos = []
+    for i in ids[:10]:                             # o encaminhamento devolve o arquivo; apago em seguida
+        m = tg("forwardMessage", chat_id=dono, from_chat_id=dono, message_id=i, disable_notification=True)
+        tentar("deleteMessage", chat_id=dono, message_id=m["message_id"])
+        if m.get("photo"):
+            fotos.append(m["photo"][-1]["file_id"])
+    if not fotos:
+        return
+    for n, ident in enumerate(fotos, 1):
+        jpg = insta_post.arte(baixar_foto(ident))
+        corpo, tipo = noticias.multipart({"chat_id": dono}, [("document", jpg)])
+        url = f"https://api.telegram.org/bot{fortnews.TELEGRAM_TOKEN}/sendDocument"
+        fortnews.abrir(urllib.request.Request(url, data=corpo, headers={"Content-Type": tipo}), 120, tentativas=2)
+    tg("sendMessage", chat_id=dono, text="📸 Instagram e Threads. Legenda para copiar:")
+    tg("sendMessage", chat_id=dono, text=insta_post.legenda(titulo, texto))
+
+
 def toque(cb, dono, feitos):
     msg = cb.get("message") or {}
     ident = msg.get("message_id")
@@ -112,9 +137,11 @@ def toque(cb, dono, feitos):
             tg("copyMessages", chat_id=fortnews.TELEGRAM_CHAT_ID, from_chat_id=dono,
                message_ids=list(range(primeiro, ultimo + 1)))
             post = msg.get("reply_to_message") or {}
+            ids = list(range(primeiro, ultimo + 1))
         else:
             tg("copyMessage", chat_id=fortnews.TELEGRAM_CHAT_ID, from_chat_id=dono, message_id=ident)
             post = msg
+            ids = [ident]
         estado = discord.ler(ESTADO)       # anota o assunto para os outros robos nao repetirem
         titulo = post.get("caption", "").split("\n")[0]
         assuntos.anotar(estado, titulo, video=bool(post.get("video")))
@@ -124,6 +151,12 @@ def toque(cb, dono, feitos):
         aviso = "❌ Descartado. Nada foi para o grupo."
     tentar("editMessageReplyMarkup", chat_id=dono, message_id=ident)
     tentar("sendMessage", chat_id=dono, text=aviso, reply_to_message_id=ident)
+    if acao == "publicar":
+        try:
+            para_o_instagram(dono, ids, post.get("caption", ""))
+        except Exception as e:                     # o post no grupo ja saiu: so a arte falhou
+            print("arte do instagram falhou:", e)
+            tentar("sendMessage", chat_id=dono, text="Não consegui fazer a arte do Instagram deste post.")
 
 
 def ler_novidades(espera):
