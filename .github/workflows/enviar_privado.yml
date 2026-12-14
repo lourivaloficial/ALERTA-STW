@@ -3,7 +3,7 @@ name: Enviar no privado
 on:
   push:
     branches: [main]
-    paths: ["enviar/**"]
+    paths: ["enviar/**", "ferramentas/enviar_privado.py"]
   workflow_dispatch:
 
 jobs:
