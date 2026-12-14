@@ -1,4 +1,4 @@
-import time, json, os, sys, uuid, urllib.request, urllib.error
+import time, json, os, re, sys, uuid, urllib.request, urllib.error
 import marca
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
@@ -13,7 +13,10 @@ APAGAR_ANTERIOR = True                      # apaga a tabela anterior antes de p
 IMAGEM = "arte/tabela.png"
 ESTADO = "estado/ultima_tabela.txt"
 
-LEGENDA = ("💎 Tabela de V-Bucks | Lorivas\n"
+# moeda de V-Bucks girando (emoji animado do Telegram, o mesmo dos alertas)
+MOEDA = '<tg-emoji emoji-id="5359530877967670669">💰</tg-emoji>'
+
+LEGENDA = (f"{MOEDA} Tabela de V-Bucks | Lorivas\n"
            "Pix • Entrega rápida • Suporte\n\n"
            "👇 Toque no botão para falar comigo e garantir os seus!")
 
@@ -46,14 +49,20 @@ def enviar_foto(png, legenda, botao_texto, botao_url):
     b = uuid.uuid4().hex
     markup = json.dumps({"inline_keyboard": [[{"text": botao_texto, "url": botao_url}]]})
     corpo = b""
-    campos = marca.nos_campos({"chat_id": TELEGRAM_CHAT_ID, "caption": legenda, "reply_markup": markup})
+    campos = marca.nos_campos({"chat_id": TELEGRAM_CHAT_ID, "caption": legenda, "parse_mode": "HTML", "reply_markup": markup})
     for k, v in campos.items():
         corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
     corpo += (f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="tabela.png"\r\n'
               f'Content-Type: image/png\r\n\r\n').encode() + png + f"\r\n--{b}--\r\n".encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendPhoto", data=corpo,
                                  headers={"Content-Type": f"multipart/form-data; boundary={b}"})
-    return json.loads(abrir(req, 60).decode())
+    try:
+        return json.loads(abrir(req, 60).decode())
+    except urllib.error.HTTPError as e:
+        if e.code != 400 or "<tg-emoji" not in legenda:
+            raise
+        print("Telegram recusou o emoji animado; enviando o comum")
+        return enviar_foto(png, re.sub(r"</?tg-emoji[^>]*>", "", legenda), botao_texto, botao_url)
 
 
 def imagem_do_dia():
