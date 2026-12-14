@@ -1,0 +1,119 @@
+"""Envia as artes para o Google Drive do dono (usado no GitHub, com o PC desligado).
+
+  python ferramentas/drive_nuvem.py autorizar [arquivo.json]
+      Uma vez so, no PC: abre o Google para o dono autorizar e deixa a chave na area de transferencia,
+      para colar no Secret GDRIVE_LOGIN do GitHub. A chave nunca e impressa nem salva em arquivo.
+
+Permissao pedida: drive.file, ou seja, o robo so enxerga o que ele mesmo criou no Drive."""
+import base64, glob, hashlib, http.server, json, os, secrets, subprocess, sys, time, urllib.parse, urllib.request, uuid, webbrowser
+
+ESCOPO = "https://www.googleapis.com/auth/drive.file"
+URL_TOKEN = "https://oauth2.googleapis.com/token"
+API = "https://www.googleapis.com/drive/v3/files"
+ENVIO = "https://www.googleapis.com/upload/drive/v3/files"
+PASTA_MIME = "application/vnd.google-apps.folder"
+
+
+def pedir(url, dados=None, cabecalhos=None, metodo=None):
+    req = urllib.request.Request(url, data=dados, headers=cabecalhos or {}, method=metodo)
+    return json.loads(urllib.request.urlopen(req, timeout=120).read().decode())
+
+
+class Drive:
+    def __init__(self, login):
+        d = json.loads(login)
+        r = pedir(URL_TOKEN, urllib.parse.urlencode({
+            "client_id": d["client_id"], "client_secret": d["client_secret"],
+            "refresh_token": d["refresh_token"], "grant_type": "refresh_token"}).encode())
+        self.cab = {"Authorization": "Bearer " + r["access_token"]}
+
+    def achar(self, nome, pai):
+        n = nome.replace("\\", "\\\\").replace("'", "\\'")
+        q = f"name = '{n}' and '{pai}' in parents and trashed = false"
+        r = pedir(API + "?" + urllib.parse.urlencode({"q": q, "fields": "files(id)"}), cabecalhos=self.cab)
+        return r["files"][0]["id"] if r["files"] else None
+
+    def pasta(self, *nomes):
+        """Id de Meu Drive/nomes[0]/nomes[1]/..., criando o que faltar."""
+        pai = "root"
+        for nome in nomes:
+            achada = self.achar(nome, pai)
+            if not achada:
+                corpo = json.dumps({"name": nome, "mimeType": PASTA_MIME, "parents": [pai]}).encode()
+                achada = pedir(API, corpo, {**self.cab, "Content-Type": "application/json"})["id"]
+            pai = achada
+        return pai
+
+    def enviar(self, pai, nome, dados):
+        """Cria o arquivo na pasta; se ja existe um com esse nome, troca o conteudo."""
+        tipo = "image/jpeg" if nome.endswith(".jpg") else "text/plain"
+        antigo = self.achar(nome, pai)
+        info = {"name": nome} if antigo else {"name": nome, "parents": [pai]}
+        b = uuid.uuid4().hex
+        corpo = (f"--{b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{json.dumps(info)}\r\n"
+                 f"--{b}\r\nContent-Type: {tipo}\r\n\r\n").encode() + dados + f"\r\n--{b}--\r\n".encode()
+        url = f"{ENVIO}/{antigo}" if antigo else ENVIO
+        pedir(url + "?uploadType=multipart", corpo,
+              {**self.cab, "Content-Type": f"multipart/related; boundary={b}"}, "PATCH" if antigo else "POST")
+
+
+def autorizar(arquivo):
+    d = json.load(open(arquivo, encoding="utf-8"))
+    d = d.get("installed") or d.get("web") or d
+    recebido = {}
+    estado = secrets.token_urlsafe(16)
+    verificador = secrets.token_urlsafe(48)
+    desafio = base64.urlsafe_b64encode(hashlib.sha256(verificador.encode()).digest()).decode().rstrip("=")
+
+    class Volta(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            if q.get("state") == [estado]:
+                recebido.update({k: v[0] for k, v in q.items()})
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write("<h2>Pronto. Pode fechar esta janela.</h2>".encode())
+
+        def log_message(self, *a):
+            pass
+
+    servidor = http.server.HTTPServer(("127.0.0.1", 0), Volta)
+    servidor.timeout = 600
+    volta = f"http://127.0.0.1:{servidor.server_port}"
+    url = "https://accounts.google.com/o/oauth2/v2/auth?" + urllib.parse.urlencode({
+        "client_id": d["client_id"], "redirect_uri": volta, "response_type": "code", "scope": ESCOPO,
+        "access_type": "offline", "prompt": "consent", "state": estado,
+        "code_challenge": desafio, "code_challenge_method": "S256"})
+    print("Abrindo o navegador: entre na conta dos 2 TB e clique em Permitir.")
+    webbrowser.open(url)
+    limite = time.time() + 600
+    while not recebido and time.time() < limite:
+        servidor.handle_request()
+    if "code" not in recebido:
+        sys.exit("O Google não autorizou: " + recebido.get("error", "sem resposta"))
+    r = pedir(URL_TOKEN, urllib.parse.urlencode({
+        "client_id": d["client_id"], "client_secret": d["client_secret"], "code": recebido["code"],
+        "redirect_uri": volta, "grant_type": "authorization_code", "code_verifier": verificador}).encode())
+    login = json.dumps({"client_id": d["client_id"], "client_secret": d["client_secret"],
+                        "refresh_token": r["refresh_token"]})
+    Drive(login)                                            # confere que a chave funciona
+    subprocess.run("clip", input=login.encode("ascii"), check=True)
+    print("Autorizado. A chave está copiada: cole no Secret GDRIVE_LOGIN do GitHub (Ctrl+V).")
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] != "autorizar":
+        sys.exit(__doc__)
+    if len(sys.argv) > 2:
+        arquivo = sys.argv[2]
+    else:
+        baixados = glob.glob(os.path.join(os.path.expanduser("~"), "Downloads", "client_secret*.json"))
+        if not baixados:
+            sys.exit("Não achei o arquivo client_secret...json na pasta Downloads.")
+        arquivo = max(baixados, key=os.path.getmtime)
+    autorizar(arquivo)
+
+
+if __name__ == "__main__":
+    main()

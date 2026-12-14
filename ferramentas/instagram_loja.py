@@ -1,0 +1,378 @@
+"""Loja e Ultima chance no formato do Instagram (1080x1350), salvas no HD para o dono postar a mao.
+  python ferramentas/instagram_loja.py              gera a loja que esta no ar
+  python ferramentas/instagram_loja.py --esperar    (perto das 21h) espera a loja nova entrar antes de gerar
+  python ferramentas/instagram_loja.py --ultima     so a Ultima chance
+  python ferramentas/instagram_loja.py --esperar --drive
+      (no GitHub) grava direto no Google Drive: Lorivas/Loja Fortnite/DD-MM-AAAA. Secret GDRIVE_LOGIN.
+  --abrir abre a pasta quando terminar (usado pelas tarefas agendadas do Windows)
+Uma pasta por data da loja (DD-MM-AAAA); os arquivos seguem a ordem do Telegram. Nada de venda aqui."""
+import io, math, os, re, sys, tempfile, time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(RAIZ, "robos"))
+sys.dont_write_bytecode = True
+import drive_nuvem, loja, marca, ultima_chance
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+
+DESTINO = r"G:\Lorivas\Instagram e Threads\Loja Fortnite"
+W, H = 1080, 1350
+PAD, GAP = 24, 12
+RODAPE = 72
+MAX_UNIDADES = 12        # por slide da loja (pacote e carro valem 2)
+MAX_ULTIMA = 20          # itens por slide da ultima chance
+
+
+def letra(tam, peso="SemiBold"):
+    return ImageFont.truetype(os.path.join(marca.PASTA, f"Poppins-{peso}.ttf"), tam)
+
+
+anton = loja.fonte_titulo
+
+
+def linhas_nome(d, texto, tam, largura):
+    """(fonte, linhas): uma linha se couber; senao duas, e so em ultimo caso corta com reticencias."""
+    for t in range(tam, int(tam * 0.8) - 1, -1):
+        if d.textlength(texto, font=letra(t)) <= largura:
+            return letra(t), [texto]
+    for t in range(int(tam * 0.92), 16, -1):
+        f, linhas = letra(t), [""]
+        for palavra in texto.split():
+            junto = (linhas[-1] + " " + palavra).strip()
+            if not linhas[-1] or d.textlength(junto, font=f) <= largura:
+                linhas[-1] = junto
+            else:
+                linhas.append(palavra)
+        if len(linhas) <= 2 and all(d.textlength(l, font=f) <= largura for l in linhas):
+            return f, linhas
+    f = letra(17)
+    linhas = linhas[:2]
+    for i, l in enumerate(linhas):
+        if d.textlength(l, font=f) > largura or (i == 1 and " ".join(linhas) != texto):
+            while len(l) > 3 and d.textlength(l + "…", font=f) > largura:
+                l = l[:-1]
+            linhas[i] = l.rstrip() + "…"
+    return f, linhas
+
+
+def figura(ov, img, w, h):
+    """Poe a arte no quadro. Recorte solto (fundo transparente) nao e cortado demais; arte cheia cobre tudo."""
+    solta = img.getchannel("A").getextrema()[0] < 20
+    cheio = max(w / img.width, h / img.height)
+    inteiro = min(w / img.width, h / img.height)
+    if solta:
+        k = min(cheio, inteiro * 1.3)
+    elif img.width / img.height > 1.35 * w / h:             # arte deitada (carro): inteira, sobre ela mesma desfocada
+        ov.alpha_composite(ImageOps.fit(img, (w, h), Image.LANCZOS).filter(ImageFilter.GaussianBlur(18)))
+        k = inteiro
+    else:
+        k = cheio
+    a = img.resize((round(img.width * k), round(img.height * k)), Image.LANCZOS)
+    y = int((h - a.height) * (0.3 if a.height < h else 0.1))
+    ov.paste(a, ((w - a.width) // 2, y), a)
+
+
+def quadro(im, c, x, y, w, h, img, vb, base_cor, degrade, riscado):
+    ov = Image.new("RGBA", (w, h), base_cor + (255,))
+    if img is not None:
+        figura(ov, img, w, h)
+    menor = min(w, h)
+    nome_t = max(20, min(34, menor // 11))
+    preco_t = nome_t
+    faixa = int(nome_t * 5.2)
+    g = Image.linear_gradient("L").resize((w, faixa)).point(lambda v: int(240 * (v / 255) ** 1.1))
+    sombra = Image.new("RGBA", (w, faixa), degrade + (0,))
+    sombra.putalpha(g)
+    ov.alpha_composite(sombra, (0, h - faixa))
+    d = ImageDraw.Draw(ov)
+    m = max(12, nome_t // 2 + 2)
+    f, linhas = linhas_nome(d, c["nome"], nome_t, w - 2 * m)
+    yp = h - m - preco_t // 2
+    for i, l in enumerate(reversed(linhas)):
+        d.text((m, yp - preco_t * 1.25 - i * f.size * 1.2), l, font=f, fill="white", anchor="lm")
+    ic = int(preco_t * 1.15)
+    if vb is not None:
+        ov.alpha_composite(vb.resize((ic, ic), Image.LANCZOS), (m, int(yp - ic / 2)))
+    fp = letra(preco_t)
+    p = loja.preco(c["final"])
+    xp = m + ic + 8
+    d.text((xp, yp), p, font=fp, fill="white", anchor="lm")
+    if c["regular"] and c["regular"] > c["final"]:
+        fr = letra(int(preco_t * 0.75), "Regular")
+        r = loja.preco(c["regular"])
+        xr = xp + d.textlength(p, font=fp) + 10
+        if xr + d.textlength(r, font=fr) <= w - 6:
+            d.text((xr, yp), r, font=fr, fill=riscado, anchor="lm")
+            d.line([xr, yp, xr + d.textlength(r, font=fr), yp], fill=riscado, width=2)
+    mask = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, w - 1, h - 1], 18, fill=255)
+    im.paste(ov, (x, y), mask)
+
+
+def unidades(c):
+    return 2 if loja.eh_largo(c) else 1
+
+
+def paginas_de(cartoes):
+    """Divide a secao em slides de tamanho parecido."""
+    total = sum(unidades(c) for c in cartoes)
+    meta = total / max(1, math.ceil(total / MAX_UNIDADES))
+    pags, atual, u = [], [], 0
+    for c in cartoes:
+        if atual and (u + unidades(c) > MAX_UNIDADES or u >= meta):
+            pags.append(atual)
+            atual, u = [], 0
+        atual.append(c)
+        u += unidades(c)
+    return pags + [atual]
+
+
+def arrumar(cartoes, x0, y0, larg, alt):
+    """Preenche toda a area: escolhe quantas linhas dao quadros com o formato mais agradavel."""
+    total = sum(unidades(c) for c in cartoes)
+    melhor = None
+    for n in range(1, min(len(cartoes), 5) + 1):
+        linhas, atual, acum = [], [], 0
+        for i, c in enumerate(cartoes):
+            meio = acum + unidades(c) / 2
+            faltam = n - len(linhas) - 1
+            if atual and faltam and (meio > total * (len(linhas) + 1) / n or len(cartoes) - i <= faltam):
+                linhas.append(atual)
+                atual = []
+            atual.append(c)
+            acum += unidades(c)
+        linhas.append(atual)
+        h = (alt - GAP * (len(linhas) - 1)) // len(linhas)
+        caixas, nota = [], 0
+        for j, lin in enumerate(linhas):
+            util = larg - GAP * (len(lin) - 1)
+            soma = sum(unidades(c) for c in lin)
+            x = x0
+            for k, c in enumerate(lin):
+                w = util * unidades(c) // soma if k < len(lin) - 1 else x0 + larg - x
+                caixas.append((c, x, y0 + j * (h + GAP), w, h))
+                nota += abs(math.log((w / h) / (1.6 if unidades(c) == 2 else 0.85)))
+                x += w + GAP
+        nota /= len(cartoes)
+        if melhor is None or nota < melhor[0]:
+            melhor = (nota, caixas)
+    return melhor[1]
+
+
+def etiquetas(im, lista, y):
+    """Etiquetas lado a lado, centralizadas."""
+    d = ImageDraw.Draw(im)
+    f = letra(26)
+    larguras = [d.textlength(t, font=f) + 44 for t, _, _ in lista]
+    x = (W - sum(larguras) - 12 * (len(lista) - 1)) / 2
+    for (texto, fundo, cor), tw in zip(lista, larguras):
+        d.rounded_rectangle([x, y, x + tw, y + 46], 23, fill=fundo)
+        d.text((x + tw / 2, y + 23), texto, font=f, fill=cor, anchor="mm")
+        x += tw + 12
+
+
+def rodape(im, direita):
+    d = ImageDraw.Draw(im)
+    y = H - RODAPE // 2 - 4
+    d.text((PAD + 6, y), "CÓDIGO LORIVAS", font=anton(40), fill=marca.DESTAQUE, anchor="lm")
+    d.text((W - PAD - 6, y), direita, font=letra(24, "Medium"), fill="white", anchor="rm")
+
+
+def jpg(im):
+    buf = io.BytesIO()
+    im.convert("RGB").save(buf, "JPEG", quality=97, subsampling=0)
+    return buf.getvalue()
+
+
+def cabecalho(im, data):
+    """Logo grande a esquerda, 'loja de itens' e a data da loja a direita."""
+    lg = marca.logo(330, 150)
+    if lg is not None:
+        marca.sombra_de(im, lg, PAD + 6, 22)
+        im.alpha_composite(lg, (PAD + 6, 22 + (150 - lg.height) // 2))
+    mes, dia = loja.dia_mes(data)
+    d = ImageDraw.Draw(im)
+    d.text((W - PAD - 6, 58), "LOJA DE ITENS", font=anton(40), fill=marca.GELO, anchor="rm")
+    d.text((W - PAD - 6, 128), f"{mes} {dia}", font=anton(84), fill=marca.DESTAQUE, anchor="rm")
+
+
+def slides_secao(sec, data, imagens, vb):
+    cartoes = loja.montar_cartoes(sec["entradas"])
+    pags = paginas_de(cartoes)
+    saidas = []
+    for i, pag in enumerate(pags, 1):
+        im = marca.fundo(W, H)
+        cabecalho(im, data)
+        nome, tam = sec["nome"].upper(), 112
+        d = ImageDraw.Draw(im)
+        while d.textlength(nome, font=anton(tam)) > W - 2 * PAD - 20 and tam > 48:
+            tam -= 4
+        d.text((W / 2 + 3, 250 + 5), nome, font=anton(tam), fill=(0, 12, 60), anchor="mm")
+        d.text((W / 2, 250), nome, font=anton(tam), fill="white", anchor="mm")
+        chips = [(f"{len(cartoes)} ITEM" if len(cartoes) == 1 else f"{len(cartoes)} ITENS", marca.DESTAQUE, marca.CARTAO)]
+        if sec.get("nova"):
+            chips.append(("NOVO", (60, 200, 120), (10, 40, 25)))
+        if sec.get("ultimo"):
+            chips.append(("ÚLTIMO DIA", (230, 60, 60), (255, 255, 255)))
+        if len(pags) > 1:
+            chips.append((f"PARTE {i}/{len(pags)}", (255, 255, 255), marca.CARTAO))
+        etiquetas(im, chips, 328)
+        caixas = arrumar(pag, PAD, 396, W - 2 * PAD, H - 396 - RODAPE)
+        marca.sombra_quadros(im, [c[1:] for c in caixas], raio=18)
+        for c, x, y, w, h in caixas:
+            quadro(im, c, x, y, w, h, imagens.get(c["img"]), vb, (24, 92, 200), (0, 14, 58), marca.APAGADO)
+        rodape(im, "Siga para ver a loja todo dia")
+        saidas.append(jpg(im))
+    return saidas
+
+
+def slides_ultima(cartoes, data, imagens, vb):
+    n = max(1, math.ceil(len(cartoes) / MAX_ULTIMA))
+    por = math.ceil(len(cartoes) / n)
+    saidas = []
+    mes, dia = loja.dia_mes(data)
+    for i in range(n):
+        pag = cartoes[i * por:(i + 1) * por]
+        im = ultima_chance.fundo(H).resize((W, H))
+        d = ImageDraw.Draw(im)
+        d.rectangle([0, 0, W, 300], fill=ultima_chance.VERMELHO)
+        d.rectangle([0, 300, W, 306], fill=marca.DESTAQUE)
+        lg = marca.logo(230, 120)
+        if lg is not None:
+            marca.sombra_de(im, lg, (W - lg.width) // 2, 10)
+            im.alpha_composite(lg, ((W - lg.width) // 2, 10))
+        d = ImageDraw.Draw(im)
+        d.text((W / 2, 188), "ÚLTIMA CHANCE", font=anton(100), fill="white", anchor="mm")
+        parte = f"  •  {i + 1}/{n}" if n > 1 else ""
+        d.text((W / 2, 264), f"SAI ÀS 21H  •  LOJA DE {mes} {dia}{parte}", font=anton(40), fill=marca.DESTAQUE, anchor="mm")
+        caixas = arrumar_grade(pag, PAD, 330, W - 2 * PAD, H - 330 - RODAPE)
+        marca.sombra_quadros(im, [c[1:] for c in caixas], raio=18, cor=ultima_chance.DEGRADE)
+        for c, x, y, w, h in caixas:
+            quadro(im, c, x, y, w, h, imagens.get(c["img"]), vb, ultima_chance.QUADRO,
+                   ultima_chance.DEGRADE, (185, 188, 195))
+        rodape(im, "Horário de Brasília")
+        saidas.append(jpg(im))
+    return saidas
+
+
+def arrumar_grade(cartoes, x0, y0, larg, alt):
+    """Grade em que todos os itens tem o mesmo peso (ultima chance)."""
+    n = len(cartoes)
+    cols = min(range(1, min(n, 5) + 1),
+               key=lambda c: abs(math.log((larg / c) / (alt / math.ceil(n / c)) / 0.85)))
+    linhas = math.ceil(n / cols)
+    w = (larg - GAP * (cols - 1)) // cols
+    h = (alt - GAP * (linhas - 1)) // linhas
+    caixas = []
+    for i, c in enumerate(cartoes):
+        lin, col = divmod(i, cols)
+        na_linha = min(cols, n - lin * cols)
+        x = x0 + (larg - na_linha * w - (na_linha - 1) * GAP) // 2
+        caixas.append((c, x + col * (w + GAP), y0 + lin * (h + GAP), w, h))
+    return caixas
+
+
+def buscar(esperar):
+    dados = loja.buscar_loja()
+    if not esperar:
+        return dados
+    esperado = (datetime.now(timezone.utc) + timedelta(minutes=30)).strftime("%Y-%m-%d")
+    limite = time.time() + loja.ESPERA_MAX_MIN * 60
+    while dados["date"][:10] < esperado and time.time() < limite:
+        print("esperando a loja nova entrar...")
+        time.sleep(10)
+        dados = loja.buscar_loja()
+    return dados
+
+
+def nome_arquivo(texto):
+    return re.sub(r'[\\/:*?"<>|]', "", texto).strip(" .")[:60]
+
+
+def gerar(dados, destino, so_ultima=False):
+    data_loja = dados["date"][:10]
+    data = loja.data_brasilia(dados)
+    secoes = loja.marcar_secoes(loja.agrupar_secoes(dados["entries"]), data_loja)[:loja.MAX_QUADROS]
+    saindo = [s for s in secoes if s.get("ultimo")]
+    urls = list({c["img"] for s in (saindo if so_ultima else secoes)
+                 for c in loja.montar_cartoes(s["entradas"]) if c["img"]})
+    with ThreadPoolExecutor(16) as ex:
+        imagens = dict(zip(urls, ex.map(loja.baixar, urls)))
+    faltam = sum(1 for v in imagens.values() if v is None)
+    vb = loja.baixar(dados.get("vbuckIcon") or "https://fortnite-api.com/images/vbuck.png")
+
+    pasta = os.path.join(destino, datetime.strptime(data_loja, "%Y-%m-%d").strftime("%d-%m-%Y"))
+    os.makedirs(pasta, exist_ok=True)
+    for antiga in os.listdir(pasta):                                      # so o que este programa cria
+        if re.match(r"Ultima chance.*\.jpg$" if so_ultima else r"(\d\d - |Ultima chance).*\.jpg$", antiga):
+            os.remove(os.path.join(pasta, antiga))
+
+    def gravar(nome, conteudo):
+        with open(os.path.join(pasta, nome), "wb") as f:
+            f.write(conteudo)
+
+    n = 0
+    for sec in ([] if so_ultima else secoes):
+        for jpg_ in slides_secao(sec, data, imagens, vb):
+            n += 1
+            gravar(f"{n:02d} - {nome_arquivo(sec['nome'])}.jpg", jpg_)
+    cartoes = [c for s in saindo for c in loja.montar_cartoes(s["entradas"])]
+    ultimas = slides_ultima(cartoes, data, imagens, vb) if cartoes else []
+    for i, jpg_ in enumerate(ultimas, 1):
+        gravar(f"Ultima chance {i}.jpg", jpg_)
+
+    mes, dia = loja.dia_mes(data)
+    texto = (f"Loja de itens do Fortnite - {mes} {dia}\n\n"
+             "Use o código de criador: lorivas\n\n#fortnite #fortnitebr #lojafortnite #EpicPartner\n")
+    if ultimas:
+        texto += (f"\n----- legenda da Última chance -----\n\nÚltima chance - loja de {mes} {dia}\n"
+                  "Sai às 21h (horário de Brasília)\n\nUse o código de criador: lorivas\n\n"
+                  "#fortnite #fortnitebr #lojafortnite #EpicPartner\n")
+    with open(os.path.join(pasta, "legenda.txt"), "w", encoding="utf-8-sig") as f:
+        f.write(texto)
+    print(f"{n} imagens da loja e {len(ultimas)} de ultima chance")
+    if faltam:
+        print(f"atencao: {faltam} figuras nao baixaram; rode de novo para completar")
+    print("Pronto:", pasta)
+    return pasta
+
+
+def para_o_drive():
+    login = os.environ.get("GDRIVE_LOGIN")
+    if not login:
+        print("sem o Secret GDRIVE_LOGIN: nada a enviar para o Drive"); return
+    dados = buscar(True)
+    esperado = (datetime.now(timezone.utc) + timedelta(minutes=30)).strftime("%Y-%m-%d")
+    if dados["date"][:10] < esperado and not os.environ.get("FORCAR"):
+        print("a loja nova ainda nao entrou; fica para a proxima execucao"); return
+    nuvem = drive_nuvem.Drive(login)
+    nome = datetime.strptime(dados["date"][:10], "%Y-%m-%d").strftime("%d-%m-%Y")
+    destino = nuvem.pasta("Lorivas", "Loja Fortnite", nome)
+    if nuvem.achar("legenda.txt", destino) and not os.environ.get("FORCAR"):
+        print("a loja deste dia ja esta no Drive"); return
+    with tempfile.TemporaryDirectory() as local:
+        pasta = gerar(dados, local)
+        arquivos = sorted(os.listdir(pasta), key=lambda a: (a == "legenda.txt", a))   # a legenda vai por ultimo
+        for a in arquivos:                                                            # (marca que terminou)
+            with open(os.path.join(pasta, a), "rb") as f:
+                nuvem.enviar(destino, a, f.read())
+    print("no Google Drive:", len(arquivos), "arquivos em Lorivas/Loja Fortnite/" + nome)
+
+
+def main():
+    if "--drive" in sys.argv:
+        para_o_drive(); return
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    destino = args[0] if args else DESTINO
+    if sys.stdout is None:                                  # rodando sem janela (pythonw): anota num arquivo
+        os.makedirs(destino, exist_ok=True)
+        sys.stdout = sys.stderr = open(os.path.join(destino, "registro.txt"), "a", encoding="utf-8", buffering=1)
+    print(f"--- {datetime.now():%d/%m/%Y %H:%M}", " ".join(sys.argv[1:]))
+    pasta = gerar(buscar("--esperar" in sys.argv), destino, "--ultima" in sys.argv)
+    if "--abrir" in sys.argv:
+        os.startfile(pasta)
+
+
+if __name__ == "__main__":
+    main()
