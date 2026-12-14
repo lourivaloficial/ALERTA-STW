@@ -8,6 +8,7 @@ import html, json, os, re, sys, urllib.request
 from datetime import datetime, timedelta, timezone
 import assuntos
 import fortnews
+import noticias
 
 TOKEN = os.environ.get("DISCORD_TOKEN", "")
 CANAL_ALERTAS = os.environ.get("DISCORD_CHANNEL_ID", "")    # so serve para achar o servidor
@@ -112,6 +113,9 @@ def enviar(video, imagens, texto_final):
         im = fortnews.baixar(u)
         if im is not None:
             jpgs.append(fortnews.foto_limpa(im, None))
+    if not jpgs:                     # anuncio sem arte: nenhum post sai so com texto
+        noticias.enviar_aviso(None, texto_final)
+        return
     fortnews.enviar(jpgs, texto_final)
 
 
@@ -162,11 +166,11 @@ def main():
                     return
             grupo = fortnews.TELEGRAM_CHAT_ID
             if teste:
-                fortnews.TELEGRAM_CHAT_ID = dono()
+                fortnews.TELEGRAM_CHAT_ID = noticias.TELEGRAM_CHAT_ID = dono()
             try:
                 enviar(video, imagens, legenda(texto))    # se falhar, o estado nao anda e tenta de novo
             finally:
-                fortnews.TELEGRAM_CHAT_ID = grupo
+                fortnews.TELEGRAM_CHAT_ID = noticias.TELEGRAM_CHAT_ID = grupo
             if not teste:
                 assuntos.anotar(estado, titulo, video=bool(video))
             print("anuncio enviado:", msg["id"])

@@ -17,18 +17,10 @@ IGNORAR_TITULO_COMECA = ("traje", "trajes", "pacote", "pacotes", "gesto", "gesto
                          "mochila", "mochilas", "planador", "planadores", "envelopamento", "envelopamentos")
 IGNORAR_TEXTO_CONTEM = ("vista-se", "na loja de itens", "disponível na loja", "disponíveis na loja",
                         "já na loja", "chega à loja", "chegam à loja")
-W = 1280
-PAD = 24
 
 
-def fonte(negrito, tam):
-    nome = "DejaVuSans-Bold.ttf" if negrito else "DejaVuSans.ttf"
-    for pasta in ("/usr/share/fonts/truetype/dejavu/", "/usr/share/fonts/dejavu/"):
-        try:
-            return ImageFont.truetype(pasta + nome, tam)
-        except Exception:
-            pass
-    return ImageFont.load_default()
+def fonte(peso, tam):
+    return ImageFont.truetype(os.path.join(marca.PASTA, f"Poppins-{peso}.ttf"), tam)
 
 
 def abrir(req, timeout=120, tentativas=4):
@@ -86,50 +78,34 @@ def quebrar(d, texto, f, largura):
     return linhas
 
 
-def fundo(h):
-    return marca.fundo(W, h)
-
-
-def logo_pequena():
-    return marca.logo(260, 136)
-
-
-TOPO = 156                       # altura do cabecalho com a logo
-
-
-def cartao_noticia(titulo, corpo, img, rotulo, logo):
-    tmp = ImageDraw.Draw(Image.new("RGB", (10, 10)))
-    ft, fc = fonte(True, 40), fonte(False, 27)
-    lt = quebrar(tmp, titulo, ft, W - 2 * PAD)
-    lc = quebrar(tmp, corpo, fc, W - 2 * PAD) if util(corpo) else []
-    iw = W - 2 * PAD
-    ih = int(iw * 9 / 16)
-    H = TOPO + ih + 24 + len(lt) * 50 + (14 + len(lc) * 38 if lc else 0) + 36
-    im = fundo(H)
+def cartao_sem_arte(titulo, rotulo):
+    """Imagem do aviso que veio sem arte (ou cuja arte nao baixou): nenhum post sai so com texto."""
+    W, H = 1280, 720
+    titulo = " ".join("".join(c for c in titulo if ord(c) < 0x2600).split())    # a fonte nao tem emoji
+    im = marca.fundo(W, H)
+    caixa = (48, 228, 832, 444)                                                 # x, y, largura, altura
+    marca.sombra_quadros(im, [caixa], 24)
+    quadro = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(quadro).rounded_rectangle([caixa[0], caixa[1], caixa[0] + caixa[2], caixa[1] + caixa[3]],
+                                             24, fill=marca.CARTAO + (200,))
+    im.alpha_composite(quadro)
+    for figura, x, y in ((marca.logo(460, 160), 48, 40), (marca.mascote("reporter", 360, 480), 896, None)):
+        if figura is not None:
+            y = H - figura.height - 40 if y is None else y
+            marca.sombra_de(im, figura, x, y)
+            im.alpha_composite(figura, (x, y))
     d = ImageDraw.Draw(im)
-    x = PAD
-    if logo:
-        im.alpha_composite(logo, (PAD, 10))
-        x = PAD + logo.width + 20
-    d.text((x, 42), rotulo, font=fonte(True, 26), fill="white")
-    d.text((x, 90), "USE O CÓDIGO LORIVAS", font=fonte(True, 22), fill=marca.DESTAQUE)
-    base = Image.new("RGBA", (iw, ih), (0, 70, 180, 255))
-    if img is not None:
-        base.alpha_composite(ImageOps.fit(img, (iw, ih), Image.LANCZOS))
-    m = Image.new("L", (iw, ih), 0)
-    ImageDraw.Draw(m).rounded_rectangle([0, 0, iw - 1, ih - 1], 18, fill=255)
-    im.paste(base, (PAD, TOPO), m)
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([PAD, TOPO, PAD + iw - 1, TOPO + ih - 1], 18, outline=marca.DESTAQUE, width=3)
-    y = TOPO + ih + 24
-    for l in lt:
-        d.text((PAD, y), l, font=ft, fill=marca.DESTAQUE)
-        y += 50
-    if lc:
-        y += 14
-        for l in lc:
-            d.text((PAD, y), l, font=fc, fill=marca.GELO)
-            y += 38
+    d.text((88, 262), rotulo, font=fonte("SemiBold", 30), fill=marca.GELO)
+    for tam in range(68, 31, -4):                                              # maior letra que cabe
+        f = fonte("SemiBold", tam)
+        linhas = quebrar(d, titulo, f, 750)
+        if len(linhas) * tam * 1.25 <= 250 and all(d.textlength(l, font=f) <= 750 for l in linhas):
+            break
+    y = 322
+    for l in linhas[:6]:
+        d.text((88, y), l, font=f, fill="white")
+        y += int(f.size * 1.25)
+    d.text((88, 610), "USE O CÓDIGO LORIVAS", font=fonte("SemiBold", 32), fill=marca.DESTAQUE)
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=90)
     return buf.getvalue()
@@ -322,11 +298,12 @@ def legenda_aviso(titulo, corpo, rotulo):
 
 
 def enviar_aviso(jpg, legenda):
-    campos = {"chat_id": TELEGRAM_CHAT_ID, "caption": legenda[:1024], "parse_mode": "HTML"}
-    if jpg is None:
-        tg("sendMessage", {"chat_id": TELEGRAM_CHAT_ID, "text": legenda[:4000], "parse_mode": "HTML"}, [])
-    else:
-        tg("sendPhoto", campos, [("photo", jpg)])
+    if jpg is None:                                  # sem arte: desenha o cartao com o titulo
+        titulo = re.search(r"<b>(.*?)</b>", legenda, re.S)
+        jpg = cartao_sem_arte(html.unescape(titulo.group(1)) if titulo else "Novidade no Fortnite",
+                              "SALVE O MUNDO" if legenda.startswith("⛈") else "NOTÍCIAS FORTNITE")
+    tg("sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, "caption": legenda[:1024], "parse_mode": "HTML"},
+       [("photo", jpg)])
 
 
 def assinatura_mapa(mapa):
@@ -346,7 +323,6 @@ def main():
     estado = ler_estado()
     primeira_vez = not estado
     hoje = datetime.now(timezone.utc).astimezone(timezone(timedelta(hours=-3))).strftime("%d/%m/%y")
-    logo = logo_pequena()
 
     # 1) avisos do jogo
     try:
