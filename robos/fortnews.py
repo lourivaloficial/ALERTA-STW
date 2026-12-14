@@ -36,7 +36,8 @@ TERMOS = {
     "V-Bucks": "V-Bucks", "Save the World": "Salve o Mundo", "Item Shop": "Loja de Itens",
     "Battle Royale": "Battle Royale", "Rocket League": "Rocket League", "The Game Awards": "The Game Awards",
     "Doctor Doom": "Doutor Destino", "Reload": "Reload", "Winterfest": "Festival Invernal",
-    "Icon Series": "Série Ícones", "Chapter": "Capítulo", "Crew": "Crew", "Fortnite Festival": "Fortnite Festival",
+    "Icon Series": "Série Ícones", "Doomsday Island": "Ilha Doutor Destino",
+    "Doomsday": "Doutor Destino", "Mastery Monday": "Segunda da Dominação", "Chapter": "Capítulo", "Crew": "Crew", "Fortnite Festival": "Fortnite Festival",
 }
 W = 1280
 PAD = 24
@@ -521,7 +522,7 @@ def montar(item, logo, estado):
 CANAL_BR = "UCaqLTryO8w6MQwpkFRVS4ow"        # Fortnite Brasil (ja vem em portugues)
 CANAL_GLOBAL = "UClG8odDC8TS6Zpqk9CGVQiQ"    # Fortnite (ingles, costuma sair primeiro)
 VIDEO_HORAS = 24          # so videos publicados ha menos que isso
-ESPERA_BR_MIN = 20        # quanto espera a versao brasileira antes de mandar a inglesa
+ESPERA_BR_MIN = 30        # o video em ingles so sai se o canal BR e o Discord (discord_noticias.py) nao mandarem antes
 MAX_VIDEOS = 3            # por execucao
 TENTATIVAS_DOWNLOAD = 2   # rodadas tentando baixar antes de mandar so a imagem (cada uma usa outro servidor)
 ATOM = {"a": "http://www.w3.org/2005/Atom", "m": "http://search.yahoo.com/mrss/"}
@@ -724,7 +725,7 @@ def postar_video(url, legenda, insistir=False):
         try:
             enviar_mp4(mp4, legenda)
             print("enviado como video")
-            return
+            return True
         except urllib.error.HTTPError as e:          # o Telegram recusou: usa o player
             print("telegram recusou o video:", e)
     if insistir:
@@ -754,7 +755,17 @@ def videos_oficiais(estado):
             print("nao consegui ler o canal", canal, e)
             return                              # sem os dois canais nao da para saber o que e repetido
     escolhidos = escolher_videos(canais[0], canais[1], set(estado.get("videos", [])), datetime.now(timezone.utc))
+    do_discord = []
+    try:
+        do_discord = json.load(open("estado/discord_estado.json")).get("videos", [])
+    except Exception:
+        pass
     for video, em_ingles, urls in escolhidos[:MAX_VIDEOS]:
+        import discord_noticias
+        if discord_noticias.video_ja_saiu(discord_noticias.assunto(video["titulo"]), video["data"], do_discord):
+            print("o trailer ja saiu pelo Discord:", video["titulo"])
+            estado["videos"] = (estado.get("videos", []) + urls)[-100:]
+            continue
         titulo, descricao = video["titulo"], video["descricao"]
         if em_ingles:
             titulo, ok = traduzir(titulo)
@@ -772,12 +783,16 @@ def videos_oficiais(estado):
         falhas = estado.setdefault("downloads", {})
         try:
             insistir = falhas.get(video["url"], 0) < TENTATIVAS_DOWNLOAD - 1
-            if postar_video(video["url"], legenda_video(titulo, descricao), insistir) is False:
+            resultado = postar_video(video["url"], legenda_video(titulo, descricao), insistir)
+            if resultado is False:
                 falhas[video["url"]] = falhas.get(video["url"], 0) + 1
                 json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
                 print("video nao baixou, tento na proxima rodada:", video["url"])
                 continue
             falhas.pop(video["url"], None)
+            if resultado:                    # so conta como video enviado (a reserva com imagem nao)
+                estado["video_titulos"] = (estado.get("video_titulos", []) +
+                                           [[discord_noticias.assunto(video["titulo"]), video["data"].isoformat()]])[-30:]
         except Exception as e:
             print("nao consegui enviar o video:", video["url"], "|", e)
             continue

@@ -27,6 +27,13 @@ jobs:
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - run: python robos/discord_noticias.py
+        continue-on-error: true
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       - run: python robos/proxima_loja.py
         continue-on-error: true
         env:
@@ -41,5 +48,6 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git add estado/noticias_estado.json || true
           git add estado/eventos_estado.json || true
+          git add estado/discord_estado.json || true
           git add estado/proxima_loja_estado.json || true
           git diff --staged --quiet || (git commit -m "atualiza noticias" && git pull --rebase && git push)
