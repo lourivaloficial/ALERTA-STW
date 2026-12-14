@@ -2,13 +2,13 @@
   python ferramentas/instagram_alertas.py [pasta]     salva numa pasta do HD (no PC, com o login da Epic salvo nele)
   python ferramentas/instagram_alertas.py --telegram  manda para a conversa privada do dono com o bot, 1x por dia (--de-novo repete)
 Para o bot conseguir escrever no privado, o dono precisa ter tocado em "Iniciar" na conversa dele uma vez."""
-import io, json, os, sys, urllib.error, urllib.request, uuid
+import io, json, os, random, sys, urllib.error, urllib.request, uuid
 from datetime import datetime, timezone
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, "robos"))
 import alertas, epic
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 DESTINO = r"G:\Lorivas\Instagram e Threads\Alertas Salve o Mundo"
 ESTADO = "estado/ultimo_instagram.txt"
@@ -27,6 +27,10 @@ def legenda(grupos, data):
 CAPAS = (("salve_o_mundo", 0.50), ("rei_da_tempestade", 0.71), ("defesa", 0.76),
          ("estrada", 0.66), ("quadrinhos", 0.40))
 FUNDO_CAPA = (14, 10, 34)                                   # quase preto arroxeado, o tom da tempestade
+
+
+# skins do banner final: (arquivo em arte/apoio, cor do centro, cor das bordas)
+APOIO = (("valentia", (34, 96, 214)),)
 
 
 def capa(data, qual=None):
@@ -66,17 +70,113 @@ def capa(data, qual=None):
     return buf.getvalue()
 
 
+def saida(data, qual=None):
+    """Ultimo slide, com cara de capa de revista: "use o codigo", uma skin com pose e a tela do jogo."""
+    a = alertas
+    W, H = a.W, 1350
+    nome, cor = APOIO[qual if qual is not None else datetime.strptime(data, "%d/%m/%y").toordinal() % len(APOIO)]
+    pasta = os.path.join(a.PASTA, "apoio")
+    noite = tuple(c // 11 + 4 for c in cor)
+    claro = tuple(min(255, int(c * 0.35 + 165)) for c in cor)          # a cor do dia bem clarinha, para os realces
+    im = Image.new("RGBA", (W, H), noite + (255,))
+
+    def luz(x, y, raio, rgb, forca):                                   # mancha de cor desfocada
+        m = ImageOps.invert(Image.radial_gradient("L")).point(lambda v: int(min(255, max(v - 75, 0) * 1.42) * forca))
+        m = m.resize((raio * 2, raio * 2), Image.BICUBIC)
+        c = Image.new("RGBA", m.size, rgb + (0,))
+        c.putalpha(m)
+        camada = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        camada.paste(c, (x - raio, y - raio))
+        im.alpha_composite(camada)
+
+    luz(300, 760, 900, cor, 1.0)
+    luz(980, 120, 560, cor, 0.55)
+    sorte = random.Random(nome)                                        # bolinhas desfocadas, sempre iguais por skin
+    for _ in range(46):
+        luz(sorte.randrange(W), sorte.randrange(H), sorte.randrange(10, 46), claro, sorte.uniform(0.12, 0.4))
+
+    def degrade(texto, tam, y, de, ate):                               # titulo gigante em degrade, com sombra
+        fonte = a.anton(tam)
+        while fonte.getlength(texto) > W - 70:
+            tam -= 4
+            fonte = a.anton(tam)
+        m = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(m).text((W / 2, y), texto, font=fonte, fill=255, anchor="mm")
+        sombra = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        sombra.paste((0, 0, 0, 190), (0, 12), m)
+        im.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(12)))
+        x0, y0, x1, y1 = m.getbbox()
+        g = Image.linear_gradient("L").resize((x1 - x0, y1 - y0))
+        cores = Image.new("RGBA", (W, H), de + (255,))
+        cores.paste(Image.composite(Image.new("RGBA", g.size, ate + (255,)), Image.new("RGBA", g.size, de + (255,)), g), (x0, y0))
+        cores.putalpha(m)
+        im.alpha_composite(cores)
+
+    skin = Image.open(os.path.join(pasta, nome + ".webp")).convert("RGBA")
+    alt = 1330
+    skin = skin.resize((round(skin.width * alt / skin.height), alt), Image.LANCZOS)
+    sx, sy = 385 - skin.width // 2, 462
+    sx = max(sx, -70)
+    a.marca.sombra_de(im, skin, sx, sy, forca=0.7, desfoque=34, desce=16)
+    im.alpha_composite(skin.crop((max(-sx, 0), 0, skin.width, H - sy)), (max(sx, 0), sy))
+
+    degrade("USE O CÓDIGO", 196, 142, (255, 255, 255), (224, 228, 244))
+    degrade("LORIVAS", 292, 360, (255, 255, 255), claro)
+
+    tela = Image.open(os.path.join(pasta, "tela.png")).convert("L")     # a tela do jogo, na cor do dia
+    tom = tuple(min(255, int(c * 0.8) + 30) for c in cor)
+    tela = ImageOps.colorize(tela, black=(0, 0, 0), white=(255, 255, 255), mid=tom, midpoint=90).convert("RGBA")
+    tela = tela.resize((610, round(tela.height * 610 / tela.width)), Image.LANCZOS)
+    m = Image.new("L", tela.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, tela.width - 1, tela.height - 1], 20, fill=255)
+    tela.putalpha(m)
+    ImageDraw.Draw(tela).rounded_rectangle([0, 0, tela.width - 1, tela.height - 1], 20, outline=claro, width=3)
+    tela = tela.rotate(-3, expand=True, resample=Image.BICUBIC)
+    tx, ty = W - tela.width - 18, 548
+    a.marca.sombra_de(im, tela, tx, ty, forca=0.75, desfoque=30, desce=22)
+    im.alpha_composite(tela, (tx, ty))
+
+    d = ImageDraw.Draw(im)
+    d.text((1036, 510), "SE QUISER ME APOIAR", font=a.anton(36), fill="white", anchor="rm", stroke_width=2,
+           stroke_fill=noite)
+    luz(860, 1085, 420, noite, 0.9)                                    # escurece atras do recado
+    d = ImageDraw.Draw(im)
+    x = 530
+    for n, linha in enumerate((("SEU APOIO ", "ME AJUDA"), ("A TRAZER ALERTAS", ""), ("TODO SANTO DIA.", ""),
+                               ("VALEU DEMAIS!", ""))):
+        px = x
+        for k, pedaco in enumerate(linha):
+            d.text((px, 996 + n * 58), pedaco, font=a.anton(48), fill=claro if k or n == 3 else (255, 255, 255),
+                   anchor="lm", stroke_width=2, stroke_fill=noite)
+            px += d.textlength(pedaco, font=a.anton(48))
+    for n, linha in enumerate(("Usou o código? Manda o print no", "nosso grupo no Telegram (link na bio)")):
+        d.text((x, 1228 - 4 + n * 36 - 4), linha, font=a.letra("Medium", 30), fill="white", anchor="lm",
+               stroke_width=2, stroke_fill=noite)
+
+    barra = Image.new("RGBA", (W, H), (0, 0, 0, 0))                    # rodape em capsula
+    ImageDraw.Draw(barra).rounded_rectangle([34, 1278, W - 34, 1336], 29, fill=noite + (215,),
+                                            outline=claro + (170,), width=2)
+    im.alpha_composite(barra)
+    d = ImageDraw.Draw(im)
+    d.text((68, 1307), "CÓDIGO", font=a.anton(34), fill="white", anchor="lm")
+    d.text((68 + d.textlength("CÓDIGO ", font=a.anton(34)), 1307), "LORIVAS", font=a.anton(34), fill=claro, anchor="lm")
+    d.text((W - 68, 1307), "#EpicPartner", font=a.letra("Medium", 30), fill="white", anchor="rm")
+    buf = io.BytesIO()
+    im.convert("RGB").save(buf, "JPEG", quality=97, subsampling=0)
+    return buf.getvalue()
+
+
 def gerar(mundo, agora):
     """(imagens na ordem do carrossel, legenda)."""
     data = agora.strftime("%d/%m/%y")                       # a mesma data usada no Telegram
     grupos = alertas.separar(epic.missoes(mundo))
     imagens, _ = alertas.montar(grupos, data)
     resumo = imagens.pop()                                  # no carrossel o resumo vem logo depois da capa
-    # ordem definida pelo dono: capa, resumo, V-Bucks (se houver), sobreviventes, herois, materiais e as 160
+    # ordem do dono: capa, resumo, V-Bucks (se houver), sobreviventes, herois, materiais, as 160 e o banner do codigo
     extra = alertas.extra_160(mundo, data)
-    final = [extra[0]] if extra else []
+    final = ([extra[0]] if extra else []) + [saida(data)]     # o banner do codigo fecha o carrossel
     meio = [j for item in imagens for j in (item if isinstance(item, list) else [item])]
-    paginas = [capa(data), resumo] + meio[:8 - len(final)] + final      # o carrossel vai ate 10: as 160 ficam
+    paginas = [capa(data), resumo] + meio[:8 - len(final)] + final      # vai ate 10: o final fica
     return paginas, legenda(grupos, data)
 
 
