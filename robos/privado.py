@@ -11,6 +11,7 @@ import insta_post
 import marca
 import noticias
 import redator
+import tarja
 
 ESTADO = "estado/privado_estado.json"
 TIPOS = ["message", "callback_query"]
@@ -57,6 +58,14 @@ def baixar_foto(ident):
     return fortnews.abrir(urllib.request.Request(url), 60, tentativas=2)
 
 
+def enviar_arquivos(metodo, campos, arquivos):
+    """Envio com imagens junto (as com tarja). arquivos: lista de (nome, jpg)."""
+    corpo, tipo = noticias.multipart(campos, arquivos)
+    req = urllib.request.Request(f"https://api.telegram.org/bot{fortnews.TELEGRAM_TOKEN}/{metodo}", data=corpo,
+                                 headers={"Content-Type": tipo})
+    return json.loads(fortnews.abrir(req, 120, tentativas=2).decode())["result"]
+
+
 def previa(msgs, dono):
     """msgs: uma mensagem, ou todas as fotos e videos de um album (a frase vem em uma delas)."""
     midias = [("photo", m["photo"][-1]["file_id"]) if m.get("photo") else ("video", m["video"]["file_id"])
@@ -87,14 +96,22 @@ def previa(msgs, dono):
         return
     legenda = {"caption": discord.legenda(texto), "parse_mode": "HTML"}
     legenda = marca.nos_campos(legenda, {"🚨": "noticias"})
+    estilo = discord.ler(ESTADO).get("publicados", 0)       # os tres estilos de tarja se revezam
+    prontas = {n: tarja.fazer(baixar_foto(arquivo), estilo)     # video vai como veio
+               for n, (tipo, arquivo) in enumerate(midias) if tipo == "photo"}
     if len(midias) == 1:
         tipo, arquivo = midias[0]
-        metodo = "sendPhoto" if tipo == "photo" else "sendVideo"
-        tg(metodo, chat_id=dono, reply_markup=botoes(), **{tipo: arquivo}, **legenda)
+        if tipo == "photo":
+            enviar_arquivos("sendPhoto", {"chat_id": dono, "reply_markup": json.dumps(botoes()), **legenda},
+                            [("photo", prontas[0])])
+        else:
+            tg("sendVideo", chat_id=dono, reply_markup=botoes(), video=arquivo, **legenda)
         return
-    album = [{"type": tipo, "media": arquivo} for tipo, arquivo in midias]
+    album = [{"type": tipo, "media": f"attach://f{n}" if n in prontas else arquivo}
+             for n, (tipo, arquivo) in enumerate(midias)]
     album[0].update(legenda)
-    ids = [m["message_id"] for m in tg("sendMediaGroup", chat_id=dono, media=album)]
+    ids = [m["message_id"] for m in enviar_arquivos("sendMediaGroup", {"chat_id": dono, "media": json.dumps(album)},
+                                                     [(f"f{n}", jpg) for n, jpg in prontas.items()])]
     tg("sendMessage", chat_id=dono, text="Essa é a prévia. Publicar no grupo?",      # album nao aceita botoes
        reply_to_message_id=ids[0], reply_markup=botoes(f":{ids[0]}-{ids[-1]}"))
 
@@ -114,7 +131,7 @@ def para_o_instagram(dono, ids, legenda):
     if not fotos:
         return
     for n, ident in enumerate(fotos, 1):
-        jpg = insta_post.arte(baixar_foto(ident))
+        jpg = insta_post.arte(tarja.tirar(baixar_foto(ident)))
         corpo, tipo = noticias.multipart({"chat_id": dono}, [("document", jpg)])
         url = f"https://api.telegram.org/bot{fortnews.TELEGRAM_TOKEN}/sendDocument"
         fortnews.abrir(urllib.request.Request(url, data=corpo, headers={"Content-Type": tipo}), 120, tentativas=2)
@@ -145,6 +162,8 @@ def toque(cb, dono, feitos):
         estado = discord.ler(ESTADO)       # anota o assunto para os outros robos nao repetirem
         titulo = post.get("caption", "").split("\n")[0]
         assuntos.anotar(estado, titulo, video=bool(post.get("video")))
+        if post.get("photo"):
+            estado["publicados"] = estado.get("publicados", 0) + 1
         json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
         aviso = f"✅ Publicado no grupo às {datetime.now(discord.BRT):%Hh%M}."
     else:
