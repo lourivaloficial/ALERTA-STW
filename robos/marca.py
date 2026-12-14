@@ -87,6 +87,9 @@ def emojis(texto, troca=None):
     except Exception:
         return texto
     mapa = {**TROCAS, **(troca or {})}
+    for simbolo in [s for s, nome in mapa.items() if nome == "noticias"]:     # o dono tirou o peixe das noticias
+        texto = re.sub(simbolo + "\ufe0f? *", "", texto)
+        del mapa[simbolo]
     achar = re.compile("(" + "|".join(mapa) + ")\ufe0f?")
 
     def novo(m):
