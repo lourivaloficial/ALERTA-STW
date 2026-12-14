@@ -1,5 +1,5 @@
-"""Publicacao pelo privado: o dono manda ao bot uma foto ou video com uma frase, o bot devolve a
-previa com os botoes Publicar e Descartar, e so o que ele tocar em Publicar vai para o grupo.
+"""Publicacao pelo privado: o dono encaminha um post ao bot (ele escreve um anuncio nosso, redator.py) ou
+manda foto/video com a propria frase; o bot devolve a previa com os botoes Publicar e Descartar, e so o que ele tocar em Publicar vai para o grupo.
 So obedece ao dono (criador do grupo). Roda junto com o robo de noticias.
 """
 import json, re, urllib.request
@@ -7,13 +7,15 @@ import assuntos
 import discord_noticias as discord
 import fortnews
 import marca
+import redator
 
 def botoes(extra=""):
     return {"inline_keyboard": [[{"text": "✅ Publicar", "callback_data": "publicar" + extra},
                                  {"text": "❌ Descartar", "callback_data": "descartar"}]]}
 
 
-AJUDA = "Me mande uma foto ou um vídeo com uma frase embaixo. Eu devolvo a prévia e você decide se publica."
+AJUDA = ("Encaminhe um post para mim (ou mande a imagem dele) que eu escrevo o anúncio. "
+         "Você vê a prévia e decide se publica.")
 
 
 def tg(metodo, **campos):
@@ -42,6 +44,12 @@ def arrumar(texto):
     return "\n".join(linhas)
 
 
+def baixar_foto(ident):
+    caminho = tg("getFile", file_id=ident)["file_path"]
+    url = f"https://api.telegram.org/file/bot{fortnews.TELEGRAM_TOKEN}/{caminho}"
+    return fortnews.abrir(urllib.request.Request(url), 60, tentativas=2)
+
+
 def previa(msgs, dono):
     """msgs: uma mensagem, ou todas as fotos e videos de um album (a frase vem em uma delas)."""
     midias = [("photo", m["photo"][-1]["file_id"]) if m.get("photo") else ("video", m["video"]["file_id"])
@@ -50,9 +58,21 @@ def previa(msgs, dono):
         tg("sendMessage", chat_id=dono, text=AJUDA)
         return
     frase = next((m["caption"] for m in msgs if m.get("caption")), "")
-    if not frase:
-        tg("sendMessage", chat_id=dono, text="Faltou a frase. Mande de novo com o texto embaixo.")
-        return
+    fotos = [arquivo for tipo, arquivo in midias if tipo == "photo"]
+    # post de outro (encaminhado) ou sem frase: o bot escreve. Frase digitada pelo dono vai como esta.
+    escrever = not frase or any(m.get("forward_origin") for m in msgs)
+    if escrever:
+        if not redator.CHAVE:
+            tg("sendMessage", chat_id=dono, text="Ainda não sei escrever sozinho: falta guardar a chave "
+                                                  "GEMINI_KEY nos Secrets do GitHub.")
+            return
+        if not frase and not fotos:
+            tg("sendMessage", chat_id=dono, text="Vídeo sem texto eu não consigo ler. Escreva uma frase embaixo.")
+            return
+        frase, era_print = redator.escrever(frase, [baixar_foto(f) for f in fotos[:3]])
+        if era_print:
+            tg("sendMessage", chat_id=dono, text="⚠️ Essa imagem parece um print de tela e apareceria assim "
+                                                  "no grupo. O melhor é encaminhar o post ou mandar só a arte.")
     texto = arrumar(frase)
     if len(texto) > 880 or len(texto.split("\n")[0]) > 200:
         tg("sendMessage", chat_id=dono, text="Texto grande demais. Mande de novo mais curto.")
