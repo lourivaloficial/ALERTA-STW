@@ -93,7 +93,7 @@ def gerar():
 
     for q, x, y in linhas:
         moeda(im, x + 36, int(y + 30), 22)
-        nome = f"{q:,}".replace(",", ".") + ("+" if q == 10000 else "")
+        nome = f"{q:,}".replace(",", ".")
         fn, fp = fonte("Poppins-SemiBold", 28), fonte("Poppins-Regular", 18)
         leve(d, x + 70, y + 30, nome, fn, marca.BRANCO, "lm")
         leve(d, x + 70 + d.textlength(nome, font=fn) / K + 10, y + 33, "V-Bucks", fp, (150, 225, 255), "lm")
