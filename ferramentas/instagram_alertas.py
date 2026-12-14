@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, "robos"))
 import alertas, epic
-from PIL import Image
+from PIL import Image, ImageDraw, ImageOps
 
 DESTINO = r"G:\Lorivas\Instagram e Threads\Alertas Salve o Mundo"
 ESTADO = "estado/ultimo_instagram.txt"
@@ -23,14 +23,57 @@ def legenda(grupos, data):
             "Use o código de criador: lorivas\n\n#fortnite #fortnitebr #salveomundo")
 
 
+# artes oficiais do Salve o Mundo (arte/stw/capas) e onde fica o centro da cena na largura de cada uma
+CAPAS = (("salve_o_mundo", 0.50), ("rei_da_tempestade", 0.71), ("defesa", 0.76),
+         ("estrada", 0.66), ("quadrinhos", 0.40))
+FUNDO_CAPA = (14, 10, 34)                                   # quase preto arroxeado, o tom da tempestade
+
+
+def capa(data, qual=None):
+    """Poster que abre o carrossel: uma arte oficial por dia, com o titulo em cima."""
+    a = alertas
+    W, H = a.W, 1350
+    nome, centro = CAPAS[qual if qual is not None else datetime.strptime(data, "%d/%m/%y").toordinal() % len(CAPAS)]
+    arte = Image.open(os.path.join(a.PASTA, "stw", "capas", nome + ".webp")).convert("RGBA")
+    alt = 1100
+    arte = arte.resize((round(arte.width * alt / arte.height), alt), Image.LANCZOS)
+    x = min(max(int(arte.width * centro - W / 2), 0), arte.width - W)
+    im = Image.new("RGBA", (W, H), FUNDO_CAPA + (255,))
+    im.alpha_composite(arte.crop((x, 0, x + W, alt)), (0, H - alt))
+
+    def faixa(de, ate, inicio, fim):                        # degrade do tom escuro
+        g = Image.linear_gradient("L").resize((W, ate - de)).point(lambda v: int(inicio + (fim - inicio) * v / 255))
+        c = Image.new("RGBA", (W, ate - de), FUNDO_CAPA + (0,))
+        c.putalpha(g)
+        im.alpha_composite(c, (0, de))
+
+    faixa(H - alt, H - alt + 330, 255, 0)
+    faixa(1150, H, 0, 235)
+
+    base = Image.open(os.path.join(a.PASTA, "logo.png")).convert("RGBA")
+    base = base.crop(base.getbbox())
+    logo = base.resize((250, round(base.height * 250 / base.width)), Image.LANCZOS)
+    im.alpha_composite(logo, ((W - 250) // 2, 26))
+    d = ImageDraw.Draw(im)
+    topo = 26 + logo.height
+    d.text((W / 2, topo + 112), "ALERTAS", font=a.anton(176), fill="white", anchor="mm")
+    d.text((W / 2, topo + 236), f"SALVE O MUNDO  •  {data[:5]}", font=a.anton(48), fill=a.DESTAQUE, anchor="mm",
+           stroke_width=2, stroke_fill=FUNDO_CAPA)
+    for x, texto, cor, ancora in ((40, "CÓDIGO: LORIVAS", "white", "lm"), (W - 40, "ARRASTE  ›", a.DESTAQUE, "rm")):
+        d.text((x, 1304), texto, font=a.anton(34), fill=cor, anchor=ancora, stroke_width=2, stroke_fill=FUNDO_CAPA)
+    buf = io.BytesIO()
+    im.convert("RGB").save(buf, "JPEG", quality=97, subsampling=0)
+    return buf.getvalue()
+
+
 def gerar(mundo, agora):
     """(imagens na ordem do carrossel, legenda)."""
     data = agora.strftime("%d/%m/%y")                       # a mesma data usada no Telegram
     grupos = alertas.separar(epic.missoes(mundo))
     imagens, _ = alertas.montar(grupos, data)
-    capa = imagens.pop()                                    # o resumo abre o carrossel
+    resumo = imagens.pop()                                  # no carrossel o resumo vem logo depois da capa
     extra = alertas.extra_160(mundo, data)                  # as 160 de Twine logo depois da capa
-    paginas = [capa] + ([extra[0]] if extra else [])
+    paginas = [capa(data), resumo] + ([extra[0]] if extra else [])
     paginas += [j for item in imagens for j in (item if isinstance(item, list) else [item])]
     return paginas[:10], legenda(grupos, data)              # o carrossel do Instagram vai ate 10
 
