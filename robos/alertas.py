@@ -142,9 +142,11 @@ GRUPOS = (("vbucks", "V-BUCKS", marca.CIANO),
           ("materiais", "MATERIAIS 4X OU MAIS", DESTAQUE))
 
 
-def poppins(peso, tam):
+def letra(peso, tam):
+    """Barlow Semi Condensed (estreita e leve). O texto pequeno ganha um pouco mais de tamanho."""
+    tam = int(round(tam * (1.15 if tam <= 22 else 1.07)))
     try:
-        return ImageFont.truetype(os.path.join(PASTA, f"Poppins-{peso}.ttf"), tam)
+        return ImageFont.truetype(os.path.join(PASTA, f"BarlowSemiCondensed-{peso}.ttf"), tam)
     except Exception:
         return fonte(peso == "SemiBold", tam)
 
@@ -304,7 +306,7 @@ def escrever_nome(d, x, cy, nome, limite, tam):
     vezes = re.match(r"(\d+x) ", nome)
     texto = nome[vezes.end():] if vezes else nome
     while True:
-        f, fp = poppins("SemiBold", tam), poppins("SemiBold", int(tam * 0.66))
+        f, fp = letra("SemiBold", tam), letra("SemiBold", int(tam * 0.66))
         alt = int(tam * 0.88)
         larg_v = int(d.textlength(vezes[1], font=fp) + tam * 0.6) if vezes else 0
         folga = int(tam * 0.44) if vezes else 0
@@ -337,11 +339,11 @@ def cabecalho(im, titulo, cor, data):
         d.rounded_rectangle([x, 56, x + 3, 176], 1, fill=DESTAQUE)
         x += 34
     tam = 52
-    while d.textlength(titulo, font=poppins("SemiBold", tam)) > W - x - 30 and tam > 30:
+    while d.textlength(titulo, font=letra("SemiBold", tam)) > W - x - 30 and tam > 30:
         tam -= 2
-    texto_leve(d, x, 78, titulo, poppins("SemiBold", tam), cor)
-    d.text((x, 128), f"Salve o Mundo  •  {data}", font=poppins("Regular", 25), fill=marca.GELO, anchor="lm")
-    f = poppins("Medium", 19)
+    texto_leve(d, x, 78, titulo, letra("SemiBold", tam), cor)
+    d.text((x, 128), f"Salve o Mundo  •  {data}", font=letra("Regular", 25), fill=marca.GELO, anchor="lm")
+    f = letra("Medium", 19)
     w = int(d.textlength("USE O CÓDIGO LORIVAS", font=f)) + 32
     d.rounded_rectangle([x, 152, x + w, 186], 17, fill=DESTAQUE)
     d.text((x + w / 2, 169), "USE O CÓDIGO LORIVAS", font=f, fill=marca.MARINHO, anchor="mm")
@@ -388,7 +390,7 @@ def desenhar(linhas, data, titulo, cor, chave):
     for l, t, y in zip(linhas, titulos, topos):
         if t:                                             # faixa com o nome do mapa
             cy = y - u(30)
-            f = poppins("SemiBold", u(28))
+            f = letra("SemiBold", u(28))
             x_fim = texto_leve(d, 44, cy, t.title(), f, DESTAQUE) + u(18)
             d.rounded_rectangle([x_fim, cy - 1, W - 36, cy + 1], 1, fill=DESTAQUE)
         caixa = [30, y, W - 30, y + altura]
@@ -422,11 +424,11 @@ def desenhar(linhas, data, titulo, cor, chave):
             im.alpha_composite(im_missao, (tx, ty + u(56)))
             d = ImageDraw.Draw(im)
             xm = tx + u(50)
-        d.text((xm, ty + u(77)), MISSOES.get(l["missao"], l["missao"]), font=poppins("Regular", u(25)),
+        d.text((xm, ty + u(77)), MISSOES.get(l["missao"], l["missao"]), font=letra("Regular", u(25)),
                fill=marca.GELO, anchor="lm")
-        d.text((W - 100, ty + u(44)), str(l["power"]), font=poppins("SemiBold", u(40)),
+        d.text((W - 100, ty + u(44)), str(l["power"]), font=letra("SemiBold", u(40)),
                fill="white" if l["mitico"] else DESTAQUE, anchor="mm")
-        d.text((W - 100, ty + u(82)), "PODER", font=poppins("Medium", u(16)), fill=marca.GELO, anchor="mm")
+        d.text((W - 100, ty + u(82)), "PODER", font=letra("Medium", u(16)), fill=marca.GELO, anchor="mm")
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=92)
     return buf.getvalue()
@@ -546,28 +548,28 @@ def pagina_materiais(linhas, data):
     d = ImageDraw.Draw(im)
     x = 36 + logo.width + 30
     d.rounded_rectangle([x - 16, 36, x - 13, 148], 1, fill=DESTAQUE)
-    texto_leve(d, x, 62, "MATERIAIS 4X OU MAIS", poppins("SemiBold", 34), DESTAQUE)
-    d.text((x, 112), f"Salve o Mundo  •  {data}  •  código lorivas", font=poppins("Regular", 20), fill=marca.GELO, anchor="lm")
+    texto_leve(d, x, 62, "MATERIAIS 4X OU MAIS", letra("SemiBold", 34), DESTAQUE)
+    d.text((x, 112), f"Salve o Mundo  •  {data}  •  código lorivas", font=letra("Regular", 20), fill=marca.GELO, anchor="lm")
     for l, t, y in zip(linhas, titulos, topos):
         if t:
-            fim = texto_leve(d, 44, y - 22, t.title(), poppins("Medium", 21), DESTAQUE) + 14
+            fim = texto_leve(d, 44, y - 22, t.title(), letra("Medium", 21), DESTAQUE) + 14
             d.rounded_rectangle([fim, y - 23, 650, y - 21], 1, fill=DESTAQUE)
         ic = icone(l["icone"], 40)
         if ic:
             im.alpha_composite(ic, (50, y + 9))
             d = ImageDraw.Draw(im)
         vezes, nome = l["nome"].split(" ", 1)
-        x2 = texto_leve(d, 108, y + 18, nome, poppins("Medium", 22), "white") + 10
+        x2 = texto_leve(d, 108, y + 18, nome, letra("Medium", 22), "white") + 10
         d.rounded_rectangle([x2, y + 8, x2 + 32, y + 28], 10, fill=DESTAQUE)
-        d.text((x2 + 16, y + 18), vezes, font=poppins("SemiBold", 14), fill=marca.MARINHO, anchor="mm")
+        d.text((x2 + 16, y + 18), vezes, font=letra("SemiBold", 14), fill=marca.MARINHO, anchor="mm")
         xm, simbolo = 108, icone(l["tipo_id"], 21)
         if simbolo:
             im.alpha_composite(simbolo, (108, y + 31))
             d = ImageDraw.Draw(im)
             xm = 136
-        d.text((xm, y + 42), MISSOES.get(l["missao"], l["missao"]), font=poppins("Regular", 18), fill=marca.GELO, anchor="lm")
-        texto_leve(d, 628, y + 24, str(l["power"]), poppins("SemiBold", 25), DESTAQUE, "rm")
-        d.text((628, y + 45), "PODER", font=poppins("Regular", 12), fill=marca.GELO, anchor="rm")
+        d.text((xm, y + 42), MISSOES.get(l["missao"], l["missao"]), font=letra("Regular", 18), fill=marca.GELO, anchor="lm")
+        texto_leve(d, 628, y + 24, str(l["power"]), letra("SemiBold", 25), DESTAQUE, "rm")
+        d.text((628, y + 45), "PODER", font=letra("Regular", 12), fill=marca.GELO, anchor="rm")
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=92)
     return buf.getvalue()
@@ -681,7 +683,7 @@ def resumo(grupos, data):
             moeda_vbucks(d, 68, y + 18, 96)
         d = ImageDraw.Draw(im)
         escrever_nome(d, 196, y + 66, rotulo, W - 196 - 220, 36)
-        d.text((W - 70, y + 66), str(total) if total else "nenhum", font=poppins("SemiBold", 56 if total else 32),
+        d.text((W - 70, y + 66), str(total) if total else "nenhum", font=letra("SemiBold", 56 if total else 32),
                fill="white" if mitico else DESTAQUE if total else marca.APAGADO, anchor="rm")
         y += 144
     buf = io.BytesIO()
