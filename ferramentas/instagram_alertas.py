@@ -1,0 +1,104 @@
+"""Gera os alertas do dia no formato do Instagram e Threads (1080x1350), para postar a mao.
+  python ferramentas/instagram_alertas.py [pasta]     salva numa pasta do HD (no PC, com o login da Epic salvo nele)
+  python ferramentas/instagram_alertas.py --telegram  manda para a conversa privada do dono com o bot, 1x por dia
+Para o bot conseguir escrever no privado, o dono precisa ter tocado em "Iniciar" na conversa dele uma vez."""
+import io, json, os, sys, urllib.error, urllib.request, uuid
+from datetime import datetime, timezone
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(RAIZ, "robos"))
+import alertas, epic
+from PIL import Image
+
+DESTINO = r"G:\Lorivas\Instagram e Threads\Alertas Salve o Mundo"
+ESTADO = "estado/ultimo_instagram.txt"
+alertas.QUADRO = alertas.ALTURA_MAX = 1350
+alertas.MAT_POR_PAGINA = 10
+
+
+def legenda(grupos, data):
+    """Curta (cabe no Threads, limite de 500 letras) e sem falar em venda."""
+    itens = "\n".join(f"• {rotulo}: {total}" for rotulo, total, *_ in alertas.contagem(grupos) if total)
+    return (f"Alertas do Salve o Mundo - {data[:5]}\n\n{itens}\n\n"
+            "Use o código de criador: lorivas\n\n#fortnite #fortnitebr #salveomundo")
+
+
+def gerar(mundo, agora):
+    """(imagens na ordem do carrossel, legenda)."""
+    data = agora.strftime("%d/%m/%y")                       # a mesma data usada no Telegram
+    grupos = alertas.separar(epic.missoes(mundo))
+    imagens, _ = alertas.montar(grupos, data)
+    capa = imagens.pop()                                    # o resumo abre o carrossel
+    paginas = [capa] + [j for item in imagens for j in (item if isinstance(item, list) else [item])]
+    return paginas[:10], legenda(grupos, data)              # o carrossel do Instagram vai ate 10
+
+
+def salvar(paginas, texto, pasta, agora):
+    pasta = os.path.join(pasta, agora.strftime("%Y-%m-%d"))
+    os.makedirs(pasta, exist_ok=True)
+    for antiga in os.listdir(pasta):
+        if antiga.endswith(".jpg"):
+            os.remove(os.path.join(pasta, antiga))
+    for n, jpg in enumerate(paginas, 1):
+        with open(os.path.join(pasta, f"{n:02d}.jpg"), "wb") as f:
+            f.write(jpg)
+        print(f"{n:02d}.jpg", Image.open(io.BytesIO(jpg)).size)
+    with open(os.path.join(pasta, "legenda.txt"), "w", encoding="utf-8-sig") as f:
+        f.write(texto)
+    print("Pronto:", pasta)
+
+
+def telegram(metodo, campos, arquivos=()):
+    b = uuid.uuid4().hex
+    corpo = b""
+    for k, v in campos.items():
+        corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+    for chave, nome, dados in arquivos:
+        corpo += (f'--{b}\r\nContent-Disposition: form-data; name="{chave}"; filename="{nome}"\r\n'
+                  f'Content-Type: image/jpeg\r\n\r\n').encode() + dados + b"\r\n"
+    req = urllib.request.Request(f"https://api.telegram.org/bot{alertas.TELEGRAM_TOKEN}/{metodo}",
+                                 data=corpo + f"--{b}--\r\n".encode(),
+                                 headers={"Content-Type": f"multipart/form-data; boundary={b}"})
+    return json.loads(alertas.abrir(req, 120).decode())["result"]
+
+
+def mandar(paginas, texto, agora):
+    """Imagens como arquivo (sem perder qualidade) e a legenda numa mensagem separada, facil de copiar."""
+    admins = telegram("getChatAdministrators", {"chat_id": alertas.TELEGRAM_CHAT_ID})
+    dono = next(a["user"]["id"] for a in admins if a["status"] == "creator")      # nao imprimir: repositorio publico
+    nomes = [f"{agora:%d-%m}_{n:02d}.jpg" for n in range(1, len(paginas) + 1)]
+    telegram("sendMessage", {"chat_id": dono, "text": texto})
+    if len(paginas) == 1:
+        telegram("sendDocument", {"chat_id": dono}, [("document", nomes[0], paginas[0])])
+    else:
+        midia = [{"type": "document", "media": f"attach://f{i}"} for i in range(len(paginas))]
+        telegram("sendMediaGroup", {"chat_id": dono, "media": json.dumps(midia)},
+                 [(f"f{i}", nomes[i], jpg) for i, jpg in enumerate(paginas)])
+
+
+def main():
+    no_telegram = "--telegram" in sys.argv
+    mundo = epic.baixar_mundo()
+    ate = epic.validade(mundo)
+    agora = datetime.now(timezone.utc)
+    if not ate or datetime.fromisoformat(ate.replace("Z", "+00:00")) <= agora:
+        print("Os alertas novos ainda não saíram. Tente daqui a alguns minutos.")
+        sys.exit(0 if no_telegram else 1)
+    if no_telegram and os.path.exists(ESTADO) and open(ESTADO).read().strip() == ate:
+        print("as artes de hoje já foram enviadas"); return
+    paginas, texto = gerar(mundo, agora)
+    if not no_telegram:
+        salvar(paginas, texto, sys.argv[1] if len(sys.argv) > 1 else DESTINO, agora)
+        return
+    try:
+        mandar(paginas, texto, agora)
+    except urllib.error.HTTPError as e:
+        if e.code != 403:
+            raise
+        sys.exit('O bot ainda não pode escrever no privado: abra a conversa com ele e toque em "Iniciar".')
+    open(ESTADO, "w").write(ate)
+    print("artes enviadas no privado:", len(paginas))
+
+
+if __name__ == "__main__":
+    main()

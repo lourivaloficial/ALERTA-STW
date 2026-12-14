@@ -132,6 +132,7 @@ PASTA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W = 1080
 POUCAS_LINHAS = 4                    # ate aqui as linhas saem maiores
 TOPO = 230                           # altura do cabecalho
+QUADRO = 0                           # altura fixa (1350 = Instagram/Threads); 0 = altura do conteudo
 POR_IMAGEM = 9                       # linhas por imagem (assim o Telegram nao encolhe)
 DESTAQUE = marca.DESTAQUE
 MITICO_FUNDO = (184, 130, 0)            # dourado vivo do quadro mitico
@@ -366,20 +367,26 @@ def desenhar(linhas, data, titulo, cor, chave):
     for k, l in enumerate(linhas):
         t = titulo_mapa(l)
         titulos.append(t if k == 0 or t != titulo_mapa(linhas[k - 1]) else "")
-    z = 1.4 if len(linhas) <= POUCAS_LINHAS else 1.0       # poucas linhas: tudo maior
+    z = 1.6 if QUADRO else 1.4 if len(linhas) <= POUCAS_LINHAS else 1.0   # poucas linhas: tudo maior
     while True:
         def u(v, z=z):
             return int(round(v * z))
         grande = chave == "sobreviventes" and len(linhas) <= POUCAS_LINHAS and z > 1     # mosaico bem visivel
-        foto = 170 if grande else u(88)
+        foto = (u(140) if QUADRO else 170) if grande else u(88)
         altura = foto + 24 if grande else u(104)
         H = TOPO + len(linhas) * (altura + u(10)) + sum(u(ALT_TITULO) for t in titulos if t) + 24
         if H <= ALTURA_MAX or z <= 1:
             break
-        z = max(1.0, z - 0.1)
+        z = max(1.0, z - 0.05)
+    if QUADRO and H < QUADRO:             # Instagram: a sobra vira altura dos quadros
+        extra = min((QUADRO - H) // len(linhas), 80)
+        altura += extra
+        H += extra * len(linhas)
     meio = (altura - u(104)) // 2          # centraliza o texto na linha mais alta
+    folga = max(0, QUADRO - H)
+    H += folga
     im = fundo_azul(W, H)
-    topos, y = [], TOPO
+    topos, y = [], TOPO + min(folga // 2, 30)
     for t in titulos:
         y += u(ALT_TITULO) if t else 0
         topos.append(y)
@@ -430,7 +437,7 @@ def desenhar(linhas, data, titulo, cor, chave):
                fill="white" if l["mitico"] else DESTAQUE, anchor="mm")
         d.text((W - 100, ty + u(82)), "PODER", font=letra("Medium", u(16)), fill=marca.GELO, anchor="mm")
     buf = io.BytesIO()
-    im.convert("RGB").save(buf, "JPEG", quality=92)
+    im.convert("RGB").save(buf, "JPEG", **({"quality": 97, "subsampling": 0} if QUADRO else {"quality": 92}))
     return buf.getvalue()
 
 
@@ -581,54 +588,68 @@ def pagina_materiais(linhas, data):
         t = titulo_mapa(l)
         titulos.append("" if t == anterior else t)
         anterior = t
-    H = max(900, MAT_TOPO + len(linhas) * MAT_LINHA + sum(MAT_TITULO for t in titulos if t) + 14)
+    topo, linha, faixas = MAT_TOPO, MAT_LINHA, sum(1 for t in titulos if t)
+    if QUADRO:                                            # Instagram: linhas e letras crescem ate preencher
+        topo = TOPO
+        linha = min(124, int((QUADRO - topo - 24) / (len(linhas) + faixas * MAT_TITULO / MAT_LINHA)))
+    z = min(1.55, linha / MAT_LINHA)                      # letra para de crescer antes de bater no Poder
+    u = lambda v: int(round(v * z))
+    usado = topo + len(linhas) * linha + faixas * u(MAT_TITULO) + 14
+    H = max(usado, QUADRO or 900)
     im = fundo_azul(W, H)
-    topos, y = [], MAT_TOPO
+    topos, y = [], topo + min((H - usado) // 2, 30) * bool(QUADRO)
+    dentro = (linha - u(MAT_LINHA)) // 2                  # centraliza o texto no quadro mais alto
     for t in titulos:
-        y += MAT_TITULO if t else 0
+        y += u(MAT_TITULO) if t else 0
         topos.append(y)
-        y += MAT_LINHA
+        y += linha
     if TEMA["fundo"]:
         cenario(im, data)
     if TEMA["heroi"] is not None:                        # heroi do dia do lado direito
-        arte = ImageOps.contain(TEMA["heroi"], (500, H - MAT_TOPO + 30), Image.LANCZOS)
+        arte = ImageOps.contain(TEMA["heroi"], (500, H - topo + 30), Image.LANCZOS)
         # centraliza o corpo no espaco livre (a sombra do chao e transparente e nao conta)
         corpo = arte.getchannel("A").crop((0, 0, arte.width, int(arte.height * 0.8))).point(lambda v: 255 if v > 200 else 0)
         esq, _, dir_, _ = corpo.getbbox() or (0, 0, arte.width, 0)
         x, ya = 865 - (esq + dir_) // 2, H - arte.height + 10
         marca.sombra_de(im, arte, x, ya)
         im.alpha_composite(arte, (x, ya))
-    quadros_vidro(im, [(30, y, 620, MAT_LINHA - 6) for y in topos], 14)
-    logo = marca.logo(300, 150)
-    marca.sombra_de(im, logo, 36, 16)
-    im.alpha_composite(logo, (36, 16))
-    d = ImageDraw.Draw(im)
-    x = 36 + logo.width + 30
-    d.rounded_rectangle([x - 16, 36, x - 13, 148], 1, fill=DESTAQUE)
-    texto_leve(d, x, 62, "MATERIAIS 4X OU MAIS", letra("SemiBold", 34), DESTAQUE)
-    d.text((x, 112), f"Salve o Mundo  •  {data}  •  código lorivas", font=letra("Regular", 20), fill=marca.GELO, anchor="lm")
+    quadros_vidro(im, [(30, y, 620, linha - 6) for y in topos], u(14))
+    if QUADRO:
+        cabecalho(im, "MATERIAIS 4X OU MAIS", DESTAQUE, data)
+        d = ImageDraw.Draw(im)
+    else:
+        logo = marca.logo(300, 150)
+        marca.sombra_de(im, logo, 36, 16)
+        im.alpha_composite(logo, (36, 16))
+        d = ImageDraw.Draw(im)
+        x = 36 + logo.width + 30
+        d.rounded_rectangle([x - 16, 36, x - 13, 148], 1, fill=DESTAQUE)
+        texto_leve(d, x, 62, "MATERIAIS 4X OU MAIS", letra("SemiBold", 34), DESTAQUE)
+        d.text((x, 112), f"Salve o Mundo  •  {data}  •  código lorivas", font=letra("Regular", 20), fill=marca.GELO, anchor="lm")
     for l, t, y in zip(linhas, titulos, topos):
         if t:
-            fim = texto_leve(d, 44, y - 22, t.title(), letra("Medium", 21), DESTAQUE) + 14
-            d.rounded_rectangle([fim, y - 23, 650, y - 21], 1, fill=DESTAQUE)
-        ic = icone(l["icone"], 40)
+            fim = texto_leve(d, 44, y - u(22), t.title(), letra("Medium", u(21)), DESTAQUE) + 14
+            d.rounded_rectangle([fim, y - u(22) - 1, 650, y - u(22) + 1], 1, fill=DESTAQUE)
+        y += dentro
+        ic = icone(l["icone"], u(40))
         if ic:
-            im.alpha_composite(ic, (50, y + 9))
+            im.alpha_composite(ic, (50, y + u(9)))
             d = ImageDraw.Draw(im)
         vezes, nome = l["nome"].split(" ", 1)
-        x2 = texto_leve(d, 108, y + 18, nome, letra("Medium", 22), "white") + 10
-        d.rounded_rectangle([x2, y + 8, x2 + 32, y + 28], 10, fill=DESTAQUE)
-        d.text((x2 + 16, y + 18), vezes, font=letra("SemiBold", 14), fill=marca.MARINHO, anchor="mm")
-        xm, simbolo = 108, icone(l["tipo_id"], 21)
+        tx = 68 + u(40)
+        x2 = texto_leve(d, tx, y + u(18), nome, letra("Medium", u(22)), "white") + u(10)
+        d.rounded_rectangle([x2, y + u(8), x2 + u(32), y + u(28)], u(10), fill=DESTAQUE)
+        d.text((x2 + u(16), y + u(18)), vezes, font=letra("SemiBold", u(14)), fill=marca.MARINHO, anchor="mm")
+        xm, simbolo = tx, icone(l["tipo_id"], u(21))
         if simbolo:
-            im.alpha_composite(simbolo, (108, y + 31))
+            im.alpha_composite(simbolo, (tx, y + u(31)))
             d = ImageDraw.Draw(im)
-            xm = 136
-        d.text((xm, y + 42), MISSOES.get(l["missao"], l["missao"]), font=letra("Regular", 18), fill=marca.GELO, anchor="lm")
-        texto_leve(d, 628, y + 24, str(l["power"]), letra("SemiBold", 25), DESTAQUE, "rm")
-        d.text((628, y + 45), "PODER", font=letra("Regular", 12), fill=marca.GELO, anchor="rm")
+            xm = tx + u(28)
+        d.text((xm, y + u(42)), MISSOES.get(l["missao"], l["missao"]), font=letra("Regular", u(18)), fill=marca.GELO, anchor="lm")
+        texto_leve(d, 628, y + u(24), str(l["power"]), letra("SemiBold", u(25)), DESTAQUE, "rm")
+        d.text((628, y + u(45)), "PODER", font=letra("Regular", u(12)), fill=marca.GELO, anchor="rm")
     buf = io.BytesIO()
-    im.convert("RGB").save(buf, "JPEG", quality=92)
+    im.convert("RGB").save(buf, "JPEG", **({"quality": 97, "subsampling": 0} if QUADRO else {"quality": 92}))
     return buf.getvalue()
 
 
@@ -717,34 +738,38 @@ def contagem(grupos):
 
 def resumo(grupos, data):
     itens = contagem(grupos)
-    H = TOPO + len(itens) * 144 + 24
+    passo = min(212, (QUADRO - TOPO - 30) // len(itens)) if QUADRO else 144
+    u = lambda v: int(round(v * passo / 144))
+    H = TOPO + len(itens) * passo + 24
+    topo = TOPO + max(0, QUADRO - H) // 2
+    H = max(H, QUADRO)
     im = fundo_azul(W, H)
-    quadros_vidro(im, [(30, TOPO + k * 144, W - 60, 132) for k in range(len(itens))], 26)
+    quadros_vidro(im, [(30, topo + k * passo, W - 60, u(132)) for k in range(len(itens))], u(26))
     cabecalho(im, "RESUMO DOS ALERTAS", DESTAQUE, data)
     d = ImageDraw.Draw(im)
-    y = TOPO
+    y = topo
     for rotulo, total, cor, chave, linha in itens:
         mitico = bool(linha and linha["mitico"])
         if mitico:
-            d.rounded_rectangle([30, y, W - 30, y + 132], 26, fill=MITICO_FUNDO)
-        d.rounded_rectangle([30, y + 26, 39, y + 106], 4, fill=cor)
+            d.rounded_rectangle([30, y, W - 30, y + u(132)], u(26), fill=MITICO_FUNDO)
+        d.rounded_rectangle([30, y + u(26), 39, y + u(106)], 4, fill=cor)
         ic = None
         if chave == "vbucks":
-            ic = icone_vbucks(104)
+            ic = icone_vbucks(u(104))
         elif linha and linha.get("variant", "").startswith("WorkerBasic"):
-            ic = foto_sobrevivente(104)
-        ic = ic or (icone(linha["icone"], 104) if linha else None)
+            ic = foto_sobrevivente(u(104))
+        ic = ic or (icone(linha["icone"], u(104)) if linha else None)
         if ic:
-            im.alpha_composite(ic, (64, y + 14))
+            im.alpha_composite(ic, (64, y + u(14)))
         elif chave == "vbucks":
-            moeda_vbucks(d, 68, y + 18, 96)
+            moeda_vbucks(d, 68, y + u(18), u(96))
         d = ImageDraw.Draw(im)
-        escrever_nome(d, 196, y + 66, rotulo, W - 196 - 220, 36)
-        d.text((W - 70, y + 66), str(total) if total else "nenhum", font=letra("SemiBold", 56 if total else 32),
+        escrever_nome(d, 92 + u(104), y + u(66), rotulo, W - u(104) - 312, u(36))
+        d.text((W - 70, y + u(66)), str(total) if total else "nenhum", font=letra("SemiBold", u(56 if total else 32)),
                fill="white" if mitico else DESTAQUE if total else marca.APAGADO, anchor="rm")
-        y += 144
+        y += passo
     buf = io.BytesIO()
-    im.convert("RGB").save(buf, "JPEG", quality=92)
+    im.convert("RGB").save(buf, "JPEG", **({"quality": 97, "subsampling": 0} if QUADRO else {"quality": 92}))
     return buf.getvalue()
 
 
