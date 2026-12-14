@@ -316,7 +316,7 @@ def legenda_aviso(titulo, corpo, rotulo):
                 break
             texto += (" " if texto else "") + f
         texto = texto or " ".join(corpo.split())[:479].rsplit(" ", 1)[0] + "…"
-    return (f"{emoji} <b>{html.escape(titulo.upper())}</b>\n\n{html.escape(texto)}"
+    return (f"{emoji} <b>{html.escape(marca.sem_caixa_alta(titulo))}</b>\n\n{html.escape(texto)}"
             f"\n\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!")
 
 
@@ -382,7 +382,7 @@ def main():
                     img = ImageOps.contain(img.convert("RGB"), (1280, 1280))
                     buf = io.BytesIO()
                     img.save(buf, "JPEG", quality=90)
-                    leg = "🗺️ <b>O MAPA DO FORTNITE MUDOU!</b>\n"
+                    leg = "🗺️ <b>O mapa do Fortnite mudou!</b>\n"
                     if novos:
                         leg += "\n📍 Lugares novos: " + html.escape(", ".join(novos[:10])) + "\n"
                     leg += "\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"

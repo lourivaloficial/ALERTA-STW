@@ -110,3 +110,13 @@ def nos_campos(campos, troca=None):
         midia = json.loads(saida["media"])
         saida["media"] = json.dumps([nos_campos(item, troca) if item.get("caption") else item for item in midia])
     return saida
+
+
+def sem_caixa_alta(texto):
+    """Titulo que ja chega TODO EM MAIUSCULAS vira texto normal; os outros ficam como estao."""
+    if not texto.isupper():
+        return texto
+    texto = texto.capitalize()
+    for nome in ("Fortnite", "Salve o Mundo", "V-Bucks", "Epic Games", "Epic", "LEGO", "Marvel"):
+        texto = re.sub(rf"(?i)\b{re.escape(nome)}\b", nome, texto)
+    return texto

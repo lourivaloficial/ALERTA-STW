@@ -628,9 +628,9 @@ def icones_materiais(linhas):
 
 def legendas(grupos, data):
     """Uma por imagem, na mesma ordem de [resumo] + imagens(). Mini titulo em todas; a lista so nos V-Bucks."""
-    titulos = {"vbucks": f"ALERTA DE V-BUCKS {MOEDA}", "sobreviventes": "🧍 ALERTA DE SOBREVIVENTES",
-               "herois": "🦸 ALERTA DE HERÓIS E DEFENSORES", "materiais": "ALERTA DE MATERIAIS 4X OU MAIS"}
-    saida = [f"<b>📋 RESUMO DOS ALERTAS {data[:5]}</b>"]
+    titulos = {"vbucks": f"Alerta de V-Bucks {MOEDA}", "sobreviventes": "🧍 Alerta de sobreviventes",
+               "herois": "🦸 Alerta de heróis e defensores", "materiais": "Alerta de materiais 4x ou mais"}
+    saida = [f"<b>📋 Resumo dos alertas {data[:5]}</b>"]
     for chave, _, _ in GRUPOS:
         partes = [grupos[chave]] if chave == "materiais" and grupos[chave] else fatias(grupos[chave])
         for parte in partes:

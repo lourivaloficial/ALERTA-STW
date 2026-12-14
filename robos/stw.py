@@ -128,7 +128,7 @@ def montar_poder(ev):
     horas = f"{ev['inicio']:%Hh%M} às {ev['fim']:%Hh%M}".replace("h00", "h")
     jpg = banner([("HORA DO PODER", 130, DESTAQUE), (f"{dia}  •  {horas}", 70, BRANCO),
                   (f"CLASSE: {classe}", 56, AZUL)], fn.baixar(ev["icone"]))
-    blocos = [f"⚡ <b>HORA DO PODER NO SALVE O MUNDO</b>",
+    blocos = [f"⚡ <b>Hora do Poder no Salve o Mundo</b>",
               f"📅 {dia}, das {horas} (horário de Brasília)\n🦸 Classe em destaque: <b>{classe.title()}</b>"]
     detalhes = []
     for emoji, chave in (("✅", "bonus"), ("⚠️", "penalidade"), ("🎁", "premio")):
@@ -165,7 +165,7 @@ def montar_lhama(dia, fim="", titulos=()):
     else:
         jpg = banner([("LHAMA GRÁTIS", 130, DESTAQUE), ("PEGUE NO JOGO", 80, BRANCO), (dia, 56, AZUL)])
         nome = ""
-    legenda = (f"🦙 <b>LHAMA{nome} GRÁTIS NO SALVE O MUNDO</b>\n\n⏰ {dia}: {prazo}{preco}"
+    legenda = (f"🦙 <b>Lhama{nome} grátis no Salve o Mundo</b>\n\n⏰ {dia}: {prazo}{preco}"
                "\n👉 Entre no jogo e pegue a sua 🦙\n\n💜 Use o código <b>lorivas</b>")
     return jpg, legenda
 
@@ -284,7 +284,7 @@ def imagem_loja(itens, dia, titulo="LOJA SEMANAL"):
 
 
 def montar_loja(itens, dia):
-    return imagem_loja(itens, dia), "🛒 <b>LOJA SEMANAL DO SALVE O MUNDO</b>"
+    return imagem_loja(itens, dia), "🛒 <b>Loja semanal do Salve o Mundo</b>"
 
 
 # ---------- herois da loja do evento ----------
@@ -308,7 +308,7 @@ def so_herois(itens):
 
 
 def montar_herois(herois, dia):
-    return imagem_loja(herois, dia, "HERÓIS NA LOJA"), "🦸 <b>HERÓIS NA LOJA DO SALVE O MUNDO</b>"
+    return imagem_loja(herois, dia, "HERÓIS NA LOJA"), "🦸 <b>Heróis na loja do Salve o Mundo</b>"
 
 
 # ---------- armas da loja do evento ----------
@@ -330,7 +330,7 @@ def so_armas(itens):
 
 
 def montar_armas(armas, dia):
-    return imagem_loja(armas, dia, "ARMAS NA LOJA"), "🔫 <b>ARMAS NA LOJA DO SALVE O MUNDO</b>" + RODAPE
+    return imagem_loja(armas, dia, "ARMAS NA LOJA"), "🔫 <b>Armas na loja do Salve o Mundo</b>" + RODAPE
 
 
 # ---------- repeticao da loja do evento ----------
@@ -417,7 +417,7 @@ def montar_noticia(item):
         jpg = fn.foto_limpa(img, None)
     else:
         jpg = None                                  # sem imagem do jogo: vai so o texto
-    legenda = (f"⛈️ <b>SALVE O MUNDO | {html.escape(titulo.upper())}</b>\n\n" + "\n\n".join(blocos)
+    legenda = (f"⛈️ <b>Salve o Mundo | {html.escape(marca.sem_caixa_alta(titulo))}</b>\n\n" + "\n\n".join(blocos)
                + f"\n\n🔗 <a href=\"{html.escape(item['link'])}\">Matéria completa</a> (TheClick)"
                + "\n💜 Use o código <b>lorivas</b>")
     return jpg, legenda

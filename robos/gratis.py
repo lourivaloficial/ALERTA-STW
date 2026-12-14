@@ -128,7 +128,7 @@ def legenda(j):
         desc = ""
     if len(desc) > 220:
         desc = desc[:220].rsplit(" ", 1)[0] + "…"
-    linhas = [f"🎁 <b>JOGO GRÁTIS NA EPIC GAMES STORE</b>", "", f"🎮 <b>{esc(j['titulo'])}</b>"]
+    linhas = [f"🎁 <b>Jogo grátis na Epic Games Store</b>", "", f"🎮 <b>{esc(j['titulo'])}</b>"]
     if desc:
         linhas += ["", esc(desc)]
     linhas.append("")

@@ -502,8 +502,8 @@ def montar(item, logo, estado):
         e = "▪️" if lista else escolher_emoji(txt, EMOJIS_TEXTO, ["🔹", "🔸"][giro % 2])
         giro += 0 if lista else 1
         blocos.append((lista, f"{e} {html.escape(txt)}"))
-    prefixo = "" if "FORTNITE" in titulo.upper() else "FORTNITE | "
-    cabeca = f"{emoji_titulo} <b>{prefixo}{html.escape(titulo.upper())}</b>\n\n"
+    prefixo = "" if "FORTNITE" in titulo.upper() else "Fortnite | "
+    cabeca = f"{emoji_titulo} <b>{prefixo}{html.escape(marca.sem_caixa_alta(titulo))}</b>\n\n"
     rodape = "\n\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"      # sem link de materia
     def juntar(bl):
         t = ""
@@ -571,7 +571,7 @@ def resumo_video(descricao):
 
 
 def legenda_video(titulo, resumo):
-    texto = f"🎬 <b>{html.escape(titulo.upper())}</b>"
+    texto = f"🎬 <b>{html.escape(marca.sem_caixa_alta(titulo))}</b>"
     if resumo and resumo.lower().rstrip(".!") != titulo.lower().rstrip(".!"):
         texto += f"\n\n{html.escape(resumo)}"
     return texto + "\n\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"

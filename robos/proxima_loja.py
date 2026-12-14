@@ -116,7 +116,7 @@ def banner(nome, figs, textura):
 def legenda(nomes, dia):
     data = date.fromisoformat(dia)
     lista = "\n".join(f"• {html.escape(n)}" for n in nomes)
-    return (f"🛒 <b>CHEGANDO NA LOJA | {loja.MESES[data.month - 1]} {data.day}</b>\n\n{lista}\n\n"
+    return (f"🛒 <b>Chegando na loja | {loja.MESES[data.month - 1]} {data.day}</b>\n\n{lista}\n\n"
             "A loja vira às 21h (horário de Brasília)\nCódigo de criador: <b>lorivas</b>")
 
 

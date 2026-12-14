@@ -74,7 +74,7 @@ def legenda(secoes, n, data):
         nomes = nomes[:8] + [f"mais {len(nomes) - 8}"]
     texto = ", ".join(nomes[:-1]) + " e " + nomes[-1] if len(nomes) > 1 else nomes[0]
     itens = f"{n} item sai" if n == 1 else f"{n} itens saem"
-    return (marca.emojis("🚨", {"🚨": "alarm"}) + f" <b>ÚLTIMA CHANCE | Loja de {data}</b>\n\n"
+    return (marca.emojis("🚨", {"🚨": "alarm"}) + f" <b>Última chance | Loja de {data}</b>\n\n"
             f"{html.escape(texto)}\n"
             f"{itens} às 21h (horário de Brasília)\n\n"
             "💎 Quer garantir antes de sair? Compre seus V-Bucks comigo 👇")
