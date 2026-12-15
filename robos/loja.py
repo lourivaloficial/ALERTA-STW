@@ -1071,14 +1071,15 @@ def enviar_loja_nova(pronto, ids):
     """Loja completa (foto e arquivo) e depois os banners; so a primeira mensagem faz barulho."""
     data = pronto["data"]
     codigo = "Código de criador: <b>lorivas</b>"
-    envios = [("foto completa", lambda: enviar_foto(pronto["foto"], f"🛒 <b>Loja completa | {data}</b>\n{codigo}")),
+    envios = [("foto completa", lambda: enviar_album(pronto["fotos"], f"🛒 <b>Loja completa | {data}</b>\n{codigo}")),
               ("arquivo", lambda: enviar_arquivo(pronto["arquivo"], f"loja_{data.replace(' ', '_')}.jpg",
                                                  f"📥 Loja {data} em alta qualidade: baixe o arquivo para ver tudo", mudo=True))]
     for nm, jpg in pronto["banners"]:
         envios.append((nm, lambda nm=nm, jpg=jpg: enviar_foto(jpg, f"🛍️ <b>{html.escape(nm)} | {data}</b>\n{codigo}", mudo=True)))
     for rotulo, envio in envios:
         try:
-            ids.append(envio())
+            r = envio()
+            ids.extend(r if isinstance(r, list) else [r])       # album devolve varios ids
         except Exception as e:
             print("falha ao enviar", rotulo, ":", e)
         time.sleep(PAUSA_ENVIO)

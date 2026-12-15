@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, "robos"))
 sys.dont_write_bytecode = True
-import drive_nuvem, loja, marca, ultima_chance
+import drive_nuvem, faixas, loja, marca, proxima_loja, ultima_chance
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 DESTINO = r"G:\Lorivas\Instagram e Threads\Loja Fortnite"
@@ -298,6 +298,17 @@ def nome_arquivo(texto):
     return re.sub(r'[\\/:*?"<>|]', "", texto).strip(" .")[:60]
 
 
+def em_faixas(dados):
+    try:
+        dia = dados["date"][:10]
+        secoes = proxima_loja.secoes_novas(proxima_loja.ler_json(proxima_loja.URL_SECOES)["shopData"]["sections"], dia)
+        catalogo = proxima_loja.ler_json(proxima_loja.URL_ITENS)["data"]
+        return faixas.montar(dia, secoes, dados["entries"], catalogo)[:10]
+    except Exception as e:
+        print("faixas falharam (uso o formato antigo):", repr(e))
+        return []
+
+
 def gerar(dados, destino, so_ultima=False):
     data_loja = dados["date"][:10]
     data = loja.data_brasilia(dados)
@@ -321,7 +332,11 @@ def gerar(dados, destino, so_ultima=False):
             f.write(conteudo)
 
     n = 0
-    for sec in ([] if so_ultima else secoes):
+    novas = [] if so_ultima else em_faixas(dados)          # modelo oficial: faixas so com as skins
+    for jpg_ in novas:
+        n += 1
+        gravar(f"{n:02d} - Loja.jpg", jpg_)
+    for sec in ([] if so_ultima or novas else secoes):     # se as faixas falharem, o formato antigo
         for jpg_ in slides_secao(sec, data, imagens, vb):
             n += 1
             gravar(f"{n:02d} - {nome_arquivo(sec['nome'])}.jpg", jpg_)

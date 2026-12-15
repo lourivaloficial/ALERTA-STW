@@ -78,7 +78,7 @@ def pinta(alfa, cor):
 def poe(tela, im, cx, cy, forca=100):
     """Cola a imagem centrada em (cx, cy) com uma sombra curta."""
     cam = Image.new("RGBA", tela.size)
-    cam.paste(im, (round(cx - im.width / 2), round(cy - im.height / 2)), im)
+    cam.paste(im, (round(cx - im.width / 2), round(cy - im.height / 2)))      # sem mascara: a borda nao serrilha
     tela.alpha_composite(pinta(cam.getchannel("A").point(lambda v: v * forca // 255), (0, 0, 0))
                          .filter(ImageFilter.GaussianBlur(7)), (0, 6))
     tela.alpha_composite(cam)
@@ -87,7 +87,7 @@ def poe(tela, im, cx, cy, forca=100):
 def personagem(base, im, cx, cy):
     """Personagem da coluna: sombra projetada (larga e deslocada) + sombra curta junto ao corpo."""
     cam = Image.new("RGBA", base.size)
-    cam.paste(im, (round(cx - im.width / 2), round(cy - im.height / 2)), im)
+    cam.paste(im, (round(cx - im.width / 2), round(cy - im.height / 2)))      # sem mascara: a borda nao serrilha
     al = cam.getchannel("A")
     longe = pinta(al.point(lambda v: v * 100 // 255), (45, 6, 35)).filter(ImageFilter.GaussianBlur(20))
     base.alpha_composite(longe.crop((34, 0, longe.width, longe.height - 18)), (0, 18))
@@ -527,10 +527,26 @@ def tambem_chegou(ofertas):
     return fecha(base)
 
 
+def sem_repetir(ofertas):
+    """Cada item uma vez so (a oferta avulsa vale mais que o pacote) e sem as musicas."""
+    vistos, fica = set(), []
+    for e in sorted(ofertas, key=lambda e: (bool(e.get("bundle")), len(itens(e)), e.get("finalPrice") or 0)):
+        i = itens(e)[0]
+        if all(x in (e.get("tracks") or []) for x in itens(e)):
+            continue
+        chaves = {i.get("id"), icone(i), ((i.get("name") or "").strip().lower(), tipo(i))}
+        chaves -= {None, ("", None)}
+        if chaves & vistos:
+            continue
+        vistos |= chaves
+        fica.append(e)
+    return fica
+
+
 def loja_completa(rotulo):
-    """A loja inteira numa imagem grande. Devolve (foto, arquivo em alta)."""
-    todos = sorted(_dados, key=lambda e: ((e.get("layout") or {}).get("index") or 999, secao(e), ordem(e)))
-    cols, cel, topo = 24, 200, 360
+    """A loja inteira numa imagem grande. Devolve (fotos em duas partes, arquivo em alta)."""
+    todos = sorted(sem_repetir(_dados), key=lambda e: ((e.get("layout") or {}).get("index") or 999, secao(e), ordem(e)))
+    cols, cel, topo = 12, 360, 360
     lw = 40 + cols * cel
     img = azul(lw, topo + -(-len(todos) // cols) * cel + 40)
     d = ImageDraw.Draw(img)
@@ -539,7 +555,13 @@ def loja_completa(rotulo):
     escrito(d, (lw / 2, topo / 2 - 44), "LOJA COMPLETA", F(180), (255, 255, 255), 13, "mm")
     escrito(d, (lw / 2, topo / 2 + 106), rotulo, F(92), CREME, 9, "mm")
     d.text((lw - 70, topo / 2), "#EpicPartner", font=F(64), fill="white", anchor="rm", stroke_width=3, stroke_fill=(0, 0, 0))
-    s, faixa, f = cel - 12, 40, F(32)
+    s = cel - 14
+    f = F(58)
+    f.set_variation_by_name("Black")
+    moeda = cabe(abre("vbuck.png"), 58, 58)
+    sombra_texto = Image.new("L", (1, s))              # degrade no pe do quadro, sem tarja
+    sombra_texto.putdata([int(225 * min(1, max(0, (y - (s - 140)) / 100))) for y in range(s)])
+    sombra_texto = pinta(sombra_texto.resize((s, s)), (4, 8, 24))
     mascara = Image.new("L", (s, s), 0)
     ImageDraw.Draw(mascara).rounded_rectangle([0, 0, s - 1, s - 1], 20, fill=255)
     for k, e in enumerate(todos):
@@ -550,15 +572,27 @@ def loja_completa(rotulo):
         c = g.resize((s, s), Image.BICUBIC).convert("RGBA")
         u = icone(itens(e)[0])
         if u:
-            ic = cabe(apara(baixa(u)), s, s - faixa)
-            c.alpha_composite(ic, ((s - ic.width) // 2, (s - faixa - ic.height) // 2))
+            ic = cabe(apara(baixa(u)), s, s - 56)
+            c.alpha_composite(ic, ((s - ic.width) // 2, (s - 56 - ic.height) // 2))
+        c.alpha_composite(sombra_texto)
         cd = ImageDraw.Draw(c)
-        cd.rectangle([0, s - faixa, s, s], fill=(0, 0, 0, 170))
-        cd.text((s / 2, s - faixa / 2), loja.preco(e["finalPrice"]), font=f, fill="white", anchor="mm")
+        preco = loja.preco(e["finalPrice"])
+        x0 = (s - moeda.width - 10 - f.getlength(preco)) / 2
+        py = s - 40
+        xm, xt = round(x0), x0 + moeda.width + 10
+        som = Image.new("L", (s, s))                   # sombra funda atras do icone e do numero
+        som.paste(moeda.getchannel("A"), (xm, py - moeda.height // 2 + 7))
+        ImageDraw.Draw(som).text((xt, py + 7), preco, font=f, fill=255, anchor="lm", stroke_width=3, stroke_fill=255)
+        c.alpha_composite(pinta(som.filter(ImageFilter.GaussianBlur(7)).point(lambda v: min(255, v * 13 // 10)), (0, 0, 0)))
+        c.alpha_composite(moeda, (xm, py - moeda.height // 2))
+        cd.text((xt, py), preco, font=f, fill="white", anchor="lm")
         img.paste(c, (x, y), mascara)
-    foto_menor = img.copy()
-    foto_menor.thumbnail((2560, 2560), Image.LANCZOS)
-    return jpg(foto_menor), jpg(img, 92)
+    meio = topo + -(-(-(-len(todos) // cols)) // 2) * cel - 6       # corta entre duas fileiras
+    fotos = []                                                      # em duas partes: o Telegram encolhe foto comprida
+    for parte in (img.crop((0, 0, lw, meio)), img.crop((0, meio, lw, img.height))):
+        parte.thumbnail((2560, 2560), Image.LANCZOS)
+        fotos.append(jpg(parte))
+    return fotos, jpg(img, 92)
 
 
 # ---------- tudo ----------
@@ -583,7 +617,7 @@ def rotulo_do_dia(dados):
 
 
 def montar(dados):
-    """Devolve {"data": "DEZ 15", "foto": jpg, "arquivo": jpg, "banners": [(nome, jpg)]}."""
+    """Devolve {"data": "DEZ 15", "fotos": [jpg, jpg], "arquivo": jpg, "banners": [(nome, jpg)]}."""
     dia = dados["date"][:10]
     _dados.clear()
     for e in dados["entries"]:
@@ -623,18 +657,19 @@ def montar(dados):
     for i in range(0, len(soltos), MAX_SOLTOS):
         banners.append(("Também chegou", tambem_chegou(soltos[i:i + MAX_SOLTOS])))
     rotulo = rotulo_do_dia(dados)
-    foto_completa, arquivo = loja_completa(rotulo)
+    fotos, arquivo = loja_completa(rotulo)
     _cache.clear()
     print(f"loja nova: {len(_dados)} ofertas, {len(com_banner)} colecoes com banner, "
           f"{len(soltos)} em 'Tambem chegou', {len(banners)} banners")
-    return {"data": rotulo, "foto": foto_completa, "arquivo": arquivo, "banners": banners}
+    return {"data": rotulo, "fotos": fotos, "arquivo": arquivo, "banners": banners}
 
 
 if __name__ == "__main__":
     pasta = sys.argv[1]
     os.makedirs(pasta, exist_ok=True)
     pronto = montar(loja.buscar_loja())
-    open(os.path.join(pasta, "01_loja_completa.jpg"), "wb").write(pronto["foto"])
+    for n, parte in enumerate(pronto["fotos"], 1):
+        open(os.path.join(pasta, f"01_loja_completa_{n}.jpg"), "wb").write(parte)
     open(os.path.join(pasta, "loja_completa_alta.jpg"), "wb").write(pronto["arquivo"])
     for n, (nm, b) in enumerate(pronto["banners"], 2):
         open(os.path.join(pasta, f"{n:02d}_{marca.chave(nm).replace(' ', '_')}.jpg"), "wb").write(b)
