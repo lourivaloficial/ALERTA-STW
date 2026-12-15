@@ -22,8 +22,9 @@ def botoes(extra=""):
                                  {"text": "❌ Descartar", "callback_data": "descartar"}]]}
 
 
-AJUDA = ("Encaminhe um post para mim (ou mande a imagem dele) que eu escrevo o anúncio. "
-         "Você vê a prévia e decide se publica.")
+AJUDA = ("⚠️ Não publiquei nada: só aceito mensagem com imagem ou vídeo. "
+         "Mande a imagem (ou encaminhe o post) com o texto como legenda; eu escrevo o anúncio e você "
+         "vê a prévia antes de publicar.")
 
 
 def tg(metodo, **campos):
