@@ -77,7 +77,9 @@ def previa(msgs, dono):
     tg("sendMessage", chat_id=dono, text="⏳ Recebi! Estou preparando a prévia, aguarde.")
     fotos = [arquivo for tipo, arquivo in midias if tipo == "photo"]
     # post de outro (encaminhado) ou sem frase: o bot escreve. Frase digitada pelo dono vai como esta.
-    escrever = not frase or any(m.get("forward_origin") for m in msgs)
+    # Post copiado (sem a marca de encaminhado) tambem: texto com @, #, link ou muito longo e de outro canal.
+    de_outro = bool(re.search(r"@\w|#\w|https?://|t\.me/|www\.", frase)) or len(frase) > 400
+    escrever = not frase or de_outro or any(m.get("forward_origin") for m in msgs)
     if escrever:
         if not redator.CHAVE:
             tg("sendMessage", chat_id=dono, text="Ainda não sei escrever sozinho: falta guardar a chave "
