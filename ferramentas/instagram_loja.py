@@ -209,6 +209,8 @@ def slides_secao(sec, data, imagens, vb):
         while d.textlength(nome, font=anton(tam)) > W - 2 * PAD - 20 and tam > 48:
             tam -= 4
         parceria = marca.logo_parceria(sec["nome"], 450, 286)     # entre a logo Lorivas e a data
+        if parceria is not None and parceria.width > 2.4 * parceria.height:
+            parceria = marca.logo_parceria(sec["nome"], 820, 135)  # comprida: abaixo da linha de cima, bem larga
         if parceria is not None:
             x, y = (W - parceria.width) // 2, 314 - parceria.height
             marca.sombra_de(im, parceria, x, y)

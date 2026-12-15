@@ -3,6 +3,7 @@ import html
 import json
 import os
 import re
+import unicodedata
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 PASTA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "arte")   # imagens e fontes
@@ -36,10 +37,34 @@ def logo(largura, altura):
     return ImageOps.contain(lg, (largura, altura), Image.LANCZOS)
 
 
-def logo_parceria(nome, largura, altura):
-    """Logo oficial da colaboracao (arte/parcerias/<nome da colecao>.png), ou None se ainda nao temos."""
+def chave(nome):
+    """Nome sem acento, maiuscula e pontuacao, para comparar."""
+    sem = unicodedata.normalize("NFKD", nome).encode("ascii", "ignore").decode().lower()
+    return " ".join(re.findall(r"[a-z0-9]+", sem))
+
+
+def arquivo_da_parceria(nome):
+    """Arquivo da logo para essa colecao: mesmo nome, um apelido (apelidos.json) ou o nome dentro do outro."""
+    pasta = os.path.join(PASTA, "parcerias")
     try:
-        lg = Image.open(os.path.join(PASTA, "parcerias", nome.strip() + ".png")).convert("RGBA")
+        nomes = {chave(f[:-4]): f for f in os.listdir(pasta) if f.lower().endswith(".png")}
+        with open(os.path.join(pasta, "apelidos.json"), encoding="utf-8") as f:
+            nomes.update({chave(k): v + ".png" for k, v in json.load(f).items()})
+    except (OSError, ValueError):
+        if not os.path.isdir(pasta):
+            return None
+    alvo = chave(nome)
+    achou = nomes.get(alvo)
+    if not achou:                                     # "Star Wars: ..." usa a logo "Star Wars"
+        dentro = [k for k in nomes if len(k) >= 4 and f" {k} " in f" {alvo} "]
+        achou = nomes[max(dentro, key=len)] if dentro else None
+    return os.path.join(pasta, achou) if achou else None
+
+
+def logo_parceria(nome, largura, altura):
+    """Logo oficial da colaboracao (arte/parcerias/), ou None se ainda nao temos."""
+    try:
+        lg = Image.open(arquivo_da_parceria(nome) or "").convert("RGBA")
     except OSError:
         return None
     lg = ImageOps.contain(lg, (largura, altura), Image.LANCZOS)
