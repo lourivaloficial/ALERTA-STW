@@ -1,5 +1,5 @@
 """Colecoes que CHEGAM na proxima loja: imagens em faixas (faixas.py) e a lista com o numero de abas.
-Posta um album por dia, a partir das 19h (BRT), e guarda as imagens em qualidade total no Google Drive.
+Posta 1x por dia, a partir das 19h (BRT), uma mensagem por imagem, e guarda as imagens em qualidade total no Google Drive.
 Teste sem enviar: TESTE=<pasta> python robos/proxima_loja.py
 """
 import json, os, re, sys, html, urllib.request
@@ -98,6 +98,26 @@ def legenda(novas, dia):
             "A loja vira às 21h (horário de Brasília)\nCódigo de criador: <b>lorivas</b>")
 
 
+def legendas(novas, dia, por_imagem):
+    """Uma legenda por imagem, so com o que esta nela. O que ficou sem imagem vai na ultima."""
+    data = date.fromisoformat(dia)
+    abas = {n: a for n, a, _ in novas}
+    item = lambda n: f"• {html.escape(n)}" + (f" ({abas[n]} abas)" if abas[n] > 1 else "")
+    mostradas = {n for nomes in por_imagem for n in nomes}
+    fora = [n for n, _, _ in novas if n not in mostradas]
+    out = []
+    for i, nomes in enumerate(por_imagem):
+        partes = [f"🛒 <b>Chegando na loja | {loja.MESES[data.month - 1]} {data.day}</b>",
+                  "\n".join(item(n) for n in nomes)]
+        fim = "Código de criador: <b>lorivas</b>"
+        if i == len(por_imagem) - 1:
+            if fora:
+                partes.append("Também chegam:\n" + "\n".join(item(n) for n in fora))
+            fim = "A loja vira às 21h (horário de Brasília)\n" + fim
+        out.append("\n\n".join(partes + [fim]))
+    return out
+
+
 def para_o_drive(imagens, texto, dia):
     """Copia sem a compressao do Telegram, na mesma pasta do dia usada pelas artes das 21h."""
     login = os.environ.get("GDRIVE_LOGIN")
@@ -123,34 +143,45 @@ def main():
     atual = ler_json(loja.URL_LOJA)["data"]
     dia = (date.fromisoformat(atual["date"][:10]) + timedelta(days=1)).isoformat()
     try:
-        if not teste and not forcar and json.load(open(ESTADO)).get("date") == dia:
-            print("proxima loja ja enviada"); return
+        anterior = json.load(open(ESTADO))
     except (OSError, ValueError):
-        pass
+        anterior = {}
+    # "refazer": true no estado = apaga o que foi postado para este dia e manda de novo
+    refazer = bool(anterior.get("refazer")) and anterior.get("date") == dia
+    if not teste and not forcar and not refazer and anterior.get("date") == dia:
+        print("proxima loja ja enviada"); return
     novas = secoes_novas(ler_json(URL_SECOES)["shopData"]["sections"], dia)
     print("novas:", [n for n, _, _ in novas])
     if not novas:
         return
+    por_imagem = []                                      # colecoes de cada imagem, para a legenda dela
     try:
         import faixas
-        imagens = faixas.montar(dia, novas, atual["entries"], ler_json(URL_ITENS)["data"], cedo=True)[:10]
+        imagens = faixas.montar(dia, novas, atual["entries"], ler_json(URL_ITENS)["data"], cedo=True,
+                                nomes=por_imagem)[:10]
     except Exception as e:                               # a lista escrita sai mesmo sem as imagens
         print("falha nas imagens:", repr(e))
         imagens = []
-    texto = legenda(novas, dia)
+    texto = legenda(novas, dia)                          # lista completa: reserva sem imagem e Drive
+    textos = legendas(novas, dia, por_imagem[:len(imagens)]) if imagens else []
     if teste:
         os.makedirs(teste, exist_ok=True)
         for i, b in enumerate(imagens, 1):
             open(os.path.join(teste, f"{i:02d}.jpg"), "wb").write(b)
-        print(texto); return
-    if len(imagens) > 1:
-        ids = loja.enviar_album(imagens, texto)
-    elif imagens:
-        ids = [loja.enviar_foto(imagens[0], texto)]
-    else:
-        ids = [loja.enviar_texto(texto)]
-    if not forcar:
-        json.dump({"date": dia, "ids": ids}, open(ESTADO, "w"))
+        print(("\n\n-----\n\n").join(textos) or texto); return
+    ids = []
+
+    def anota(mid):                                      # grava a cada envio: falha no meio nao repete o que ja saiu
+        ids.append(mid)
+        if not forcar:
+            json.dump({"date": dia, "ids": ids}, open(ESTADO, "w"))
+
+    if refazer and imagens and not forcar:               # so apaga com as imagens novas ja prontas
+        loja.apagar_mensagens(anterior.get("ids", []))
+    for i, (jpg, leg) in enumerate(zip(imagens, textos)):
+        anota(loja.enviar_foto(jpg, leg, mudo=i > 0))    # so a primeira toca o celular
+    if not imagens and not refazer:
+        anota(loja.enviar_texto(texto))
     print("proxima loja enviada:", len(imagens), "imagens")
     try:
         para_o_drive(imagens, texto, dia)

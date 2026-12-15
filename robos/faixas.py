@@ -250,8 +250,9 @@ def escolher(nome, parc, ofertas, catalogo, cedo):
     return []                                         # calcados, gestos etc.: so na lista escrita
 
 
-def montar(dia, secoes, ofertas, catalogo, cedo=False):
-    """secoes = [(nome, abas, fundo)] que chegam no dia. Devolve as imagens (jpg) na ordem da loja."""
+def montar(dia, secoes, ofertas, catalogo, cedo=False, nomes=None):
+    """secoes = [(nome, abas, fundo)] que chegam no dia. Devolve as imagens (jpg) na ordem da loja.
+    nomes = lista que recebe, por imagem, as colecoes que estao nela."""
     arte._dados.clear()
     arte._dados.extend(e for e in ofertas if arte.itens(e))
     d = date.fromisoformat(dia)
@@ -275,6 +276,8 @@ def montar(dia, secoes, ofertas, catalogo, cedo=False):
         quantas = -(-(len(faixas) - inicio) // (total - p))
         trio = faixas[inicio:inicio + quantas]
         inicio += quantas
+        if nomes is not None:
+            nomes.append(list(dict.fromkeys(c for c, _, _, _ in trio)))
         FAIXA = H // len(trio)                        # quem chama faixa() usa esta altura
         tela = Image.new("RGBA", (W, H), (0, 0, 0, 255))
         for j, (col, fundo, g, parc) in enumerate(trio):

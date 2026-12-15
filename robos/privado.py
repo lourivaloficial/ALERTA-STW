@@ -163,7 +163,8 @@ def toque(cb, dono, feitos):
             post = msg
             ids = [ident]
         estado = discord.ler(ESTADO)       # anota o assunto para os outros robos nao repetirem
-        titulo = post.get("caption", "").split("\n")[0]
+        texto = post.get("caption") or post.get("text") or ""
+        titulo = texto.split("\n")[0]
         assuntos.anotar(estado, titulo, video=bool(post.get("video")))
         if post.get("photo"):
             estado["publicados"] = estado.get("publicados", 0) + 1

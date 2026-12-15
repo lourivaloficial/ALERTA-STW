@@ -413,15 +413,53 @@ def _multipart(campos, arquivos):
     return corpo, f"multipart/form-data; boundary={b}"
 
 
+# oferta do tipo "compre e ganhe a skin": facil de entender errado, o dono confirma antes
+COMPRA = r"(?:compr(?:e|a|ar|ando)\b|adquir|pr[ée]-?(?:venda|compra)|purchas|pre-?order)"
+GANHA = r"(?:ganh|receb|leve\b|desbloque|b[ôo]nus|de brinde|get\b|unlock)"
+
+
+def motivo_para_confirmar(jpgs, legenda):
+    if not jpgs:
+        return "veio sem imagem"
+    t = re.sub(r"<[^>]+>", "", legenda).split("💜 Use o código")[0]          # o rodape tambem fala em comprar
+    if (re.search(f"{COMPRA}.{{0,160}}{GANHA}|{GANHA}.{{0,160}}{COMPRA}", t, re.I | re.S)
+            and re.search(r"skin|traje|outfit|gesto|picareta|mochila", t, re.I)):
+        return 'parece oferta de "compre e ganhe"'
+    return ""
+
+
+def _telegram(metodo, corpo, tipo):
+    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{metodo}", data=corpo,
+                                 headers={"Content-Type": tipo})
+    return json.loads(abrir(req, 120).decode())["result"]
+
+
+def _json(metodo, **dados):
+    return _telegram(metodo, json.dumps(dados).encode(), "application/json")
+
+
+def botoes(extra=""):
+    """Os mesmos botoes do privado.py: e ele que publica no grupo quando o dono toca."""
+    return {"inline_keyboard": [[{"text": "✅ Publicar", "callback_data": "publicar" + extra},
+                                 {"text": "❌ Descartar", "callback_data": "descartar"}]]}
+
+
 def enviar(jpgs, legenda):
+    """Vai para o grupo; o que for duvidoso vai para o privado do dono, com os botoes Publicar e Descartar."""
+    destino, teclado = TELEGRAM_CHAT_ID, {}
+    motivo = motivo_para_confirmar(jpgs, legenda)
+    if motivo:
+        import discord_noticias                     # aqui para nao importar em circulo
+        destino = discord_noticias.dono()
+        teclado = {"reply_markup": json.dumps(botoes())}
+        _json("sendMessage", chat_id=destino, text=f"⚠️ Confirme antes de publicar: {motivo}.")
     if not jpgs:                                   # materia sem imagem: vai so o texto
-        dados = marca.nos_campos({"chat_id": TELEGRAM_CHAT_ID, "text": legenda[:4000], "parse_mode": "HTML"},
-                                 {"🚨": "noticias"})
-        abrir(urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
-                                     data=json.dumps(dados).encode(), headers={"Content-Type": "application/json"}), 60)
+        _json("sendMessage", **marca.nos_campos({"chat_id": destino, "text": legenda[:4000], "parse_mode": "HTML",
+                                                 **teclado}, {"🚨": "noticias"}))
         return
     if len(jpgs) == 1:
-        campos = marca.nos_campos({"chat_id": TELEGRAM_CHAT_ID, "caption": legenda, "parse_mode": "HTML"}, {"🚨": "noticias"})
+        campos = marca.nos_campos({"chat_id": destino, "caption": legenda, "parse_mode": "HTML", **teclado},
+                                  {"🚨": "noticias"})
         corpo, tipo = _multipart(campos, {"photo": jpgs[0]})
         metodo = "sendPhoto"
     else:
@@ -431,12 +469,14 @@ def enviar(jpgs, legenda):
             if k == 0:
                 m.update({"caption": legenda, "parse_mode": "HTML"})
             midia.append(m)
-        corpo, tipo = _multipart(marca.nos_campos({"chat_id": TELEGRAM_CHAT_ID, "media": json.dumps(midia)}, {"🚨": "noticias"}),
+        corpo, tipo = _multipart(marca.nos_campos({"chat_id": destino, "media": json.dumps(midia)}, {"🚨": "noticias"}),
                                  {f"f{k}": j for k, j in enumerate(jpgs)})
         metodo = "sendMediaGroup"
-    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{metodo}", data=corpo,
-                                 headers={"Content-Type": tipo})
-    abrir(req, 120)
+    resposta = _telegram(metodo, corpo, tipo)
+    if motivo and len(jpgs) > 1:                    # album nao aceita botoes: vao numa mensagem a parte
+        ids = [m["message_id"] for m in resposta]
+        _json("sendMessage", chat_id=destino, text="Publicar no grupo?", reply_to_message_id=ids[0],
+              reply_markup=botoes(f":{ids[0]}-{ids[-1]}"))
 
 
 def enviar_video(url):

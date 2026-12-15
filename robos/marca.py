@@ -149,7 +149,7 @@ def nos_campos(campos, troca=None):
             saida[chave] = html.escape(saida[chave], quote=False)
             saida["parse_mode"] = "HTML"
         saida[chave] = emojis(saida[chave], troca)
-    if "media" in saida:
+    if saida.get("media", "").startswith("["):              # dentro do album, "media" e so o nome do arquivo
         midia = json.loads(saida["media"])
         saida["media"] = json.dumps([nos_campos(item, troca) if item.get("caption") else item for item in midia])
     return saida
