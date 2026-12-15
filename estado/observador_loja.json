@@ -110,6 +110,38 @@
     "Master Chief"
    ],
    "visto": "14/12 23:04"
+  },
+  {
+   "abas": {
+    "Bombando no Vestiário": [
+     10,
+     7
+    ],
+    "Gestos Icônicos": [
+     9,
+     6
+    ],
+    "Lendas do Inverno": [
+     26,
+     17
+    ],
+    "Loja de Envelopamentos": [
+     4,
+     2
+    ]
+   },
+   "alterada": "2026-12-15T18:02:47.639Z",
+   "novas": {},
+   "onde": "pagina",
+   "sairam": [
+    "Ameaça Tripla",
+    "David Beckham",
+    "FNCS",
+    "Reanimal",
+    "Ripper",
+    "Vestiário do Esquadrão das Garotas"
+   ],
+   "visto": "15/12 15:57"
   }
  ],
  "loja_data": "2026-12-15T00:00:00Z",
@@ -143,26 +175,23 @@
  "pagina": {
   "99 Noites na Floresta ": 2,
   "Acessórios de Veículo": 1,
-  "Ameaça Tripla": 4,
   "BLEACH": 8,
   "Bob Esponja Calça Quadrada": 8,
-  "Bombando no Vestiário": 10,
+  "Bombando no Vestiário": 7,
   "Clube Fortnite e Passes": 6,
-  "David Beckham": 2,
   "Drake": 6,
   "Escolhas Selecionadas": 1,
-  "FNCS": 1,
   "Family Guy": 2,
   "GMC Sierra 2500 AT4X": 1,
-  "Gestos Icônicos": 9,
+  "Gestos Icônicos": 6,
   "Hatsune Miku": 4,
   "Hello Neighbor": 1,
   "Hollow Knight ": 1,
   "HoloLive": 5,
   "Kung Fu Panda": 4,
-  "Lendas do Inverno": 26,
+  "Lendas do Inverno": 17,
   "Lendas dos Jogos": 3,
-  "Loja de Envelopamentos": 4,
+  "Loja de Envelopamentos": 2,
   "Loserfruit": 1,
   "Marvel": 8,
   "Master Chief": 2,
@@ -176,12 +205,9 @@
   "Pacotão Vestiário do Dakotaz": 2,
   "Pegue Seus Calçados": 6,
   "Post Malone": 5,
-  "Reanimal": 1,
   "Redline": 1,
-  "Ripper": 1,
   "Stampede": 1,
   "TMNT": 9,
-  "Typical Gamer": 3,
-  "Vestiário do Esquadrão das Garotas": 2
+  "Typical Gamer": 3
  }
 }
