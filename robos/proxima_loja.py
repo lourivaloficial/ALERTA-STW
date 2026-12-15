@@ -249,10 +249,7 @@ def main():
             open(os.path.join(teste, f"{i:02d}_{marca.chave(nome).replace(' ', '_')}.jpg"), "wb").write(b)
         print(texto); return
     if len(imagens) > 1:
-        solta = imagens[-1] if len(imagens) % 2 else None       # numero impar: o album fica completo e a ultima vai separada
-        ids = loja.enviar_album(imagens[:-1] if solta else imagens, texto)
-        if solta:
-            ids.append(loja.enviar_foto(solta, "", mudo=True))
+        ids = loja.enviar_album(imagens, texto)           # tudo num album so: o Telegram monta a grade sozinho
     elif imagens:
         ids = [loja.enviar_foto(imagens[0], texto)]
     else:
