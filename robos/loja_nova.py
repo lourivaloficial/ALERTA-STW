@@ -45,7 +45,13 @@ def baixa(u):
 
 
 def apara(im):
-    return im.crop(im.getchannel("A").point(lambda v: 255 if v > 12 else 0).getbbox())
+    alfa = im.getchannel("A")
+    caixa = alfa.point(lambda v: 255 if v > 12 else 0).getbbox()
+    if caixa == (0, 0) + im.size:          # nevoa quase invisivel na tela toda: senao o boneco encolhe
+        im = im.copy()
+        im.putalpha(alfa.point(lambda v: v if v > 48 else 0))      # apaga a nevoa
+        caixa = im.getchannel("A").getbbox()
+    return im.crop(caixa)
 
 
 def abre(nome):
