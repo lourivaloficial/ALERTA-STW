@@ -538,6 +538,7 @@ def capa_secao(sec, data, imagens, vb):
 
 # ---------- um quadro por secao (estilo dos canais profissionais) ----------
 SELO_NO_QUADRO = False     # True = poe o selo 'USE O CODIGO LORIVAS' em cada banner (repetitivo)
+FORMATO_NOVO = True         # True = loja completa + banners so do que chegou (loja_nova.py)
 QUADROS_POR_SECAO = True    # True = cada secao da loja vira uma imagem propria com legenda
 MAX_QUADROS = 40            # seguranca: no maximo tantas secoes
 LP = 340                    # largura do painel esquerdo do quadro
@@ -936,12 +937,14 @@ def gerar_quadros(dados):
     return out
 
 
-def enviar_foto(jpg, legenda, botao=None):
+def enviar_foto(jpg, legenda, botao=None, mudo=False):
     b = uuid.uuid4().hex
     corpo = b""
     campos = [("chat_id", TELEGRAM_CHAT_ID), ("caption", marca.emojis(legenda)), ("parse_mode", "HTML")]
     if botao:
         campos.append(("reply_markup", json.dumps({"inline_keyboard": [[{"text": botao[0], "url": botao[1]}]]})))
+    if mudo:
+        campos.append(("disable_notification", "true"))
     for k, v in campos:
         corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
     corpo += (f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="secao.jpg"\r\n'
@@ -1048,6 +1051,39 @@ def enviar_texto(html_texto, botao=None):
     return json.loads(abrir(req, 60).decode())["result"]["message_id"]
 
 
+def enviar_arquivo(dados_arquivo, nome, legenda, mudo=False):
+    """Manda como documento: o Telegram nao comprime, quem baixa ve em alta."""
+    b = uuid.uuid4().hex
+    corpo = b""
+    campos = [("chat_id", TELEGRAM_CHAT_ID), ("caption", marca.emojis(legenda)), ("parse_mode", "HTML"),
+              ("disable_notification", "true" if mudo else "false")]
+    for k, v in campos:
+        corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+    corpo += (f'--{b}\r\nContent-Disposition: form-data; name="document"; filename="{nome}"\r\n'
+              f'Content-Type: image/jpeg\r\n\r\n').encode() + dados_arquivo + b"\r\n"
+    corpo += f"--{b}--\r\n".encode()
+    req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendDocument", data=corpo,
+                                 headers={"Content-Type": f"multipart/form-data; boundary={b}"})
+    return json.loads(abrir(req, 180).decode())["result"]["message_id"]
+
+
+def enviar_loja_nova(pronto, ids):
+    """Loja completa (foto e arquivo) e depois os banners; so a primeira mensagem faz barulho."""
+    data = pronto["data"]
+    codigo = "Código de criador: <b>lorivas</b>"
+    envios = [("foto completa", lambda: enviar_foto(pronto["foto"], f"🛒 <b>Loja completa | {data}</b>\n{codigo}")),
+              ("arquivo", lambda: enviar_arquivo(pronto["arquivo"], f"loja_{data.replace(' ', '_')}.jpg",
+                                                 "📥 Baixe o arquivo para ver a loja inteira em alta qualidade", mudo=True))]
+    for nm, jpg in pronto["banners"]:
+        envios.append((nm, lambda nm=nm, jpg=jpg: enviar_foto(jpg, f"🛍️ <b>{html.escape(nm)}</b>\n{codigo}", mudo=True)))
+    for rotulo, envio in envios:
+        try:
+            ids.append(envio())
+        except Exception as e:
+            print("falha ao enviar", rotulo, ":", e)
+        time.sleep(PAUSA_ENVIO)
+
+
 def apagar_mensagens(ids):
     for mid in ids:
         try:
@@ -1125,9 +1161,20 @@ def main():
             ids.append(enviar_texto(resto))
         n_itens = 0
         if QUADROS_POR_SECAO:
-            quadros = gerar_quadros(dados)
-            ids += enviar_quadros(quadros)
-            n_itens = sum(len(sc["entradas"]) for sc, _, _ in quadros)
+            pronto = None
+            if FORMATO_NOVO:
+                try:                             # monta tudo antes de enviar; se falhar, vai o formato antigo
+                    import loja_nova
+                    pronto = loja_nova.montar(dados)
+                except Exception as e:
+                    print("formato novo falhou, uso o antigo:", repr(e))
+            if pronto:
+                enviar_loja_nova(pronto, ids)
+                n_itens = len(dados["entries"])
+            else:
+                quadros = gerar_quadros(dados)
+                ids += enviar_quadros(quadros)
+                n_itens = sum(len(sc["entradas"]) for sc, _, _ in quadros)
         elif INCLUIR_GRADE:
             jpgs, _, n_itens, _ = gerar(dados)
             leg2 = (f"💎 <b>Preço de cada item | {data}</b>\n"
@@ -1152,6 +1199,7 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.modules.setdefault("loja", sys.modules["__main__"])     # loja_nova importa "loja"
     if len(sys.argv) > 1 and sys.argv[1] == "teste":
         os.environ["SEM_IMAGENS"] = "1"
         dados = json.load(open(sys.argv[2]))["data"]
