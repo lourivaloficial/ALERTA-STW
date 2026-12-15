@@ -5,7 +5,7 @@
       para colar no Secret GDRIVE_LOGIN do GitHub. A chave nunca e impressa nem salva em arquivo.
 
 Permissao pedida: drive.file, ou seja, o robo so enxerga o que ele mesmo criou no Drive."""
-import base64, glob, hashlib, http.server, json, os, secrets, subprocess, sys, time, urllib.parse, urllib.request, uuid, webbrowser
+import base64, glob, hashlib, http.server, json, os, re, secrets, struct, subprocess, sys, time, urllib.parse, urllib.request, uuid, webbrowser
 
 ESCOPO = "https://www.googleapis.com/auth/drive.file"
 URL_TOKEN = "https://oauth2.googleapis.com/token"
@@ -17,6 +17,22 @@ PASTA_MIME = "application/vnd.google-apps.folder"
 def pedir(url, dados=None, cabecalhos=None, metodo=None):
     req = urllib.request.Request(url, data=dados, headers=cabecalhos or {}, method=metodo)
     return json.loads(urllib.request.urlopen(req, timeout=120).read().decode())
+
+
+def com_data(nome, jpg):
+    """A galeria do celular ordena pela data da foto, nao pelo nome: carimba a imagem 1 como a mais nova."""
+    n = re.search(r"\d+", nome)
+    if not n or jpg[:2] != b"\xff\xd8":
+        return jpg
+    hora = time.gmtime(time.time() - 3 * 3600 - int(n.group()))          # horario de Brasilia, 1 s por posicao
+    texto = time.strftime("%Y:%m:%d %H:%M:%S", hora).encode() + b"\0"
+    # EXIF minimo: DateTime e, no bloco Exif, DateTimeOriginal
+    tiff = (b"II*\0" + struct.pack("<I", 8)
+            + struct.pack("<H", 2) + struct.pack("<HHII", 0x0132, 2, 20, 38) + struct.pack("<HHII", 0x8769, 4, 1, 58)
+            + struct.pack("<I", 0) + texto
+            + struct.pack("<H", 1) + struct.pack("<HHII", 0x9003, 2, 20, 76) + struct.pack("<I", 0) + texto)
+    dados = b"Exif\0\0" + tiff
+    return jpg[:2] + b"\xff\xe1" + struct.pack(">H", len(dados) + 2) + dados + jpg[2:]
 
 
 class Drive:
@@ -47,6 +63,8 @@ class Drive:
     def enviar(self, pai, nome, dados):
         """Cria o arquivo na pasta; se ja existe um com esse nome, troca o conteudo."""
         tipo = "image/jpeg" if nome.endswith(".jpg") else "text/plain"
+        if tipo == "image/jpeg":
+            dados = com_data(nome, dados)
         antigo = self.achar(nome, pai)
         info = {"name": nome} if antigo else {"name": nome, "parents": [pai]}
         b = uuid.uuid4().hex
