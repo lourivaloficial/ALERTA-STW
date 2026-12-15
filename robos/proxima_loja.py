@@ -216,12 +216,13 @@ def legenda(novas, dia):
 def main():
     teste = os.environ.get("TESTE")                      # TESTE=pasta: so gera, nao envia
     agora = datetime.now(timezone.utc) - timedelta(hours=3)
-    if not teste and not (19, 40) <= (agora.hour, agora.minute) <= (20, 59):
+    forcar = os.environ.get("FORCAR")                    # FORCAR=1: manda agora, sem horario e sem gravar estado (teste no grupo)
+    if not teste and not forcar and not (19, 40) <= (agora.hour, agora.minute) <= (20, 59):
         print("fora do horario da proxima loja"); return
     atual = ler_json(loja.URL_LOJA)["data"]
     dia = (date.fromisoformat(atual["date"][:10]) + timedelta(days=1)).isoformat()
     try:
-        if not teste and json.load(open(ESTADO)).get("date") == dia:
+        if not teste and not forcar and json.load(open(ESTADO)).get("date") == dia:
             print("proxima loja ja enviada"); return
     except (OSError, ValueError):
         pass
@@ -256,7 +257,8 @@ def main():
         ids = [loja.enviar_foto(imagens[0], texto)]
     else:
         ids = [loja.enviar_texto(texto)]
-    json.dump({"date": dia, "ids": ids}, open(ESTADO, "w"))
+    if not forcar:
+        json.dump({"date": dia, "ids": ids}, open(ESTADO, "w"))
     print("proxima loja enviada:", len(imagens), "artes")
 
 
