@@ -686,8 +686,11 @@ def imagens(grupos, data):
             if linhas:
                 saida.append(paginas_materiais(linhas, data))       # lista = album
             continue
-        for parte in fatias(linhas):
-            saida.append(desenhar(parte, data, titulo, cor, chave))
+        partes = [desenhar(parte, data, titulo, cor, chave) for parte in fatias(linhas)]
+        if chave == "herois" and partes:                            # herois e defensores: varias paginas vao juntas, em album
+            saida.append(partes)
+            continue
+        saida.extend(partes)
     return saida[:10]
 
 
@@ -727,7 +730,7 @@ def legendas(grupos, data):
                "herois": "🦸 Alerta de heróis e defensores", "materiais": "Alerta de materiais 4x ou mais"}
     saida = [f"<b>📋 Resumo dos alertas {data[:5]}</b>"]
     for chave, _, _ in GRUPOS:
-        partes = [grupos[chave]] if chave == "materiais" and grupos[chave] else fatias(grupos[chave])
+        partes = [grupos[chave]] if chave in ("materiais", "herois") and grupos[chave] else fatias(grupos[chave])
         for parte in partes:
             saida.append(legenda(titulos[chave], data, [linha_legenda(l) for l in parte]) if chave == "vbucks"
                          else f"<b>{icones_materiais(parte) if chave == 'materiais' else ''}{titulos[chave]} {data[:5]}</b>")
