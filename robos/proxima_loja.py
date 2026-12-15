@@ -1,7 +1,7 @@
 """Colecoes que CHEGAM na proxima loja: uma arte 16:9 por colecao e a lista com o numero de abas.
 Posta um album por dia, entre 19h40 e 21h (BRT). Teste sem enviar: TESTE=<pasta> python robos/proxima_loja.py
 """
-import json, os, html, urllib.request
+import io, json, os, html, urllib.request
 from datetime import datetime, timedelta, timezone, date
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
@@ -206,6 +206,22 @@ def banner(nome, fundo, tipo, urls):
     return arte.jpg(base, 93)
 
 
+def mosaico(imagens):
+    """Junta os banners numa imagem so, em grade (o Telegram empilha albuns de fotos largas)."""
+    n = len(imagens)
+    colunas = 3 if n >= 5 else 2
+    tw, th, vao = 800, 450, 6
+    linhas = -(-n // colunas)
+    tela = Image.new("RGB", (colunas * tw + (colunas - 1) * vao, linhas * th + (linhas - 1) * vao), (14, 22, 33))
+    for i, jpg in enumerate(imagens):
+        im = Image.open(io.BytesIO(jpg)).convert("RGB").resize((tw, th), Image.LANCZOS)
+        l, c = divmod(i, colunas)
+        sobra = n - l * colunas
+        deslocamento = (colunas - sobra) * (tw + vao) // 2 if sobra < colunas else 0     # ultima linha curta fica centralizada
+        tela.paste(im, (c * (tw + vao) + deslocamento, l * (th + vao)))
+    return arte.jpg(tela, 92)
+
+
 def legenda(novas, dia):
     data = date.fromisoformat(dia)
     lista = "\n".join(f"• {html.escape(n)}" + (f" ({a} abas)" if a > 1 else "") for n, a, _ in novas)
@@ -247,9 +263,11 @@ def main():
         os.makedirs(teste, exist_ok=True)
         for i, (_, nome, b) in enumerate(artes, 1):
             open(os.path.join(teste, f"{i:02d}_{marca.chave(nome).replace(' ', '_')}.jpg"), "wb").write(b)
+        if len(imagens) > 1:
+            open(os.path.join(teste, "mosaico.jpg"), "wb").write(mosaico(imagens))
         print(texto); return
     if len(imagens) > 1:
-        ids = loja.enviar_album(imagens, texto)           # tudo num album so: o Telegram monta a grade sozinho
+        ids = [loja.enviar_foto(mosaico(imagens), texto)]     # uma imagem so, ja em grade
     elif imagens:
         ids = [loja.enviar_foto(imagens[0], texto)]
     else:
