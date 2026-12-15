@@ -142,6 +142,56 @@
     "Vestiário do Esquadrão das Garotas"
    ],
    "visto": "15/12 15:57"
+  },
+  {
+   "abas": {
+    "Bombando no Vestiário": [
+     7,
+     6
+    ],
+    "Lendas do Inverno": [
+     17,
+     18
+    ],
+    "Loja de Envelopamentos": [
+     2,
+     4
+    ],
+    "Marvel": [
+     8,
+     5
+    ],
+    "Nem Suei": [
+     4,
+     2
+    ],
+    "O Esquadrão dos Mascotes": [
+     4,
+     2
+    ],
+    "Pegue Seus Calçados": [
+     6,
+     3
+    ]
+   },
+   "alterada": "2026-12-15T22:50:39.484Z",
+   "novas": {
+    "Ameaça Tripla": 4,
+    "David Beckham": 2,
+    "FNCS": 1,
+    "Reanimal": 1,
+    "Ripper": 1,
+    "Vestiário do Esquadrão das Garotas": 2
+   },
+   "onde": "pagina",
+   "sairam": [
+    "GMC Sierra 2500 AT4X",
+    "Hatsune Miku",
+    "Hollow Knight ",
+    "Lendas dos Jogos",
+    "Master Chief"
+   ],
+   "visto": "15/12 20:39"
   }
  ],
  "loja_data": "2026-12-15T00:00:00Z",
@@ -175,39 +225,40 @@
  "pagina": {
   "99 Noites na Floresta ": 2,
   "Acessórios de Veículo": 1,
+  "Ameaça Tripla": 4,
   "BLEACH": 8,
   "Bob Esponja Calça Quadrada": 8,
-  "Bombando no Vestiário": 7,
+  "Bombando no Vestiário": 6,
   "Clube Fortnite e Passes": 6,
+  "David Beckham": 2,
   "Drake": 6,
   "Escolhas Selecionadas": 1,
+  "FNCS": 1,
   "Family Guy": 2,
-  "GMC Sierra 2500 AT4X": 1,
   "Gestos Icônicos": 6,
-  "Hatsune Miku": 4,
   "Hello Neighbor": 1,
-  "Hollow Knight ": 1,
   "HoloLive": 5,
   "Kung Fu Panda": 4,
-  "Lendas do Inverno": 17,
-  "Lendas dos Jogos": 3,
-  "Loja de Envelopamentos": 2,
+  "Lendas do Inverno": 18,
+  "Loja de Envelopamentos": 4,
   "Loserfruit": 1,
-  "Marvel": 8,
-  "Master Chief": 2,
+  "Marvel": 5,
   "Músicas": 4,
-  "Nem Suei": 4,
-  "O Esquadrão dos Mascotes": 4,
+  "Nem Suei": 2,
+  "O Esquadrão dos Mascotes": 2,
   "OS MAIS VENDIDOS DE HOJE": 1,
   "Oferta de Boas-vindas": 1,
   "Ofertas e Pacotões Especiais": 7,
   "Os Simpsons": 5,
   "Pacotão Vestiário do Dakotaz": 2,
-  "Pegue Seus Calçados": 6,
+  "Pegue Seus Calçados": 3,
   "Post Malone": 5,
+  "Reanimal": 1,
   "Redline": 1,
+  "Ripper": 1,
   "Stampede": 1,
   "TMNT": 9,
-  "Typical Gamer": 3
+  "Typical Gamer": 3,
+  "Vestiário do Esquadrão das Garotas": 2
  }
 }
