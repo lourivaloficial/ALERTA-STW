@@ -1073,9 +1073,9 @@ def enviar_loja_nova(pronto, ids):
     codigo = "Código de criador: <b>lorivas</b>"
     envios = [("foto completa", lambda: enviar_foto(pronto["foto"], f"🛒 <b>Loja completa | {data}</b>\n{codigo}")),
               ("arquivo", lambda: enviar_arquivo(pronto["arquivo"], f"loja_{data.replace(' ', '_')}.jpg",
-                                                 "📥 Baixe o arquivo para ver a loja inteira em alta qualidade", mudo=True))]
+                                                 f"📥 Loja {data} em alta qualidade: baixe o arquivo para ver tudo", mudo=True))]
     for nm, jpg in pronto["banners"]:
-        envios.append((nm, lambda nm=nm, jpg=jpg: enviar_foto(jpg, f"🛍️ <b>{html.escape(nm)}</b>\n{codigo}", mudo=True)))
+        envios.append((nm, lambda nm=nm, jpg=jpg: enviar_foto(jpg, f"🛍️ <b>{html.escape(nm)} | {data}</b>\n{codigo}", mudo=True)))
     for rotulo, envio in envios:
         try:
             ids.append(envio())
