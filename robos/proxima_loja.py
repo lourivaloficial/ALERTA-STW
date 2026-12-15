@@ -61,19 +61,22 @@ def banner(nome, figs, textura, baixo=False):
     if nome == "Os Simpsons" and textura is not None:
         im = ImageOps.fit(textura.convert("RGBA"), (W, H), Image.LANCZOS)
     d = ImageDraw.Draw(im)
+    parceria = marca.logo_parceria(nome, 560, 230) if baixo else marca.logo_parceria(nome, 330, 190)
     tam = 200
     while d.textlength(nome.upper(), font=loja.fonte_titulo(tam)) > W - 620 and tam > 60:
         tam -= 4
     letras = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(letras).text((W // 2, 115), nome.upper(), font=loja.fonte_titulo(tam),
                                 fill=(255, 255, 255, 255 if baixo else 140), anchor="mm")
-    im.alpha_composite(letras)
+    if parceria is None:
+        im.alpha_composite(letras)
 
     figs = [f.crop(f.getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox()) for f in figs]
     base = {1: [1080], 2: [900, 975], 3: [850, 770, 770], 4: [820, 730, 730, 660],
             5: [800, 710, 710, 640, 640]}[len(figs)]
+    comeco = 260 if baixo and parceria is not None else 215       # onde comecam as figuras largas
     if baixo:
-        base = [H - 215] * len(figs)
+        base = [H - comeco] * len(figs)
     pecas = []
     for f, a in zip(figs, base):
         larg = int(f.width * a / f.height)
@@ -95,7 +98,7 @@ def banner(nome, figs, textura, baixo=False):
     grupo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     for i in reversed(range(len(pecas))):
         p = pecas[i]
-        y0 = 215 if baixo else topos[i] if len(pecas) > 1 else 40
+        y0 = comeco if baixo else topos[i] if len(pecas) > 1 else 40
         if y0 + p.height < H:                           # faltou altura: aumenta ate a borda de baixo
             p = p.resize((int(p.width * (H - y0) / p.height), H - y0), Image.LANCZOS)
         x0 = int(W // 2 + (xs[i] - meio) * aperto - p.width / 2)
@@ -108,6 +111,10 @@ def banner(nome, figs, textura, baixo=False):
     deslocado.paste(grupo, (W // 2 - (caixa[0] + caixa[2]) // 2, 0))
     im.alpha_composite(deslocado)
 
+    if parceria is not None:                        # logo da colaboracao: no alto ao meio, ou no canto com skins
+        x, y = ((W - parceria.width) // 2, 20) if baixo else (26, 22)
+        marca.sombra_de(im, parceria, x, y)
+        im.alpha_composite(parceria, (x, y))
     lg = marca.logo(230, 130)
     marca.sombra_de(im, lg, 22, H - lg.height - 22)
     im.alpha_composite(lg, (22, H - lg.height - 22))

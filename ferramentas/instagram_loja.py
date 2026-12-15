@@ -208,21 +208,27 @@ def slides_secao(sec, data, imagens, vb):
         d = ImageDraw.Draw(im)
         while d.textlength(nome, font=anton(tam)) > W - 2 * PAD - 20 and tam > 48:
             tam -= 4
-        d.text((W / 2 + 3, 250 + 5), nome, font=anton(tam), fill=(0, 12, 60), anchor="mm")
-        d.text((W / 2, 250), nome, font=anton(tam), fill="white", anchor="mm")
+        parceria = marca.logo_parceria(sec["nome"], 450, 286)     # entre a logo Lorivas e a data
+        if parceria is not None:
+            x, y = (W - parceria.width) // 2, 314 - parceria.height
+            marca.sombra_de(im, parceria, x, y)
+            im.alpha_composite(parceria, (x, y))
+        else:
+            d.text((W / 2 + 3, 250 + 5), nome, font=anton(tam), fill=(0, 12, 60), anchor="mm")
+            d.text((W / 2, 250), nome, font=anton(tam), fill="white", anchor="mm")
         chips = [(f"{len(cartoes)} ITEM" if len(cartoes) == 1 else f"{len(cartoes)} ITENS", marca.DESTAQUE, marca.CARTAO)]
         if sec.get("nova"):
             chips.append(("NOVO", (60, 200, 120), (10, 40, 25)))
         if sec.get("ultimo"):
             chips.append(("ÚLTIMO DIA", (230, 60, 60), (255, 255, 255)))
-        if len(pags) > 1:
+        if len(pags) > 1 and parceria is None:
             chips.append((f"PARTE {i}/{len(pags)}", (255, 255, 255), marca.CARTAO))
         etiquetas(im, chips, 328)
         caixas = arrumar(pag, PAD, 396, W - 2 * PAD, H - 396 - RODAPE)
         marca.sombra_quadros(im, [c[1:] for c in caixas], raio=18)
         for c, x, y, w, h in caixas:
             quadro(im, c, x, y, w, h, imagens.get(c["img"]), vb, (24, 92, 200), (0, 14, 58), marca.APAGADO)
-        rodape(im, "Siga para ver a loja todo dia")
+        rodape(im, f"PARTE {i}/{len(pags)}" if len(pags) > 1 and parceria is not None else "Siga para ver a loja todo dia")
         saidas.append(jpg(im))
     return saidas
 

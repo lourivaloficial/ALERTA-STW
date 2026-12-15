@@ -743,7 +743,9 @@ def quadros_secao(sec, data, imagens, vb, logo, alerta=False):
             chips.append((f"PARTE {pi}/{len(partes)}", (255, 255, 255), marca.CARTAO))
         y = 28 + EX
         alt_logo = logo.height + 14 if logo is not None else 0
-        y_nome_fim = y + alt_logo + 48 + 74 + int(len(ls) * f.size * 1.08) + 20
+        parceria = marca.logo_parceria(sec["nome"], LP - 44, 260)     # a logo da colaboracao no lugar do nome
+        alt_nome = parceria.height if parceria is not None else int(len(ls) * f.size * 1.08)
+        y_nome_fim = y + alt_logo + 48 + 74 + alt_nome + 20
         # arte do personagem (se houver) e quanto descer o bloco nas imagens altas
         a, desce = None, 0
         if arte is not None and H >= 760:
@@ -762,9 +764,10 @@ def quadros_secao(sec, data, imagens, vb, logo, alerta=False):
             sombra_de(im, logo, (LP - logo.width) // 2, y)
             im.alpha_composite(logo, ((LP - logo.width) // 2, y))
             y += alt_logo
-        d.text((28, y), "LOJA DE ITENS", font=fonte_titulo(30), fill=marca.GELO)
+        tx, anc = (LP // 2, "ma") if parceria is not None else (28, "la")
+        d.text((tx, y), "LOJA DE ITENS", font=fonte_titulo(30), fill=marca.GELO, anchor=anc)
         y += 48
-        d.text((28, y), mes_dia, font=fonte_titulo(52), fill=marca.DESTAQUE)
+        d.text((tx, y), mes_dia, font=fonte_titulo(52), fill=marca.DESTAQUE, anchor=anc)
         y += 74
         # arte do personagem fica atras do texto
         if a is not None:
@@ -773,20 +776,31 @@ def quadros_secao(sec, data, imagens, vb, logo, alerta=False):
             y_art = topo_min + max(0, alt_livre - a.height) // 2 if H < ALTURA_ALTA else topo_min
             sombra_de(im, a, max(-6, (LP - a.width) // 2 + 4), y_art, 0.45, 16, 14)
             im.alpha_composite(a, (max(-6, (LP - a.width) // 2 + 4), y_art))
-        for l in ls:
-            texto_inclinado(im, (28, y), l, f, (255, 255, 255, 255))
-            y += int(f.size * 1.08)
+        if parceria is not None:
+            sombra_de(im, parceria, (LP - parceria.width) // 2, y)
+            im.alpha_composite(parceria, ((LP - parceria.width) // 2, y))
+            y += parceria.height
+        else:
+            for l in ls:
+                texto_inclinado(im, (28, y), l, f, (255, 255, 255, 255))
+                y += int(f.size * 1.08)
         d = ImageDraw.Draw(im)
         y += 30
         fw = fonte(True, 20)
-        xc = 28
+        fileiras, xc = [[]], 28
         for tc, fc, cc in chips:
-            tw = d.textlength(tc, font=fw)
-            if xc + tw + 30 > LP - 8 and xc > 28:
-                xc = 28; y += 46
-            d.rounded_rectangle([xc, y, xc + tw + 30, y + 38], 19, fill=fc)
-            d.text((xc + 15, y + 19), tc, font=fw, fill=cc, anchor="lm")
-            xc += tw + 30 + 10
+            tw = d.textlength(tc, font=fw) + 30
+            if xc + tw > LP - 8 and xc > 28:
+                fileiras.append([]); xc = 28
+            fileiras[-1].append((tc, fc, cc, tw))
+            xc += tw + 10
+        for k, fileira in enumerate(fileiras):
+            xc = 28 if parceria is None else (LP - sum(c[3] for c in fileira) - 10 * (len(fileira) - 1)) / 2
+            y += 46 if k else 0
+            for tc, fc, cc, tw in fileira:
+                d.rounded_rectangle([xc, y, xc + tw, y + 38], 19, fill=fc)
+                d.text((xc + 15, y + 19), tc, font=fw, fill=cc, anchor="lm")
+                xc += tw + 10
         # selo do codigo no rodape
         if alerta:
             fa = fonte_titulo(52)

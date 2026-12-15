@@ -36,6 +36,21 @@ def logo(largura, altura):
     return ImageOps.contain(lg, (largura, altura), Image.LANCZOS)
 
 
+def logo_parceria(nome, largura, altura):
+    """Logo oficial da colaboracao (arte/parcerias/<nome da colecao>.png), ou None se ainda nao temos."""
+    try:
+        lg = Image.open(os.path.join(PASTA, "parcerias", nome.strip() + ".png")).convert("RGBA")
+    except OSError:
+        return None
+    lg = ImageOps.contain(lg, (largura, altura), Image.LANCZOS)
+    colunas = list(lg.getchannel("A").resize((lg.width, 1), Image.BOX).getdata())
+    meio = sum(x * v for x, v in enumerate(colunas)) / max(1, sum(colunas))
+    sobra = max(-lg.width // 10, min(lg.width // 10, round(2 * meio - (lg.width - 1))))
+    tela = Image.new("RGBA", (lg.width + abs(sobra), lg.height))
+    tela.paste(lg, (max(0, -sobra), 0))
+    return ImageOps.contain(tela, (largura, altura), Image.LANCZOS)
+
+
 def mascote(nome, largura, altura):
     """Loribo pronto (pasta mascotes/, criada por mascote.py) no maior tamanho que couber na caixa."""
     try:
