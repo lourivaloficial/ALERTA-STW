@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, "robos"))
 sys.dont_write_bytecode = True
-import cartoes, drive_nuvem, loja, marca, proxima_loja, ultima_chance
+import cartoes, drive_nuvem, estudio, loja, marca, proxima_loja, ultima_chance
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 DESTINO = r"G:\Lorivas\Instagram e Threads\Loja Fortnite"
@@ -236,6 +236,17 @@ def slides_secao(sec, data, imagens, vb):
 
 
 def slides_ultima(cartoes, data, imagens, vb):
+    """Arte nova (robos/estudio.py); se ela falhar na conferencia, a antiga. ARTE_ANTIGA=1 forca a antiga."""
+    if not os.environ.get("ARTE_ANTIGA"):
+        try:
+            mes, dia = loja.dia_mes(data)
+            return estudio.ultima_chance(cartoes, mes, dia, imagens, vb, loja.eh_largo, loja.preco)
+        except Exception as e:
+            print("arte nova da ultima chance falhou (uso a antiga):", repr(e))
+    return slides_ultima_antiga(cartoes, data, imagens, vb)
+
+
+def slides_ultima_antiga(cartoes, data, imagens, vb):
     n = max(1, math.ceil(len(cartoes) / MAX_ULTIMA))
     por = math.ceil(len(cartoes) / n)
     saidas = []
