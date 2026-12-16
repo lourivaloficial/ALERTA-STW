@@ -682,7 +682,7 @@ def despedida_stw(herois, data_fim, hora_fim, cenario_arte, arraste=False):
 # recado por tipo de post; a ultima linha sai em amarelo
 RECADOS = {
     "alertas": ("SEU APOIO ME AJUDA A TRAZER", "ALERTAS TODO SANTO DIA.", "VALEU DEMAIS!"),
-    "herois": ("VAI PEGAR HERÓI?", "COLOCA O CÓDIGO ANTES.", "VALEU DEMAIS!"),
+    "herois": ("SEU APOIO ME AJUDA A AVISAR", "CADA LOJA DE HERÓIS.", "VALEU DEMAIS!"),   # heroi se compra com ouro: codigo nao vale
     "loja": ("CURTIU ALGO NA LOJA?", "COLOCA O CÓDIGO ANTES.", "VALEU DEMAIS!"),
 }
 

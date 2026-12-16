@@ -28,13 +28,20 @@ def legenda(grupos, data):
 
 # artes oficiais do Salve o Mundo (arte/stw/capas) e onde fica o centro da cena na largura de cada uma
 CENTROS = {"salve_o_mundo": 0.50, "rei_da_tempestade": 0.71, "defesa": 0.76, "estrada": 0.66,
-           "quadrinhos": 0.40, "invasao": 0.68, "durr_burger": 0.66, "tempestade_roxa": 0.50}
+           "quadrinhos": 0.40, "invasao": 0.68, "durr_burger": 0.66, "tempestade_roxa": 0.50, "bagunca": 0.52,
+         "cybar": 0.47, "base": 0.40, "horrores": 0.72}
 FUNDO_CAPA = (14, 10, 34)                                   # quase preto arroxeado, o tom da tempestade
 
 
 # skins do banner final: (arquivo em arte/apoio, cor do centro, cor das bordas)
 FOCOS = {"outono": 0.5, "raio": 0.36, "overwatch": 0.5, "praia": 0.5, "salve_o_mundo": 0.47, "invasao": 0.70, "durr_burger": 0.66, "onibus": 0.55, "lhamas": 0.37,
-         "tempestade_roxa": 0.50, "nave": 0.27, "rei_do_gelo": 0.50}
+         "tempestade_roxa": 0.50, "nave": 0.27, "rei_do_gelo": 0.50, "trem": 0.36, "peste": 0.55, "bagunca": 0.52,
+         "cybar": 0.47, "torres": 0.55, "floresta": 0.52, "neon": 0.66, "onibus_jonesy": 0.52,
+         "anime_rosa": 0.50, "urso": 0.47, "skye": 0.62, "base": 0.40, "evento": 0.53, "rainha_gelo": 0.52,
+         "gato": 0.52, "mira": 0.45, "capacete": 0.50, "pulo": 0.36, "jonesy": 0.32, "ossos": 0.62,
+         "horrores": 0.72, "anime_azul": 0.52, "biscoito": 0.36, "lhama_maos": 0.50, "renegada": 0.50,
+         "onibus_desenho": 0.38, "lhama_deserto": 0.28, "motel": 0.50, "robo": 0.62, "fuga": 0.42,
+         "meteoros": 0.50, "golpe": 0.58}
 APOIO = (("valentia", (34, 96, 214)),)
 
 
