@@ -123,10 +123,10 @@ def previa(pedido, modo, dono):
         tg("sendMessage", chat_id=dono, text="Texto grande demais. Mande de novo mais curto.")
         return
     if not midias:
-        campos = {"text": discord.legenda(texto), "parse_mode": "HTML"}
+        campos = {"text": discord.legenda(texto, modo != "corrigir"), "parse_mode": "HTML"}
         tg("sendMessage", chat_id=dono, reply_markup=botoes(), **marca.nos_campos(campos, {"🚨": "noticias"}))
         return
-    legenda = {"caption": discord.legenda(texto), "parse_mode": "HTML"}
+    legenda = {"caption": discord.legenda(texto, modo != "corrigir"), "parse_mode": "HTML"}
     legenda = marca.nos_campos(legenda, {"🚨": "noticias"})
     estilo = discord.ler(ESTADO).get("publicados", 0)       # os tres estilos de tarja se revezam
     prontas = {n: tarja.fazer(baixar_foto(arquivo), estilo)     # video vai como veio

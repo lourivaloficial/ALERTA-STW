@@ -66,8 +66,8 @@ PEDE_APOIO = re.compile(r"(c[óo]digo|apoi\w*|criador)[^\n]{0,60}?\blorivas\b"
                         r"|\blorivas\b[^\n]{0,40}?(c[óo]digo|na loja|apoi)|\bme apoi", re.I)
 
 
-def legenda(texto):
-    rodape = "" if PEDE_APOIO.search(texto) else "\n\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
+def legenda(texto, codigo=True):
+    rodape = "" if not codigo or PEDE_APOIO.search(texto) else "\n\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
     linhas = texto.split("\n")
     while len(linhas) > 1 and len("\n".join(linhas)) > 880:
         linhas.pop()
