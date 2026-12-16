@@ -234,10 +234,9 @@ def sem_falhas(figs):
 def escolher(nome, parc, ofertas, catalogo, cedo):
     """Lista de grupos de skins (um por faixa) da colecao; [[]] = so a logo; [] = fica fora das imagens."""
     principal, outras = figuras_da_loja(nome, ofertas)
-    fixo = cedo and nome.lower() in px.ELENCO          # as 19h, o elenco fixo vale mais que sobras da loja
-    if (principal or outras) and not fixo:
+    if (principal or outras) and not cedo:            # as 19h, o que sobrou na loja nao confirma o que vem
         grupos_ = ([principal] if principal else []) + (grupos(outras) if outras else [])
-        return grupos_[:2] if cedo else grupos_
+        return grupos_
     tipo, urls = px.figuras(nome, catalogo, ofertas)
     if tipo == "skins" and urls:
         return [urls[i:i + 3] for i in range(0, min(len(urls), 6), 3)]
@@ -245,9 +244,7 @@ def escolher(nome, parc, ofertas, catalogo, cedo):
                  and marca.chave(curto(c.get("name"))) == marca.chave(nome) and (c.get("images") or {}).get("featured")]
     if pelo_nome:
         return [[pelo_nome[-1]["images"]["featured"]]]
-    if tipo != "itens" and parc is not None:          # parceria sem skin conhecida: a logo grande
-        return [[]]
-    return []                                         # calcados, gestos etc.: so na lista escrita
+    return [[]] if cedo or parc is not None else []   # sem certeza: so o nome (ou a logo da parceria) e o fundo
 
 
 def montar(dia, secoes, ofertas, catalogo, cedo=False, nomes=None):

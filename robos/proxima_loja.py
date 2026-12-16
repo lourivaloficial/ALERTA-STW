@@ -13,19 +13,11 @@ URL_SECOES = arte.URL_SECOES
 URL_ITENS = "https://fortnite-api.com/v2/cosmetics?language=pt-BR&responseFlags=4"
 GENERICAS = {"clube fortnite e passes", "escolhas selecionadas", "os mais vendidos de hoje",
              "ofertas e pacotões especiais", "oferta de boas-vindas", "acessórios de veículo"}
-# Colecoes que voltam sempre: a Epic nao diz antes os itens, entao cada uma tem um elenco fixo (ids).
-ELENCO = {
-    "lendas do inverno": ["CID_049_Athena_Commando_M_HolidayGingerbread", "CID_047_Athena_Commando_F_HolidayReindeer",
-                          "CID_050_Athena_Commando_M_HolidayNutcracker", "CID_048_Athena_Commando_F_HolidayGingerbread",
-                          "CID_046_Athena_Commando_F_HolidaySweater"],
-    "vestiário do esquadrão das garotas": ["CID_527_Athena_Commando_F_StreetFashionRed", "CID_044_Athena_Commando_F_SciPop",
-                                           "CID_069_Athena_Commando_F_PinkBear", "CID_397_Athena_Commando_F_TreasureHunterFashion",
-                                           "CID_493_Athena_Commando_F_JurassicArchaeology"],
-    "bombando no vestiário": ["CID_161_Athena_Commando_M_Drift", "CID_694_Athena_Commando_M_CatBurglar",
-                              "CID_349_Athena_Commando_M_Banana", "CID_102_Athena_Commando_M_Raven",
-                              "CID_315_Athena_Commando_M_TeriyakiFish"],
-    "gestos icônicos": ["EID_TakeTheL", "EID_Floss", "EID_GoodVibes", "EID_BestMates"],
-}
+# Regra do dono: antes das 21h so vai skin CONFIRMADA (conjunto pequeno ou skin com o nome da colecao).
+# Nada de chutar quem volta: ja anunciou skin que nao veio. Sem certeza, sai so o nome e o fundo oficial.
+MAX_CONJUNTO = 3          # conjunto maior que isso: nao da para saber quais skins vem
+
+
 def ler_json(url):
     return json.loads(loja.abrir(urllib.request.Request(url, headers=loja.UA), 180).decode("utf-8"))
 
@@ -58,12 +50,8 @@ def secoes_novas(paginas, dia):
 def figuras(nome, itens, atual):
     """Devolve (tipo, [urls]) da arte da colecao. tipo: "skins", "itens" ou "" (so o nome)."""
     br = itens.get("br") or []
-    por_id = {c["id"]: c for c in br}
     alvo = marca.chave(nome)
     img = lambda c: (c.get("images") or {}).get("featured") or (c.get("images") or {}).get("icon")
-    fixo = [por_id[i] for i in ELENCO.get(nome.lower(), []) if i in por_id]
-    if fixo:
-        return ("itens" if fixo[0]["type"]["value"] == "emote" else "skins"), [img(c) for c in fixo if img(c)]
     conjunto = sorted([c for c in br if c["type"]["value"] == "outfit" and img(c)
                        and marca.chave((c.get("set") or {}).get("value") or "") == alvo],
                       key=lambda c: c.get("added") or "", reverse=True)
@@ -73,7 +61,7 @@ def figuras(nome, itens, atual):
             if c["name"] not in vistos:
                 vistos.add(c["name"])
                 urls.append(img(c))
-        return "skins", urls[:3]
+        return ("skins", urls) if len(urls) <= MAX_CONJUNTO else ("", [])
     carros = [c for c in (itens.get("cars") or []) if marca.chave(c.get("name") or "") == alvo]
     if carros:
         im = carros[0].get("images") or {}
