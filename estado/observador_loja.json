@@ -192,15 +192,34 @@
     "Master Chief"
    ],
    "visto": "15/12 20:39"
+  },
+  {
+   "data": "2026-12-16",
+   "entraram": [
+    "Ameaça Tripla",
+    "David Beckham",
+    "FNCS",
+    "Reanimal",
+    "Ripper",
+    "Vestiário do Esquadrão das Garotas"
+   ],
+   "onde": "loja",
+   "sairam": [
+    "BLEACH",
+    "Redline"
+   ],
+   "visto": "15/12 21:46"
   }
  ],
- "loja_data": "2026-12-15T00:00:00Z",
+ "loja_data": "2026-12-16T00:00:00Z",
  "loja_secoes": [
   "99 Noites na Floresta ",
-  "BLEACH",
+  "Ameaça Tripla",
   "Bob Esponja Calça Quadrada",
   "Bombando no Vestiário",
+  "David Beckham",
   "Drake",
+  "FNCS",
   "Family Guy",
   "Gestos Icônicos",
   "Hello Neighbor",
@@ -217,10 +236,12 @@
   "Pacotão Vestiário do Dakotaz",
   "Pegue Seus Calçados",
   "Post Malone",
-  "Redline",
+  "Reanimal",
+  "Ripper",
   "Stampede",
   "TMNT",
-  "Typical Gamer"
+  "Typical Gamer",
+  "Vestiário do Esquadrão das Garotas"
  ],
  "pagina": {
   "99 Noites na Floresta ": 2,
