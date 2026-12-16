@@ -1,6 +1,7 @@
 import io, json, os, html
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageOps
+import estudio
 import loja                      # reaproveita os quadros e o envio da loja
 import marca
 
@@ -68,7 +69,10 @@ def grade(cartoes, imagens, vb, data):
     return buf.getvalue()
 
 
-def legenda(secoes, n, data):
+CHAMADA = "💎 Quer garantir antes de sair? Compre seus V-Bucks comigo 👇"
+
+
+def legenda(secoes, n, data, chamada=True):
     nomes = [s["nome"] for s in secoes]
     if len(nomes) > 8:
         nomes = nomes[:8] + [f"mais {len(nomes) - 8}"]
@@ -76,8 +80,31 @@ def legenda(secoes, n, data):
     itens = f"{n} item sai" if n == 1 else f"{n} itens saem"
     return (marca.emojis("🚨", {"🚨": "alarm"}) + f" <b>Última chance | Loja de {data}</b>\n\n"
             f"{html.escape(texto)}\n"
-            f"{itens} às 21h (horário de Brasília)\n\n"
-            "💎 Quer garantir antes de sair? Compre seus V-Bucks comigo 👇")
+            f"{itens} às 21h (horário de Brasília)"
+            + (f"\n\n{CHAMADA}" if chamada else ""))
+
+
+def enviar(cartoes, imagens, vb, data, saindo):
+    """Album com os slides da arte nova (robos/estudio.py) e o botao logo abaixo; se falhar, a imagem unica antiga."""
+    botao = (loja.TEXTO_BOTAO, loja.CONTATO_URL)
+    if not os.environ.get("ARTE_ANTIGA"):
+        try:
+            mes, dia = loja.dia_mes(data)
+            slides = estudio.ultima_chance(cartoes, mes, dia, imagens, vb, loja.eh_largo, loja.preco)
+            if len(slides) == 1:
+                return [loja.enviar_foto(slides[0], legenda(saindo, len(cartoes), data), botao=botao)]
+            ids = loja.enviar_album(slides, legenda(saindo, len(cartoes), data, chamada=False))
+            if not ids:
+                raise RuntimeError("o Telegram nao aceitou o album")
+        except Exception as e:
+            print("arte nova falhou (uso a antiga):", repr(e))
+        else:
+            try:
+                ids.append(loja.enviar_texto(CHAMADA, botao=botao, mudo=True))
+            except Exception as e:
+                print("o album foi, mas a mensagem do botao falhou:", repr(e))
+            return ids
+    return [loja.enviar_foto(grade(cartoes, imagens, vb, data), legenda(saindo, len(cartoes), data), botao=botao)]
 
 
 def main():
@@ -98,10 +125,9 @@ def main():
         imagens = dict(zip(urls, ex.map(loja.baixar, urls)))
     vb = loja.baixar(dados.get("vbuckIcon") or "https://fortnite-api.com/images/vbuck.png")
     data = loja.data_brasilia(dados)
-    ids = [loja.enviar_foto(grade(cartoes, imagens, vb, data), legenda(saindo, len(cartoes), data),
-                            botao=(loja.TEXTO_BOTAO, loja.CONTATO_URL))]
+    ids = enviar(cartoes, imagens, vb, data, saindo)
     json.dump({"date": data_loja, "ids": ids}, open(ESTADO, "w"))
-    print("ultima chance enviada:", len(saindo), "colecoes em 1 imagem")
+    print("ultima chance enviada:", len(saindo), "colecoes em", len(ids), "mensagens")
     if APAGAR_ANTERIOR and ult_ids:
         loja.apagar_mensagens(ult_ids)
 

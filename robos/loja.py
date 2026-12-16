@@ -1041,11 +1041,13 @@ def gerar_capas(dados):
     return capas, (legenda, resto), data, total
 
 
-def enviar_texto(html_texto, botao=None):
+def enviar_texto(html_texto, botao=None, mudo=False):
     dados = {"chat_id": TELEGRAM_CHAT_ID, "text": marca.emojis(html_texto[:4000]), "parse_mode": "HTML",
              "disable_web_page_preview": True}
     if botao:
         dados["reply_markup"] = {"inline_keyboard": [[{"text": botao[0], "url": botao[1]}]]}
+    if mudo:
+        dados["disable_notification"] = True
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
                                  data=json.dumps(dados).encode(), headers={"Content-Type": "application/json"})
     return json.loads(abrir(req, 60).decode())["result"]["message_id"]
