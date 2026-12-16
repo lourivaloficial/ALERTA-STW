@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   loja:
+    if: false   # PAUSADA 16/12 a pedido do dono ate aprovar a arte nova; apagar esta linha para voltar
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
