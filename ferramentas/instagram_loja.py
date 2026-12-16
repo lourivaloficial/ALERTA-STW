@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, "robos"))
 sys.dont_write_bytecode = True
-import drive_nuvem, faixas, loja, marca, proxima_loja, ultima_chance
+import cartoes, drive_nuvem, loja, marca, proxima_loja, ultima_chance
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 DESTINO = r"G:\Lorivas\Instagram e Threads\Loja Fortnite"
@@ -298,14 +298,15 @@ def nome_arquivo(texto):
     return re.sub(r'[\\/:*?"<>|]', "", texto).strip(" .")[:60]
 
 
-def em_faixas(dados):
+def em_quadros(dados):
+    """Os mesmos quadros do "Chegando na loja", agora com a loja que entrou."""
     try:
         dia = dados["date"][:10]
         secoes = proxima_loja.secoes_novas(proxima_loja.ler_json(proxima_loja.URL_SECOES)["shopData"]["sections"], dia)
         catalogo = proxima_loja.ler_json(proxima_loja.URL_ITENS)["data"]
-        return faixas.montar(dia, secoes, dados["entries"], catalogo)[:10]
+        return cartoes.montar(dia, secoes, proxima_loja.amanha(futuras=False), catalogo, dados["entries"])[0]
     except Exception as e:
-        print("faixas falharam (uso o formato antigo):", repr(e))
+        print("quadros falharam (uso o formato antigo):", repr(e))
         return []
 
 
@@ -332,11 +333,11 @@ def gerar(dados, destino, so_ultima=False):
             f.write(conteudo)
 
     n = 0
-    novas = [] if so_ultima else em_faixas(dados)          # modelo oficial: faixas so com as skins
+    novas = [] if so_ultima else em_quadros(dados)         # um quadro por colecao nova
     for jpg_ in novas:
         n += 1
         gravar(f"{n:02d} - Loja.jpg", jpg_)
-    for sec in ([] if so_ultima or novas else secoes):     # se as faixas falharem, o formato antigo
+    for sec in ([] if so_ultima or novas else secoes):     # se os quadros falharem, o formato antigo
         for jpg_ in slides_secao(sec, data, imagens, vb):
             n += 1
             gravar(f"{n:02d} - {nome_arquivo(sec['nome'])}.jpg", jpg_)
@@ -348,6 +349,8 @@ def gerar(dados, destino, so_ultima=False):
     mes, dia = loja.dia_mes(data)
     texto = (f"Loja de itens do Fortnite - {mes} {dia}\n\n"
              "Use o código de criador: lorivas\n\n#fortnite #fortnitebr #lojafortnite #EpicPartner\n")
+    if novas:
+        texto += "\nItens: https://itemshop.gg/fortnite\n"
     if ultimas:
         texto += (f"\n----- legenda da Última chance -----\n\nÚltima chance - loja de {mes} {dia}\n"
                   "Sai às 21h (horário de Brasília)\n\nUse o código de criador: lorivas\n\n"

@@ -1,5 +1,5 @@
 """Loja em faixas (modelo oficial, 15/12/2026): 1080x1350, ate 3 colecoes por imagem, so as skins.
-Usado pelo "Chegando na loja" das 19h (proxima_loja.py) e pelas artes do Instagram depois das 21h.
+Usado pelas artes do Instagram depois das 21h.
 
 Teste sem enviar:  python robos/faixas.py <pasta>
 """
@@ -227,16 +227,8 @@ def sem_falhas(figs):
     return [f for f in figs if f.width > 20 and f.height > 20]
 
 
-def escolher(nome, parc, ofertas, catalogo, cedo, certas=None):
+def escolher(nome, parc, ofertas, catalogo, cedo):
     """Lista de grupos de skins (um por faixa) da colecao; [[]] = so a logo; [] = fica fora das imagens."""
-    ids = (certas or {}).get(marca.chave(nome)) if cedo else None
-    if ids:                                            # previa de amanha: as skins desta colecao
-        por_id = {c["id"].lower(): c for c in catalogo.get("br") or []}
-        achadas = [por_id[x] for x in ids if x in por_id and (por_id[x].get("images") or {}).get("featured")]
-        achadas.sort(key=lambda c: marca.chave(curto(c.get("name"))) not in marca.chave(nome))
-        urls = list(dict.fromkeys(c["images"]["featured"] for c in achadas))[:4]
-        if urls:
-            return [urls[i:i + 2] for i in range(0, len(urls), 2)]
     principal, outras = figuras_da_loja(nome, ofertas)
     if (principal or outras) and not cedo:            # as 19h, o que sobrou na loja nao confirma o que vem
         grupos_ = ([principal] if principal else []) + (grupos(outras) if outras else [])
@@ -251,7 +243,7 @@ def escolher(nome, parc, ofertas, catalogo, cedo, certas=None):
     return [[]] if parc is not None and not cedo else []   # sem certeza as 19h: so na lista, sem faixa vazia
 
 
-def montar(dia, secoes, ofertas, catalogo, cedo=False, nomes=None, certas=None):
+def montar(dia, secoes, ofertas, catalogo, cedo=False, nomes=None):
     """secoes = [(nome, abas, fundo)] que chegam no dia. Devolve as imagens (jpg) na ordem da loja.
     nomes = lista que recebe, por imagem, as colecoes que estao nela."""
     arte._dados.clear()
@@ -262,7 +254,7 @@ def montar(dia, secoes, ofertas, catalogo, cedo=False, nomes=None, certas=None):
     for nome, abas, fundo in secoes:
         arq = marca.arquivo_da_parceria(nome)
         parc = arte.apara(Image.open(arq).convert("RGBA")) if arq and os.path.exists(arq) else None
-        faixas += [(nome, fundo, g, parc) for g in escolher(nome, parc, ofertas, catalogo, cedo, certas)]
+        faixas += [(nome, fundo, g, parc) for g in escolher(nome, parc, ofertas, catalogo, cedo)]
     faixas = faixas[:30]                              # 10 imagens: limite do carrossel e do album
     saidas, inicio, total = [], 0, -(-len(faixas) // 3)
     global FAIXA

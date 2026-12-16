@@ -1,0 +1,211 @@
+"""Um quadro deitado (1600x900) por colecao que chega: skin principal no meio, as outras dos lados;
+sem skin, os itens abertos em leque. Vira um album no Telegram.
+
+Teste sem enviar (trata a loja atual como a de amanha):  python robos/cartoes.py <pasta>
+"""
+import os, sys
+from datetime import date
+
+import loja, marca, loja_nova as arte, proxima_loja as px, faixas
+from PIL import Image, ImageDraw
+
+W, H = 1600, 900
+ORDEM = ("Outfit", "Pickaxe", "Back Bling", "Glider", "Wrap", "Emote", "Sidekick")
+
+
+def itens_da_secao(secao, catalogo):
+    """{tipo: [imagens]} de tudo o que a secao do itemshop.gg vende (soltos e dentro dos pacotes)."""
+    br = {c["id"].lower(): c for c in catalogo.get("br") or []}
+    out, vistos = {}, set()
+    for o in secao.get("items") or []:
+        lista = [(o.get("type"), o.get("id") or "")]
+        lista += [(c.get("type"), (c.get("itemKey") or "").split(":")[-1]) for c in o.get("contents") or []]
+        for tipo, ident in lista:
+            im = (br.get(ident.lower()) or {}).get("images") or {}
+            u = im.get("featured") or im.get("icon")
+            if u and tipo in ORDEM and u not in vistos:
+                vistos.add(u)
+                out.setdefault(tipo, []).append(u)
+    carros = [o for o in secao.get("items") or [] if carro(o)]
+    if not out.get("Outfit") and carros:               # secao de carro: sempre a arte do carro no quadro todo
+        out = {}
+    if not out:                                        # carro, instrumento...: a arte da propria oferta
+        for o in carros or secao.get("items") or []:
+            im = o.get("images") or {}
+            u = im.get("render") or im.get("card")
+            if u:
+                out.setdefault("Outros", []).append(u)
+    return out
+
+
+def carro(oferta):
+    ids = [oferta.get("id") or ""] + [(c.get("itemKey") or "").split(":")[-1] for c in oferta.get("contents") or []]
+    return any(i.lower().startswith(("carbody_", "carskin_", "wheel_")) for i in ids)
+
+
+def abre(url):
+    im = arte.baixa(url)
+    return None if im is None else arte.apara(im.convert("RGBA"))
+
+
+def fundo(url):
+    bg = arte.baixa(url) if url else None
+    if bg is None or bg.width < 100:
+        return faixas.fundo_liso(url).resize((W, H), Image.BICUBIC)
+    k = max(W / bg.width, H / bg.height)
+    bg = bg.resize((round(bg.width * k), round(bg.height * k)), Image.LANCZOS).convert("RGBA")
+    x, y = (bg.width - W) // 2, (bg.height - H) // 2
+    return bg.crop((x, y, x + W, y + H))
+
+
+def cabe(im, w, h):
+    k = min(w / im.width, h / im.height)
+    return im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+
+
+def poe(base, im, cx, baixo, giro=0):
+    if giro:
+        im = im.rotate(giro, Image.BICUBIC, expand=True)
+    faixas.poe(base, im, cx - im.width / 2, baixo - im.height)
+
+
+def sem_mancha(im):
+    """Tira o brilho meio transparente em volta do item (vira uma mancha escura com a sombra)."""
+    im = im.copy()
+    im.putalpha(im.getchannel("A").point(lambda v: 0 if v < 150 else v))
+    return arte.apara(im)
+
+
+def quadrinho(base, im, cx, topo, lado=270):
+    """Quadro escuro meio transparente, cantos redondos e contorno fino, com o item no meio."""
+    q = 4                                              # desenha 4x maior: borda lisa
+    m = Image.new("RGBA", (lado * q, lado * q))
+    ImageDraw.Draw(m).rounded_rectangle([q, q, (lado - 1) * q, (lado - 1) * q], radius=30 * q,
+                                        fill=(8, 10, 24, 110), outline=(255, 255, 255, 205), width=3 * q)
+    faixas.poe(base, m.resize((lado, lado), Image.LANCZOS), cx - lado / 2, topo)
+    im = cabe(im, lado - 56, lado - 56)
+    faixas.poe(base, im, cx - im.width / 2, topo + (lado - im.height) / 2)
+
+
+def skins(base, urls):
+    """Principal no meio e na frente; as outras dos lados, um pouco menores, atras."""
+    figs = [faixas.so_o_corpo(f) for f in (abre(u) for u in urls[:5]) if f is not None]
+    figs = [arte.busto(f, 0.75) for f in figs]
+    n = len(figs)
+    lugares = [(0, 1.0), (-1, 0.88), (1, 0.88), (-2, 0.78), (2, 0.78)][:n]
+    if n == 2:
+        lugares = [(-0.55, 0.96), (0.55, 0.96)]
+    if n == 4:
+        lugares = [(-0.5, 1.0), (0.5, 1.0), (-1.5, 0.86), (1.5, 0.86)]
+    passo = {0: 0, 1: 0, 2: 420, 3: 390, 4: 340, 5: 290}[n]
+    for i in sorted(range(n), key=lambda i: lugares[i][1]):
+        pos, k = lugares[i]
+        f = cabe(figs[i], (760 if n == 1 else 520) * k, (H - 150) * k)
+        poe(base, f, W / 2 + pos * passo, H + 4)
+
+
+def leque(base, urls):
+    ims = [x for x in (abre(u) for u in urls[:4]) if x is not None]
+    n = len(ims)
+    for i, im in enumerate(ims):
+        d = i - (n - 1) / 2
+        im = cabe(im, 1100 if n == 1 else 520, 640 if n == 1 else 520)
+        poe(base, im, W / 2 + d * 340, H - 110 + abs(d) * 25 - (0 if n > 1 else 20), giro=-d * 8)
+
+
+def inteira(base, url):
+    """Arte que ja vem com fundo (carro): cobre o quadro todo. O corte guarda o meio, um pouco para cima."""
+    im = arte.baixa(url)
+    if im is None:
+        return
+    k = max(W / im.width, H / im.height)
+    im = im.convert("RGBA").resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    x, y = (im.width - W) // 2, round((im.height - H) * 0.39)
+    base.alpha_composite(im.crop((x, y, x + W, y + H)))
+
+
+def cartao(nome, url_fundo, itens, rotulo):
+    base = fundo(url_fundo)
+    roupas = itens.get("Outfit") or []
+    if len(roupas) == 1:                               # uma skin: os itens dela em volta
+        outros = [x for x in (abre(u) for t in ORDEM[1:4] for u in (itens.get(t) or [])[:1]) if x is not None]
+        # cada item no seu quadrinho, alinhados dos dois lados da skin
+        lugares = {1: [(1, 320)], 2: [(-1, 320), (1, 320)], 3: [(-1, 320), (1, 170), (1, 470)]}
+        for im, (lado, topo) in zip(outros, lugares.get(len(outros), [])):
+            quadrinho(base, sem_mancha(im), W // 2 + lado * 540, topo)
+    if roupas:
+        skins(base, roupas)
+    elif itens.get("Outros"):
+        inteira(base, itens["Outros"][0])
+    else:
+        leque(base, itens.get("Wrap") or [u for t in itens for u in itens[t]])
+    # nossas escritas: nome em cima a esquerda, data em cima a direita, logo e codigo embaixo
+    y = 34
+    for linha in faixas.duas_linhas(nome):
+        t = faixas.letras(linha, 96, 520, fonte=faixas.barlow)
+        faixas.poe(base, t, 44, y)
+        y += t.height
+    dt = faixas.letras(rotulo, 80, 300)
+    faixas.poe(base, dt, W - dt.width - 44, 40)
+    lv = arte.cabe(arte.abre("logo.png"), 190, 100)
+    faixas.poe(base, lv, W - lv.width - 34, H - lv.height - 30)
+    cod = faixas.letras("CÓDIGO: LORIVAS", 34, 340)
+    faixas.poe(base, cod, 40, H - cod.height - 30)
+    return base
+
+
+def sem_previa(nome, catalogo, ofertas):
+    """Sem a previa da colecao: so skin confirmada (conjunto pequeno ou skin com o nome dela)."""
+    tipo, urls = px.figuras(nome, catalogo, ofertas)
+    if tipo == "skins" and urls:
+        return {"Outfit": urls}
+    pelo_nome = [c for c in catalogo.get("br") or [] if c["type"]["value"] in ("outfit", "sidekick")
+                 and marca.chave(faixas.curto(c.get("name"))) == marca.chave(nome) and (c.get("images") or {}).get("featured")]
+    return {"Outfit": [pelo_nome[-1]["images"]["featured"]]} if pelo_nome else {}
+
+
+def montar(dia, novas, previa, catalogo, ofertas):
+    """novas = [(nome, abas, fundo)]; previa = {chave do nome: secao do itemshop.gg}. Devolve ([jpg], [nomes])."""
+    arte._dados.clear()
+    arte._dados.extend(e for e in ofertas if arte.itens(e))
+    d = date.fromisoformat(dia)
+    rotulo = f"{loja.MESES[d.month - 1]} {d.day}"
+    imagens, nomes = [], []
+    for nome, _, url in novas:
+        secao = previa.get(marca.chave(nome))
+        itens = (itens_da_secao(secao, catalogo) if secao else {}) or sem_previa(nome, catalogo, ofertas)
+        if not itens:
+            print("sem imagem:", nome)
+            continue
+        imagens.append(arte.jpg(cartao(nome, url, itens, rotulo).convert("RGB"), 94))
+        nomes.append(nome)
+        if len(imagens) == 10:                         # limite do album
+            break
+    arte._cache.clear()
+    return imagens, nomes
+
+
+if __name__ == "__main__":
+    pasta = sys.argv[1]
+    os.makedirs(pasta, exist_ok=True)
+    real = px.ler_json
+
+    def como_previa(u):                                # trata a loja que esta no ar como a de amanha
+        d = real(u)
+        if u == px.URL_AMANHA:
+            for s in d["data"]["sections"]:
+                s["upcoming"] = True
+        return d
+
+    px.ler_json = como_previa
+    atual = real(loja.URL_LOJA)["data"]
+    dia = atual["date"][:10]
+    novas = px.secoes_novas(real(px.URL_SECOES)["shopData"]["sections"], dia)
+    imagens, nomes = montar(dia, novas, px.amanha(), real(px.URL_ITENS)["data"], [])
+    for n, b in enumerate(imagens, 1):
+        open(os.path.join(pasta, f"{n:02d}.jpg"), "wb").write(b)
+    print(nomes)
+    folha = Image.new("RGB", (1596, -(-len(imagens) // 3) * 302), "black")
+    for i in range(len(imagens)):
+        folha.paste(Image.open(os.path.join(pasta, f"{i + 1:02d}.jpg")).resize((530, 298)), (i % 3 * 533, i // 3 * 302))
+    folha.save(os.path.join(pasta, "folha.jpg"), quality=92)

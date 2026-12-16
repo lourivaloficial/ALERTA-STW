@@ -1,5 +1,5 @@
-"""Colecoes que CHEGAM na proxima loja: imagens em faixas (faixas.py) e a lista com o numero de abas.
-Posta 1x por dia, a partir das 19h (BRT), uma mensagem por imagem, e guarda as imagens em qualidade total no Google Drive.
+"""Colecoes que CHEGAM na proxima loja: um quadro por colecao (cartoes.py) e a lista com o numero de abas.
+Posta 1x por dia, a partir das 19h (BRT), um album so, e guarda as imagens em qualidade total no Google Drive.
 Teste sem enviar: TESTE=<pasta> python robos/proxima_loja.py
 """
 import json, os, re, sys, html, urllib.request
@@ -50,22 +50,11 @@ def secoes_novas(paginas, dia):
     return out
 
 
-def ids_das_skins(ofertas):
-    """Ids das skins das ofertas do itemshop.gg (soltas ou dentro de pacote), sem repetir."""
-    out = []
-    for o in ofertas:
-        soltas = [o.get("id")] if o.get("type") == "Outfit" else []
-        dentro = [(c.get("itemKey") or "").split(":")[-1] for c in o.get("contents") or [] if c.get("type") == "Outfit"]
-        for x in soltas + dentro:
-            if x and x.lower() not in out:
-                out.append(x.lower())
-    return out
-
-
-def amanha():
-    """{colecao (nome em portugues): [ids das skins]} das secoes que ainda vao abrir. {} se a previa falhar."""
+def amanha(futuras=True):
+    """{colecao (nome em portugues): secao do itemshop.gg}. futuras = as que ainda vao abrir; False = todas
+    (depois das 21h). {} se o site falhar."""
     try:
-        secoes = [s for s in ler_json(URL_AMANHA)["data"]["sections"] if s.get("upcoming")]
+        secoes = [s for s in ler_json(URL_AMANHA)["data"]["sections"] if s.get("upcoming") or not futuras]
         if not secoes:
             return {}
         pt, en = (ler_json(u)["shopData"]["sections"] for u in (URL_SECOES, URL_SECOES.replace("pt-BR", "en-US")))
@@ -73,11 +62,10 @@ def amanha():
         out = {}
         for s in secoes:
             titulo = marca.chave((s.get("title") or "").strip())
-            ids = ids_das_skins(s.get("items") or [])
             nomes = {titulo} | {marca.chave((p.get("displayName") or "").strip()) for p in pt
                                 if ingles.get(p.get("sectionID")) == titulo}
             for n in nomes:
-                out[n] = ids
+                out.setdefault(n, {"items": []})["items"] += s.get("items") or []
         return out
     except Exception as e:
         print("sem a previa do itemshop.gg:", repr(e))
@@ -123,28 +111,6 @@ def legenda(novas, dia):
             "A loja vira às 21h (horário de Brasília)\nCódigo de criador: <b>lorivas</b>")
 
 
-def legendas(novas, dia, por_imagem, credito=False):
-    """Uma legenda por imagem, so com o que esta nela. O que ficou sem imagem vai na ultima."""
-    data = date.fromisoformat(dia)
-    abas = {n: a for n, a, _ in novas}
-    item = lambda n: f"• {html.escape(n)}" + (f" ({abas[n]} abas)" if abas[n] > 1 else "")
-    mostradas = {n for nomes in por_imagem for n in nomes}
-    fora = [n for n, _, _ in novas if n not in mostradas]
-    out = []
-    for i, nomes in enumerate(por_imagem):
-        partes = [f"🛒 <b>Chegando na loja | {loja.MESES[data.month - 1]} {data.day}</b>",
-                  "\n".join(item(n) for n in nomes)]
-        fim = "Código de criador: <b>lorivas</b>"
-        if i == len(por_imagem) - 1:
-            if fora:
-                partes.append("Também chegam:\n" + "\n".join(item(n) for n in fora))
-            fim = "A loja vira às 21h (horário de Brasília)\n" + fim
-            if credito:
-                fim += "\n" + CREDITO
-        out.append("\n\n".join(partes + [fim]))
-    return out
-
-
 def para_o_drive(imagens, texto, dia):
     """Copia sem a compressao do Telegram, na mesma pasta do dia usada pelas artes das 21h."""
     login = os.environ.get("GDRIVE_LOGIN")
@@ -182,28 +148,26 @@ def main():
     print("novas:", [n for n, _, _ in novas])
     if not novas:
         return
-    certas = amanha()
-    faltam = [n for n, _, _ in novas if marca.chave(n) not in certas]
+    previa = amanha()
+    faltam = [n for n, _, _ in novas if marca.chave(n) not in previa]
     print("sem previa ainda:", faltam)
     # a previa sai entre 16h e 20h: espera ate 20:15 para nao postar pela metade
     if faltam and not teste and not forcar and not refazer and (agora.hour, agora.minute) < (20, 15):
         return
-    por_imagem = []                                      # colecoes de cada imagem, para a legenda dela
     try:
-        import faixas
-        imagens = faixas.montar(dia, novas, atual["entries"], ler_json(URL_ITENS)["data"], cedo=True,
-                                nomes=por_imagem, certas=certas)[:10]
+        import cartoes
+        imagens, _ = cartoes.montar(dia, novas, previa, ler_json(URL_ITENS)["data"], atual["entries"])
     except Exception as e:                               # a lista escrita sai mesmo sem as imagens
         print("falha nas imagens:", repr(e))
         imagens = []
-    texto = legenda(novas, dia)                          # lista completa: reserva sem imagem e Drive
-    usou = any(certas.get(marca.chave(n)) for n, _, _ in novas)
-    textos = legendas(novas, dia, por_imagem[:len(imagens)], usou) if imagens else []
+    texto = legenda(novas, dia)
+    if imagens and any(marca.chave(n) in previa for n, _, _ in novas):
+        texto += "\n" + CREDITO
     if teste:
         os.makedirs(teste, exist_ok=True)
         for i, b in enumerate(imagens, 1):
             open(os.path.join(teste, f"{i:02d}.jpg"), "wb").write(b)
-        print(("\n\n-----\n\n").join(textos) or texto); return
+        print(len(imagens), "imagens"); print(texto); return
     ids = []
 
     def anota(mid):                                      # grava a cada envio: falha no meio nao repete o que ja saiu
@@ -213,13 +177,16 @@ def main():
 
     if refazer and imagens and not forcar:               # so apaga com as imagens novas ja prontas
         loja.apagar_mensagens(anterior.get("ids", []))
-    for i, (jpg, leg) in enumerate(zip(imagens, textos)):
-        anota(loja.enviar_foto(jpg, leg, mudo=i > 0))    # so a primeira toca o celular
-    if not imagens and not refazer:
+    if len(imagens) > 1:                                 # album: vira o mosaico no grupo, um toque so
+        for mid in loja.enviar_album(imagens, texto):
+            anota(mid)
+    elif imagens:
+        anota(loja.enviar_foto(imagens[0], texto))
+    elif not refazer:
         anota(loja.enviar_texto(texto))
     print("proxima loja enviada:", len(imagens), "imagens")
     try:
-        para_o_drive(imagens, texto + ("\n" + CREDITO if usou and imagens else ""), dia)
+        para_o_drive(imagens, texto, dia)
     except Exception as e:
         print("falha no Drive:", repr(e))
 
