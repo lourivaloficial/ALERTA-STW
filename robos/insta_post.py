@@ -9,7 +9,9 @@ import noticias
 W, H = 2160, 2700              # o dobro do Instagram, para as letras ficarem nitidas
 AUMENTO = 1.2               # quanto a arte larga cresce (perde ate ~8% de cada lado)
 SOBRA_MIN = 600             # altura minima fora da imagem, para a logo e a caixa
-VENDA = re.compile(r"lorivasvb|r\$ ?\d|\bvendo\b|\bvendemos\b|chame no privado", re.I)
+# preco de jogo, passe ou item da loja e noticia e pode; barra so a venda do dono e V-Bucks por dinheiro
+VENDA = re.compile(r"lorivasvb|\bvendo\b|\bvendemos\b|chame no privado"
+                   r"|v-?bucks[^.!?\n]{0,60}?r\$ ?\d|r\$ ?\d[\d.,]*[^.!?\n]{0,60}?v-?bucks", re.I)
 
 
 def partes(legenda):
