@@ -153,7 +153,8 @@ def icone(i):
 
 def foto(i):
     im = i.get("images") or {}
-    return apara(baixa(i.get("albumArt") or im.get("featured") or im.get("large") or im.get("icon") or im.get("small")))
+    u = i.get("albumArt") or im.get("featured") or im.get("large") or im.get("icon") or im.get("small")
+    return apara(esfuma(baixa(u)) if "/cars/" in (u or "") else baixa(u))      # arte de carro vem cortada do lado
 
 
 def artes(e, marca_produto="Product.BR"):
