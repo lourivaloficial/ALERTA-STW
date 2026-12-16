@@ -91,7 +91,7 @@ def desenhar(lista, data, ate):
     linhas = [(m, next((x for x in p if x not in comuns), None), b) for m, p, b in lista]
     comuns = [x for x in lista[0][1] if x in comuns]
     im = a.fundo_azul(W, H)
-    a.cabecalho(im, "TWINE PEAKS • 160", a.DESTAQUE, data)
+    a.cabecalho(im, f"{len(lista)} " + ("MISSÃO" if len(lista) == 1 else "MISSÕES") + " 160 DE TWINE", a.DESTAQUE, data)
 
     def cabe(d, texto, larg, tam, peso="SemiBold"):
         while d.textlength(texto, font=a.letra(peso, tam)) > larg and tam > 15:
@@ -129,17 +129,23 @@ def desenhar(lista, data, ate):
             celulas.append((875, alerta[0], str(alerta[1]), alerta[2]))
         for cx, chave, valor, nome in celulas:
             d = ImageDraw.Draw(im)
-            x = cx - (96 + d.textlength(valor, font=a.letra("SemiBold", 46))) / 2
+            x = cx - (96 + d.textlength(valor, font=a.anton(52))) / 2
             im.alpha_composite(arte(chave, 84), (int(x), meio - 62))
             d = ImageDraw.Draw(im)
-            a.texto_leve(d, x + 96, meio - 20, valor, a.letra("SemiBold", 46), a.DESTAQUE)
+            a.texto_leve(d, x + 96, meio - 20, valor, a.anton(52), a.DESTAQUE)
             d.text((cx, meio + 52), nome, font=cabe(d, nome, 270, 23, "Medium"),
                    fill="white", anchor="mm")
         d = ImageDraw.Draw(im)
         for x in (432, 735):
             d.line([(x, meio - 58), (x, meio + 58)], fill=(255, 255, 255, 60), width=2)
-    ImageDraw.Draw(im).text((W / 2, H - 32), f"4 jogadores  •  vale até {ate} às 21h  •  Ouro e 5x EXP de Plano em todas",
-                            font=a.letra("Regular", 22), fill=a.marca.GELO, anchor="mm")
+    d = ImageDraw.Draw(im)
+    f = a.letra("Medium", 27)
+    partes = (("4 jogadores  •  ", a.marca.GELO), (f"vale até {ate} às 21h", a.DESTAQUE),
+              ("  •  Ouro e 5x EXP de Plano em todas", a.marca.GELO))
+    x = (W - sum(d.textlength(p, font=f) for p, _ in partes)) / 2
+    for texto, cor in partes:
+        d.text((x, H - 34), texto, font=f, fill=cor, anchor="lm")
+        x += d.textlength(texto, font=f)
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=94)
     return buf.getvalue()
@@ -162,6 +168,7 @@ def main():
     mundo = epic.baixar_mundo()
     data = datetime.now(timezone.utc).strftime("%d/%m/%y")
     a.usar_heroi(data)
+    a.usar_fundo(data)
     destino = sys.argv[1] if len(sys.argv) > 1 else os.path.join(RAIZ, "previas", "twine160.jpg")
     with open(destino, "wb") as f:
         f.write(imagem(mundo, data))

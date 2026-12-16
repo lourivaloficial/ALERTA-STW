@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageOps
 DESTINO = r"G:\Lorivas\Instagram e Threads\Alertas Salve o Mundo"
 ESTADO = "estado/ultimo_instagram.txt"
 alertas.QUADRO = alertas.ALTURA_MAX = 1350
-alertas.MAT_POR_PAGINA = 10
+alertas.MAT_POR_PAGINA = 13
 
 
 def legenda(grupos, data):
@@ -52,6 +52,9 @@ def capa(data, qual=None):
     pasta = os.path.join(a.PASTA, "stw", "capas")            # toda imagem nova na pasta entra no rodizio
     capas = sorted(f for f in os.listdir(pasta) if f.lower().endswith((".webp", ".jpg", ".png")))
     arquivo = capas[qual if qual is not None else datetime.strptime(data, "%d/%m/%y").toordinal() % len(capas)]
+    fundo = a.TEMA.get("arte")                               # nunca a mesma arte que ja esta atras das listas
+    if qual is None and fundo and os.path.splitext(arquivo)[0] == fundo[3]:
+        arquivo = capas[(capas.index(arquivo) + 1) % len(capas)]
     centro = CENTROS.get(os.path.splitext(arquivo)[0], 0.5)
     arte = Image.open(os.path.join(pasta, arquivo)).convert("RGBA")
     alt = 1100
@@ -98,8 +101,16 @@ def saida(data, qual=None, tipo="alertas"):
                 capas = sorted(f for f in os.listdir(os.path.join(alertas.PASTA, "stw", "capas"))
                                if f.lower().endswith((".webp", ".jpg", ".png")))
                 hoje = capas[datetime.strptime(data, "%d/%m/%y").toordinal() % len(capas)]
-                if os.path.splitext(nome)[0] == os.path.splitext(hoje)[0]:
-                    nome = fundos[(n + 1) % len(fundos)]
+                usadas = {os.path.splitext(hoje)[0]}
+                if tipo == "alertas" and alertas.TEMA.get("arte"):   # nem a arte que esta atras das listas
+                    usadas.add(alertas.TEMA["arte"][3])
+                    i = capas.index(hoje)
+                    if os.path.splitext(hoje)[0] == alertas.TEMA["arte"][3]:
+                        usadas.add(os.path.splitext(capas[(i + 1) % len(capas)])[0])
+                k = n
+                while os.path.splitext(nome)[0] in usadas:
+                    k += 1
+                    nome = fundos[k % len(fundos)]
             return estudio.banner_codigo(Image.open(os.path.join(pasta, "fundos", nome)),
                                          Image.open(os.path.join(pasta, "tela.png")), tipo,
                                          FOCOS.get(nome[:-4], 0.5))
@@ -224,13 +235,16 @@ def gerar(mundo, agora):
     """(imagens na ordem do carrossel, legenda, dados.json)."""
     data = agora.strftime("%d/%m/%y")                       # a mesma data usada no Telegram
     grupos = alertas.separar(epic.missoes(mundo))
-    imagens, _ = alertas.montar(grupos, data)
+    imagens, _ = alertas.montar(grupos, data, mundo)
     resumo = imagens.pop()                                  # no carrossel o resumo vem logo depois da capa
-    # ordem do dono: capa, resumo, V-Bucks (se houver), sobreviventes, herois, materiais, as 160 e o banner do codigo
+    # ordem do dono: capa, resumo, V-Bucks (se houver), sobreviventes, herois, defensores, materiais, as 160 e o banner do codigo
     extra = alertas.extra_160(mundo, data)
     final = ([extra[0]] if extra else []) + [saida(data)]     # o banner do codigo fecha o carrossel
     meio = [j for item in imagens for j in (item if isinstance(item, list) else [item])]
-    paginas = [capa(data), resumo] + meio[:8 - len(final)] + final      # vai ate 10: o final fica
+    abertura = [capa(data), resumo]
+    if len(abertura) + len(meio) + len(final) > 10:          # vai ate 10: sai o resumo antes de cortar alerta
+        abertura.pop()
+    paginas = abertura + meio[:10 - len(abertura) - len(final)] + final
     return paginas, legenda(grupos, data), dados_json(grupos, agora)
 
 
