@@ -5,6 +5,7 @@ import colorsys, io, os, re
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 import marca
 import noticias
+from discord_noticias import PEDE_APOIO
 
 W, H = 2160, 2700              # o dobro do Instagram, para as letras ficarem nitidas
 AUMENTO = 1.2               # quanto a arte larga cresce (perde ate ~8% de cada lado)
@@ -17,7 +18,7 @@ VENDA = re.compile(r"lorivasvb|\bvendo\b|\bvendemos\b|chame no privado"
 def partes(legenda):
     """(titulo, texto) da legenda do Telegram, sem emoji e sem a linha do codigo."""
     linhas = ["".join(c for c in l if ord(c) < 0x2600).strip() for l in legenda.split("\n")]
-    linhas = [l for l in linhas if l and "Use o código" not in l]
+    linhas = [l for l in linhas if l and not l.startswith("Use o código lorivas ao comprar")]
     return (linhas[0] if linhas else "Novidade no Fortnite"), "\n".join(linhas[1:])
 
 
@@ -88,5 +89,6 @@ def arte(jpg):
 
 
 def legenda(titulo, texto):
-    return "\n\n".join(p for p in (titulo, texto, "Use o código de criador: lorivas",
+    codigo = "" if PEDE_APOIO.search(f"{titulo}\n{texto}") else "Use o código de criador: lorivas"
+    return "\n\n".join(p for p in (titulo, texto, codigo,
                                   "#fortnite #fortnitebr #EpicPartner") if p)

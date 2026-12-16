@@ -61,12 +61,17 @@ def traduzir_linhas(texto):
     return re.sub(r"\b([Nn]|[Dd]|[Aa]?)o Ilha\b", r"\1a Ilha", "\n".join(saida)), certo
 
 
+# o texto ja pede apoio ao lorivas? entao o rodape nao entra de novo
+PEDE_APOIO = re.compile(r"(c[óo]digo|apoi\w*|criador)[^\n]{0,60}?\blorivas\b"
+                        r"|\blorivas\b[^\n]{0,40}?(c[óo]digo|na loja|apoi)|\bme apoi", re.I)
+
+
 def legenda(texto):
-    rodape = "\n\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
+    rodape = "" if PEDE_APOIO.search(texto) else "\n\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
     linhas = texto.split("\n")
     while len(linhas) > 1 and len("\n".join(linhas)) > 880:
         linhas.pop()
-    titulo, resto = linhas[0][:200], "\n".join(linhas[1:]).strip()
+    titulo, resto = linhas[0].lstrip("🚨 ")[:200], "\n".join(linhas[1:]).strip()
     corpo = f"🚨 <b>{html.escape(titulo)}</b>" + (f"\n\n{html.escape(resto)}" if resto else "")
     return corpo + rodape
 

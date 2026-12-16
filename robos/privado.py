@@ -1,6 +1,7 @@
-"""Publicacao pelo privado: o dono manda ao bot um post (encaminhado, copiado ou com frase propria) e o bot escreve
-um anuncio novo (redator.py), devolve a previa com os botoes Publicar e Descartar, e so o que ele tocar em Publicar vai para o grupo.
-So obedece ao dono (criador do grupo). Fica escutando no privado.yml, para responder na hora.
+"""Publicacao pelo privado: o dono manda algo ao bot e ele pergunta o que fazer:
+Anti copy (texto novo, redator.escrever; so com imagem ou video) ou Auto correcao (o texto dele arrumado,
+redator.corrigir; vale so texto). Depois vem a previa com Publicar e Descartar, e so o que ele tocar em Publicar
+vai para o grupo. So obedece ao dono (criador do grupo). Fica escutando no privado.yml, para responder na hora.
 """
 import json, os, re, time, urllib.request
 from datetime import datetime
@@ -22,9 +23,8 @@ def botoes(extra=""):
                                  {"text": "❌ Descartar", "callback_data": "descartar"}]]}
 
 
-AJUDA = ("⚠️ Não publiquei nada: só aceito mensagem com imagem ou vídeo. "
-         "Mande a imagem (ou encaminhe o post) com o texto como legenda; eu escrevo o anúncio e você "
-         "vê a prévia antes de publicar.")
+AJUDA = ("⚠️ Não publiquei nada: mande um texto, uma imagem ou um vídeo (imagem como foto, não como arquivo). "
+         "Eu pergunto o que fazer e você vê a prévia antes de publicar.")
 
 
 def tg(metodo, **campos):
@@ -67,32 +67,64 @@ def enviar_arquivos(metodo, campos, arquivos):
     return json.loads(fortnews.abrir(req, 120, tentativas=2).decode())["result"]
 
 
-def previa(msgs, dono):
-    """msgs: uma mensagem, ou todas as fotos e videos de um album (a frase vem em uma delas)."""
+def menu(msgs, dono):
+    """Guarda o que chegou (uma mensagem, ou todas as fotos e videos de um album) e pergunta o que fazer."""
     midias = [("photo", m["photo"][-1]["file_id"]) if m.get("photo") else ("video", m["video"]["file_id"])
               for m in msgs if m.get("photo") or m.get("video")]
-    if not midias:
+    frase = next((m.get("caption") or m.get("text") for m in msgs if m.get("caption") or m.get("text")), "")
+    if (not midias and (not frase or frase.startswith("/"))) or any(m.get("document") and not m.get("video")
+                                                                    for m in msgs):
         tg("sendMessage", chat_id=dono, text=AJUDA)
         return
-    frase = next((m["caption"] for m in msgs if m.get("caption")), "")
-    tg("sendMessage", chat_id=dono, text="⏳ Recebi! Estou preparando a prévia, aguarde.")
+    opcoes, aviso = [], []
+    if midias:
+        opcoes.append([{"text": "🔁 Anti copy (texto novo)", "callback_data": "anti"}])
+    else:
+        aviso.append("Sem imagem ou vídeo o Anti copy não aparece.")
+    if frase:
+        opcoes.append([{"text": "✍️ Auto correção", "callback_data": "corrigir"}])
+    else:
+        aviso.append("Sem texto a Auto correção não aparece.")
+    opcoes.append([{"text": "❌ Descartar", "callback_data": "descartar"}])
+    ident = tg("sendMessage", chat_id=dono, text=" ".join(["O que eu faço com isso?"] + aviso),
+               reply_to_message_id=msgs[0]["message_id"], reply_markup={"inline_keyboard": opcoes})["message_id"]
+    estado = discord.ler(ESTADO)
+    pendentes = estado.get("pendentes", {})
+    pendentes[str(ident)] = {"frase": frase, "midias": midias}
+    estado["pendentes"] = dict(list(pendentes.items())[-10:])
+    json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
+
+
+def previa(pedido, modo, dono):
+    """pedido: o que o menu guardou; modo: "anti" ou "corrigir"."""
+    midias, frase = pedido["midias"], pedido["frase"]
+    tg("sendMessage", chat_id=dono, text="⏳ Estou preparando a prévia, aguarde.")
     fotos = [arquivo for tipo, arquivo in midias if tipo == "photo"]
-    # o bot sempre escreve um texto novo, mesmo que venha em portugues (encaminhado, copiado ou digitado):
-    # nada vai para o grupo como copia.
-    if not redator.CHAVE:
-        tg("sendMessage", chat_id=dono, text="Não consigo escrever o anúncio: falta guardar a chave "
-                                              "GEMINI_KEY nos Secrets do GitHub.")
-        return
-    if not frase and not fotos:
-        tg("sendMessage", chat_id=dono, text="Vídeo sem texto eu não consigo ler. Escreva uma frase embaixo.")
-        return
-    frase, era_print = redator.escrever(frase, [baixar_foto(f) for f in fotos[:3]])
-    if era_print:
-        tg("sendMessage", chat_id=dono, text="⚠️ Essa imagem parece um print de tela e apareceria assim "
-                                              "no grupo. O melhor é encaminhar o post ou mandar só a arte.")
+    if modo == "anti":
+        if not redator.CHAVE:
+            tg("sendMessage", chat_id=dono, text="Não consigo escrever o anúncio: falta guardar a chave "
+                                                  "GEMINI_KEY nos Secrets do GitHub.")
+            return
+        if not frase and not fotos:
+            tg("sendMessage", chat_id=dono, text="Vídeo sem texto eu não consigo ler. Escreva uma frase embaixo.")
+            return
+        frase, era_print = redator.escrever(frase, [baixar_foto(f) for f in fotos[:3]])
+        if era_print:
+            tg("sendMessage", chat_id=dono, text="⚠️ Essa imagem parece um print de tela e apareceria assim "
+                                                  "no grupo. O melhor é encaminhar o post ou mandar só a arte.")
+    else:
+        try:
+            frase = redator.corrigir(frase)
+        except Exception as e:                     # o texto dele segue como veio
+            print("correcao falhou:", e)
+            tg("sendMessage", chat_id=dono, text="⚠️ Não consegui corrigir agora: a prévia está com o seu texto.")
     texto = arrumar(frase)
     if len(texto) > 880 or len(texto.split("\n")[0]) > 200:
         tg("sendMessage", chat_id=dono, text="Texto grande demais. Mande de novo mais curto.")
+        return
+    if not midias:
+        campos = {"text": discord.legenda(texto), "parse_mode": "HTML"}
+        tg("sendMessage", chat_id=dono, reply_markup=botoes(), **marca.nos_campos(campos, {"🚨": "noticias"}))
         return
     legenda = {"caption": discord.legenda(texto), "parse_mode": "HTML"}
     legenda = marca.nos_campos(legenda, {"🚨": "noticias"})
@@ -147,6 +179,16 @@ def toque(cb, dono, feitos):
         return
     feitos.add(ident)
     acao, _, album = cb.get("data", "").partition(":")
+    if acao in ("anti", "corrigir"):
+        estado = discord.ler(ESTADO)
+        pedido = estado.get("pendentes", {}).pop(str(ident), None)
+        json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
+        tentar("editMessageReplyMarkup", chat_id=dono, message_id=ident)
+        if pedido:
+            previa(pedido, acao, dono)
+        else:
+            tentar("sendMessage", chat_id=dono, text="Esse pedido já passou. Mande de novo, por favor.")
+        return
     if acao == "publicar":
         tentar("sendMessage", chat_id=dono, text="⏳ Publicando no grupo, aguarde.")
         if album:
@@ -201,7 +243,7 @@ def atender(novidades, dono, feitos):
             if cb and cb["from"]["id"] == dono:
                 toque(cb, dono, feitos)
             elif msg and msg["chat"]["type"] == "private" and msg["from"]["id"] == dono:
-                previa([u["message"] for u in bloco], dono)
+                menu([u["message"] for u in bloco], dono)
         except Exception as e:                     # nao repete sozinho: o dono manda de novo
             print("falhou:", e)
             tentar("sendMessage", chat_id=dono, text="Não consegui fazer isso. Mande de novo, por favor.")
