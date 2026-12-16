@@ -13,8 +13,11 @@ URL_SECOES = arte.URL_SECOES
 URL_ITENS = "https://fortnite-api.com/v2/cosmetics?language=pt-BR&responseFlags=4"
 GENERICAS = {"clube fortnite e passes", "escolhas selecionadas", "os mais vendidos de hoje",
              "ofertas e pacotões especiais", "oferta de boas-vindas", "acessórios de veículo"}
-# Regra do dono: antes das 21h so vai skin CONFIRMADA (conjunto pequeno ou skin com o nome da colecao).
-# Nada de chutar quem volta: ja anunciou skin que nao veio. Sem certeza, sai so o nome e o fundo oficial.
+# itemshop.gg publica as secoes de amanha antes das 21h (uso livre, desde que o post mostre o link deles).
+URL_AMANHA = "https://itemshop.gg/api/v1/shop/fortnite"
+CREDITO = 'Prévia: <a href="https://itemshop.gg/fortnite">itemshop.gg</a>'
+# Regra do dono: antes das 21h so vai skin CONFIRMADA (a previa acima, conjunto pequeno ou skin com o nome
+# da colecao). Nada de chutar quem volta: ja anunciou skin que nao veio. Sem certeza, a colecao so vai na lista.
 MAX_CONJUNTO = 3          # conjunto maior que isso: nao da para saber quais skins vem
 
 
@@ -45,6 +48,40 @@ def secoes_novas(paginas, dia):
             md = s.get("metadata") or {}
             out.append((nome, len(md.get("offerGroups") or []), (md.get("background") or {}).get("customTexture")))
     return out
+
+
+def ids_das_skins(ofertas):
+    """Ids das skins das ofertas do itemshop.gg (soltas ou dentro de pacote), sem repetir."""
+    out = []
+    for o in ofertas:
+        soltas = [o.get("id")] if o.get("type") == "Outfit" else []
+        dentro = [(c.get("itemKey") or "").split(":")[-1] for c in o.get("contents") or [] if c.get("type") == "Outfit"]
+        for x in soltas + dentro:
+            if x and x.lower() not in out:
+                out.append(x.lower())
+    return out
+
+
+def amanha():
+    """{colecao (nome em portugues): [ids das skins]} das secoes que ainda vao abrir. {} se a previa falhar."""
+    try:
+        secoes = [s for s in ler_json(URL_AMANHA)["data"]["sections"] if s.get("upcoming")]
+        if not secoes:
+            return {}
+        pt, en = (ler_json(u)["shopData"]["sections"] for u in (URL_SECOES, URL_SECOES.replace("pt-BR", "en-US")))
+        ingles = {s.get("sectionID"): marca.chave((s.get("displayName") or "").strip()) for s in en}
+        out = {}
+        for s in secoes:
+            titulo = marca.chave((s.get("title") or "").strip())
+            ids = ids_das_skins(s.get("items") or [])
+            nomes = {titulo} | {marca.chave((p.get("displayName") or "").strip()) for p in pt
+                                if ingles.get(p.get("sectionID")) == titulo}
+            for n in nomes:
+                out[n] = ids
+        return out
+    except Exception as e:
+        print("sem a previa do itemshop.gg:", repr(e))
+        return {}
 
 
 def figuras(nome, itens, atual):
@@ -86,7 +123,7 @@ def legenda(novas, dia):
             "A loja vira às 21h (horário de Brasília)\nCódigo de criador: <b>lorivas</b>")
 
 
-def legendas(novas, dia, por_imagem):
+def legendas(novas, dia, por_imagem, credito=False):
     """Uma legenda por imagem, so com o que esta nela. O que ficou sem imagem vai na ultima."""
     data = date.fromisoformat(dia)
     abas = {n: a for n, a, _ in novas}
@@ -102,6 +139,8 @@ def legendas(novas, dia, por_imagem):
             if fora:
                 partes.append("Também chegam:\n" + "\n".join(item(n) for n in fora))
             fim = "A loja vira às 21h (horário de Brasília)\n" + fim
+            if credito:
+                fim += "\n" + CREDITO
         out.append("\n\n".join(partes + [fim]))
     return out
 
@@ -117,6 +156,7 @@ def para_o_drive(imagens, texto, dia):
     destino = nuvem.pasta("Lorivas", "Loja Fortnite", date.fromisoformat(dia).strftime("%d-%m-%Y"))
     for i, jpg in enumerate(imagens, 1):
         nuvem.enviar(destino, f"Chegando {i}.jpg", jpg)
+    texto = re.sub(r'<a href="([^"]+)">[^<]*</a>', r"\1", texto)     # no arquivo o link fica por extenso
     limpo = html.unescape(re.sub(r"<[^>]+>", "", texto)) + "\n\n#fortnite #fortnitebr #lojafortnite #EpicPartner\n"
     nuvem.enviar(destino, "Chegando - legenda.txt", limpo.encode("utf-8-sig"))
     print("no Google Drive:", len(imagens), "imagens")
@@ -142,16 +182,23 @@ def main():
     print("novas:", [n for n, _, _ in novas])
     if not novas:
         return
+    certas = amanha()
+    faltam = [n for n, _, _ in novas if marca.chave(n) not in certas]
+    print("sem previa ainda:", faltam)
+    # a previa sai entre 16h e 20h: espera ate 20:15 para nao postar pela metade
+    if faltam and not teste and not forcar and not refazer and (agora.hour, agora.minute) < (20, 15):
+        return
     por_imagem = []                                      # colecoes de cada imagem, para a legenda dela
     try:
         import faixas
         imagens = faixas.montar(dia, novas, atual["entries"], ler_json(URL_ITENS)["data"], cedo=True,
-                                nomes=por_imagem)[:10]
+                                nomes=por_imagem, certas=certas)[:10]
     except Exception as e:                               # a lista escrita sai mesmo sem as imagens
         print("falha nas imagens:", repr(e))
         imagens = []
     texto = legenda(novas, dia)                          # lista completa: reserva sem imagem e Drive
-    textos = legendas(novas, dia, por_imagem[:len(imagens)]) if imagens else []
+    usou = any(certas.get(marca.chave(n)) for n, _, _ in novas)
+    textos = legendas(novas, dia, por_imagem[:len(imagens)], usou) if imagens else []
     if teste:
         os.makedirs(teste, exist_ok=True)
         for i, b in enumerate(imagens, 1):
@@ -172,7 +219,7 @@ def main():
         anota(loja.enviar_texto(texto))
     print("proxima loja enviada:", len(imagens), "imagens")
     try:
-        para_o_drive(imagens, texto, dia)
+        para_o_drive(imagens, texto + ("\n" + CREDITO if usou and imagens else ""), dia)
     except Exception as e:
         print("falha no Drive:", repr(e))
 
