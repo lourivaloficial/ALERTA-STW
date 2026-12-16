@@ -45,7 +45,56 @@ FOCOS = {"outono": 0.5, "raio": 0.36, "overwatch": 0.5, "praia": 0.5, "salve_o_m
 APOIO = (("valentia", (34, 96, 214)),)
 
 
-def capa(data, qual=None):
+def destaque_da_capa(grupos):
+    """(numero, rotulo, icone) do que mais chama no dia: V-Bucks; sem eles, mitico; depois lendarios."""
+    a = alertas
+    vb = sum(l["vbucks"] for l in grupos["vbucks"])
+    if vb:
+        return str(vb), "V-BUCKS", a.icone_vbucks(150)
+    for chave, um, varios in (("sobreviventes", "SOBREVIVENTE", "SOBREVIVENTES"), ("herois", "HERÓI", "HERÓIS"),
+                              ("defensores", "DEFENSOR", "DEFENSORES")):
+        miticos = [l for l in grupos[chave] if l["mitico"]]
+        if miticos:
+            n = sum(l["qtd"] for l in miticos)
+            return str(n), f"{um} MÍTICO" if n == 1 else f"{varios} MÍTICOS", a.icone(miticos[0]["icone"], 150)
+    for chave, um, varios in (("sobreviventes", "SOBREVIVENTE LENDÁRIO", "SOBREVIVENTES LENDÁRIOS"),
+                              ("herois", "HERÓI LENDÁRIO", "HERÓIS LENDÁRIOS")):
+        linhas = grupos[chave]
+        if linhas:
+            n = sum(l["qtd"] for l in linhas)
+            ic = a.foto_sobrevivente(150) if chave == "sobreviventes" else a.icone(linhas[0]["icone"], 150)
+            return str(n), um if n == 1 else varios, ic
+    return None
+
+
+def selo(im, grupos):
+    """Quadro grande na capa com o numero do dia."""
+    a = alertas
+    achado = destaque_da_capa(grupos)
+    if not achado:
+        return
+    numero, rotulo, ic = achado
+    d = ImageDraw.Draw(im)
+    tam = 70
+    while d.textlength(rotulo, font=a.anton(tam)) > 620 and tam > 34:
+        tam -= 2
+    larg_n = d.textlength(numero, font=a.anton(150))
+    largura = int((150 + 30 if ic else 0) + max(larg_n, d.textlength(rotulo, font=a.anton(tam))) + 90)
+    x, y, alt = (im.width - largura) // 2, 1010, 250
+    camada = Image.new("RGBA", im.size)
+    ImageDraw.Draw(camada).rounded_rectangle([x, y, x + largura, y + alt], 36, fill=FUNDO_CAPA + (225,),
+                                             outline=a.DESTAQUE, width=5)
+    im.alpha_composite(camada)
+    tx = x + 45
+    if ic:
+        im.alpha_composite(ic, (tx, y + (alt - 150) // 2))
+        tx += 180
+    d = ImageDraw.Draw(im)
+    d.text((tx, y + 98), numero, font=a.anton(150), fill=a.DESTAQUE, anchor="lm")
+    d.text((tx, y + 205), rotulo, font=a.anton(tam), fill="white", anchor="lm")
+
+
+def capa(data, qual=None, grupos=None):
     """Poster que abre o carrossel: uma arte oficial por dia, com o titulo em cima."""
     a = alertas
     W, H = a.W, 1350
@@ -83,6 +132,11 @@ def capa(data, qual=None):
            stroke_width=2, stroke_fill=FUNDO_CAPA)
     for x, texto, cor, ancora in ((40, "CÓDIGO: LORIVAS", "white", "lm"), (W - 40, "ARRASTE  ›", a.DESTAQUE, "rm")):
         d.text((x, 1304), texto, font=a.anton(34), fill=cor, anchor=ancora, stroke_width=2, stroke_fill=FUNDO_CAPA)
+    if grupos and not os.environ.get("ARTE_ANTIGA"):
+        try:
+            selo(im, grupos)
+        except Exception as e:
+            print("sem o selo na capa:", repr(e))
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=97, subsampling=0)
     return buf.getvalue()
@@ -241,7 +295,7 @@ def gerar(mundo, agora):
     extra = alertas.extra_160(mundo, data)
     final = ([extra[0]] if extra else []) + [saida(data)]     # o banner do codigo fecha o carrossel
     meio = [j for item in imagens for j in (item if isinstance(item, list) else [item])]
-    abertura = [capa(data), resumo]
+    abertura = [capa(data, grupos=grupos), resumo]
     if len(abertura) + len(meio) + len(final) > 10:          # vai ate 10: sai o resumo antes de cortar alerta
         abertura.pop()
     paginas = abertura + meio[:10 - len(abertura) - len(final)] + final
@@ -303,8 +357,8 @@ def para_o_drive(mundo, agora):
     if "--de-novo" not in sys.argv and nuvem.achar("legenda.txt", destino):
         print("os alertas deste dia já estão no Drive"); return
     paginas, texto, dados = gerar(mundo, agora)
-    for n, jpg in enumerate(paginas, 1):
-        nuvem.enviar(destino, f"{n:02d}.jpg", jpg)
+    for n, jpg in enumerate(paginas, 1):                # o ultimo e o slide do codigo, com nome fixo
+        nuvem.enviar(destino, "99-codigo.jpg" if n == len(paginas) else f"{n:02d}.jpg", jpg)
     nuvem.enviar(destino, "dados.json", dados.encode("utf-8"))
     nuvem.enviar(destino, "legenda.txt", texto.encode("utf-8-sig"))     # por ultimo: marca que terminou
     print("no Google Drive:", len(paginas), "imagens dos alertas")

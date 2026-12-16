@@ -681,7 +681,7 @@ def despedida_stw(herois, data_fim, hora_fim, cenario_arte, arraste=False):
 # ---------- banner do codigo (ultimo slide dos carrosseis) ----------
 # recado por tipo de post; a ultima linha sai em amarelo
 RECADOS = {
-    "alertas": ("SEU APOIO ME AJUDA A TRAZER", "ALERTAS TODO SANTO DIA.", "VALEU DEMAIS!"),
+    "alertas": ("SALVA ESSE POST PRA", "NÃO PERDER OS ALERTAS.", "VALEU DEMAIS!"),
     "herois": ("SEU APOIO ME AJUDA A AVISAR", "SOBRE CADA LOJA DE HERÓIS.", "VALEU DEMAIS!"),   # heroi se compra com ouro: codigo nao vale
     "loja": ("CURTIU ALGO NA LOJA?", "COLOCA O CÓDIGO ANTES.", "VALEU DEMAIS!"),
 }
