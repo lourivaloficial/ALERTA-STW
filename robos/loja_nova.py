@@ -424,6 +424,10 @@ def empacota(seq, colunas):
         soma += atual[-1][1]
     if atual:
         linhas.append(atual)
+    # ultima linha quase vazia: puxa quadros da de cima, para ninguem ficar sozinho e gigante
+    while (len(linhas) > 1 and len(linhas[-2]) > len(linhas[-1]) + 1
+           and sum(w for _, w in linhas[-1]) + linhas[-2][-1][1] <= colunas):
+        linhas[-1].insert(0, linhas[-2].pop())
     for lin in linhas:
         falta, n = colunas - sum(w for _, w in lin), 0
         while falta > 0:
