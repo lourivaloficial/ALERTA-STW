@@ -1,4 +1,4 @@
-"""Colecoes que CHEGAM na proxima loja: um quadro por colecao (cartoes.py) e a lista com o numero de abas.
+"""Colecoes que CHEGAM na proxima loja: imagens com 3 colecoes cada (cartoes.py) e a lista com o numero de abas.
 Posta 1x por dia, a partir das 19h (BRT), um album so, e guarda as imagens em qualidade total no Google Drive.
 Teste sem enviar: TESTE=<pasta> python robos/proxima_loja.py
 """

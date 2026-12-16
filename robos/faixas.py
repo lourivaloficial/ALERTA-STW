@@ -131,8 +131,8 @@ def duas_linhas(texto):
     return [" ".join(p[:k]), " ".join(p[k:])]
 
 
-def faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima):
-    base = fundo_oficial(fundo)
+def faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima, pronto=None):
+    base = pronto if pronto is not None else fundo_oficial(fundo)
     n = len(figs)
     cortadas = []
     for f in figs:

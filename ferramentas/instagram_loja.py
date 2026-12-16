@@ -305,9 +305,7 @@ def em_quadros(dados):
         secoes = proxima_loja.secoes_novas(proxima_loja.ler_json(proxima_loja.URL_SECOES)["shopData"]["sections"], dia)
         catalogo = proxima_loja.ler_json(proxima_loja.URL_ITENS)["data"]
         previa = proxima_loja.amanha(futuras=False)
-        juntas = cartoes.tres_em_uma(dia, secoes, previa, catalogo, dados["entries"])[:10]
-        soltas, nomes = cartoes.montar(dia, secoes, previa, catalogo, dados["entries"])
-        return juntas, list(zip(nomes, soltas))
+        return cartoes.montar(dia, secoes, previa, catalogo, dados["entries"])
     except Exception as e:
         print("quadros falharam (uso o formato antigo):", repr(e))
         return [], []
