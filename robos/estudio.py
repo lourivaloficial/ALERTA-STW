@@ -3,6 +3,7 @@
 Tudo local, so Pillow. Quem usa deve chamar dentro de try e ter a arte antiga como reserva:
 qualquer problema aqui (fonte que falta, texto que nao cabe) vira excecao.
 """
+import colorsys
 import io
 import math
 import os
@@ -674,4 +675,83 @@ def despedida_stw(herois, data_fim, hora_fim, cenario_arte, arraste=False):
     if arraste:                                            # capa do carrossel: ha mais imagens
         escrever(d, (W / 2, H - 40), "ARRASTE ›", titulo(36), BRANCO, "mm")
     assinatura(im, H - 40, 40)
+    return jpg(im)
+
+
+# ---------- banner do codigo (ultimo slide dos carrosseis) ----------
+# recado por tipo de post; a ultima linha sai em amarelo
+RECADOS = {
+    "alertas": ("SEU APOIO ME AJUDA A TRAZER", "ALERTAS TODO SANTO DIA.", "VALEU DEMAIS!"),
+    "herois": ("VAI PEGAR HERÓI?", "COLOCA O CÓDIGO ANTES.", "VALEU DEMAIS!"),
+    "loja": ("CURTIU ALGO NA LOJA?", "COLOCA O CÓDIGO ANTES.", "VALEU DEMAIS!"),
+}
+
+
+def banner_codigo(fundo, tela, tipo="alertas", foco=0.5):
+    """Arte oficial em cima, titulo de capa por cima dela e a tela do codigo embaixo."""
+    alto = 1080                                                       # altura da arte
+    esc = max(W / fundo.width, alto / fundo.height)
+    a = fundo.convert("RGB").resize((round(fundo.width * esc), round(fundo.height * esc)), Image.LANCZOS)
+    x = min(max(round(a.width * foco - W / 2), 0), a.width - W)
+    a = a.crop((x, 0, x + W, alto)).filter(ImageFilter.UnsharpMask(1.6, 60, 2))
+    r, g, b = a.crop((0, alto - 320, W, alto)).resize((1, 1), Image.BOX).getpixel((0, 0))
+    matiz, luz_, sat = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)     # tom escuro tirado da propria arte
+    tom = lambda l, s_: tuple(round(c * 255) for c in colorsys.hls_to_rgb(matiz, l, s_))
+    base = tom(0.085, min(0.75, sat + 0.2))
+
+    im = Image.new("RGBA", (W, H), base + (255,))
+    im.paste(a, (0, 0))
+    some = Image.new("L", (1, alto - 560))
+    some.putdata([round(255 * min(1.0, (i / (alto - 640)) ** 1.5)) for i in range(alto - 560)])
+    veu = Image.new("RGBA", (W, alto - 560), base + (0,))
+    veu.putalpha(some.resize((W, alto - 560)))
+    im.alpha_composite(veu, (0, 560))
+    topo = vertical(W, 230, (0, 0, 0), (0, 0, 0))                     # sombra leve para a logo
+    topo.putalpha(Image.linear_gradient("L").rotate(180).resize((W, 230)).point(lambda v: v // 2))
+    im.alpha_composite(topo)
+
+    def gigante(texto, tam, y, de, ate):                              # titulo em degrade, com sombra
+        while titulo(tam).getlength(texto) > W - 70:
+            tam -= 4
+        m = Image.new("L", (W, H))
+        ImageDraw.Draw(m).text((W / 2, y), texto, font=titulo(tam), fill=255, anchor="mm")
+        sombra = Image.new("RGBA", (W, H))
+        sombra.paste((0, 0, 0, 215), (0, 10), m)
+        im.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(14)))
+        x0, y0, x1, y1 = m.getbbox()
+        cores = Image.new("RGBA", (W, H), de + (255,))
+        cores.paste(vertical(x1 - x0, y1 - y0, de, ate), (x0, y0))
+        cores.putalpha(m)
+        im.alpha_composite(cores)
+
+    gigante("USE O CÓDIGO", 120, 800, BRANCO, (230, 232, 244))
+    gigante("LORIVAS", 270, 970, marca.DESTAQUE, (255, 164, 24))
+
+    t = tela.convert("RGB")                                           # tela do jogo, no tom da arte
+    t = ImageOps.colorize(t.convert("L"), black=(0, 0, 0), white=BRANCO, mid=tom(0.42, 0.6), midpoint=90).convert("RGBA")
+    t = t.resize((360, round(t.height * 360 / t.width)), Image.LANCZOS)
+    m = Image.new("L", t.size)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, t.width - 1, t.height - 1], 16, fill=255)
+    t.putalpha(m)
+    ImageDraw.Draw(t).rounded_rectangle([0, 0, t.width - 1, t.height - 1], 16, outline=(235, 235, 245), width=2)
+    y = 1094
+    marca.sombra_de(im, t, 40, y, forca=0.7, desfoque=22, desce=12)
+    im.alpha_composite(t, (40, y))
+
+    d = ImageDraw.Draw(im)
+    linhas = RECADOS.get(tipo, RECADOS["alertas"])
+    esquerda = 40 + 360 + 36
+    tam = 52
+    while max(titulo(tam).getlength(l) for l in linhas) > W - esquerda - 34:
+        tam -= 2
+    meio = y + t.height / 2
+    for i, texto in enumerate(linhas):
+        escrever(d, (esquerda, meio + (i - 1) * (tam + 16)), texto, titulo(tam),
+                 marca.DESTAQUE if i == 2 else BRANCO, "lm", 4)
+
+    lg = logo(200, 105)
+    marca.sombra_de(im, lg, 34, 30)
+    im.alpha_composite(lg, (34, 30))
+    escrever(d, (W / 2, H - 20), "Usou o código? Manda o print no grupo no Telegram (link na bio)   •   #EpicPartner",
+             letra(27, "BarlowSemiCondensed-SemiBold"), BRANCO, "mm", 2)
     return jpg(im)

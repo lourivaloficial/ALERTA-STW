@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, "robos"))
 sys.path.insert(1, os.path.join(RAIZ, "ferramentas"))
-import alertas, epic
+import alertas, epic, estudio
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 DESTINO = r"G:\Lorivas\Instagram e Threads\Alertas Salve o Mundo"
@@ -27,12 +27,13 @@ def legenda(grupos, data):
 
 
 # artes oficiais do Salve o Mundo (arte/stw/capas) e onde fica o centro da cena na largura de cada uma
-CAPAS = (("salve_o_mundo", 0.50), ("rei_da_tempestade", 0.71), ("defesa", 0.76),
-         ("estrada", 0.66), ("quadrinhos", 0.40))
+CENTROS = {"salve_o_mundo": 0.50, "rei_da_tempestade": 0.71, "defesa": 0.76, "estrada": 0.66,
+           "quadrinhos": 0.40, "invasao": 0.68}
 FUNDO_CAPA = (14, 10, 34)                                   # quase preto arroxeado, o tom da tempestade
 
 
 # skins do banner final: (arquivo em arte/apoio, cor do centro, cor das bordas)
+FOCOS = {"outono": 0.5, "raio": 0.36, "overwatch": 0.5, "praia": 0.5, "salve_o_mundo": 0.47, "invasao": 0.70}
 APOIO = (("valentia", (34, 96, 214)),)
 
 
@@ -40,8 +41,11 @@ def capa(data, qual=None):
     """Poster que abre o carrossel: uma arte oficial por dia, com o titulo em cima."""
     a = alertas
     W, H = a.W, 1350
-    nome, centro = CAPAS[qual if qual is not None else datetime.strptime(data, "%d/%m/%y").toordinal() % len(CAPAS)]
-    arte = Image.open(os.path.join(a.PASTA, "stw", "capas", nome + ".webp")).convert("RGBA")
+    pasta = os.path.join(a.PASTA, "stw", "capas")            # toda imagem nova na pasta entra no rodizio
+    capas = sorted(f for f in os.listdir(pasta) if f.lower().endswith((".webp", ".jpg", ".png")))
+    arquivo = capas[qual if qual is not None else datetime.strptime(data, "%d/%m/%y").toordinal() % len(capas)]
+    centro = CENTROS.get(os.path.splitext(arquivo)[0], 0.5)
+    arte = Image.open(os.path.join(pasta, arquivo)).convert("RGBA")
     alt = 1100
     arte = arte.resize((round(arte.width * alt / arte.height), alt), Image.LANCZOS)
     x = min(max(int(arte.width * centro - W / 2), 0), arte.width - W)
@@ -73,7 +77,24 @@ def capa(data, qual=None):
     return buf.getvalue()
 
 
-def saida(data, qual=None):
+def saida(data, qual=None, tipo="alertas"):
+    """Ultimo slide de um carrossel: a arte oficial de fundo muda conforme o dia e o tipo do post.
+    Se a arte nova falhar (ou ARTE_ANTIGA=1), sai a antiga."""
+    if not os.environ.get("ARTE_ANTIGA"):
+        try:
+            pasta = os.path.join(alertas.PASTA, "apoio")
+            fundos = sorted(f for f in os.listdir(os.path.join(pasta, "fundos")) if f.endswith(".jpg"))
+            n = datetime.strptime(data, "%d/%m/%y").toordinal() + {"alertas": 0, "herois": 1, "loja": 2}[tipo]
+            nome = fundos[(qual if qual is not None else n) % len(fundos)]
+            return estudio.banner_codigo(Image.open(os.path.join(pasta, "fundos", nome)),
+                                         Image.open(os.path.join(pasta, "tela.png")), tipo,
+                                         FOCOS.get(nome[:-4], 0.5))
+        except Exception as e:
+            print("banner novo do codigo falhou (uso o antigo):", repr(e))
+    return saida_antiga(data, qual)
+
+
+def saida_antiga(data, qual=None):
     """Ultimo slide, com cara de capa de revista: "use o codigo", uma skin com pose e a tela do jogo."""
     a = alertas
     W, H = a.W, 1350

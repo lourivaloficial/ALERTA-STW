@@ -413,7 +413,7 @@ def banner_do_codigo(agora):
     try:
         sys.path.insert(0, os.path.join(os.path.dirname(PASTA), "ferramentas"))
         import instagram_alertas
-        return [instagram_alertas.saida(agora.strftime("%d/%m/%y"))]
+        return [instagram_alertas.saida(agora.strftime("%d/%m/%y"), tipo="herois")]
     except Exception as e:
         print("sem o banner do codigo:", repr(e))
         return []
