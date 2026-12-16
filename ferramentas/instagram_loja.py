@@ -299,15 +299,18 @@ def nome_arquivo(texto):
 
 
 def em_quadros(dados):
-    """Os mesmos quadros do "Chegando na loja", agora com a loja que entrou."""
+    """As artes novas com a loja que entrou: (imagens com 3 colecoes, [(colecao, imagem separada)])."""
     try:
         dia = dados["date"][:10]
         secoes = proxima_loja.secoes_novas(proxima_loja.ler_json(proxima_loja.URL_SECOES)["shopData"]["sections"], dia)
         catalogo = proxima_loja.ler_json(proxima_loja.URL_ITENS)["data"]
-        return cartoes.montar(dia, secoes, proxima_loja.amanha(futuras=False), catalogo, dados["entries"])[0]
+        previa = proxima_loja.amanha(futuras=False)
+        juntas = cartoes.tres_em_uma(dia, secoes, previa, catalogo, dados["entries"])[:10]
+        soltas, nomes = cartoes.montar(dia, secoes, previa, catalogo, dados["entries"])
+        return juntas, list(zip(nomes, soltas))
     except Exception as e:
         print("quadros falharam (uso o formato antigo):", repr(e))
-        return []
+        return [], []
 
 
 def gerar(dados, destino, so_ultima=False):
@@ -333,7 +336,7 @@ def gerar(dados, destino, so_ultima=False):
             f.write(conteudo)
 
     n = 0
-    novas = [] if so_ultima else em_quadros(dados)         # um quadro por colecao nova
+    novas, soltas = ([], []) if so_ultima else em_quadros(dados)     # 3 colecoes novas por imagem
     for jpg_ in novas:
         n += 1
         gravar(f"{n:02d} - Loja.jpg", jpg_)
@@ -341,8 +344,12 @@ def gerar(dados, destino, so_ultima=False):
         for jpg_ in slides_secao(sec, data, imagens, vb):
             n += 1
             gravar(f"{n:02d} - {nome_arquivo(sec['nome'])}.jpg", jpg_)
-    cartoes = [c for s in saindo for c in loja.montar_cartoes(s["entradas"])]
-    ultimas = slides_ultima(cartoes, data, imagens, vb) if cartoes else []
+    if soltas:                                             # cada colecao sozinha, para dar destaque a uma
+        os.makedirs(os.path.join(pasta, "Separadas"), exist_ok=True)
+        for i, (nm, jpg_) in enumerate(soltas, 1):
+            gravar(os.path.join("Separadas", f"{i:02d} - {nome_arquivo(nm)}.jpg"), jpg_)
+    cartoes_ = [c for s in saindo for c in loja.montar_cartoes(s["entradas"])]
+    ultimas = slides_ultima(cartoes_, data, imagens, vb) if cartoes_ else []
     for i, jpg_ in enumerate(ultimas, 1):
         gravar(f"Ultima chance {i}.jpg", jpg_)
 
@@ -380,6 +387,13 @@ def para_o_drive():
     with tempfile.TemporaryDirectory() as local:
         pasta = gerar(dados, local)
         arquivos = sorted(os.listdir(pasta), key=lambda a: (a == "legenda.txt", a))   # a legenda vai por ultimo
+        sep = os.path.join(pasta, "Separadas")
+        if "Separadas" in arquivos:
+            arquivos.remove("Separadas")
+            sub = nuvem.pasta("Lorivas", "Loja Fortnite", nome, "Separadas")
+            for a in sorted(os.listdir(sep)):
+                with open(os.path.join(sep, a), "rb") as f:
+                    nuvem.enviar(sub, a, f.read())
         for a in arquivos:                                                            # (marca que terminou)
             with open(os.path.join(pasta, a), "rb") as f:
                 nuvem.enviar(destino, a, f.read())

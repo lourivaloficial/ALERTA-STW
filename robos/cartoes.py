@@ -1,5 +1,5 @@
 """Um quadro deitado (1600x900) por colecao que chega: skin principal no meio, as outras dos lados;
-sem skin, os itens abertos em leque. Vira um album no Telegram.
+sem skin, os itens abertos em leque. Vira um album no Telegram; no Instagram vao 3 colecoes por imagem.
 
 Teste sem enviar (trata a loja atual como a de amanha):  python robos/cartoes.py <pasta>
 """
@@ -109,7 +109,7 @@ def leque(base, urls):
     n = len(ims)
     for i, im in enumerate(ims):
         d = i - (n - 1) / 2
-        im = cabe(im, 1100 if n == 1 else 520, 640 if n == 1 else 520)
+        im = cabe(im, 1100 if n == 1 else 520, min(640 if n == 1 else 520, H - 260))
         poe(base, im, W / 2 + d * 340, H - 110 + abs(d) * 25 - (0 if n > 1 else 20), giro=-d * 8)
 
 
@@ -120,19 +120,22 @@ def inteira(base, url):
         return
     k = max(W / im.width, H / im.height)
     im = im.convert("RGBA").resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
-    x, y = (im.width - W) // 2, round((im.height - H) * 0.39)
+    x, y = (im.width - W) // 2, round((im.height - H) * (0.39 if H >= 900 else 0.5))
     base.alpha_composite(im.crop((x, y, x + W, y + H)))
 
 
-def cartao(nome, url_fundo, itens, rotulo):
+def cartao(nome, url_fundo, itens, rotulo, alto=900, logo=True, codigo=True):
+    global H
+    H = alto
     base = fundo(url_fundo)
     roupas = itens.get("Outfit") or []
     if len(roupas) == 1:                               # uma skin: os itens dela em volta
         outros = [x for x in (abre(u) for t in ORDEM[1:4] for u in (itens.get(t) or [])[:1]) if x is not None]
         # cada item no seu quadrinho, alinhados dos dois lados da skin
-        lugares = {1: [(1, 320)], 2: [(-1, 320), (1, 320)], 3: [(-1, 320), (1, 170), (1, 470)]}
+        meio, cima, baixo, lado_q = round(H * 0.355), round(H * 0.19), round(H * 0.52), round(H * 0.3)
+        lugares = {1: [(1, meio)], 2: [(-1, meio), (1, meio)], 3: [(-1, meio), (1, cima), (1, baixo)]}
         for im, (lado, topo) in zip(outros, lugares.get(len(outros), [])):
-            quadrinho(base, sem_mancha(im), W // 2 + lado * 540, topo)
+            quadrinho(base, sem_mancha(im), W // 2 + lado * 540, topo, lado_q)
     if roupas:
         skins(base, roupas)
     elif itens.get("Outros"):
@@ -141,16 +144,19 @@ def cartao(nome, url_fundo, itens, rotulo):
         leque(base, itens.get("Wrap") or [u for t in itens for u in itens[t]])
     # nossas escritas: nome em cima a esquerda, data em cima a direita, logo e codigo embaixo
     y = 34
+    x = 470 if H < 900 and not roupas and itens.get("Outros") else 44   # carro na faixa: os icones ficam a esquerda
     for linha in faixas.duas_linhas(nome):
         t = faixas.letras(linha, 96, 520, fonte=faixas.barlow)
-        faixas.poe(base, t, 44, y)
+        faixas.poe(base, t, x, y)
         y += t.height
     dt = faixas.letras(rotulo, 80, 300)
     faixas.poe(base, dt, W - dt.width - 44, 40)
-    lv = arte.cabe(arte.abre("logo.png"), 190, 100)
-    faixas.poe(base, lv, W - lv.width - 34, H - lv.height - 30)
-    cod = faixas.letras("CÓDIGO: LORIVAS", 34, 340)
-    faixas.poe(base, cod, 40, H - cod.height - 30)
+    if logo:
+        lv = arte.cabe(arte.abre("logo.png"), 190, 100)
+        faixas.poe(base, lv, W - lv.width - 34, H - lv.height - 30)
+    if codigo:
+        cod = faixas.letras("CÓDIGO: LORIVAS", 34, 340)
+        faixas.poe(base, cod, 40, H - cod.height - 30)
     return base
 
 
@@ -183,6 +189,44 @@ def montar(dia, novas, previa, catalogo, ofertas):
             break
     arte._cache.clear()
     return imagens, nomes
+
+
+def tres_em_uma(dia, novas, previa, catalogo, ofertas):
+    """Instagram: imagens em pe (1080x1350) com 3 colecoes cada. No maximo 2 skins por faixa; colecao grande
+    ganha uma segunda faixa quando isso ajuda a fechar de 3 em 3."""
+    arte._dados.clear()
+    arte._dados.extend(e for e in ofertas if arte.itens(e))
+    d = date.fromisoformat(dia)
+    rotulo = f"{loja.MESES[d.month - 1]} {d.day}"
+    tiras = []
+    for nome, _, url in novas:
+        secao = previa.get(marca.chave(nome))
+        itens = (itens_da_secao(secao, catalogo) if secao else {}) or sem_previa(nome, catalogo, ofertas)
+        if itens:
+            tiras.append((nome, url, itens))
+    k = 0
+    while len(tiras) % 3 and k < len(tiras):            # segunda faixa: as duas skins seguintes
+        nome, url, itens = tiras[k]
+        roupas = itens.get("Outfit") or []
+        if len(roupas) >= 4:
+            tiras[k:k + 1] = [(nome, url, {**itens, "Outfit": roupas[:2]}), (nome, url, {**itens, "Outfit": roupas[2:4]})]
+            k += 1
+        k += 1
+    tiras = tiras[:30]
+    saidas, inicio, total = [], 0, -(-len(tiras) // 3)
+    for p in range(total):
+        quantas = -(-(len(tiras) - inicio) // (total - p))
+        trio, inicio = tiras[inicio:inicio + quantas], inicio + quantas
+        alt = 1350 // len(trio)
+        tela = Image.new("RGB", (1080, 1350), "black")
+        for j, (nome, url, itens) in enumerate(trio):
+            if itens.get("Outfit"):
+                itens = {**itens, "Outfit": itens["Outfit"][:2]}
+            tira = cartao(nome, url, itens, rotulo, round(alt * W / 1080), j == 0, j == len(trio) - 1)
+            tela.paste(tira.convert("RGB").resize((1080, alt), Image.LANCZOS), (0, j * alt))
+        saidas.append(arte.jpg(tela, 95))
+    arte._cache.clear()
+    return saidas
 
 
 if __name__ == "__main__":
