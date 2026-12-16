@@ -236,12 +236,15 @@ def desenha_faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima
     fn = arte.pinta(arte.cabe(arte.abre("fn_logo.png"), 200, 60).getchannel("A"), (255, 255, 255))
     dt = letras(rotulo, 112, 270)
     y = (FAIXA - (fn.height + 14 + dt.height)) // 2
+    if primeira:                                       # a logo Lorivas fica embaixo: a data nunca passa por cima dela
+        lv = arte.cabe(arte.abre("logo.png"), *((180, 95) if novo else (130, 70)))
+        topo_logo = FAIXA - lv.height - (52 if ultima else 16)
+        y = max(4, min(y, topo_logo - 8 - (fn.height + 14 + dt.height)))
     poe(base, fn, CX_DATA - fn.width / 2, y)
     poe(base, dt, CX_DATA - dt.width / 2, y + fn.height + 14)
     d = ImageDraw.Draw(base)
     if primeira:
-        lv = arte.cabe(arte.abre("logo.png"), *((180, 95) if novo else (130, 70)))
-        poe(base, lv, W - lv.width - 22, FAIXA - lv.height - (52 if ultima else 16))
+        poe(base, lv, W - lv.width - 22, topo_logo)
     if ultima and novo:
         x = W - 22
         for texto, cor in (("  |  #EPICPARTNER", "white"), ("LORIVAS", marca.DESTAQUE), ("CÓDIGO: ", "white")):
