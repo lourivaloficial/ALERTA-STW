@@ -1,5 +1,5 @@
-"""Publicacao pelo privado: o dono encaminha um post ao bot (ele escreve um anuncio nosso, redator.py) ou
-manda foto/video com a propria frase; o bot devolve a previa com os botoes Publicar e Descartar, e so o que ele tocar em Publicar vai para o grupo.
+"""Publicacao pelo privado: o dono manda ao bot um post (encaminhado, copiado ou com frase propria) e o bot escreve
+um anuncio novo (redator.py), devolve a previa com os botoes Publicar e Descartar, e so o que ele tocar em Publicar vai para o grupo.
 So obedece ao dono (criador do grupo). Fica escutando no privado.yml, para responder na hora.
 """
 import json, os, re, time, urllib.request
@@ -77,22 +77,19 @@ def previa(msgs, dono):
     frase = next((m["caption"] for m in msgs if m.get("caption")), "")
     tg("sendMessage", chat_id=dono, text="⏳ Recebi! Estou preparando a prévia, aguarde.")
     fotos = [arquivo for tipo, arquivo in midias if tipo == "photo"]
-    # post de outro (encaminhado) ou sem frase: o bot escreve. Frase digitada pelo dono vai como esta.
-    # Post copiado (sem a marca de encaminhado) tambem: texto com @, #, link ou muito longo e de outro canal.
-    de_outro = bool(re.search(r"@\w|#\w|https?://|t\.me/|www\.", frase)) or len(frase) > 400
-    escrever = not frase or de_outro or any(m.get("forward_origin") for m in msgs)
-    if escrever:
-        if not redator.CHAVE:
-            tg("sendMessage", chat_id=dono, text="Ainda não sei escrever sozinho: falta guardar a chave "
-                                                  "GEMINI_KEY nos Secrets do GitHub.")
-            return
-        if not frase and not fotos:
-            tg("sendMessage", chat_id=dono, text="Vídeo sem texto eu não consigo ler. Escreva uma frase embaixo.")
-            return
-        frase, era_print = redator.escrever(frase, [baixar_foto(f) for f in fotos[:3]])
-        if era_print:
-            tg("sendMessage", chat_id=dono, text="⚠️ Essa imagem parece um print de tela e apareceria assim "
-                                                  "no grupo. O melhor é encaminhar o post ou mandar só a arte.")
+    # o bot sempre escreve um texto novo, mesmo que venha em portugues (encaminhado, copiado ou digitado):
+    # nada vai para o grupo como copia.
+    if not redator.CHAVE:
+        tg("sendMessage", chat_id=dono, text="Não consigo escrever o anúncio: falta guardar a chave "
+                                              "GEMINI_KEY nos Secrets do GitHub.")
+        return
+    if not frase and not fotos:
+        tg("sendMessage", chat_id=dono, text="Vídeo sem texto eu não consigo ler. Escreva uma frase embaixo.")
+        return
+    frase, era_print = redator.escrever(frase, [baixar_foto(f) for f in fotos[:3]])
+    if era_print:
+        tg("sendMessage", chat_id=dono, text="⚠️ Essa imagem parece um print de tela e apareceria assim "
+                                              "no grupo. O melhor é encaminhar o post ou mandar só a arte.")
     texto = arrumar(frase)
     if len(texto) > 880 or len(texto.split("\n")[0]) > 200:
         tg("sendMessage", chat_id=dono, text="Texto grande demais. Mande de novo mais curto.")

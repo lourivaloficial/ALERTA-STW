@@ -10,6 +10,8 @@ PEDIDO = """Voce escreve avisos curtos para um grupo brasileiro de Fortnite.
 Abaixo vao as imagens e o texto de um post que o dono do grupo viu. Escreva um aviso NOVO com a mesma informacao.
 Regras:
 - portugues do Brasil, com palavras e frases suas; nao copie frases do original;
+- mesmo que o original ja esteja em portugues, reescreva: titulo diferente, outras palavras e outra ordem
+  (nomes de skins, itens, modos e eventos ficam iguais);
 - so fatos que estejam no texto ou nas imagens; nao invente data, preco nem horario;
 - nao cite outros canais, grupos, perfis, links, sorteios, codigos de criador nem venda de V-Bucks;
 - nunca escreva "hoje" ou "amanha";
