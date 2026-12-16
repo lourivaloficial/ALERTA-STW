@@ -340,7 +340,7 @@ def em_quadros(dados):
         secoes = proxima_loja.secoes_novas(proxima_loja.ler_json(proxima_loja.URL_SECOES)["shopData"]["sections"], dia)
         catalogo = proxima_loja.ler_json(proxima_loja.URL_ITENS)["data"]
         previa = proxima_loja.amanha(futuras=False)
-        return cartoes.montar(dia, secoes, previa, catalogo, dados["entries"])
+        return cartoes.montar(dia, secoes, previa, catalogo, dados["entries"], instagram=True)
     except Exception as e:
         print("quadros falharam (uso o formato antigo):", repr(e))
         return [], []
@@ -361,7 +361,7 @@ def gerar(dados, destino, so_ultima=False):
     pasta = os.path.join(destino, datetime.strptime(data_loja, "%Y-%m-%d").strftime("%d-%m-%Y"))
     os.makedirs(pasta, exist_ok=True)
     for antiga in os.listdir(pasta):                                      # so o que este programa cria
-        if re.match(r"Ultima chance.*\.jpg$" if so_ultima else r"(\d\d - |Ultima chance).*\.jpg$", antiga):
+        if re.match(r"Ultima chance.*\.jpg$" if so_ultima else r"(\d\d - |Ultima chance|99-codigo).*\.jpg$", antiga):
             os.remove(os.path.join(pasta, antiga))
 
     def gravar(nome, conteudo):
@@ -377,6 +377,13 @@ def gerar(dados, destino, so_ultima=False):
         for jpg_ in slides_secao(sec, data, imagens, vb):
             n += 1
             gravar(f"{n:02d} - {nome_arquivo(sec['nome'])}.jpg", jpg_)
+    if novas:                                              # slide do codigo, com nome fixo, por ultimo
+        try:
+            import instagram_alertas
+            gravar("99-codigo.jpg", instagram_alertas.saida(
+                datetime.strptime(data_loja, "%Y-%m-%d").strftime("%d/%m/%y"), tipo="loja"))
+        except Exception as e:
+            print("sem o slide do codigo:", repr(e))
     if soltas:                                             # cada colecao sozinha, para dar destaque a uma
         os.makedirs(os.path.join(pasta, "Separadas"), exist_ok=True)
         for i, (nm, jpg_) in enumerate(soltas, 1):

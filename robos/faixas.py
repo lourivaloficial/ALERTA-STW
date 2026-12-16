@@ -199,19 +199,30 @@ def desenha_faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima
     # esquerda: nome (no maximo duas linhas), logo da parceria e etiquetas
     ims = ([] if not (n or parceria is None) else
            nomes_da_faixa(linhas) if novo else [letras(t, 80, 300, fonte=barlow) for t in linhas])
-    logo = arte.cabe(parceria, 150, 62) if parceria is not None and n else None
+    logo = arte.cabe(parceria, 150, 46 if FAIXA < 400 else 62) if parceria is not None and n else None
     if parceria is not None and not n:          # skins ainda nao divulgadas: a logo grande no meio
         grande = arte.cabe(parceria, 500, 250)
         poe(base, grande, 370 - grande.width / 2, (FAIXA - grande.height) / 2)
+    if logo and not ims:                              # so a logo: ela entra no lugar do nome, maior
+        logo = arte.cabe(parceria, 300, 120 if FAIXA < 400 else 150)
     passo = 200 if n == 2 else 0
-    alt = sum(i.height for i in ims) + (logo.height + 18 if logo else 0)
-    y = (FAIXA - alt) // 2 - 18
+    alt = sum(i.height for i in ims) + (logo.height + (18 if ims else 0) if logo else 0)
+    y = max(6, min((FAIXA - alt) // 2 - 18, FAIXA - 90 - alt))      # nome e logo nunca encostam nas etiquetas
     centros = [CX_FIG + (i - (n - 1) / 2) * passo for i in range(n)]
+    if novo and n and (ims or logo):                    # as skins cabem entre o nome e a data
+        livre = 765 - (46 + max(i.width for i in (ims or [logo])) + 6)
+        larg = max(c + f.width / 2 for f, c in zip(cortadas, centros)) - min(c - f.width / 2 for f, c in zip(cortadas, centros))
+        if larg > livre:
+            k = max(0.62, livre / larg)
+            cortadas = [f.resize((round(f.width * k), round(f.height * k)), Image.LANCZOS) for f in cortadas]
+            centros = [CX_FIG + (c - CX_FIG) * k for c in centros]
     if novo:
         textos, yt = [], y
         for im in ims:
             textos.append((im, yt))
             yt += im.height
+        if logo and not ims:
+            textos.append((logo, y))
         empurra = afastar_do_nome(cortadas[:n], centros, textos, 775)
         centros = [c + empurra for c in centros]
     for i in range(n):
@@ -221,7 +232,7 @@ def desenha_faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima
         poe(base, im, 46, y)
         y += im.height
     if logo:
-        poe(base, logo, 50, y + 18)
+        poe(base, logo, 50, y + (18 if ims else 0))
 
     d = ImageDraw.Draw(base)
     x, f = 50, anton(24 if novo else 19)

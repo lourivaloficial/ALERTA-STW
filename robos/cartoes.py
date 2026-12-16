@@ -65,7 +65,7 @@ def fundo_carro(url, alto):
     x, y = round(lado * 0.25), max(0, min(im.height - alto, round(im.height * 0.54 - alto / 2)))
     corte = im.crop((x, y, lado, y + alto))
     base = Image.new("RGBA", (W, alto))
-    px_ = round(575 - lado * 0.355)                    # poe o meio do carro no meio da faixa
+    px_ = round(558 - lado * 0.355)                    # poe o meio do carro no meio da faixa
     borda = lambda x0: corte.crop((x0, 0, x0 + 8, alto)).resize((1, 9), Image.BOX).resize((1, alto), Image.BICUBIC)
     base.paste(borda(0).resize((px_ + 90, alto)), (0, 0))              # cor lisa da beirada, sem riscos
     resto = W - px_ - corte.width
@@ -107,11 +107,16 @@ def tira(nome, url_fundo, itens, rotulo, alto, primeira, ultima):
         linhas, parceria_ = faixas.titulo([], nome, None, True), None
     else:
         linhas, parceria_ = faixas.titulo([], nome, parceria, True), parceria
+        if parceria is not None and marca.chave(os.path.basename(arq)[:-4]) == marca.chave(nome):
+            linhas = []                                # a logo ja e o nome: nao escreve de novo
     return faixas.faixa(linhas, url_fundo, faixas.sem_falhas(figs), rotulo, parceria_, parceria is not None,
                         primeira, ultima, pronto)
 
 
-def montar(dia, novas, previa, catalogo, ofertas):
+SEM_BANNER = {"musica", "musicas", "calcados", "sapatos", "tenis", "nike"}
+
+
+def montar(dia, novas, previa, catalogo, ofertas, instagram=False):
     """novas = [(nome, abas, fundo)]; previa = {chave do nome: secao do itemshop.gg}.
     Devolve ([jpg com ate 3 colecoes], [(nome, jpg da colecao sozinha)])."""
     arte._dados.clear()
@@ -122,14 +127,19 @@ def montar(dia, novas, previa, catalogo, ofertas):
     for nome, _, url in novas:
         if "envelopamento" in marca.chave(nome):       # regra do dono: envelopamento so vai na lista da legenda
             continue
+        if SEM_BANNER & set(marca.chave(nome).split()):   # regra do dono: musica e sapatos nao ganham banner
+            continue
         secao = previa.get(marca.chave(nome))
         itens = (itens_da_secao(secao, catalogo) if secao else {}) or sem_previa(nome, catalogo, ofertas)
         if itens:
             tiras.append((nome, url, itens))
         else:
             print("sem imagem:", nome)
-    tiras = tiras[:30]                                 # 10 imagens: limite do album e do carrossel
+    # 10 imagens e o limite; no Instagram a 10a e o slide do codigo, entao ate 4 colecoes por imagem
+    tiras = tiras[:36 if instagram else 30]
     juntas, inicio, total = [], 0, -(-len(tiras) // 3)
+    if instagram:
+        total = min(total, 9)
     for p in range(total):
         quantas = -(-(len(tiras) - inicio) // (total - p))
         trio, inicio = tiras[inicio:inicio + quantas], inicio + quantas

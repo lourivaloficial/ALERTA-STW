@@ -683,7 +683,7 @@ def despedida_stw(herois, data_fim, hora_fim, cenario_arte, arraste=False):
 RECADOS = {
     "alertas": ("SALVA ESSE POST PRA", "NÃO PERDER OS ALERTAS.", "VALEU DEMAIS!"),
     "herois": ("SEU APOIO ME AJUDA A AVISAR", "SOBRE CADA LOJA DE HERÓIS.", "VALEU DEMAIS!"),   # heroi se compra com ouro: codigo nao vale
-    "loja": ("CURTIU ALGO NA LOJA?", "COLOCA O CÓDIGO ANTES.", "VALEU DEMAIS!"),
+    "loja": ("SALVA ESSE POST E", "USE O CÓDIGO ANTES.", "VALEU DEMAIS!"),
 }
 
 
