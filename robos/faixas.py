@@ -137,7 +137,7 @@ def faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima):
     cortadas = []
     for f in figs:
         f = arte.busto(f, 0.7)
-        k = min((FAIXA - 22) / f.height, {1: 430, 2: 300, 3: 235}.get(n, 300) * (1.25 if FAIXA > 500 else 1) / f.width)
+        k = min((FAIXA - 22) / f.height, {1: 430, 2: 265}.get(n, 265) * (1.25 if FAIXA > 500 else 1) / f.width)
         cortadas.append(f.resize((round(f.width * k), round(f.height * k)), Image.LANCZOS))
     # esquerda: nome (no maximo duas linhas), logo da parceria e etiquetas
     ims = [letras(t, 80, 300, fonte=barlow) for t in linhas] if n or parceria is None else []
@@ -145,11 +145,10 @@ def faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima):
     if parceria is not None and not n:          # skins ainda nao divulgadas: a logo grande no meio
         grande = arte.cabe(parceria, 500, 250)
         poe(base, grande, 370 - grande.width / 2, (FAIXA - grande.height) / 2)
-    passo = {0: 0, 1: 0, 2: 190, 3: 122}[n]
-    meio = CX_FIG + (35 if n == 3 else 0)            # tres: um pouco para a direita, longe do nome
-    for i in sorted(range(n), key=lambda i: n == 3 and i == 1):
+    passo = 200 if n == 2 else 0
+    for i in range(n):
         f = cortadas[i]
-        arte.personagem(base, f, meio + (i - (n - 1) / 2) * passo, FAIXA - f.height / 2 + 4)
+        arte.personagem(base, f, CX_FIG + (i - (n - 1) / 2) * passo, FAIXA - f.height / 2 + 4)
     alt = sum(i.height for i in ims) + (logo.height + 18 if logo else 0)
     y = (FAIXA - alt) // 2 - 18
     for im in ims:
@@ -204,18 +203,14 @@ def figuras_da_loja(nome, ofertas):
 
 
 def grupos(skins):
-    """Ate 2 por faixa, juntando por conjunto; 3 quando sobraria uma sozinha."""
+    """2 por faixa, juntando por conjunto. Nunca 3: fica apertado e uma tampa a outra."""
     ordem = []
     for s in skins:
         c = (s.get("set") or {}).get("value") or ""
         if c not in ordem:
             ordem.append(c)
     skins = sorted(skins, key=lambda s: ordem.index((s.get("set") or {}).get("value") or ""))
-    out = [skins[i:i + 2] for i in range(0, len(skins), 2)]
-    if len(out) > 1 and len(out[-1]) == 1:
-        sozinha = out.pop()
-        out[-1] = out[-1] + sozinha
-    return out
+    return [skins[i:i + 2] for i in range(0, len(skins), 2)]
 
 
 def titulo(g, colecao, parc, cedo=False):
@@ -239,16 +234,16 @@ def escolher(nome, parc, ofertas, catalogo, cedo, certas=None):
         por_id = {c["id"].lower(): c for c in catalogo.get("br") or []}
         achadas = [por_id[x] for x in ids if x in por_id and (por_id[x].get("images") or {}).get("featured")]
         achadas.sort(key=lambda c: marca.chave(curto(c.get("name"))) not in marca.chave(nome))
-        urls = list(dict.fromkeys(c["images"]["featured"] for c in achadas))[:6]
+        urls = list(dict.fromkeys(c["images"]["featured"] for c in achadas))[:4]
         if urls:
-            return [urls[i:i + 3] for i in range(0, len(urls), 3)]
+            return [urls[i:i + 2] for i in range(0, len(urls), 2)]
     principal, outras = figuras_da_loja(nome, ofertas)
     if (principal or outras) and not cedo:            # as 19h, o que sobrou na loja nao confirma o que vem
         grupos_ = ([principal] if principal else []) + (grupos(outras) if outras else [])
         return grupos_
     tipo, urls = px.figuras(nome, catalogo, ofertas)
     if tipo == "skins" and urls:
-        return [urls[i:i + 3] for i in range(0, min(len(urls), 6), 3)]
+        return [urls[i:i + 2] for i in range(0, min(len(urls), 4), 2)]
     pelo_nome = [c for c in catalogo.get("br") or [] if c["type"]["value"] in ("outfit", "sidekick")
                  and marca.chave(curto(c.get("name"))) == marca.chave(nome) and (c.get("images") or {}).get("featured")]
     if pelo_nome:
@@ -269,13 +264,6 @@ def montar(dia, secoes, ofertas, catalogo, cedo=False, nomes=None, certas=None):
         parc = arte.apara(Image.open(arq).convert("RGBA")) if arq and os.path.exists(arq) else None
         faixas += [(nome, fundo, g, parc) for g in escolher(nome, parc, ofertas, catalogo, cedo, certas)]
     faixas = faixas[:30]                              # 10 imagens: limite do carrossel e do album
-    while len(faixas) % 3:                            # fecha multiplo de 3 separando uma faixa em duas
-        k = max(range(len(faixas)), key=lambda i: len(faixas[i][2]))
-        col, fundo, figs, parc = faixas[k]
-        if len(figs) < 2 or len(faixas) >= 30:
-            break
-        m = (len(figs) + 1) // 2
-        faixas[k:k + 1] = [(col, fundo, figs[:m], parc), (col, fundo, figs[m:], parc)]
     saidas, inicio, total = [], 0, -(-len(faixas) // 3)
     global FAIXA
     for p in range(total):
