@@ -586,3 +586,92 @@ def grade_stw(itens, titulo_, data, cores, cenario=None, altura=None):
             d.text((x + w - 9 - larg / 2, y + 25), it["selo"], font=f, fill=BRANCO, anchor="mm")
     assinatura(im, alto - 42)
     return jpg(im)
+
+
+def recortar_heroi(img):
+    """Tira a sombra de chao que ja vem na arte da skin (ela denuncia a colagem) e a sobra transparente."""
+    a = img.getchannel("A")
+    firme = a.point(lambda v: 255 if v > 200 else 0).filter(ImageFilter.MaxFilter(5))
+    img = img.copy()
+    img.putalpha(ImageChops.multiply(a, firme))
+    return img.crop(img.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox())
+
+
+def na_cena(figura, interno=""):
+    """Uma luz so, a do sol da arte (alto, a direita): filete quente nessas bordas, reflexo da areia
+    nas pernas e sombra arroxeada a esquerda. `interno` ("e"/"d") escurece o lado virado para o heroi da frente."""
+    a = figura.getchannel("A")
+    w, h = figura.size
+    cor = figura.convert("RGB")
+
+    def tingir(base, tom, mascara):
+        return Image.composite(ImageChops.multiply(base, Image.new("RGB", (w, h), tom)), base, mascara)
+
+    pernas = Image.linear_gradient("L").resize((w, h)).point(lambda v: max(0, min(90, (v - 140))))
+    cor = tingir(cor, (225, 160, 125), pernas)
+    lado = Image.linear_gradient("L").rotate(90).resize((w, h))                  # claro a direita
+    if lado.getpixel((0, 0)) > lado.getpixel((w - 1, 0)):
+        lado = ImageOps.mirror(lado)
+    cor = tingir(cor, (80, 45, 110), ImageOps.invert(lado).point(lambda v: max(0, v - 110) * 64 // 145))
+    if interno:
+        faixa = Image.new("L", (w, h))
+        d = ImageDraw.Draw(faixa)
+        for i in range(150):
+            xi = w - 1 - i if interno == "d" else i
+            d.line([(xi, 0), (xi, h)], fill=int(95 * (1 - i / 150)))
+        cor = Image.composite(Image.new("RGB", (w, h), (28, 10, 40)), cor, faixa)
+    borda = ImageChops.subtract(a, ImageChops.offset(a, -6, 5)).filter(ImageFilter.GaussianBlur(2))
+    saida = cor.convert("RGBA")
+    luz = Image.new("RGBA", (w, h), (255, 205, 190, 0))
+    luz.putalpha(ImageChops.multiply(borda, a).point(lambda v: int(v * 0.9)))
+    saida.alpha_composite(luz)
+    saida.putalpha(a)
+    return saida
+
+
+def despedida_stw(herois, data_fim, hora_fim, cenario_arte, arraste=False):
+    """"Ja pegou seus herois?": os herois em grupo dentro de uma arte oficial do Salve o Mundo."""
+    if not herois:
+        raise Reprovada("sem arte de heroi para o banner")
+    fundo = cenario_arte.convert("RGB")
+    k = H / fundo.height
+    fundo = fundo.resize((round(fundo.width * k), H), Image.LANCZOS)
+    x = min(max(int(fundo.width * 0.57 - W / 2), 0), fundo.width - W)
+    im = fundo.crop((x, 0, x + W, H)).filter(ImageFilter.GaussianBlur(2)).convert("RGBA")
+    luz_atras(im, 540, 760, 320, 280, 70)
+
+    trio = herois[:3]                                      # (centro, altura, topo): cortados nas coxas
+    lugares = {1: [(540, 1100, 500)], 2: [(390, 1040, 510), (690, 1040, 510)],
+               3: [(540, 1080, 505), (285, 950, 575), (795, 950, 575)]}[len(trio)]
+    ordem = [1, 2, 0] if len(trio) == 3 else list(range(len(trio)))     # os de tras primeiro
+    for i in ordem:
+        cx, alto, topo = lugares[i]
+        a = ImageOps.contain(recortar_heroi(trio[i]), (760, alto), Image.LANCZOS)
+        a = na_cena(a, {1: "d", 2: "e"}.get(i, "") if len(trio) == 3 else "")
+        sombra_da_figura(im, a, cx - a.width // 2, topo, 0.6 if i == 0 else 0.4, 30, 8)
+        im.alpha_composite(a, (cx - a.width // 2, topo))
+
+    for alto, y, forca, virar in ((620, 0, 235, True), (400, H - 400, 250, False)):   # escurece atras dos textos
+        g = Image.linear_gradient("L").resize((W, alto))
+        g = g.transpose(Image.FLIP_TOP_BOTTOM) if virar else g
+        faixa = Image.new("RGBA", (W, alto), (24, 8, 40, 0))
+        faixa.putalpha(g.point(lambda v: min(forca, int(v * 1.6))))
+        im.alpha_composite(faixa, (0, y))
+    im = granulado(im, 6)
+
+    lg = logo(300, 156)
+    marca.sombra_de(im, lg, (W - lg.width) // 2, 22)
+    im.alpha_composite(lg, ((W - lg.width) // 2, 22))
+    d = ImageDraw.Draw(im)
+    for texto, y, maximo, cor in (("JÁ PEGOU SEUS", 236, 100, BRANCO), ("HERÓIS?", 402, 180, marca.DESTAQUE)):
+        tam = maximo
+        while titulo(tam).getlength(texto) > W - 90:
+            tam -= 4
+        escrever(d, (W / 2, y), texto, titulo(tam), cor, "mm", 8)
+    escrever(d, (W / 2, 1168), f"A LOJA SAI DIA {data_fim}", titulo(92), BRANCO, "mm", 6)
+    escrever(d, (W / 2, 1243), f"às {hora_fim}  •  horário de Brasília  •  Salve o Mundo",
+             letra(36, "BarlowSemiCondensed-SemiBold"), BRANCO, "mm")
+    if arraste:                                            # capa do carrossel: ha mais imagens
+        escrever(d, (W / 2, H - 40), "ARRASTE ›", titulo(36), BRANCO, "mm")
+    assinatura(im, H - 40, 40)
+    return jpg(im)

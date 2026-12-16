@@ -497,8 +497,14 @@ def herois_a_venda():
         return []
 
 
+# a unica arte de corpo inteiro que existe e de outro visual da skin: melhor sem ela do que errada
+ARTE_ERRADA = ("subzero_zenith", "lynx_kassandra")
+
+
 def arte_do_heroi(nome):
     """Arte salva em arte/stw/personagens; heroi novo e baixado na hora. None se nao houver."""
+    if apelido(nome) in ARTE_ERRADA:
+        return None
     caminho = os.path.join(PASTA_HEROIS, apelido(nome) + ".webp")
     if os.path.exists(caminho):
         return Image.open(caminho).convert("RGBA")

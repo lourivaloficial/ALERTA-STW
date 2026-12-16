@@ -400,6 +400,25 @@ def legenda_instagram(herois, fim):
             "Use o código de criador: lorivas\n\n#fortnite #salveomundo #savetheworld #fortnitebr #EpicPartner\n")
 
 
+def slides_herois(herois, agora):
+    """Quadros dos herois em 1080x1350: (grupos de herois, imagens)."""
+    paginas = -(-len(herois) // 12)                      # ate 12 por imagem, divididos por igual
+    por = -(-len(herois) // paginas)
+    partes = [herois[i:i + por] for i in range(0, len(herois), por)]
+    return partes, [imagem_loja(p, ate(agora.strftime("%d/%m")), "HERÓIS NA LOJA", 1350) for p in partes]
+
+
+def banner_do_codigo(agora):
+    """O mesmo "Use o codigo" que fecha o carrossel dos alertas, como lista (vazia se falhar)."""
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(PASTA), "ferramentas"))
+        import instagram_alertas
+        return [instagram_alertas.saida(agora.strftime("%d/%m/%y"))]
+    except Exception as e:
+        print("sem o banner do codigo:", repr(e))
+        return []
+
+
 def herois_para_o_drive(herois, agora):
     """Lorivas/Herois Salve o Mundo/DD-MM-AAAA: slides 1080x1350 e os textos. False se nao ha Drive."""
     login = os.environ.get("GDRIVE_LOGIN")
@@ -408,23 +427,78 @@ def herois_para_o_drive(herois, agora):
     sys.path.insert(0, os.path.join(os.path.dirname(PASTA), "ferramentas"))
     import drive_nuvem
     fim = fim_na_epic()
-    paginas = -(-len(herois) // 12)                      # ate 12 por imagem, divididos por igual
-    por = -(-len(herois) // paginas)
-    partes = [herois[i:i + por] for i in range(0, len(herois), por)]
-    jpgs = [imagem_loja(p, ate(agora.strftime("%d/%m")), "HERÓIS NA LOJA", 1350) for p in partes]
+    partes, jpgs = slides_herois(herois, agora)
     nuvem = drive_nuvem.Drive(login)
     destino = nuvem.pasta("Lorivas", "Heróis Salve o Mundo", f"{agora:%d-%m-%Y}")
-    for n, jpg in enumerate(jpgs, 1):
+    final = banner_do_codigo(agora)
+    for n, jpg in enumerate(jpgs + final, 1):
         nuvem.enviar(destino, f"{n:02d}.jpg", jpg)
     dados = {"data": f"{agora:%Y-%m-%d}", "tipo": "herois_salve_o_mundo",
              "disponivel_ate": fim.isoformat() if fim else None,
              "herois": [{"nome": h["nome"], "classe": h["classe"].title(), "preco_ouro": h["preco"]} for h in herois]}
     nuvem.enviar(destino, "dados.json", json.dumps(dados, ensure_ascii=False, indent=2).encode("utf-8"))
     secoes = "".join(f"{n:02d}: " + ", ".join(h["nome"] for h in p) + "\n" for n, p in enumerate(partes, 1))
+    if final:
+        secoes += f"{len(partes) + 1:02d}: banner do código\n"
     nuvem.enviar(destino, "secoes.txt", secoes.encode("utf-8-sig"))
     nuvem.enviar(destino, "legenda.txt", legenda_instagram(herois, fim).encode("utf-8-sig"))   # por ultimo
     print("no Google Drive:", len(jpgs), "imagens dos herois")
     return True
+
+
+# ---------- "ja pegou seus herois?": aviso de que a loja do evento vai sair ----------
+MARCOS_DESPEDIDA = (7, 3, 0)          # dias antes do fim em que o banner sai (13/01, 17/01 e o ultimo dia)
+
+
+def marco_da_despedida(fim, agora, feitos):
+    """Qual aviso esta na hora (o mais perto do fim), ou None. So em horario bom."""
+    if not fim or not 12 <= agora.hour < 21 or agora >= fim:
+        return None
+    faltam = (fim.date() - agora.date()).days
+    vencidos = [m for m in MARCOS_DESPEDIDA if faltam <= m]
+    return min(vencidos) if vencidos and f"{fim:%Y-%m-%d}:{min(vencidos)}" not in feitos else None
+
+
+def montar_despedida(herois, fim, arraste=False):
+    """(jpg, legenda para o grupo). arraste: capa do carrossel do Instagram."""
+    artes = []
+    for h in herois:                                      # ja vem do mais caro para o mais barato
+        if len(artes) == 3:
+            break
+        arte = alertas.arte_do_heroi(h["nome"])
+        if arte is not None:
+            artes.append(arte)
+    hora = f"{fim:%Hh%M}".replace("h00", "h")
+    cenario = Image.open(os.path.join(PASTA, "stw", "capas", "estrada.webp"))      # arte oficial sem personagens
+    jpg = estudio.despedida_stw(artes, f"{fim:%d/%m}", hora, cenario, arraste)
+    legenda = ("⏳ <b>Salve o Mundo | Já pegou seus heróis?</b>\n\n"
+               f"A loja do evento sai dia {fim:%d/%m} às {hora} (horário de Brasília).\n"
+               "Confira se ficou faltando algum herói antes disso." + RODAPE)
+    return jpg, legenda
+
+
+def despedida_para_o_drive(herois, fim, agora):
+    """Carrossel: a capa "Ja pegou seus herois?" e, arrastando, os quadros dos herois."""
+    login = os.environ.get("GDRIVE_LOGIN")
+    if not login:
+        return
+    sys.path.insert(0, os.path.join(os.path.dirname(PASTA), "ferramentas"))
+    import drive_nuvem
+    nuvem = drive_nuvem.Drive(login)
+    destino = nuvem.pasta("Lorivas", "Heróis Salve o Mundo", f"{agora:%d-%m-%Y} - ultimos dias")
+    partes, quadros = slides_herois(herois, agora)
+    final = banner_do_codigo(agora)
+    for n, jpg in enumerate([montar_despedida(herois, fim, True)[0]] + quadros + final, 1):
+        nuvem.enviar(destino, f"{n:02d}.jpg", jpg)
+    secoes = "01: capa\n" + "".join(f"{n:02d}: " + ", ".join(h["nome"] for h in p) + "\n" for n, p in enumerate(partes, 2))
+    if final:
+        secoes += f"{len(partes) + 2:02d}: banner do código\n"
+    nuvem.enviar(destino, "secoes.txt", secoes.encode("utf-8-sig"))
+    dados = {"data": f"{agora:%Y-%m-%d}", "tipo": "herois_salve_o_mundo_ultimos_dias", "disponivel_ate": fim.isoformat()}
+    nuvem.enviar(destino, "dados.json", json.dumps(dados, ensure_ascii=False, indent=2).encode("utf-8"))
+    texto = (f"Já pegou seus heróis?\n\nA loja do evento do Salve o Mundo sai dia {quando(fim)} (horário de Brasília).\n\n"
+             "Use o código de criador: lorivas\n\n#fortnite #salveomundo #savetheworld #fortnitebr #EpicPartner\n")
+    nuvem.enviar(destino, "legenda.txt", texto.encode("utf-8-sig"))
 
 
 # ---------- armas da loja do evento ----------
@@ -636,6 +710,9 @@ def main():
             reg = estado.get(chave) or {}
             if not itens or not hora_de_postar(reg, sig, agora):
                 continue
+            fim = fim_na_epic()              # nos ultimos 7 dias, o banner "ja pegou?" substitui o lembrete
+            if chave == "herois" and reg.get("sig") == sig and fim and (fim.date() - agora.date()).days <= 7:
+                continue
             vezes = reg["vezes"] if reg.get("sig") == sig else 0
             jpg, legenda = montar(itens, agora.strftime("%d/%m"))
             fn.enviar([jpg], com_prazo(legenda, loja, vezes))
@@ -644,6 +721,22 @@ def main():
             print(f"{chave} da loja enviados ({vezes + 1}a vez)")
         except Exception as e:
             print(f"erro nos {chave} da loja:", e)
+
+    try:                                    # banner "ja pegou seus herois?" perto do fim da loja
+        fim = fim_na_epic()
+        feitos = estado.get("despedida", [])
+        marco = marco_da_despedida(fim, agora, feitos)
+        if marco is not None and loja:
+            herois = so_herois(ler_loja(loja, "Event Shop"))
+            if herois:
+                jpg, legenda = montar_despedida(herois, fim)
+                fn.enviar([jpg], legenda)
+                estado["despedida"] = (feitos + [f"{fim:%Y-%m-%d}:{m}" for m in MARCOS_DESPEDIDA if m >= marco])[-12:]
+                gravar(estado)
+                print("aviso de despedida dos herois enviado, marco", marco)
+                despedida_para_o_drive(herois, fim, agora)
+    except Exception as e:
+        print("erro no aviso de despedida:", repr(e))
 
     try:                                    # copia dos herois no Drive quando a loja muda ou o grupo recebe lembrete
         if loja:
