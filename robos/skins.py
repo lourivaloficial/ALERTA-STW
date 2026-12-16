@@ -1,6 +1,7 @@
 import urllib.error, time, io, json, os, sys, uuid, urllib.request
 from datetime import datetime, timedelta, timezone
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+import estudio
 import marca
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
@@ -90,21 +91,6 @@ def selecionar(novos, ids_loja, vistos):
         saida.append(x)
     saida.sort(key=lambda x: (x["added"], x["name"]))
     return saida
-
-
-def selecionar_extras(novos, skins, ids_loja):
-    """Mochila, picareta, tela de carregamento etc. da mesma colecao das skins (so quando sao poucas skins)."""
-    if len(skins) > LIMITE_DESTAQUE:
-        return []
-    colecoes = {(s.get("set") or {}).get("value") for s in skins} - {None}
-    saida = [x for x in (novos.get("items") or {}).get("br") or []
-             if (x.get("type") or {}).get("value") != "outfit" and (x.get("set") or {}).get("value") in colecoes
-             and x["id"] not in ids_loja and recente(x.get("added", ""))]
-    return saida[:10 - len(skins)]
-
-
-def tipo(x):
-    return (x.get("type") or {}).get("displayValue") or "Item"
 
 
 def fundo(h):
@@ -219,17 +205,52 @@ def destaque(s, img, logo, titulo="VAZOU! SKIN NOVA"):
     return buf.getvalue()
 
 
-def renderizar(skins, extras=()):
+def apoio(s):
+    """Colecao e raridade, numa linha."""
+    rar = (s.get("rarity") or {}).get("displayValue") or ""
+    colecao = (s.get("set") or {}).get("value")
+    return rar if not colecao or colecao.startswith("Set_") or colecao == s["name"] else f"{colecao}  •  {rar}"
+
+
+def raridade(s):
+    return (s.get("rarity") or {}).get("value") or "common"
+
+
+def arte_nova(skins):
+    """Ate 3 skins: um poster para cada; mais que isso, grade. So skin ganha imagem de "VAZOU"."""
+    if len(skins) <= LIMITE_DESTAQUE:
+        saidas = []
+        for x in skins:
+            im = x.get("images") or {}
+            saidas.append(estudio.poster(x["name"], apoio(x), raridade(x),
+                                         baixar(im.get("featured") or im.get("icon") or im.get("smallIcon")),
+                                         "VAZOU!", "SKIN NOVA"))
+        return saidas
+    itens = [{"id": s["id"], "nome": s["name"], "raridade": raridade(s), "apoio": apoio(s)} for s in skins]
+    imagens = {}
+    for s in skins:
+        im = s.get("images") or {}
+        imagens[s["id"]] = baixar(im.get("icon") or im.get("featured") or im.get("smallIcon"))
+    return estudio.grade_skins(itens, imagens, "VAZOU!", "SKINS NOVAS")
+
+
+def renderizar(skins):
+    """Arte nova (robos/estudio.py); se falhar, a antiga. ARTE_ANTIGA=1 forca a antiga."""
+    if not os.environ.get("ARTE_ANTIGA"):
+        try:
+            return arte_nova(skins)
+        except Exception as e:
+            print("arte nova das skins falhou (uso a antiga):", repr(e))
+    return renderizar_antiga(skins)
+
+
+def renderizar_antiga(skins):
     logo = logo_pequena()
     if len(skins) <= LIMITE_DESTAQUE:
         jpgs = []
         for s in skins:
             im = s.get("images") or {}
             jpgs.append(destaque(s, baixar(im.get("featured") or im.get("icon")), logo))
-        for x in extras:
-            im = x.get("images") or {}
-            jpgs.append(destaque(x, baixar(im.get("featured") or im.get("icon") or im.get("smallIcon")), logo,
-                                 "VAZOU! " + tipo(x).upper()))
         return jpgs
     imagens = {}
     for s in skins:
@@ -243,15 +264,50 @@ def renderizar(skins, extras=()):
     return jpgs
 
 
-def legenda(skins, data, extras=()):
+def legenda(skins, data):
     nomes = "\n".join("🔹 " + s["name"] for s in skins[:15])
-    if extras:
-        nomes += "\n\nTambém vazou na mesma coleção:\n" + "\n".join(f"▪️ {tipo(x)}: {x['name']}" for x in extras)
     txt = (f"👀 Vazou! Skins novas nos arquivos do jogo | {data}\n\n{nomes}\n\n"
            f"⏳ Vazou, pode chegar em breve! Ainda não há data confirmada, "
            f"quem decide é a Epic. Quando chegarem, aparecem na loja!\n\n"
            f"Considere usar o código lorivas ao comprar. Vai ajudar muito! #fortnite")
     return txt[:1024]
+
+
+def legenda_instagram(skins):
+    """Texto pronto para postar fora do Telegram: so conteudo e codigo de criador."""
+    nomes = "\n".join("• " + s["name"] for s in skins[:30])
+    return (f"Vazou! Skins novas nos arquivos do Fortnite\n\n{nomes}\n\n"
+            "Ainda não há data confirmada: quem decide é a Epic.\n\n"
+            "Use o código de criador: lorivas\n\n#fortnite #fortnitebr #skinsfortnite #EpicPartner\n")
+
+
+def secoes_txt(skins, imagens):
+    """Mesmo formato do secoes.txt da loja: uma linha por imagem, com o que ha nela."""
+    por = 1 if len(skins) <= LIMITE_DESTAQUE else 9          # poster: uma skin; grade: nove por imagem
+    return "".join(f"{n + 1:02d}: " + ", ".join(s["name"] for s in skins[n * por:(n + 1) * por]) + "\n"
+                   for n in range(imagens))
+
+
+def para_o_drive(skins, jpgs, agora):
+    """Imagens e textos em Lorivas/Skins Vazadas/DD-MM-AAAA, para o dono (e o Muse) usarem fora do Telegram."""
+    login = os.environ.get("GDRIVE_LOGIN")
+    if not login:
+        print("sem o Secret GDRIVE_LOGIN: nada a enviar para o Drive"); return
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ferramentas"))
+    import drive_nuvem
+    nuvem = drive_nuvem.Drive(login)
+    nome = f"{agora:%d-%m-%Y}"
+    destino = nuvem.pasta("Lorivas", "Skins Vazadas", nome)
+    if nuvem.achar("legenda.txt", destino):                      # segundo vazamento no mesmo dia
+        destino = nuvem.pasta("Lorivas", "Skins Vazadas", f"{nome} {agora:%Hh%M}")
+    for n, jpg in enumerate(jpgs, 1):
+        nuvem.enviar(destino, f"{n:02d}.jpg", jpg)
+    dados = {"data": f"{agora:%Y-%m-%d}", "tipo": "skins_vazadas", "imagens": len(jpgs),
+             "skins": [{"nome": s["name"], "detalhe": apoio(s), "raridade": raridade(s)} for s in skins]}
+    nuvem.enviar(destino, "dados.json", json.dumps(dados, ensure_ascii=False, indent=2).encode("utf-8"))
+    nuvem.enviar(destino, "secoes.txt", secoes_txt(skins, len(jpgs)).encode("utf-8-sig"))
+    nuvem.enviar(destino, "legenda.txt", legenda_instagram(skins).encode("utf-8-sig"))   # por ultimo: marca que terminou
+    print("no Google Drive:", len(jpgs), "imagens das skins")
 
 
 def tg(metodo, campos, arquivos):
@@ -303,12 +359,17 @@ def main():
     if not skins:
         print("sem skins novas para avisar")
         return
-    hoje = datetime.now(timezone.utc).astimezone(timezone(timedelta(hours=-3))).strftime("%d/%m/%y")
-    extras = selecionar_extras(novos, skins, ids_loja)
-    enviar(renderizar(skins, extras)[:10], legenda(skins, hoje, extras))
+    agora = datetime.now(timezone.utc).astimezone(timezone(timedelta(hours=-3)))
+    hoje = agora.strftime("%d/%m/%y")
+    jpgs = renderizar(skins)[:10]
+    enviar(jpgs, legenda(skins, hoje))
     estado["ids"] = (estado.get("ids", []) + [s["id"] for s in skins])[-500:]
     json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
     print("skins avisadas:", len(skins))
+    try:                                        # o Drive nunca atrapalha o Telegram
+        para_o_drive(skins, jpgs, agora)
+    except Exception as e:
+        print("nao consegui gravar no Drive:", repr(e))
 
 
 if __name__ == "__main__":

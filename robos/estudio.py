@@ -273,12 +273,12 @@ def _cabe_lado_a_lado(w, nome, fonte, preco, riscado):
     return 14 + fonte.getlength(nome) + 18 + soma + 14 <= w
 
 
-def quadro(im, x, y, w, h, raridade, img, nome_linhas, nome_fonte, preco, riscado, vbuck):
+def quadro(im, x, y, w, h, raridade, img, nome_linhas, nome_fonte, preco, riscado, vbuck, apoio=None):
     cor = RARIDADE.get(raridade, RARIDADE["common"])
     escuro = (20, 22, 32)
     ov = radial(w, h, misturar(cor, BRANCO, 0.12), misturar(cor, escuro, 0.72))
     entre = int(nome_fonte.size * 1.14)
-    largo = w > h * 1.2 and len(nome_linhas) == 1 and _cabe_lado_a_lado(w, nome_linhas[0], nome_fonte, preco, riscado)
+    largo = apoio is None and w > h * 1.2 and len(nome_linhas) == 1 and _cabe_lado_a_lado(w, nome_linhas[0], nome_fonte, preco, riscado)
     pe = 62 if largo else 58 + entre * len(nome_linhas)                 # espaco reservado para nome e preco
     area = h - pe + (6 if largo else 14)
     if area < 80:
@@ -302,10 +302,18 @@ def quadro(im, x, y, w, h, raridade, img, nome_linhas, nome_fonte, preco, riscad
     else:
         for i, l in enumerate(reversed(nome_linhas)):
             escrever(d, (14, yp - 34 - i * entre), l, nome_fonte, BRANCO, "lm", 2)
-    if vbuck is not None:
+    if apoio is not None:
+        fa = letra(22, "BarlowSemiCondensed-SemiBold")
+        if fa.getlength(apoio) > w - 28:                                # nao cabe: fica so a colecao
+            apoio = apoio.split("  •  ")[0]
+        while fa.getlength(apoio) > w - 28 and len(apoio) > 4:
+            apoio = apoio[:-2].rstrip() + "…"
+        escrever(d, (14, yp), apoio, fa, APAGADO, "lm", 2)
+    elif vbuck is not None:
         ov.alpha_composite(vbuck.resize((30, 30), Image.LANCZOS), (xp, yp - 15))
         xp += 37
-    escrever(d, (xp, yp), preco, fp, BRANCO, "lm", 2)
+    if preco is not None:
+        escrever(d, (xp, yp), preco, fp, BRANCO, "lm", 2)
     if riscado:
         xr = xp + d.textlength(preco, font=fp) + 10
         fim = xr + d.textlength(riscado, font=fr)
@@ -373,4 +381,112 @@ def ultima_chance(cartoes, mes, dia, imagens, vbuck, largo, preco):
         buf = io.BytesIO()
         im.convert("RGB").save(buf, "JPEG", quality=96, subsampling=0)
         saidas.append(buf.getvalue())
+    return saidas
+
+
+# ---------- Skins novas ----------
+W, H = 1080, 1350
+
+
+def jpg(im):
+    buf = io.BytesIO()
+    im.convert("RGB").save(buf, "JPEG", quality=96, subsampling=0)
+    return buf.getvalue()
+
+
+def fundo_raridade(raridade):
+    cor = RARIDADE.get(raridade, RARIDADE["common"])
+    escuro = (10, 11, 24)
+    im = radial(W, H, misturar(cor, BRANCO, 0.14), misturar(cor, escuro, 0.82), 0.45)
+    im.alpha_composite(diagonais(W, H, 9, 26, 90))
+    return granulado(im)
+
+
+def poster(nome, apoio, raridade, img, chamada, sobre):
+    """Uma skin (ou item) em destaque: chamada gigante atras, figura grande, nome embaixo."""
+    im = fundo_raridade(raridade)
+    cor = RARIDADE.get(raridade, RARIDADE["common"])
+    d = ImageDraw.Draw(im)
+    tam = 330
+    while titulo(tam).getlength(chamada) > W - 60:
+        tam -= 6
+    escrever(d, (W / 2, 348), chamada, titulo(tam), marca.DESTAQUE, "mm", 9)
+
+    if img is None:
+        raise Reprovada("sem a arte do item")
+    if img.getchannel("A").getextrema()[0] >= 20:                      # arte cheia (tela de carregamento): moldura
+        a = ImageOps.contain(img, (W - 80, 620), Image.LANCZOS)
+        m = Image.new("L", a.size)
+        ImageDraw.Draw(m).rounded_rectangle([0, 0, a.width - 1, a.height - 1], 24, fill=255)
+        a.putalpha(m)
+        x, y = (W - a.width) // 2, 520 + (620 - a.height) // 2
+        sombra_da_figura(im, a, x, y, 0.6, 20, 18)
+        im.alpha_composite(a, (x, y))
+    else:
+        img = img.crop(img.getchannel("A").point(lambda v: 255 if v > 12 else 0).getbbox() or (0, 0) + img.size)
+        corpo = img.height > img.width * 1.25
+        if corpo:                                                       # corpo inteiro: grande, ate o rodape
+            a = ImageOps.contain(img, (W - 40, 930), Image.LANCZOS)
+            x, y = (W - a.width) // 2, 1125 - a.height
+        else:                                                           # busto ou acessorio: no meio
+            a = ImageOps.contain(img, (W - 120, 720), Image.LANCZOS)
+            x, y = (W - a.width) // 2, 430 + (720 - a.height) // 2
+        luz_atras(im, W // 2, y + a.height // 2, 330, min(460, a.height // 2), 55)
+        a = contraluz(a, misturar(cor, BRANCO, 0.65), 0.7)
+        sombra_da_figura(im, a, x, y, 0.55, 22, 20)
+        im.alpha_composite(a, (x, y))
+
+    pe = vertical(W, 340, (8, 9, 20), (8, 9, 20))
+    pe.putalpha(Image.linear_gradient("L").resize((W, 340)).point(lambda v: min(245, int(v * 1.6))))
+    im.alpha_composite(pe, (0, H - 340))
+
+    lg = logo(300, 156)
+    marca.sombra_de(im, lg, (W - lg.width) // 2, 20)
+    im.alpha_composite(lg, ((W - lg.width) // 2, 20))
+
+    d = ImageDraw.Draw(im)
+    f = letra(26)
+    larg = d.textlength(sobre, font=f) + 44
+    d.rounded_rectangle([40, 1078, 40 + larg, 1126], 24, fill=misturar(cor, BRANCO, 0.1))
+    escrever(d, (40 + larg / 2, 1102), sobre, f, BRANCO, "mm", 2)
+    texto = nome.upper()
+    tam = 112
+    while titulo(tam).getlength(texto) > W - 80 and tam > 56:
+        tam -= 4
+    linhas = quebrar(d, texto, titulo(tam), W - 80, 1)
+    if linhas is None:
+        raise Reprovada("nome comprido demais para o poster")
+    escrever(d, (40, 1180), texto, titulo(tam), BRANCO, "lm", 6)
+    if apoio:
+        escrever(d, (42, 1263), apoio, letra(32, "BarlowSemiCondensed-SemiBold"), APAGADO, "lm")
+    assinatura(im, H - 40, 40)
+    return jpg(im)
+
+
+def grade_skins(itens, imagens, chamada, sobre, por_pagina=9):
+    """Varias skins: quadros na cor da raridade. itens: [{id, nome, raridade, apoio}]."""
+    divididas = [itens[i:i + por_pagina] for i in range(0, len(itens), por_pagina)]
+    saidas = []
+    for n, pag in enumerate(divididas, 1):
+        im = vertical(W, H, (32, 28, 78), (9, 10, 22))
+        im.alpha_composite(diagonais(W, H, 8, 26, 90))
+        im = granulado(im)
+        lg = logo(300, 156)
+        marca.sombra_de(im, lg, 34, 24)
+        im.alpha_composite(lg, (34, 24))
+        d = ImageDraw.Draw(im)
+        escrever(d, (W - 34, 88), chamada, titulo(128), marca.DESTAQUE, "rm", 6)
+        parte = f"   •   {n}/{len(divididas)}" if len(divididas) > 1 else ""
+        escrever(d, (W - 34, 176), sobre + parte, titulo(42), BRANCO, "rm")
+        ImageDraw.Draw(im).rectangle([34, 218, W - 34, 224], fill=marca.DESTAQUE)
+
+        linhas = linhas_de_quadros(pag, lambda i: False, 3)
+        caixas = caixas_da_pagina(linhas, 26, 244, W - 52, H - 244 - 82, 3, altura_max=400)
+        marca.sombra_quadros(im, [c[1:] for c in caixas], raio=18, desce=9, desfoque=12, cor=(4, 4, 12))
+        fonte_nome, nomes = nomes_iguais(ImageDraw.Draw(im), [(c[0]["nome"], c[3] - 28) for c in caixas], 30)
+        for (s, x, y, w, h), nome in zip(caixas, nomes):
+            quadro(im, x, y, w, h, s["raridade"], imagens.get(s["id"]), nome, fonte_nome, None, None, None,
+                   apoio=s["apoio"])
+        assinatura(im, H - 42)
+        saidas.append(jpg(im))
     return saidas
