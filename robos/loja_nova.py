@@ -189,6 +189,29 @@ def renders(e, marca_produto="Product.BR"):
     return [apara(esfuma(baixa(u))) for u in artes(e, marca_produto)]
 
 
+def cena(e):
+    """Carro: a arte oficial e uma cena com o carro (os itens da lista sao so os adesivos). Bordas esfumadas."""
+    u = artes(e) if e.get("cars") else []
+    if not u:
+        return None
+    im = baixa(u[0])
+    caixa = im.getchannel("A").point(lambda v: 255 if v > 48 else 0).getbbox()
+    if not caixa:
+        return None
+    im = im.crop(caixa)
+    alfa = im.getchannel("A")
+    if sum(alfa.histogram()[200:]) < 0.9 * im.width * im.height:     # recortada: segue a regra normal
+        return None
+    n = im.height // 7
+    some = Image.new("L", (1, im.height))
+    some.putdata([int(255 * min(1, min(y, im.height - 1 - y) / n)) for y in range(im.height)])
+    lado = Image.new("L", (im.width, 1))
+    lado.putdata([int(255 * min(1, min(x, im.width - 1 - x) / n)) for x in range(im.width)])
+    im = im.copy()
+    im.putalpha(ImageChops.multiply(ImageChops.multiply(alfa, some.resize(im.size)), lado.resize(im.size)))
+    return im
+
+
 def cortada(e):
     """A arte da loja que termina na borda de baixo (pernas cortadas) precisa encostar no fim do quadro."""
     u = artes(e) if e else []
@@ -279,7 +302,13 @@ def cartao(e, w, h):
         ls = quebra(nm, f, w - 20)
     topo = h - 44 - len(ls) * int(f.size * 1.12)
 
-    if e.get("bundle") and w < h * 1.1:             # pacotao: skin grande e o que vem junto ao lado (senao parece a skin avulsa)
+    carro = cena(e)
+    if carro is not None:                                       # o carro inteiro, na largura do quadro
+        k = cabe(carro, w, topo - 8)
+        fundo = carro.convert("RGB").resize((w, h)).filter(ImageFilter.GaussianBlur(60))      # sem caixa em volta
+        c.alpha_composite(fundo.convert("RGBA"))
+        c.alpha_composite(k, ((w - k.width) // 2, max(0, (topo - k.height) // 2)))
+    elif e.get("bundle") and w < h * 1.1 and (w < 600 or any(skin(x) for x in its)):             # pacotao: skin grande e o que vem junto ao lado (senao parece a skin avulsa)
         i = next((x for x in its if skin(x)), its[0])
         vistos, junto = {icone(i)}, []
         for x in its:
@@ -582,6 +611,7 @@ def banner(g, nm, fundo):
     desenha_grade(base, *grade(g))
     arq = marca.arquivo_da_parceria(nm)
     logo = apara(Image.open(arq).convert("RGBA")) if arq and os.path.exists(arq) else None
+    fundo_pronto, base = base, Image.new("RGBA", (W, H))     # a coluna e desenhada a parte, para poder centralizar
     y, cor = titulo(base, g[0]["colors"], logo)
     if logo is not None:
         lg = cabe(logo, 400, 170)
@@ -590,10 +620,14 @@ def banner(g, nm, fundo):
     else:
         y = nome_arte(base, y, nm)
     y = logo_lorivas(base, traco(base, y - 4, cor))
+    camada, base = base, fundo_pronto
     quem = [i for i in personagens(g[:1]) if tipo(i) == "outfit"] or personagens(g[:1]) or personagens(g)
+    carro = not quem and cena(g[0]) is not None            # o carro ja esta grande no quadro: so centraliza o nome
+    desce = (H - y - 52) // 2 if carro else 0
+    base.alpha_composite(camada.crop((0, 0, W, H - desce)), (0, desce))
     if quem:
         coluna(base, quem, y)
-    else:
+    elif not carro:
         leque(base, g, y)
     return fecha(base)
 
