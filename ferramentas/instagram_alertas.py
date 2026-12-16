@@ -28,12 +28,13 @@ def legenda(grupos, data):
 
 # artes oficiais do Salve o Mundo (arte/stw/capas) e onde fica o centro da cena na largura de cada uma
 CENTROS = {"salve_o_mundo": 0.50, "rei_da_tempestade": 0.71, "defesa": 0.76, "estrada": 0.66,
-           "quadrinhos": 0.40, "invasao": 0.68}
+           "quadrinhos": 0.40, "invasao": 0.68, "durr_burger": 0.66, "tempestade_roxa": 0.50}
 FUNDO_CAPA = (14, 10, 34)                                   # quase preto arroxeado, o tom da tempestade
 
 
 # skins do banner final: (arquivo em arte/apoio, cor do centro, cor das bordas)
-FOCOS = {"outono": 0.5, "raio": 0.36, "overwatch": 0.5, "praia": 0.5, "salve_o_mundo": 0.47, "invasao": 0.70}
+FOCOS = {"outono": 0.5, "raio": 0.36, "overwatch": 0.5, "praia": 0.5, "salve_o_mundo": 0.47, "invasao": 0.70, "durr_burger": 0.66, "onibus": 0.55, "lhamas": 0.37,
+         "tempestade_roxa": 0.50, "nave": 0.27, "rei_do_gelo": 0.50}
 APOIO = (("valentia", (34, 96, 214)),)
 
 
@@ -86,6 +87,12 @@ def saida(data, qual=None, tipo="alertas"):
             fundos = sorted(f for f in os.listdir(os.path.join(pasta, "fundos")) if f.endswith(".jpg"))
             n = datetime.strptime(data, "%d/%m/%y").toordinal() + {"alertas": 0, "herois": 1, "loja": 2}[tipo]
             nome = fundos[(qual if qual is not None else n) % len(fundos)]
+            if qual is None:                       # nunca a mesma arte da capa do mesmo dia
+                capas = sorted(f for f in os.listdir(os.path.join(alertas.PASTA, "stw", "capas"))
+                               if f.lower().endswith((".webp", ".jpg", ".png")))
+                hoje = capas[datetime.strptime(data, "%d/%m/%y").toordinal() % len(capas)]
+                if os.path.splitext(nome)[0] == os.path.splitext(hoje)[0]:
+                    nome = fundos[(n + 1) % len(fundos)]
             return estudio.banner_codigo(Image.open(os.path.join(pasta, "fundos", nome)),
                                          Image.open(os.path.join(pasta, "tela.png")), tipo,
                                          FOCOS.get(nome[:-4], 0.5))
