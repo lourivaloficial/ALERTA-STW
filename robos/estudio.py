@@ -490,3 +490,96 @@ def grade_skins(itens, imagens, chamada, sobre, por_pagina=9):
         assinatura(im, H - 42)
         saidas.append(jpg(im))
     return saidas
+
+
+# ---------- Salve o Mundo ----------
+def fundo_stw(w, h, cores, cenario=None):
+    claro, escuro = cores
+    im = vertical(w, h, misturar(claro, escuro, 0.25), escuro)
+    if cenario:
+        cenario(im)
+    return granulado(im)
+
+
+def aviso_stw(titulo_linhas, destaque_, detalhe, chip, heroi, cores, cenario=None, alto=940):
+    """Hora do Poder, Lhama: texto grande a esquerda, heroi grande a direita."""
+    im = fundo_stw(W, H, cores, cenario)
+    if heroi is not None:
+        a = ImageOps.contain(heroi, (640, alto), Image.LANCZOS)
+        x, y = max(W - a.width - 10, W - 330 - a.width // 2), H - 70 - a.height
+        luz_atras(im, x + a.width // 2, y + a.height // 2, 260, 400, 40)
+        a = contraluz(a, misturar(cores[0], BRANCO, 0.7), 0.6)
+        sombra_da_figura(im, a, x, y, 0.55, 22, 20)
+        im.alpha_composite(a, (x, y))
+    escuro = Image.new("RGBA", (W, H), (6, 8, 20, 0))                   # para o texto ler bem
+    escuro.putalpha(Image.linear_gradient("L").rotate(-90).resize((W, H)).point(lambda v: max(0, v - 100)))
+    im.alpha_composite(escuro)
+
+    lg = logo(360, 188)
+    marca.sombra_de(im, lg, 40, 34)
+    im.alpha_composite(lg, (40, 34))
+    d = ImageDraw.Draw(im)
+    escrever(d, (48, 292), "SALVE O MUNDO", titulo(46), BRANCO, "ls")
+    d.rectangle([48, 312, 208, 320], fill=marca.DESTAQUE)
+
+    largura = 640
+    tam = 190
+    while max(titulo(tam).getlength(t) for t in titulo_linhas) > largura and tam > 80:
+        tam -= 4
+    y = 350
+    for t in titulo_linhas:
+        escrever(d, (48, y), t, titulo(tam), marca.DESTAQUE, "la", 8)
+        y += int(tam * 1.2)
+    y += 50
+    for texto, maximo, fonte_, cor in ((destaque_, 96, "Anton-Regular", BRANCO),
+                                       (detalhe, 48, "BarlowSemiCondensed-SemiBold", APAGADO)):
+        if not texto:
+            continue
+        tam = maximo
+        while letra(tam, fonte_).getlength(texto) > largura and tam > 28:
+            tam -= 2
+        if letra(tam, fonte_).getlength(texto) > W - 96:
+            raise Reprovada("texto do aviso nao cabe")
+        escrever(d, (48, y), texto, letra(tam, fonte_), cor, "la", 4)
+        y += int(tam * 1.45)
+    if chip:
+        f = titulo(46)
+        larg = d.textlength(chip, font=f) + 56
+        d.rounded_rectangle([48, y + 20, 48 + larg, y + 106], 20, fill=misturar(cores[0], (10, 12, 26), 0.35),
+                            outline=marca.DESTAQUE, width=3)
+        escrever(d, (48 + larg / 2, y + 63), chip, f, BRANCO, "mm")
+    assinatura(im, H - 40, 40)
+    return jpg(im)
+
+
+def grade_stw(itens, titulo_, data, cores, cenario=None):
+    """Loja semanal, herois e armas. itens: [{nome, raridade, preco, selo, arte}]."""
+    colunas, gap, topo, rodape = 4, 14, 250, 82
+    linhas = linhas_de_quadros(itens, lambda i: False, colunas)
+    cel = min(330, max(305, (H - topo - rodape - gap * (len(linhas) - 1)) // len(linhas)))
+    alto = max(900, topo + len(linhas) * (cel + gap) - gap + rodape + 16)
+    im = fundo_stw(W, alto, cores, cenario)
+    lg = logo(300, 156)
+    marca.sombra_de(im, lg, 34, 26)
+    im.alpha_composite(lg, (34, 26))
+    d = ImageDraw.Draw(im)
+    tam = 100
+    while titulo(tam).getlength(titulo_) > W - 34 - 34 - lg.width - 30 and tam > 50:
+        tam -= 2
+    escrever(d, (W - 34, 92), titulo_, titulo(tam), marca.DESTAQUE, "rm", 6)
+    escrever(d, (W - 34, 176), f"SALVE O MUNDO   •   {data}", titulo(40), BRANCO, "rm")
+    d.rectangle([34, 218, W - 34, 224], fill=marca.DESTAQUE)
+
+    caixas = caixas_da_pagina(linhas, 26, topo, W - 52, alto - topo - rodape, colunas, gap, altura_max=cel)
+    marca.sombra_quadros(im, [c[1:] for c in caixas], raio=18, desce=9, desfoque=12, cor=(4, 4, 12))
+    fonte_nome, nomes = nomes_iguais(ImageDraw.Draw(im), [(c[0]["nome"], c[3] - 28) for c in caixas], 26)
+    for (it, x, y, w, h), nome in zip(caixas, nomes):
+        quadro(im, x, y, w, h, it["raridade"], it["arte"], nome, fonte_nome, it["preco"], None, None)
+        if it["selo"]:
+            d = ImageDraw.Draw(im)
+            f = letra(20)
+            larg = d.textlength(it["selo"], font=f) + 22
+            d.rounded_rectangle([x + w - larg - 9, y + 9, x + w - 9, y + 41], 16, fill=(10, 12, 26))
+            d.text((x + w - 9 - larg / 2, y + 25), it["selo"], font=f, fill=BRANCO, anchor="mm")
+    assinatura(im, alto - 42)
+    return jpg(im)

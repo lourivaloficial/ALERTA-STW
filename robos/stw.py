@@ -9,7 +9,9 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+import alertas
 import epic
+import estudio
 import fortnews as fn
 import marca
 
@@ -106,6 +108,51 @@ def banner(linhas, arte=None):
     return buf.getvalue()
 
 
+# ---------- arte nova (robos/estudio.py), com as cores e o heroi dos alertas ----------
+def tema_do_dia():
+    """(cores do fundo, heroi, funcao que desenha o cenario), como nos alertas."""
+    data = datetime.now(BRT).strftime("%d/%m/%y")
+    if alertas.TEMA["heroi"] is None:
+        try:
+            alertas.usar_heroi(data)
+        except Exception as e:
+            print("sem heroi do dia:", e)
+    if alertas.TEMA["fundo"] is None:
+        return (marca.AZUL_CLARO, (8, 30, 100)), None, None
+    return alertas.TEMA["fundo"], alertas.TEMA["heroi"], lambda im: alertas.cenario(im, data)
+
+
+def heroi_da_classe(classe):
+    """Heroi da classe em destaque, entre os que a loja do evento vende. None se nao houver."""
+    try:
+        for h in so_herois(ler_loja(baixar_texto(URL_LOJA), "Event Shop")):
+            if classe.startswith(h["classe"]):
+                arte = alertas.arte_do_heroi(h["nome"])
+                if arte is not None:
+                    return arte, alertas.CORES_HEROI.get(alertas.apelido(h["nome"]))
+    except Exception as e:
+        print("sem heroi da classe:", e)
+    return None, None
+
+
+def aviso(titulo_linhas, destaque_, detalhe, chip, linhas_antigas, arte_antiga=None, classe="", lhama=False):
+    """Arte nova; se falhar, o banner antigo. ARTE_ANTIGA=1 forca o antigo."""
+    if not os.environ.get("ARTE_ANTIGA"):
+        try:
+            cores, heroi, cenario = tema_do_dia()
+            if classe:                                     # Hora do Poder: so heroi da classe certa
+                heroi, proprias = heroi_da_classe(classe)
+                cores = proprias or cores
+            alto = 940
+            if lhama:                                      # aviso de Lhama mostra a Lhama, nao um heroi
+                figura = Image.open(os.path.join(PASTA, "stw", "lhama.png")).convert("RGBA")
+                heroi, alto = figura.crop(figura.getchannel("A").getbbox()), 800
+            return estudio.aviso_stw(titulo_linhas, destaque_, detalhe, chip, heroi, cores, cenario, alto)
+        except Exception as e:
+            print("arte nova do aviso falhou (uso a antiga):", repr(e))
+    return banner(linhas_antigas, arte_antiga)
+
+
 # ---------- Hora do Poder ----------
 def ler_agenda(pagina):
     m = re.search(r"data-schedule='(.*?)'", pagina, re.S)
@@ -126,8 +173,9 @@ def montar_poder(ev):
     classe = CLASSES.get(ev["classe"].lower(), ev["classe"].upper())
     dia = ev["inicio"].strftime("%d/%m")
     horas = f"{ev['inicio']:%Hh%M} às {ev['fim']:%Hh%M}".replace("h00", "h")
-    jpg = banner([("HORA DO PODER", 130, DESTAQUE), (f"{dia}  •  {horas}", 70, BRANCO),
-                  (f"CLASSE: {classe}", 56, AZUL)], fn.baixar(ev["icone"]))
+    jpg = aviso(["HORA DO", "PODER"], horas.upper(), f"{dia}  •  horário de Brasília",
+                f"CLASSE: {classe}", [("HORA DO PODER", 130, DESTAQUE), (f"{dia}  •  {horas}", 70, BRANCO),
+                                      (f"CLASSE: {classe}", 56, AZUL)], fn.baixar(ev["icone"]), classe)
     blocos = [f"⚡ <b>Hora do Poder no Salve o Mundo</b>",
               f"📅 {dia}, das {horas} (horário de Brasília)\n🦸 Classe em destaque: <b>{classe.title()}</b>"]
     detalhes = []
@@ -163,7 +211,8 @@ def montar_lhama(dia, fim="", titulos=()):
             jpg = f.read()
         nome, preco = " DE APRIMORAMENTO", "\n🎟 De 50 por <b>0</b> Bilhetes de Raio-X"
     else:
-        jpg = banner([("LHAMA GRÁTIS", 130, DESTAQUE), ("PEGUE NO JOGO", 80, BRANCO), (dia, 56, AZUL)])
+        jpg = aviso(["LHAMA", "GRÁTIS"], "PEGUE NO JOGO", dia, "",
+                    [("LHAMA GRÁTIS", 130, DESTAQUE), ("PEGUE NO JOGO", 80, BRANCO), (dia, 56, AZUL)], lhama=True)
         nome = ""
     legenda = (f"🦙 <b>Lhama{nome} grátis no Salve o Mundo</b>\n\n⏰ {dia}: {prazo}{preco}"
                "\n👉 Entre no jogo e pegue a sua 🦙\n\n💜 Use o código <b>lorivas</b>")
@@ -260,7 +309,33 @@ def cartao_item(it, larg, alt):
     return q
 
 
+def arte_do_item(it):
+    if it["nome"].endswith("Survivor"):                  # o site so tem uma silhueta preta
+        try:
+            return Image.open(os.path.join(PASTA, "sobrevivente.png")).convert("RGBA")
+        except OSError:
+            pass
+    return fn.baixar(it["icone"]) or fn.baixar(SEM_FOTO)
+
+
 def imagem_loja(itens, dia, titulo="LOJA SEMANAL"):
+    """Arte nova; se falhar, a antiga. ARTE_ANTIGA=1 forca a antiga."""
+    if not os.environ.get("ARTE_ANTIGA"):
+        try:
+            cores, _, cenario = tema_do_dia()
+            prontos = []
+            for it in itens:
+                selo = it.get("classe") or (f"LIMITE {it['qtd']}" if it["qtd"] > 1 else "")
+                prontos.append({"nome": nome_pt(it["nome"]), "raridade": it["raridade"], "selo": selo,
+                                "preco": f"{it['preco']:,} OURO".replace(",", "."),
+                                "arte": arte_do_item(it)})
+            return estudio.grade_stw(prontos, titulo, dia, cores, cenario)
+        except Exception as e:
+            print("arte nova da loja STW falhou (uso a antiga):", repr(e))
+    return imagem_loja_antiga(itens, dia, titulo)
+
+
+def imagem_loja_antiga(itens, dia, titulo="LOJA SEMANAL"):
     colunas, larg, alt, vao, topo = 4, 257, 345, 10, 290
     linhas = (len(itens) + colunas - 1) // colunas
     H = topo + linhas * (alt + vao) + 100
