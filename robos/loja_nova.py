@@ -11,7 +11,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 import loja, marca
 from padroes import padrao
@@ -161,8 +161,32 @@ def artes(e, marca_produto="Product.BR"):
             if r.get("productTag") == marca_produto]
 
 
+def esfuma(im):
+    """Arte da Epic cortada no topo ou nos lados: a borda reta some aos poucos (embaixo o quadro ja cobre)."""
+    alfa = im.getchannel("A")
+    caixa = alfa.point(lambda v: 255 if v > 48 else 0).getbbox()
+    if not caixa:
+        return im
+    w, h, n = im.width, im.height, max(2, im.width // 9)
+    cortes = (caixa[1] <= 8, caixa[0] <= 8, caixa[2] >= w - 8)          # topo, esquerda, direita
+    if not any(cortes):
+        return im
+    subida = [int(255 * min(1, k / n) ** 1.4) for k in range(max(w, h))]
+    passo = Image.new("L", (1, h))
+    passo.putdata(subida[:h])
+    lado = Image.new("L", (w, 1))
+    lado.putdata(subida[:w])
+    mascaras = (passo.resize((w, h)), lado.resize((w, h)), lado.transpose(Image.FLIP_LEFT_RIGHT).resize((w, h)))
+    for cortou, m in zip(cortes, mascaras):
+        if cortou:
+            alfa = ImageChops.multiply(alfa, m)
+    im = im.copy()
+    im.putalpha(alfa)
+    return im
+
+
 def renders(e, marca_produto="Product.BR"):
-    return [apara(baixa(u)) for u in artes(e, marca_produto)]
+    return [apara(esfuma(baixa(u))) for u in artes(e, marca_produto)]
 
 
 def cortada(e):
@@ -173,6 +197,12 @@ def cortada(e):
     im = baixa(u[0])
     caixa = im.getchannel("A").point(lambda v: 255 if v > 12 else 0).getbbox()
     return bool(caixa) and caixa[3] >= im.height - 3
+
+
+def sozinha(i):
+    """A oferta que vende o item fora do pacotao (a arte dela e a que melhor() usa)."""
+    cand = sorted([e for e in _dados if itens(e)[0]["id"] == i["id"] and not grande(e)], key=lambda e: len(itens(e)))
+    return next((e for e in cand if artes(e)), None)
 
 
 def melhor(i):
@@ -207,6 +237,8 @@ def largura(e):
     if grande(e):
         return 6
     i = itens(e)[0]
+    if e.get("bundle"):
+        return 2
     if skin(i) and ((tipo(i) == "sidekick" and e["finalPrice"] >= 1000) or artes(e, "Product.Juno")):
         return 2
     if e.get("tileSize") == "Size_3_x_1":
@@ -247,37 +279,60 @@ def cartao(e, w, h):
         ls = quebra(nm, f, w - 20)
     topo = h - 44 - len(ls) * int(f.size * 1.12)
 
-    if grande(e):                                   # pacotao: itens em grade e personagens a direita
+    if e.get("bundle") and w < h * 1.1:             # pacotao: skin grande e o que vem junto ao lado (senao parece a skin avulsa)
+        i = next((x for x in its if skin(x)), its[0])
+        vistos, junto = {icone(i)}, []
+        for x in its:
+            if icone(x) and icone(x) not in vistos and len(junto) < 3:
+                vistos.add(icone(x))
+                junto.append(x)
+        largo = bool(junto) and w >= 300
+        cx = w * 0.36 if largo else w / 2
+        im = melhor(i)
+        if skin(i) and cortada(sozinha(i)):
+            p = cabe(im, int(w * (1.1 if largo else 1.6)), int(h * 0.95))
+            poe(c, p, cx, h - p.height / 2)
+        elif skin(i):
+            poe(c, cabe(im, int(w * 0.68) if largo else w - 12, h - 16), cx, h / 2 + 4)
+        else:
+            poe(c, cabe(im, int(w * 0.64) if largo else w - 24, topo - 16), cx, topo / 2 + 4)
+        if largo:
+            alto = (topo - 24) / 3
+            for n, x in enumerate(junto):
+                poe(c, cabe(melhor(x), int(w * 0.32), int(alto * 0.9)), w * 0.81, 16 + alto * n + alto / 2)
+    elif grande(e):                                 # pacotao: itens em 2 linhas a esquerda, personagens grandes a direita
         sk = [i for i in its if skin(i)]
         outros = [i for i in its if not skin(i)]
-        lw = int(w * 0.17)
-        x0 = w - len(sk) * lw - 16
+        lw = int(w * {1: 0.44, 2: 0.27}.get(len(sk), 0.54 / max(1, len(sk))))
+        x0 = w - len(sk) * lw - 12
         for n, i in enumerate(sk):
-            p = cabe(melhor(i), int(lw * 1.15), h - 16)
-            poe(c, p, x0 + n * lw + lw / 2, h - p.height / 2 if cortada(_so.get(i["id"])) else h / 2 + 4)
-        lin = 2 if len(outros) > 7 else 1
+            p = cabe(melhor(i), int(lw * 1.1), h - 16)
+            poe(c, p, x0 + n * lw + lw / 2, h - p.height / 2 if cortada(sozinha(i)) else h / 2 + 4)
+        lin = 2 if len(outros) > 2 else 1
         porl = -(-len(outros) // lin)
         cw = (x0 - 24) / max(1, porl)
-        ch = (h - 100) / lin if lin == 2 else h - 90
+        ch = (h - 100) / lin
         for n, i in enumerate(outros):
             poe(c, cabe(melhor(i), int(cw * 0.92), int(ch * 0.94)),
-                14 + (n % porl) * cw + cw / 2 + (cw * 0.25 if lin == 2 and n >= porl else 0), 8 + (n // porl) * ch + ch / 2)
-    elif skin(its[0]):                              # skin a direita, LEGO embaixo, acessorios no alto
+                14 + (n % porl) * cw + cw / 2, 8 + (n // porl) * ch + ch / 2)
+    elif skin(its[0]):                              # so a skin, grande (sem LEGO nem acessorios por cima)
         r = renders(e) or [foto(its[0])]
         lg = lego(e)
-        if cortada(e):
-            p = cabe(r[0], int(w * 1.25), int(h * 0.90))
-            poe(c, p, min(w * 0.66, w + w * 0.14 - p.width / 2), h - p.height / 2)
-        else:
-            poe(c, cabe(r[0], int(w * 0.70), h - 16), w * 0.66, h / 2 + 4)
-        if lg:
-            poe(c, cabe(lg, int(w * 0.40), int(h * 0.48)), w * 0.25, topo - h * 0.20)
-        extra = its[1:4]
-        for n, i in enumerate(extra):
-            if len(extra) == 1:
-                poe(c, cabe(melhor(i), int(w * 0.44), int(h * 0.26)), w * 0.26, h * (0.24 if lg else 0.42))
+        extras = [melhor(i) for i in its[1:2] if not skin(i)] + ([lg] if lg else [])
+        if w > h * 1.1 and extras:
+            if cortada(e):
+                p = cabe(r[0], int(w * 0.70), int(h * 0.95))
+                poe(c, p, w * 0.34, h - p.height / 2)
             else:
-                poe(c, cabe(melhor(i), int(w * 0.32), int(h * 0.18)), w * 0.20, h * (0.11 + 0.17 * n))
+                poe(c, cabe(r[0], int(w * 0.62), h - 16), w * 0.34, h / 2 + 4)
+            for n, im in enumerate(extras):
+                alto = h * (0.72 / len(extras))
+                poe(c, cabe(im, int(w * 0.30), int(alto * 0.94)), w * 0.82, 10 + alto * n + alto / 2)
+        elif cortada(e):
+            p = cabe(r[0], int(w * 1.6), int(h * 0.95))
+            poe(c, p, w / 2, h - p.height / 2)
+        else:
+            poe(c, cabe(r[0], w - 12, h - 16), w / 2, h / 2 + 4)
     else:
         r = (renders(e) or [foto(its[0])])[:2]
         if len(r) == 1:
@@ -352,6 +407,26 @@ def empacota(seq, colunas):
 def grade(g):
     pac = g[0] if grande(g[0]) else None
     resto = sorted([e for e in g if e is not pac], key=ordem)
+    if pac:                                   # como no jogo: as skins do pacotao ao lado dele, o resto embaixo
+        dele = {i["id"] for i in itens(pac) if tipo(i) == "outfit"}
+        lado = [e for e in resto if itens(e)[0]["id"] in dele]
+        baixo = [e for e in resto if e not in lado]
+        if len(lado) >= 2:
+            env = [e for e in baixo if tipo(itens(e)[0]) == "wrap"]
+            miudos = [e for e in baixo if e not in env]
+            if len(env) < 2:
+                miudos, env = miudos + env, []
+            linhas = [[(pac, 6)]]
+            for grupo, por_linha in ((lado, 3), (miudos, 6), (env, 4)):
+                n = -(-len(grupo) // por_linha)
+                for k in range(n):
+                    lin = grupo[k * len(grupo) // n:(k + 1) * len(grupo) // n]
+                    linhas.append([(e, 6 / len(lin)) for e in lin])
+            return linhas, 6
+        if lado and baixo:
+            colunas = max(4, min(6, sum(min(largura(e), 3) for e in baixo)))
+            topo = [(pac, colunas - len(lado))] + [(e, 1) for e in lado]
+            return [topo] + empacota([(e, min(largura(e), 3)) for e in baixo], colunas), colunas
     seq = [(e, 3 if grande(e) else min(largura(e), 3)) for e in resto]
     seq.sort(key=lambda p: (p[1] == 3, -(p[1] == 2)))
     unid = sum(w for _, w in seq)
@@ -383,6 +458,12 @@ def desenha_grade(base, linhas, colunas):
         y += alt + G
 
 
+def traco(base, y, cor):
+    """Risco curto que separa os blocos da coluna."""
+    ImageDraw.Draw(base).rounded_rectangle([CX - 125, y, CX + 125, y + 10], 4, fill=cor)
+    return y + 30
+
+
 def titulo(base, co, logo):
     """A palavra FORTNITE pintada nas cores da colecao, com o traco embaixo."""
     c2, c3 = hexa(co["color2"]), hexa(co["color3"])
@@ -394,26 +475,57 @@ def titulo(base, co, logo):
     base.alpha_composite(pinta(al.point(lambda v: v // 2), (0, 0, 0)).filter(ImageFilter.GaussianBlur(2)), (fx + 4, fy + 12))
     base.alpha_composite(pinta(al, c3), (fx, fy + 8))
     base.alpha_composite(pinta(al, frente), (fx, fy))
-    ly = fy + al.height + 28
-    ImageDraw.Draw(base).rounded_rectangle([CX - 125, ly, CX + 125, ly + 10], 4, fill=frente)
-    return ly + 30
+    return traco(base, fy + al.height + 28, frente), frente
 
 
 def escrito(d, xy, texto, f, cor, relevo=8, ancora="ma"):
     """Titulo com sombra e espessura (nada de letra chapada)."""
     x, y = xy
+    relevo = min(relevo, max(3, f.size // 14))          # letra pequena com relevo fundo fica borrada
     d.text((x + 3, y + relevo + 4), texto, font=f, fill=(0, 0, 0), anchor=ancora)
     for k in range(relevo, 0, -1):
         d.text((x, y + k), texto, font=f, fill=AZUL_ESCURO, anchor=ancora)
     d.text((x, y), texto, font=f, fill=cor, anchor=ancora)
 
 
-def texto_coluna(base, y, texto, tam, cor=(255, 255, 255)):
-    f = F(tam)
-    while f.getlength(texto) > 640 and f.size > 30:
-        f = F(f.size - 2)
-    escrito(ImageDraw.Draw(base), (CX, y), texto, f, cor)
-    return y + int(f.size * 1.25)
+def nome_arte(base, y, nm):
+    """Nome da colecao limpo, como no jogo: letra larga e inclinada, branca e lisa, linhas do mesmo tamanho."""
+    def larga(tam):
+        f = ImageFont.truetype(os.path.join(loja.PASTA, "Archivo-Italic.ttf"), tam)
+        f.set_variation_by_axes([850, 118])                  # peso, largura
+        return f
+
+    base_f, largo = larga(100), 600
+    linhas = quebra(nm.upper(), base_f, largo)
+    while len(linhas) > 3:                    # nome comprido: no maximo tres linhas, a skin precisa de espaco
+        largo += 40
+        linhas = quebra(nm.upper(), base_f, largo)
+    f = larga(min(78, int(100 * 510 / max(base_f.getlength(x) for x in linhas))))
+    passo = int(f.size * 1.02)
+    cam = Image.new("L", base.size)
+    d = ImageDraw.Draw(cam)
+    for n, linha in enumerate(linhas):
+        d.text((CX, y + n * passo + passo / 2), linha, font=f, fill=255, anchor="mm")
+    sombra = pinta(cam.point(lambda v: v * 60 // 255), (0, 0, 0)).filter(ImageFilter.GaussianBlur(6))
+    base.alpha_composite(sombra, (0, 4))
+    base.alpha_composite(pinta(cam, (255, 255, 255)))
+    return y + passo * len(linhas) + 26
+
+
+def leque(base, ofertas, y0):
+    """Colecao sem skin: ate tres itens dela, grandes, no lugar do personagem."""
+    vistos, arts = set(), []
+    for i in (i for e in ofertas for i in itens(e)):
+        if icone(i) and icone(i) not in vistos:
+            vistos.add(icone(i))
+            arts.append(melhor(i))
+        if len(arts) == 3:
+            break
+    esp, cy = H - y0, y0 + (H - y0) / 2
+    lugares = [(-150, -esp * 0.17, 370, 14), (160, -esp * 0.02, 370, -14), (-20, esp * 0.17, 500, 4)]
+    for im, (dx, dy, lado, giro) in zip(arts[1:] + arts[:1], lugares[-len(arts):]):
+        im = apara(cabe(im, lado, int(esp * 0.62)).rotate(giro, Image.BICUBIC, expand=True))
+        personagem(base, im, CX + dx, cy + dy)
 
 
 def busto(im, f):
@@ -428,31 +540,12 @@ def perto(im, alt, larg):
 
 
 def coluna(base, chars, y0):
-    """Um ou dois personagens grandes embaixo da logo."""
+    """Uma skin so, grande, embaixo da logo (duas ou tres se atropelavam)."""
     if not chars:
         return
-    esp = H - y0 - 6
-    chars = sorted(chars, key=lambda i: tipo(i) != "outfit")[:2]
-    if len(chars) == 1:
-        im = perto(busto(melhor(chars[0]), 0.48), esp, 690)
-        personagem(base, im, CX, H - im.height / 2)
-        return
-    a, b = chars
-    if tipo(b) == "outfit":
-        p1 = perto(busto(melhor(a), 0.5), int(esp * 0.97), 620)
-        p2 = perto(busto(melhor(b), 0.5), int(p1.height * 0.92), 560)
-        if any(p.width / p.height > 0.9 for p in (p1, p2)):     # pose aberta: em diagonal
-            p1 = perto(busto(melhor(a), 0.6), esp, 690)
-            p2 = perto(busto(melhor(b), 0.45), int(esp * 0.70), 560)
-        x2 = min(W + 120 - p2.width, 1300 + p1.width * 0.62)
-        folga = max(0, W - (x2 + p2.width)) / 2
-        personagem(base, p1, 1300 + folga + p1.width / 2, H - p1.height / 2)
-        personagem(base, p2, x2 + folga + p2.width / 2, H - p2.height / 2 + 14)
-    else:                                                        # personagem atras, mascote na frente
-        p1 = perto(busto(melhor(a), 0.45), int(esp * 0.98), 620)
-        personagem(base, p1, max(1300 + p1.width / 2, CX - 70), H - p1.height / 2)
-        p2 = cabe(melhor(b), 470, int(esp * 0.72))
-        personagem(base, p2, W - p2.width / 2 - 6, H - p2.height / 2 + 30)
+    quem = sorted(chars, key=lambda i: tipo(i) != "outfit")[0]
+    im = perto(busto(melhor(quem), 0.52), H - y0 - 6, 690)
+    personagem(base, im, CX, H - im.height / 2)
 
 
 def fecha(base):
@@ -489,15 +582,19 @@ def banner(g, nm, fundo):
     desenha_grade(base, *grade(g))
     arq = marca.arquivo_da_parceria(nm)
     logo = apara(Image.open(arq).convert("RGBA")) if arq and os.path.exists(arq) else None
-    y = titulo(base, g[0]["colors"], logo)
+    y, cor = titulo(base, g[0]["colors"], logo)
     if logo is not None:
         lg = cabe(logo, 400, 170)
         poe(base, lg, CX, y + lg.height / 2, 130)
         y += lg.height + 16
     else:
-        y = texto_coluna(base, y, nm.upper(), 80) + 14
-    y = logo_lorivas(base, y)
-    coluna(base, personagens(g[:1]) or personagens(g), y)
+        y = nome_arte(base, y, nm)
+    y = logo_lorivas(base, traco(base, y - 4, cor))
+    quem = [i for i in personagens(g[:1]) if tipo(i) == "outfit"] or personagens(g[:1]) or personagens(g)
+    if quem:
+        coluna(base, quem, y)
+    else:
+        leque(base, g, y)
     return fecha(base)
 
 
@@ -517,12 +614,13 @@ def grupos_da_colecao(ofertas):
 
 def tambem_chegou(ofertas):
     base = azul(W, H)
-    colunas = 6 if len(ofertas) <= 30 else 7
-    desenha_grade(base, empacota([(e, 1) for e in ofertas], colunas), colunas)
-    y = titulo(base, {"color2": "ffffffff", "color3": "0a2a66ff"}, None)
-    y = texto_coluna(base, y, "TAMBÉM", 100, CREME)
-    y = texto_coluna(base, y - 10, "CHEGOU", 100, CREME) + 16
-    y = logo_lorivas(base, y)
+    seq = [(e, 2 if e.get("bundle") else 1) for e in ofertas]
+    total = sum(w for _, w in seq)                       # colunas conforme o total, para nao sobrar um sozinho
+    colunas = min(7, max(3, -(-total // max(2, -(-total // 7)))))
+    desenha_grade(base, empacota(seq, colunas), colunas)
+    y, cor = titulo(base, {"color2": "ffffffff", "color3": "0a2a66ff"}, None)
+    y = nome_arte(base, y, "Também chegou")
+    y = logo_lorivas(base, traco(base, y - 4, cor))
     coluna(base, [i for i in personagens(ofertas) if tipo(i) == "outfit"], y)
     return fecha(base)
 
