@@ -169,8 +169,24 @@ def saida(data, qual=None):
     return buf.getvalue()
 
 
+def dados_json(grupos, agora):
+    """Os mesmos numeros das imagens, para outro programa ler sem adivinhar."""
+    def linha(l):
+        d = {"nome": l["nome"], "poder": l["power"], "missao": alertas.texto_missao(l["missao"]),
+             "mapa": l["mapa"], "aventura": l["aventura"], "mitico": l["mitico"]}
+        if "vbucks" in l:
+            d["vbucks"] = l["vbucks"]
+        else:
+            d["quantidade"] = l.get("qtd", 1)
+        return d
+    return json.dumps({"data": f"{agora:%Y-%m-%d}",
+                       "resumo": {rotulo: total for rotulo, total, *_ in alertas.contagem(grupos)},
+                       **{chave: [linha(l) for l in linhas] for chave, linhas in grupos.items()}},
+                      ensure_ascii=False, indent=2)
+
+
 def gerar(mundo, agora):
-    """(imagens na ordem do carrossel, legenda)."""
+    """(imagens na ordem do carrossel, legenda, dados.json)."""
     data = agora.strftime("%d/%m/%y")                       # a mesma data usada no Telegram
     grupos = alertas.separar(epic.missoes(mundo))
     imagens, _ = alertas.montar(grupos, data)
@@ -180,10 +196,10 @@ def gerar(mundo, agora):
     final = ([extra[0]] if extra else []) + [saida(data)]     # o banner do codigo fecha o carrossel
     meio = [j for item in imagens for j in (item if isinstance(item, list) else [item])]
     paginas = [capa(data), resumo] + meio[:8 - len(final)] + final      # vai ate 10: o final fica
-    return paginas, legenda(grupos, data)
+    return paginas, legenda(grupos, data), dados_json(grupos, agora)
 
 
-def salvar(paginas, texto, pasta, agora):
+def salvar(paginas, texto, dados, pasta, agora):
     pasta = os.path.join(pasta, agora.strftime("%Y-%m-%d"))
     os.makedirs(pasta, exist_ok=True)
     for antiga in os.listdir(pasta):
@@ -193,6 +209,8 @@ def salvar(paginas, texto, pasta, agora):
         with open(os.path.join(pasta, f"{n:02d}.jpg"), "wb") as f:
             f.write(jpg)
         print(f"{n:02d}.jpg", Image.open(io.BytesIO(jpg)).size)
+    with open(os.path.join(pasta, "dados.json"), "w", encoding="utf-8") as f:
+        f.write(dados)
     with open(os.path.join(pasta, "legenda.txt"), "w", encoding="utf-8-sig") as f:
         f.write(texto)
     print("Pronto:", pasta)
@@ -235,9 +253,10 @@ def para_o_drive(mundo, agora):
     destino = nuvem.pasta("Lorivas", "Alertas Salve o Mundo", f"{agora:%d-%m-%Y}")
     if "--de-novo" not in sys.argv and nuvem.achar("legenda.txt", destino):
         print("os alertas deste dia já estão no Drive"); return
-    paginas, texto = gerar(mundo, agora)
+    paginas, texto, dados = gerar(mundo, agora)
     for n, jpg in enumerate(paginas, 1):
         nuvem.enviar(destino, f"{n:02d}.jpg", jpg)
+    nuvem.enviar(destino, "dados.json", dados.encode("utf-8"))
     nuvem.enviar(destino, "legenda.txt", texto.encode("utf-8-sig"))     # por ultimo: marca que terminou
     print("no Google Drive:", len(paginas), "imagens dos alertas")
 
@@ -254,9 +273,9 @@ def main():
         para_o_drive(mundo, agora); return
     if no_telegram and "--de-novo" not in sys.argv and os.path.exists(ESTADO) and open(ESTADO).read().strip() == ate:
         print("as artes de hoje já foram enviadas"); return
-    paginas, texto = gerar(mundo, agora)
+    paginas, texto, dados = gerar(mundo, agora)
     if not no_telegram:
-        salvar(paginas, texto, sys.argv[1] if len(sys.argv) > 1 else DESTINO, agora)
+        salvar(paginas, texto, dados, sys.argv[1] if len(sys.argv) > 1 else DESTINO, agora)
         return
     try:
         mandar(paginas, texto, agora)

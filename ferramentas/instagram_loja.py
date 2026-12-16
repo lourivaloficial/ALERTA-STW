@@ -298,6 +298,30 @@ def nome_arquivo(texto):
     return re.sub(r'[\\/:*?"<>|]', "", texto).strip(" .")[:60]
 
 
+def texto_secoes(paineis, nomes):
+    """secoes.txt: uma linha por imagem, com as colecoes dela (a mesma divisao do cartoes.montar)."""
+    linhas, inicio = [], 0
+    for p in range(paineis):
+        quantas = -(-(len(nomes) - inicio) // (paineis - p))
+        linhas.append(f"{p + 1:02d}: " + ", ".join(nomes[inicio:inicio + quantas]))
+        inicio += quantas
+    return "\n".join(linhas) + "\n"
+
+
+def lista_saindo(saindo, limite=1500):
+    """Os itens que saem, por colecao, em texto (a legenda do Instagram aceita 2200 letras)."""
+    linhas, total = [], 0
+    for sec in saindo:
+        nomes = list(dict.fromkeys(re.sub(r" \+\d+$", "", c["nome"]) for c in loja.montar_cartoes(sec["entradas"])))
+        linha = f"• {sec['nome']}: {', '.join(nomes)}"
+        total += len(linha) + 1
+        if total > limite:
+            linhas.append("• e mais itens nas imagens")
+            break
+        linhas.append(linha)
+    return "\n".join(linhas)
+
+
 def em_quadros(dados):
     """As artes novas com a loja que entrou: (imagens com 3 colecoes, [(colecao, imagem separada)])."""
     try:
@@ -358,8 +382,12 @@ def gerar(dados, destino, so_ultima=False):
         texto += "\nItens: https://itemshop.gg/fortnite\n"
     if ultimas:
         texto += (f"\n----- legenda da Última chance -----\n\nÚltima chance - loja de {mes} {dia}\n"
-                  "Sai às 21h (horário de Brasília)\n\nUse o código de criador: lorivas\n\n"
+                  f"Sai às 21h (horário de Brasília)\n\n{lista_saindo(saindo)}\n\nUse o código de criador: lorivas\n\n"
                   "#fortnite #fortnitebr #lojafortnite #EpicPartner\n")
+    if n and not so_ultima:                                 # as colecoes na ordem das imagens
+        nomes = [nm for nm, _ in soltas] if novas else [s["nome"] for s in secoes]
+        with open(os.path.join(pasta, "secoes.txt"), "w", encoding="utf-8-sig") as f:
+            f.write(texto_secoes(len(novas), nomes) if novas else "\n".join(nomes) + "\n")
     with open(os.path.join(pasta, "legenda.txt"), "w", encoding="utf-8-sig") as f:
         f.write(texto)
     print(f"{n} imagens da loja e {len(ultimas)} de ultima chance")
