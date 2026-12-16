@@ -7,10 +7,15 @@ import os, sys
 from datetime import date
 
 import loja, marca, loja_nova as arte, proxima_loja as px, faixas
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1600, 900
 ORDEM = ("Outfit", "Pickaxe", "Back Bling", "Glider", "Wrap", "Emote", "Sidekick")
+
+
+def poppins(t):
+    """A letra dos alertas e da tabela (escolhida para os quadros em 16/12/2026)."""
+    return ImageFont.truetype(os.path.join(loja.PASTA, "Poppins-SemiBold.ttf"), t)
 
 
 def itens_da_secao(secao, catalogo):
@@ -145,17 +150,15 @@ def cartao(nome, url_fundo, itens, rotulo, alto=900, logo=True, codigo=True):
     # nossas escritas: nome em cima a esquerda, data em cima a direita, logo e codigo embaixo
     y = 34
     x = 470 if H < 900 and not roupas and itens.get("Outros") else 44   # carro na faixa: os icones ficam a esquerda
-    for linha in faixas.duas_linhas(nome):
-        t = faixas.letras(linha, 96, 520, fonte=faixas.barlow)
-        faixas.poe(base, t, x, y)
-        y += t.height
-    dt = faixas.letras(rotulo, 80, 300)
+    # o nome numa linha so: tem espaco ate a data (nome enorme diminui um pouco)
+    faixas.poe(base, faixas.letras(nome.upper(), 86, 1200 - (x - 44), fonte=poppins), x, y)
+    dt = faixas.letras(rotulo, 72, 300, fonte=poppins)
     faixas.poe(base, dt, W - dt.width - 44, 40)
     if logo:
         lv = arte.cabe(arte.abre("logo.png"), 190, 100)
         faixas.poe(base, lv, W - lv.width - 34, H - lv.height - 30)
     if codigo:
-        cod = faixas.letras("CÓDIGO: LORIVAS", 34, 340)
+        cod = faixas.letras("CÓDIGO: LORIVAS", 31, 360, fonte=poppins)
         faixas.poe(base, cod, 40, H - cod.height - 30)
     return base
 
