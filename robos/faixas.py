@@ -6,7 +6,7 @@ Teste sem enviar:  python robos/faixas.py <pasta>
 import colorsys, os, sys
 from datetime import date
 
-import loja, marca, loja_nova as arte, proxima_loja as px
+import estudio, loja, marca, loja_nova as arte, proxima_loja as px
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 W, H, FAIXA = 1080, 1350, 450
@@ -131,8 +131,65 @@ def duas_linhas(texto):
     return [" ".join(p[:k]), " ".join(p[k:])]
 
 
+def nomes_da_faixa(linhas):
+    """Todas as linhas no mesmo tamanho; nome comprido ganha mais uma linha em vez de ficar miudo."""
+    quebradas = []
+    for t in linhas:
+        p = t.split()
+        if len(p) > 1 and barlow(60).getlength(t) > 300:
+            k = min(range(1, len(p)), key=lambda k: max(len(" ".join(p[:k])), len(" ".join(p[k:]))))
+            partes = [" ".join(p[:k]), " ".join(p[k:])]
+            quebradas += partes if min(map(len, partes)) > 3 else [t]      # nada de "NO" sozinho numa linha
+        else:
+            quebradas.append(t)
+    linhas = quebradas
+    tam = 80
+    while tam > 40 and any(barlow(tam).getlength(t) > 300 for t in linhas):
+        tam -= 2
+    return [letras(t, tam, 300, fonte=barlow) for t in linhas]
+
+
+def afastar_do_nome(figs, centros, textos, limite):
+    """Quanto empurrar as skins para a direita para nao cobrir o nome (sem encolher e sem invadir a data)."""
+    if not figs:
+        return 0
+    mascara = Image.new("L", (W, FAIXA))
+    for im, y in textos:
+        mascara.paste(im.getchannel("A"), (46, y), im.getchannel("A"))
+    folga = limite - max(cx + f.width / 2 for f, cx in zip(figs, centros))
+    passo = 0
+    while passo + 8 <= folga:
+        cam = Image.new("L", (W, FAIXA))
+        for f, cx in zip(figs, centros):
+            a = f.getchannel("A").point(lambda v: 255 if v > 128 else 0)
+            cam.paste(a, (round(cx + passo - f.width / 2), FAIXA - f.height + 4), a)
+        if ImageChops.multiply(cam, mascara).histogram()[255] < 40:
+            break
+        passo += 8
+    return passo
+
+
 def faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima, pronto=None):
+    """Acabamento novo (robos/estudio.py); se falhar, o antigo. ARTE_ANTIGA=1 forca o antigo."""
+    if not os.environ.get("ARTE_ANTIGA"):
+        try:
+            return desenha_faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima,
+                                 None if pronto is None else pronto.copy(), True)
+        except Exception as e:
+            print("acabamento novo da faixa falhou (uso o antigo):", repr(e))
+    return desenha_faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima, pronto, False)
+
+
+def desenha_faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima, pronto, novo):
     base = pronto if pronto is not None else fundo_oficial(fundo)
+    if novo and pronto is None:                       # fundo claro: escurece mais atras do nome e da data
+        claro = max(base.crop(c).convert("L").resize((1, 1), Image.BOX).getpixel((0, 0))
+                    for c in ((30, 90, 340, FAIXA - 90), (760, 90, 1050, FAIXA - 90)))
+        if claro > 105:
+            forca = min(150, (claro - 105) * 2)
+            g = Image.new("L", (W, 1))
+            g.putdata([int(forca * min(1, max(0, (abs(x - W / 2) - 100) / 300))) for x in range(W)])
+            base.alpha_composite(arte.pinta(g.resize((W, FAIXA)), (6, 6, 18)))
     n = len(figs)
     cortadas = []
     for f in figs:
@@ -140,17 +197,26 @@ def faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima, pronto
         k = min((FAIXA - 22) / f.height, {1: 430, 2: 265}.get(n, 265) * (1.25 if FAIXA > 500 else 1) / f.width)
         cortadas.append(f.resize((round(f.width * k), round(f.height * k)), Image.LANCZOS))
     # esquerda: nome (no maximo duas linhas), logo da parceria e etiquetas
-    ims = [letras(t, 80, 300, fonte=barlow) for t in linhas] if n or parceria is None else []
+    ims = ([] if not (n or parceria is None) else
+           nomes_da_faixa(linhas) if novo else [letras(t, 80, 300, fonte=barlow) for t in linhas])
     logo = arte.cabe(parceria, 150, 62) if parceria is not None and n else None
     if parceria is not None and not n:          # skins ainda nao divulgadas: a logo grande no meio
         grande = arte.cabe(parceria, 500, 250)
         poe(base, grande, 370 - grande.width / 2, (FAIXA - grande.height) / 2)
     passo = 200 if n == 2 else 0
-    for i in range(n):
-        f = cortadas[i]
-        arte.personagem(base, f, CX_FIG + (i - (n - 1) / 2) * passo, FAIXA - f.height / 2 + 4)
     alt = sum(i.height for i in ims) + (logo.height + 18 if logo else 0)
     y = (FAIXA - alt) // 2 - 18
+    centros = [CX_FIG + (i - (n - 1) / 2) * passo for i in range(n)]
+    if novo:
+        textos, yt = [], y
+        for im in ims:
+            textos.append((im, yt))
+            yt += im.height
+        empurra = afastar_do_nome(cortadas[:n], centros, textos, 775)
+        centros = [c + empurra for c in centros]
+    for i in range(n):
+        f = estudio.contraluz(cortadas[i]) if novo else cortadas[i]
+        arte.personagem(base, f, centros[i], FAIXA - f.height / 2 + 4)
     for im in ims:
         poe(base, im, 46, y)
         y += im.height
@@ -158,11 +224,12 @@ def faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima, pronto
         poe(base, logo, 50, y + 18)
 
     d = ImageDraw.Draw(base)
-    x, f = 50, anton(19)
+    x, f = 50, anton(24 if novo else 19)
     for texto, fundo_t, cor in (("COLAB" if colab else "NOVO", (240, 226, 120), (15, 20, 30)), ("LOJA", (10, 14, 26), (255, 255, 255))):
         w = int(f.getlength(texto)) + 16
-        d.rectangle([x, FAIXA - 62, x + w, FAIXA - 34], fill=fundo_t, outline=(235, 235, 235), width=1)
-        d.text((x + w / 2, FAIXA - 48), texto, font=f, fill=cor, anchor="mm")
+        d.rectangle([x, FAIXA - (68 if novo else 62), x + w, FAIXA - (32 if novo else 34)], fill=fundo_t,
+                    outline=(235, 235, 235), width=1)
+        d.text((x + w / 2, FAIXA - (50 if novo else 48)), texto, font=f, fill=cor, anchor="mm")
         x += w + 6
 
     # direita: FORTNITE, data
@@ -173,10 +240,19 @@ def faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima, pronto
     poe(base, dt, CX_DATA - dt.width / 2, y + fn.height + 14)
     d = ImageDraw.Draw(base)
     if primeira:
-        lv = arte.cabe(arte.abre("logo.png"), 130, 70)
+        lv = arte.cabe(arte.abre("logo.png"), *((180, 95) if novo else (130, 70)))
         poe(base, lv, W - lv.width - 22, FAIXA - lv.height - (52 if ultima else 16))
-    if ultima:
+    if ultima and novo:
+        x = W - 22
+        for texto, cor in (("  |  #EPICPARTNER", "white"), ("LORIVAS", marca.DESTAQUE), ("CÓDIGO: ", "white")):
+            d.text((x + 2, FAIXA - 24), texto, font=anton(25), fill=(0, 0, 0), anchor="rm")
+            d.text((x, FAIXA - 26), texto, font=anton(25), fill=cor, anchor="rm")
+            x -= anton(25).getlength(texto)
+    elif ultima:
         d.text((W - 22, FAIXA - 24), "CÓDIGO: LORIVAS  |  #EPICPARTNER", font=anton(21), fill="white", anchor="rm")
+    if novo and not primeira:                          # divisa entre uma faixa e outra
+        linha = Image.new("RGBA", (W, 2), (255, 255, 255, 70))
+        base.alpha_composite(linha, (0, 0))
     return base
 
 

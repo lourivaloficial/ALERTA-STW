@@ -128,6 +128,17 @@ def sombra_da_figura(tela, figura, x, y, forca=0.5, desfoque=9, desce=9):
     tela.alpha_composite(camada)
 
 
+def contraluz(figura, cor=(175, 205, 255), forca=0.55):
+    """Filete de luz no alto e na esquerda, para a skin escura nao sumir no fundo."""
+    a = figura.getchannel("A")
+    borda = ImageChops.subtract(a, ImageChops.offset(a, 4, 4)).filter(ImageFilter.GaussianBlur(1.4))
+    luz = Image.new("RGBA", figura.size, cor + (0,))
+    luz.putalpha(ImageChops.multiply(borda, a).point(lambda v: int(v * forca)))
+    saida = figura.copy()
+    saida.alpha_composite(luz)
+    return saida
+
+
 # ---------- marca ----------
 def logo(largura, altura):
     lg = marca.logo(largura, altura)
