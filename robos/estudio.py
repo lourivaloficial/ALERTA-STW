@@ -552,12 +552,15 @@ def aviso_stw(titulo_linhas, destaque_, detalhe, chip, heroi, cores, cenario=Non
     return jpg(im)
 
 
-def grade_stw(itens, titulo_, data, cores, cenario=None):
+def grade_stw(itens, titulo_, data, cores, cenario=None, altura=None):
     """Loja semanal, herois e armas. itens: [{nome, raridade, preco, selo, arte}]."""
     colunas, gap, topo, rodape = 4, 14, 250, 82
     linhas = linhas_de_quadros(itens, lambda i: False, colunas)
-    cel = min(330, max(305, (H - topo - rodape - gap * (len(linhas) - 1)) // len(linhas)))
+    cabe = (H - topo - rodape - gap * (len(linhas) - 1)) // len(linhas)
+    cel = min(330, max(305, cabe))
     alto = max(900, topo + len(linhas) * (cel + gap) - gap + rodape + 16)
+    if altura:                                             # Instagram: sempre 4:5
+        alto, cel = altura, min(360, cabe)
     im = fundo_stw(W, alto, cores, cenario)
     lg = logo(300, 156)
     marca.sombra_de(im, lg, 34, 26)

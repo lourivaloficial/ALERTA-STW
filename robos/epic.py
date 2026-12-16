@@ -72,6 +72,12 @@ def lhamas_gratis(catalogo=None):
             if e.get("prices") and e["prices"][0].get("finalPrice") == 0 and "always" not in e.get("devName", "").lower()]
 
 
+def fim_da_loja_do_evento():
+    """Data ISO em que a loja do evento do Salve o Mundo acaba, pelo calendario do jogo ("" se nao houver)."""
+    canais = consultar(LOJA.split("/fortnite/api/")[0] + "/fortnite/api/calendar/v1/timeline")["channels"]
+    return canais["client-events"]["states"][-1]["state"].get("stwEventStoreEnd") or ""
+
+
 def validade(mundo):
     """Ate quando valem os alertas (muda uma vez por dia): serve para nao repetir o envio."""
     datas = [a["availableUntil"] for t in mundo["missionAlerts"] for a in t["availableMissionAlerts"]

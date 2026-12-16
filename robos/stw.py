@@ -318,7 +318,7 @@ def arte_do_item(it):
     return fn.baixar(it["icone"]) or fn.baixar(SEM_FOTO)
 
 
-def imagem_loja(itens, dia, titulo="LOJA SEMANAL"):
+def imagem_loja(itens, dia, titulo="LOJA SEMANAL", altura=None):
     """Arte nova; se falhar, a antiga. ARTE_ANTIGA=1 forca a antiga."""
     if not os.environ.get("ARTE_ANTIGA"):
         try:
@@ -329,7 +329,7 @@ def imagem_loja(itens, dia, titulo="LOJA SEMANAL"):
                 prontos.append({"nome": nome_pt(it["nome"]), "raridade": it["raridade"], "selo": selo,
                                 "preco": f"{it['preco']:,} OURO".replace(",", "."),
                                 "arte": arte_do_item(it)})
-            return estudio.grade_stw(prontos, titulo, dia, cores, cenario)
+            return estudio.grade_stw(prontos, titulo, dia, cores, cenario, altura)
         except Exception as e:
             print("arte nova da loja STW falhou (uso a antiga):", repr(e))
     return imagem_loja_antiga(itens, dia, titulo)
@@ -382,8 +382,49 @@ def so_herois(itens):
     return sorted(herois, key=lambda i: -i["preco"])
 
 
+def ate(dia):
+    """Na arte das lojas do evento vai a data final; sem ela, a data do post."""
+    fim = fim_do_evento()
+    return f"ATÉ {fim:%d/%m}" if fim else dia
+
+
 def montar_herois(herois, dia):
-    return imagem_loja(herois, dia, "HERÓIS NA LOJA"), "🦸 <b>Heróis na loja do Salve o Mundo</b>"
+    return imagem_loja(herois, ate(dia), "HERÓIS NA LOJA"), "🦸 <b>Heróis na loja do Salve o Mundo</b>"
+
+
+def legenda_instagram(herois, fim):
+    """Fora do Telegram: so conteudo e codigo de criador."""
+    prazo = f"Disponíveis até {quando(fim)} (horário de Brasília)" if fim else "Disponíveis durante o evento"
+    nomes = "\n".join(f"• {h['nome']} ({h['classe'].title()}): {h['preco']:,} de ouro".replace(",", ".") for h in herois)
+    return (f"Heróis na loja do Salve o Mundo\n{prazo}\n\n{nomes}\n\n"
+            "Use o código de criador: lorivas\n\n#fortnite #salveomundo #savetheworld #fortnitebr #EpicPartner\n")
+
+
+def herois_para_o_drive(herois, agora):
+    """Lorivas/Herois Salve o Mundo/DD-MM-AAAA: slides 1080x1350 e os textos. False se nao ha Drive."""
+    login = os.environ.get("GDRIVE_LOGIN")
+    if not login:
+        print("sem o Secret GDRIVE_LOGIN: herois nao vao para o Drive"); return False
+    sys.path.insert(0, os.path.join(os.path.dirname(PASTA), "ferramentas"))
+    import drive_nuvem
+    fim = fim_na_epic()
+    paginas = -(-len(herois) // 12)                      # ate 12 por imagem, divididos por igual
+    por = -(-len(herois) // paginas)
+    partes = [herois[i:i + por] for i in range(0, len(herois), por)]
+    jpgs = [imagem_loja(p, ate(agora.strftime("%d/%m")), "HERÓIS NA LOJA", 1350) for p in partes]
+    nuvem = drive_nuvem.Drive(login)
+    destino = nuvem.pasta("Lorivas", "Heróis Salve o Mundo", f"{agora:%d-%m-%Y}")
+    for n, jpg in enumerate(jpgs, 1):
+        nuvem.enviar(destino, f"{n:02d}.jpg", jpg)
+    dados = {"data": f"{agora:%Y-%m-%d}", "tipo": "herois_salve_o_mundo",
+             "disponivel_ate": fim.isoformat() if fim else None,
+             "herois": [{"nome": h["nome"], "classe": h["classe"].title(), "preco_ouro": h["preco"]} for h in herois]}
+    nuvem.enviar(destino, "dados.json", json.dumps(dados, ensure_ascii=False, indent=2).encode("utf-8"))
+    secoes = "".join(f"{n:02d}: " + ", ".join(h["nome"] for h in p) + "\n" for n, p in enumerate(partes, 1))
+    nuvem.enviar(destino, "secoes.txt", secoes.encode("utf-8-sig"))
+    nuvem.enviar(destino, "legenda.txt", legenda_instagram(herois, fim).encode("utf-8-sig"))   # por ultimo
+    print("no Google Drive:", len(jpgs), "imagens dos herois")
+    return True
 
 
 # ---------- armas da loja do evento ----------
@@ -405,12 +446,39 @@ def so_armas(itens):
 
 
 def montar_armas(armas, dia):
-    return imagem_loja(armas, dia, "ARMAS NA LOJA"), "🔫 <b>Armas na loja do Salve o Mundo</b>" + RODAPE
+    return imagem_loja(armas, ate(dia), "ARMAS NA LOJA"), "🔫 <b>Armas na loja do Salve o Mundo</b>" + RODAPE
 
 
 # ---------- repeticao da loja do evento ----------
+_FIM = []      # consulta a Epic uma vez por execucao
+
+
+def fim_na_epic():
+    """Quando a loja do evento acaba (horario de Brasilia), pelo calendario do jogo. None se nao der para saber."""
+    if not _FIM:
+        fim = None
+        try:
+            if epic.credenciais():
+                iso = epic.fim_da_loja_do_evento()
+                if iso:
+                    fim = datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(BRT)
+                    if not timedelta(0) < fim - datetime.now(BRT) < timedelta(days=400):
+                        fim = None                          # data passada ou sem sentido
+        except Exception as e:
+            print("nao li o fim da loja do evento:", e)
+        _FIM.append(fim)
+    return _FIM[0]
+
+
+def quando(fim):
+    return f"{fim:%d/%m} às {fim:%Hh%M}".replace("h00", "h")
+
+
 def fim_do_evento():
-    return datetime.strptime(EVENTO_ATE, "%d/%m/%Y").date() if EVENTO_ATE else None
+    if EVENTO_ATE:
+        return datetime.strptime(EVENTO_ATE, "%d/%m/%Y").date()
+    fim = fim_na_epic()
+    return fim.date() if fim else None
 
 
 def hora_de_postar(reg, sig, agora):
@@ -432,6 +500,8 @@ def nota_prazo(pagina):
     """Frase sobre o prazo, so com o que se sabe de verdade."""
     if EVENTO_ATE:
         return f"⏳ Fica na loja até {EVENTO_ATE[:5]}"
+    if fim_na_epic():
+        return f"⏳ Fica na loja até {quando(fim_na_epic())} (horário de Brasília)"
     m = re.search(r"Event Store Since.*?(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)", pagina, re.S)
     if not m:
         return "⏳ Fica na loja durante o evento"
@@ -441,11 +511,12 @@ def nota_prazo(pagina):
 
 def com_prazo(legenda, pagina, vezes):
     extra = []
-    if "HERÓIS" in legenda:
+    if "Heróis" in legenda or "Armas" in legenda:
         extra.append(nota_prazo(pagina))
     if vezes:
         extra.append("🔁 Lembrete: ainda dá para pegar")
-    return legenda + ("\n\n" + "\n".join(extra) if extra else "")
+    corpo, fecho = (legenda[:-len(RODAPE)], RODAPE) if legenda.endswith(RODAPE) else (legenda, "")
+    return corpo + ("\n\n" + "\n".join(extra) if extra else "") + fecho
 
 
 # ---------- noticias ----------
@@ -573,6 +644,16 @@ def main():
             print(f"{chave} da loja enviados ({vezes + 1}a vez)")
         except Exception as e:
             print(f"erro nos {chave} da loja:", e)
+
+    try:                                    # copia dos herois no Drive quando a loja muda ou o grupo recebe lembrete
+        if loja:
+            herois = so_herois(ler_loja(loja, "Event Shop"))
+            chave_drive = assinatura(herois) + "|" + str((estado.get("herois") or {}).get("vezes", 0))
+            if herois and estado.get("herois_drive") != chave_drive and herois_para_o_drive(herois, agora):
+                estado["herois_drive"] = chave_drive
+                gravar(estado)
+    except Exception as e:
+        print("erro nos herois para o Drive:", repr(e))
 
     try:
         hoje = agora.strftime("%Y-%m-%d")
