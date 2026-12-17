@@ -1141,7 +1141,7 @@ def desenha_placa(c, t, w, h, corp, cor_placa):
             txt = f"-{t['pct']}%"
             x += 16
             cw = fc.getlength(txt) + 22
-            dd.rounded_rectangle([x, cy - pf * 0.5, x + cw, cy + pf * 0.5], int(pf * 0.5), fill=(255, 200, 40))
+            dd.rounded_rectangle([x, cy - pf * 0.5, x + cw, cy + pf * 0.5], int(pf * 0.5), fill=marca.DESTAQUE)
             dd.text((x + cw / 2, cy + 1), txt, font=fc, fill=(18, 22, 40), anchor="mm")
 
     if t["uma"]:
@@ -1399,7 +1399,7 @@ def cabecalho_coluna(co, logo, nm, tipo_nome, fundo_med=(0, 0, 0)):
         f = anton(44)
         txt = f"LOJA  {_ROTULO}"
         w = int(d.textlength(txt, font=f)) + 52
-        d.rounded_rectangle([CX - w / 2, y, CX + w / 2, y + 62], 31, fill=(255, 200, 40))
+        d.rounded_rectangle([CX - w / 2, y, CX + w / 2, y + 62], 31, fill=marca.DESTAQUE)
         d.text((CX, y + 33), txt, font=f, fill=(16, 20, 36), anchor="mm")
         y += 62 + 16
     return cam, y, frente

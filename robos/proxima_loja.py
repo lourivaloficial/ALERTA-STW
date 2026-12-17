@@ -38,13 +38,27 @@ def inicios(o, out):
     return out
 
 
+def ja_estavam(dia):
+    """Nomes (chave) das colecoes da loja no ar com algum item que entrou antes de `dia`: essas NAO sao novas.
+    A pagina da Epic recria a secao de colecao que continua (data do dia), entao so a data da secao engana.
+    {} se a consulta falhar (volta ao comportamento antigo)."""
+    try:
+        return {marca.chave(arte.secao(e)) for e in ler_json(loja.URL_LOJA)["data"]["entries"]
+                if (e.get("inDate") or "9999")[:10] < dia}
+    except Exception as err:
+        print("sem conferir o que ja estava na loja:", repr(err))
+        return set()
+
+
 def secoes_novas(paginas, dia):
     """Secoes que so comecam no dia da proxima loja: [(nome, abas, fundo)]."""
     out = []
+    antigas = ja_estavam(dia)
     for s in paginas:
         nome = (s.get("displayName") or "").strip()
         datas = {x for x in inicios(s, set()) if x > "2023-01-01"}     # 2023-01-01 e data de enfeite da Epic
-        if nome and nome.lower() not in GENERICAS and datas and min(datas) == dia and nome not in [n for n, _, _ in out]:
+        if (nome and nome.lower() not in GENERICAS and datas and min(datas) == dia and marca.chave(nome) not in antigas
+                and nome not in [n for n, _, _ in out]):
             md = s.get("metadata") or {}
             out.append((nome, len(md.get("offerGroups") or []), (md.get("background") or {}).get("customTexture")))
     return out
