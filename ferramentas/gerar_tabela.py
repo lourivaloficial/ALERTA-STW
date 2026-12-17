@@ -82,7 +82,7 @@ def fundo_de_arte(caminho):
     return Image.composite(Image.new("RGB", a.size, (2, 14, 52)), a, veu).convert("RGBA")
 
 
-def gerar(tema=None, arte=None, sem_botao=False):
+def gerar(tema=None, arte=None, sem_botao=False, titulo_neutro=False):
     """Sem tema: azul da marca, salvo em arte/tabela.png. Com tema {fundo, quadro}: devolve o PNG nas cores dele.
     Com arte (caminho de um wallpaper): usa a arte de fundo e devolve o PNG."""
     global QUADRO, SOMBRA, ALFA
@@ -125,7 +125,7 @@ def gerar(tema=None, arte=None, sem_botao=False):
     leve(d, extra[0] + 246, extra[1] + 19, "Outro valor? Fale comigo", fonte("Poppins-SemiBold", 23), marca.BRANCO)
     leve(d, extra[0] + 246, extra[1] + 43, "t.me/lorivasvb", fonte("Poppins-Medium", 19), marca.DESTAQUE)
     f = fonte("Poppins-SemiBold", 44)                        # titulo em duas cores, entre duas linhas
-    branco, amarelo = "V-Bucks com o ", "melhor preço"
+    branco, amarelo = ("Tabela de ", "V-Bucks") if titulo_neutro else ("V-Bucks com o ", "melhor preço")
     wb, wa = d.textlength(branco, font=f) / K, d.textlength(amarelo, font=f) / K
     x = 540 - (wb + wa) / 2
     leve(d, x, 434, branco, f, marca.BRANCO, "lm")
