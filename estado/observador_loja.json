@@ -262,6 +262,48 @@
     "Typical Gamer"
    ],
    "visto": "16/12 21:21"
+  },
+  {
+   "abas": {
+    "Bombando no Vestiário": [
+     6,
+     3
+    ],
+    "David Beckham": [
+     4,
+     2
+    ],
+    "FNCS": [
+     2,
+     1
+    ],
+    "Gestos Icônicos": [
+     6,
+     3
+    ],
+    "Pegue Seus Calçados": [
+     6,
+     3
+    ],
+    "Reanimal": [
+     2,
+     1
+    ]
+   },
+   "alterada": "2026-12-17T09:28:39.013Z",
+   "novas": {
+    "Festival Invernal ": 8
+   },
+   "onde": "pagina",
+   "sairam": [
+    "99 Noites na Floresta ",
+    "Lendas do Inverno",
+    "Loserfruit",
+    "Pacotão Vestiário do Dakotaz",
+    "TMNT",
+    "Typical Gamer"
+   ],
+   "visto": "17/12 06:31"
   }
  ],
  "loja_data": "2026-12-17T00:00:00Z",
@@ -293,24 +335,22 @@
   "Vestiário do Esquadrão das Garotas"
  ],
  "pagina": {
-  "99 Noites na Floresta ": 2,
   "Acessórios de Veículo": 1,
   "Ameaça Tripla": 4,
   "Bob Esponja Calça Quadrada": 8,
-  "Bombando no Vestiário": 6,
+  "Bombando no Vestiário": 3,
   "Clube Fortnite e Passes": 6,
-  "David Beckham": 4,
+  "David Beckham": 2,
   "Drake": 6,
   "Escolhas Selecionadas": 1,
-  "FNCS": 2,
+  "FNCS": 1,
   "Family Guy": 2,
-  "Gestos Icônicos": 6,
+  "Festival Invernal ": 8,
+  "Gestos Icônicos": 3,
   "Hello Neighbor": 1,
   "HoloLive": 5,
   "Kung Fu Panda": 4,
-  "Lendas do Inverno": 13,
   "Loja de Envelopamentos": 2,
-  "Loserfruit": 1,
   "Marvel": 5,
   "MrBeast": 3,
   "Músicas": 4,
@@ -320,14 +360,11 @@
   "Oferta de Boas-vindas": 1,
   "Ofertas e Pacotões Especiais": 7,
   "Os Simpsons": 5,
-  "Pacotão Vestiário do Dakotaz": 2,
-  "Pegue Seus Calçados": 6,
+  "Pegue Seus Calçados": 3,
   "Post Malone": 5,
-  "Reanimal": 2,
+  "Reanimal": 1,
   "Ripper": 1,
   "Stampede": 1,
-  "TMNT": 9,
-  "Typical Gamer": 3,
   "Vestiário do Esquadrão das Garotas": 2
  }
 }
