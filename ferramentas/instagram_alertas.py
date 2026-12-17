@@ -142,7 +142,7 @@ def capa(data, qual=None, grupos=None):
     return buf.getvalue()
 
 
-def saida(data, qual=None, tipo="alertas"):
+def saida(data, qual=None, tipo="alertas", rodape=None):
     """Ultimo slide de um carrossel: a arte oficial de fundo muda conforme o dia e o tipo do post.
     Se a arte nova falhar (ou ARTE_ANTIGA=1), sai a antiga."""
     if not os.environ.get("ARTE_ANTIGA"):
@@ -167,7 +167,7 @@ def saida(data, qual=None, tipo="alertas"):
                     nome = fundos[k % len(fundos)]
             return estudio.banner_codigo(Image.open(os.path.join(pasta, "fundos", nome)),
                                          Image.open(os.path.join(pasta, "tela.png")), tipo,
-                                         FOCOS.get(nome[:-4], 0.5))
+                                         FOCOS.get(nome[:-4], 0.5), rodape)
         except Exception as e:
             print("banner novo do codigo falhou (uso o antigo):", repr(e))
     return saida_antiga(data, qual)

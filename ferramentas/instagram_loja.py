@@ -333,14 +333,15 @@ def lista_saindo(saindo, limite=1500):
     return "\n".join(linhas)
 
 
-def em_quadros(dados):
-    """As artes novas com a loja que entrou: (imagens com 3 colecoes, [(colecao, imagem separada)])."""
+def em_quadros(dados, stories=None):
+    """As artes novas com a loja que entrou: (imagens com 3 colecoes, [(colecao, imagem separada)]).
+    stories=[] recebe as mesmas imagens em 1080x1920."""
     try:
         dia = dados["date"][:10]
         secoes = proxima_loja.secoes_novas(proxima_loja.ler_json(proxima_loja.URL_SECOES)["shopData"]["sections"], dia)
         catalogo = proxima_loja.ler_json(proxima_loja.URL_ITENS)["data"]
         previa = proxima_loja.amanha(futuras=False)
-        return cartoes.montar(dia, secoes, previa, catalogo, dados["entries"], instagram=True)
+        return cartoes.montar(dia, secoes, previa, catalogo, dados["entries"], instagram=True, stories=stories)
     except Exception as e:
         print("quadros falharam (uso o formato antigo):", repr(e))
         return [], []
@@ -363,16 +364,26 @@ def gerar(dados, destino, so_ultima=False):
     for antiga in os.listdir(pasta):                                      # so o que este programa cria
         if re.match(r"Ultima chance.*\.jpg$" if so_ultima else r"(\d\d - |Ultima chance|99-codigo).*\.jpg$", antiga):
             os.remove(os.path.join(pasta, antiga))
+    sto = os.path.join(pasta, "Stories")
+    if os.path.isdir(sto):
+        for antiga in os.listdir(sto):
+            if re.match(r"Ultima chance.*\.jpg$" if so_ultima else r".*\.jpg$", antiga):
+                os.remove(os.path.join(sto, antiga))
 
     def gravar(nome, conteudo):
         with open(os.path.join(pasta, nome), "wb") as f:
             f.write(conteudo)
 
     n = 0
-    novas, soltas = ([], []) if so_ultima else em_quadros(dados)     # 3 colecoes novas por imagem
+    stories = []
+    novas, soltas = ([], []) if so_ultima else em_quadros(dados, stories)     # 3 colecoes novas por imagem
     for jpg_ in novas:
         n += 1
         gravar(f"{n:02d} - Loja.jpg", jpg_)
+    if stories:                                            # versao 9:16, mesma ordem e numero do feed
+        os.makedirs(sto, exist_ok=True)
+        for i, jpg_ in enumerate(stories, 1):
+            gravar(os.path.join("Stories", f"{i:02d} - Loja.jpg"), jpg_)
     for sec in ([] if so_ultima or novas else secoes):     # se os quadros falharem, o formato antigo
         for jpg_ in slides_secao(sec, data, imagens, vb):
             n += 1
@@ -392,6 +403,15 @@ def gerar(dados, destino, so_ultima=False):
     ultimas = slides_ultima(cartoes_, data, imagens, vb) if cartoes_ else []
     for i, jpg_ in enumerate(ultimas, 1):
         gravar(f"Ultima chance {i}.jpg", jpg_)
+    if ultimas and not os.environ.get("ARTE_ANTIGA"):      # Stories da ultima chance: extra, nunca segura o feed
+        try:
+            mes, dia = loja.dia_mes(data)
+            os.makedirs(sto, exist_ok=True)
+            for i, jpg_ in enumerate(estudio.ultima_chance(cartoes_, mes, dia, imagens, vb, loja.eh_largo,
+                                                           loja.preco, stories=True), 1):
+                gravar(os.path.join("Stories", f"Ultima chance {i}.jpg"), jpg_)
+        except Exception as e:
+            print("sem a ultima chance nos Stories:", repr(e))
 
     mes, dia = loja.dia_mes(data)
     texto = (f"Loja de itens do Fortnite - {mes} {dia}\n\n"
@@ -431,13 +451,13 @@ def para_o_drive():
     with tempfile.TemporaryDirectory() as local:
         pasta = gerar(dados, local)
         arquivos = sorted(os.listdir(pasta), key=lambda a: (a == "legenda.txt", a))   # a legenda vai por ultimo
-        sep = os.path.join(pasta, "Separadas")
-        if "Separadas" in arquivos:
-            arquivos.remove("Separadas")
-            sub = nuvem.pasta("Lorivas", "Loja Fortnite", nome, "Separadas")
-            for a in sorted(os.listdir(sep)):
-                with open(os.path.join(sep, a), "rb") as f:
-                    nuvem.enviar(sub, a, f.read())
+        for subpasta in ("Separadas", "Stories"):                                     # antes da legenda
+            if subpasta in arquivos:
+                arquivos.remove(subpasta)
+                sub = nuvem.pasta("Lorivas", "Loja Fortnite", nome, subpasta)
+                for a in sorted(os.listdir(os.path.join(pasta, subpasta))):
+                    with open(os.path.join(pasta, subpasta, a), "rb") as f:
+                        nuvem.enviar(sub, a, f.read())
         for a in arquivos:                                                            # (marca que terminou)
             with open(os.path.join(pasta, a), "rb") as f:
                 nuvem.enviar(destino, a, f.read())

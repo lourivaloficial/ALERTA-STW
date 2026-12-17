@@ -1269,6 +1269,15 @@ def enviar_lote(uni, marcar, mundo=None):
     if extra:                                     # logo antes do resumo, que fecha o lote
         jpgs.insert(len(jpgs) - 1, extra[0])
         textos.insert(len(textos) - 1, extra[1])
+    try:                                          # capa e banner do codigo, os mesmos do Instagram
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ferramentas"))
+        import instagram_alertas as ig
+        jpgs.insert(0, ig.capa(data, grupos=grupos))
+        textos.insert(0, f"Alertas do Salve o Mundo {data[:5]}")
+        jpgs.append(ig.saida(data, rodape="Usou o código? Manda o print aqui no grupo   •   #EpicPartner"))
+        textos.append("Código de criador: lorivas")
+    except Exception as e:
+        print("sem capa e banner do codigo (segue sem eles):", repr(e))
     enviar(jpgs[0], texto=textos[0])              # so a primeira toca o celular
     marcar()
     for j, t in zip(jpgs[1:], textos[1:]):

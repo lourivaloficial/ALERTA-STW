@@ -8,7 +8,7 @@ import os, sys
 from datetime import date
 
 import loja, marca, loja_nova as arte, proxima_loja as px, faixas
-from PIL import Image
+from PIL import Image, ImageDraw
 
 W, H = 1080, 1350
 ORDEM = ("Outfit", "Pickaxe", "Back Bling", "Glider", "Wrap", "Emote", "Sidekick")
@@ -116,9 +116,39 @@ def tira(nome, url_fundo, itens, rotulo, alto, primeira, ultima):
 SEM_BANNER = {"musica", "musicas", "calcados", "sapatos", "tenis", "nike"}
 
 
-def montar(dia, novas, previa, catalogo, ofertas, instagram=False):
+def story(trio, rotulo, n, total):
+    """A mesma imagem do feed em 1080x1920 (Stories): as faixas no meio, logo e data em cima, codigo embaixo.
+    Fica tudo fora das areas que o Instagram cobre (uns 250 px em cima e embaixo)."""
+    import estudio
+    SW, SH, Y = 1080, 1920, 300
+    im = marca.fundo(SW, SH)
+    alt = H // len(trio)
+    tela = Image.new("RGBA", (W, H), (0, 0, 0, 255))
+    for j, (nome, url, itens) in enumerate(trio):          # sem logo e sem codigo dentro: vao nas pontas
+        tela.alpha_composite(tira(nome, url, itens, rotulo, alt, False, False), (0, j * alt))
+    marca.sombra_de(im, tela, 0, Y, forca=0.55, desfoque=18, desce=0)
+    im.alpha_composite(tela, (0, Y))
+    lg = marca.logo(240, 118)
+    if lg is not None:
+        marca.sombra_de(im, lg, (SW - lg.width) // 2, 92)
+        im.alpha_composite(lg, ((SW - lg.width) // 2, 92))
+    d = ImageDraw.Draw(im)
+    topo = f"LOJA DE {rotulo}" + (f"   •   {n}/{total}" if total > 1 else "")
+    estudio.escrever(d, (SW / 2, 256), topo, estudio.titulo(44), estudio.BRANCO, "mm", 3)
+    f = estudio.titulo(52)
+    larg = d.textlength("CÓDIGO LORIVAS", font=f)
+    x = (SW - larg) / 2
+    estudio.escrever(d, (x, Y + H + 62), "CÓDIGO ", f, estudio.BRANCO, "lm", 3)
+    estudio.escrever(d, (x + d.textlength("CÓDIGO ", font=f), Y + H + 62), "LORIVAS", f, marca.DESTAQUE, "lm", 3)
+    estudio.escrever(d, (SW / 2, Y + H + 112), "#EpicPartner", estudio.letra(28, "BarlowSemiCondensed-SemiBold"),
+                     estudio.BRANCO, "mm", 2)
+    return arte.jpg(im, 95)
+
+
+def montar(dia, novas, previa, catalogo, ofertas, instagram=False, stories=None):
     """novas = [(nome, abas, fundo)]; previa = {chave do nome: secao do itemshop.gg}.
-    Devolve ([jpg com ate 3 colecoes], [(nome, jpg da colecao sozinha)])."""
+    Devolve ([jpg com ate 3 colecoes], [(nome, jpg da colecao sozinha)]).
+    Com stories=[] tambem enche essa lista com as versoes 1080x1920 (uma por imagem do feed)."""
     arte._dados.clear()
     arte._dados.extend(e for e in ofertas if arte.itens(e))
     d = date.fromisoformat(dia)
@@ -148,6 +178,11 @@ def montar(dia, novas, previa, catalogo, ofertas, instagram=False):
         for j, (nome, url, itens) in enumerate(trio):
             tela.alpha_composite(tira(nome, url, itens, rotulo, alt, j == 0, j == len(trio) - 1), (0, j * alt))
         juntas.append(arte.jpg(tela, 95))
+        if stories is not None:
+            try:
+                stories.append(story(trio, rotulo, p + 1, total))
+            except Exception as e:                      # Stories sao extra: nunca seguram o feed
+                print("sem a versao Stories:", repr(e))
     soltas = [(nome, arte.jpg(tira(nome, url, itens, rotulo, 450, True, True), 95)) for nome, url, itens in tiras]
     arte._cache.clear()
     return juntas, soltas

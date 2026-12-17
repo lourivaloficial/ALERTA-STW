@@ -348,37 +348,42 @@ def fundo_ultima(w, h, topo):
     return im
 
 
-def ultima_chance(cartoes, mes, dia, imagens, vbuck, largo, preco):
-    """Slides 1080x1350 da Ultima chance (lista de JPEG em bytes)."""
+def ultima_chance(cartoes, mes, dia, imagens, vbuck, largo, preco, stories=False):
+    """Slides 1080x1350 da Ultima chance (lista de JPEG em bytes). stories=True: 1080x1920, com as mesmas
+    paginas, e o cabecalho e o codigo afastados das areas que o Instagram cobre (em cima e embaixo)."""
     W, H, TOPO, RODAPE = 1080, 1350, 302, 82
+    cima = baixo = 0
+    if stories:
+        H, cima, baixo = 1920, 190, 210
     divididas = paginas(cartoes, largo)
     saidas = []
     for n, linhas in enumerate(divididas, 1):
-        im = fundo_ultima(W, H, TOPO)
+        im = fundo_ultima(W, H, TOPO + cima)
         lg = logo(260, 136)
-        marca.sombra_de(im, lg, (W - lg.width) // 2, 12)
-        im.alpha_composite(lg, ((W - lg.width) // 2, 12))
+        marca.sombra_de(im, lg, (W - lg.width) // 2, 12 + cima)
+        im.alpha_composite(lg, ((W - lg.width) // 2, 12 + cima))
         d = ImageDraw.Draw(im)
-        escrever(d, (W / 2, 196), "ÚLTIMA CHANCE", titulo(98), BRANCO, "mm", 5)
+        escrever(d, (W / 2, 196 + cima), "ÚLTIMA CHANCE", titulo(98), BRANCO, "mm", 5)
         partes = [("SAI ÀS ", BRANCO), ("21H", marca.DESTAQUE), (f"   •   LOJA DE {mes} {dia}", BRANCO)]
         if len(divididas) > 1:
             partes.append((f"   •   {n}/{len(divididas)}", BRANCO))
         f = titulo(36)
         x = (W - sum(d.textlength(t, font=f) for t, _ in partes)) / 2
         for texto, cor in partes:
-            escrever(d, (x, 274), texto, f, cor, "lm", 3)
+            escrever(d, (x, 274 + cima), texto, f, cor, "lm", 3)
             x += d.textlength(texto, font=f)
 
-        caixas = caixas_da_pagina(linhas, 26, TOPO + 30, W - 52, H - TOPO - 30 - RODAPE)
+        caixas = caixas_da_pagina(linhas, 26, TOPO + cima + 30, W - 52, H - TOPO - cima - 30 - RODAPE - baixo,
+                                  altura_max=370 if stories else 320)
         marca.sombra_quadros(im, [c[1:] for c in caixas], raio=18, desce=9, desfoque=12, cor=(4, 4, 12))
         fonte_nome, nomes = nomes_iguais(d, [(c[0]["nome"], c[3] - 28) for c in caixas])
         for (c, x, y, w, h), nome in zip(caixas, nomes):
-            if x < 0 or y < TOPO or x + w > W or y + h > H - RODAPE + 1:
+            if x < 0 or y < TOPO + cima or x + w > W or y + h > H - RODAPE - baixo + 1:
                 raise Reprovada("quadro fora da area")
             tem_desconto = c["regular"] and c["regular"] > c["final"]
             quadro(im, x, y, w, h, c["rar"], imagens.get(c["img"]), nome, fonte_nome,
                    preco(c["final"]), preco(c["regular"]) if tem_desconto else None, vbuck)
-        assinatura(im, H - RODAPE // 2)
+        assinatura(im, H - baixo - RODAPE // 2)
         buf = io.BytesIO()
         im.convert("RGB").save(buf, "JPEG", quality=96, subsampling=0)
         saidas.append(buf.getvalue())
@@ -687,7 +692,7 @@ RECADOS = {
 }
 
 
-def banner_codigo(fundo, tela, tipo="alertas", foco=0.5):
+def banner_codigo(fundo, tela, tipo="alertas", foco=0.5, rodape=None):
     """Arte oficial em cima, titulo de capa por cima dela e a tela do codigo embaixo."""
     alto = 1080                                                       # altura da arte
     esc = max(W / fundo.width, alto / fundo.height)
@@ -752,6 +757,6 @@ def banner_codigo(fundo, tela, tipo="alertas", foco=0.5):
     lg = logo(200, 105)
     marca.sombra_de(im, lg, 34, 30)
     im.alpha_composite(lg, (34, 30))
-    escrever(d, (W / 2, H - 20), "Usou o código? Manda o print no grupo no Telegram (link na bio)   •   #EpicPartner",
+    escrever(d, (W / 2, H - 20), rodape or "Usou o código? Manda o print no grupo no Telegram (link na bio)   •   #EpicPartner",
              letra(27, "BarlowSemiCondensed-SemiBold"), BRANCO, "mm", 2)
     return jpg(im)
