@@ -315,6 +315,43 @@
     "Lendas do Inverno"
    ],
    "visto": "17/12 07:28"
+  },
+  {
+   "abas": {
+    "Festival Invernal ": [
+     8,
+     20
+    ],
+    "HoloLive": [
+     5,
+     11
+    ],
+    "Kung Fu Panda": [
+     4,
+     8
+    ],
+    "Marvel": [
+     5,
+     8
+    ],
+    "Músicas": [
+     4,
+     8
+    ],
+    "Post Malone": [
+     5,
+     10
+    ]
+   },
+   "alterada": "2026-12-17T22:09:49.674Z",
+   "novas": {
+    "Carros ": 1,
+    "Gabaritou no Visual": 3,
+    "The Elf on the Shelf": 1
+   },
+   "onde": "pagina",
+   "sairam": [],
+   "visto": "17/12 19:51"
   }
  ],
  "loja_data": "2026-12-17T10:00:00Z",
@@ -350,21 +387,23 @@
   "Ameaça Tripla": 4,
   "Bob Esponja Calça Quadrada": 8,
   "Bombando no Vestiário": 3,
+  "Carros ": 1,
   "Clube Fortnite e Passes": 6,
   "David Beckham": 2,
   "Drake": 6,
   "Escolhas Selecionadas": 1,
   "FNCS": 1,
   "Family Guy": 2,
-  "Festival Invernal ": 8,
+  "Festival Invernal ": 20,
+  "Gabaritou no Visual": 3,
   "Gestos Icônicos": 3,
   "Hello Neighbor": 1,
-  "HoloLive": 5,
-  "Kung Fu Panda": 4,
+  "HoloLive": 11,
+  "Kung Fu Panda": 8,
   "Loja de Envelopamentos": 2,
-  "Marvel": 5,
+  "Marvel": 8,
   "MrBeast": 3,
-  "Músicas": 4,
+  "Músicas": 8,
   "Nem Suei": 2,
   "O Esquadrão dos Mascotes": 2,
   "OS MAIS VENDIDOS DE HOJE": 1,
@@ -372,10 +411,11 @@
   "Ofertas e Pacotões Especiais": 7,
   "Os Simpsons": 5,
   "Pegue Seus Calçados": 3,
-  "Post Malone": 5,
+  "Post Malone": 10,
   "Reanimal": 1,
   "Ripper": 1,
   "Stampede": 1,
+  "The Elf on the Shelf": 1,
   "Vestiário do Esquadrão das Garotas": 2
  }
 }
