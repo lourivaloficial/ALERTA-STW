@@ -33,4 +33,5 @@ jobs:
           git config user.email "actions@github.com"
           git add estado/ultimo_id.txt || true
           git add estado/ultimo_epic.txt || true
+          git add estado/alertas_msgs.json || true
           git diff --staged --quiet || (git commit -m "atualiza estado dos alertas" && git pull --rebase && git push)

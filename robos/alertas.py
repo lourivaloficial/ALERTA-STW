@@ -1186,6 +1186,36 @@ def http_json(url, dados=None, cab=None):
     return json.loads(abrir(req, 30).decode())
 
 
+ENVIADOS = []                    # numeros das mensagens enviadas neste lote (para apagar o lote anterior depois)
+ESTADO_MSGS = "estado/alertas_msgs.json"
+
+
+def guardar_ids(resposta):
+    try:
+        r = json.loads(resposta.decode())["result"]
+        ENVIADOS.extend(m["message_id"] for m in (r if isinstance(r, list) else [r]))
+    except Exception as e:
+        print("nao guardei o numero da mensagem (tudo bem):", e)
+
+
+def apagar_lote_anterior():
+    """Depois de postar o lote novo, apaga o do dia anterior: a sala fica sempre so com o ultimo."""
+    try:
+        antigos = json.load(open(ESTADO_MSGS)).get("ids", [])
+    except (OSError, ValueError):
+        antigos = []
+    for mid in antigos:
+        try:
+            req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/deleteMessage",
+                                         data=json.dumps({"chat_id": TELEGRAM_CHAT_ID, "message_id": mid}).encode(),
+                                         headers={"Content-Type": "application/json"})
+            abrir(req, 30)
+        except Exception as e:
+            print("nao consegui apagar", mid, "(tudo bem):", e)
+    if ENVIADOS:
+        json.dump({"ids": list(ENVIADOS)}, open(ESTADO_MSGS, "w"))
+
+
 def enviar_foto(jpg, silencioso=False, texto=""):
     b = uuid.uuid4().hex
     campos = {"chat_id": TELEGRAM_CHAT_ID, **marca.fio(TOPICO, TELEGRAM_CHAT_ID),
@@ -1201,7 +1231,7 @@ def enviar_foto(jpg, silencioso=False, texto=""):
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendPhoto", data=corpo,
                                  headers={"Content-Type": f"multipart/form-data; boundary={b}"})
     try:
-        abrir(req, 120)
+        guardar_ids(abrir(req, 120))
     except urllib.error.HTTPError as e:
         if e.code != 400 or "<tg-emoji" not in texto:
             raise
@@ -1229,7 +1259,7 @@ def enviar_album(jpgs, silencioso=False, texto=""):
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMediaGroup", data=corpo,
                                  headers={"Content-Type": f"multipart/form-data; boundary={b}"})
     try:
-        abrir(req, 120)
+        guardar_ids(abrir(req, 120))
     except urllib.error.HTTPError as e:
         if e.code != 400 or "<tg-emoji" not in texto:
             raise
@@ -1303,6 +1333,7 @@ def enviar_lote(uni, marcar, mundo=None):
         textos.append("Código de criador: lorivas")
     except Exception as e:
         print("sem capa e banner do codigo (segue sem eles):", repr(e))
+    ENVIADOS.clear()
     enviar(jpgs[0], texto=textos[0])              # so a primeira toca o celular
     marcar()
     for j, t in zip(jpgs[1:], textos[1:]):
@@ -1310,6 +1341,7 @@ def enviar_lote(uni, marcar, mundo=None):
             enviar(j, silencioso=True, texto=t)
         except Exception as e:
             print("nao consegui enviar uma das imagens:", e)
+    apagar_lote_anterior()
     print("enviado:", len(uni), "missoes,", len(jpgs), "imagens")
 
 
