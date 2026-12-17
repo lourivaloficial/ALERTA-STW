@@ -1,6 +1,6 @@
 """Posta um anuncio de parceiro (banner + legenda + botao que abre o Telegram dele).
 Pasta do anuncio: arte/parceiros/<nome>/ com banner.jpg, legenda.txt (HTML) e botao.txt (texto|link).
-Variaveis: PARCEIRO (nome da pasta), DESTINO = "teste" (privado do dono) ou "topico", TOPICO (id do topico)."""
+Variaveis: PARCEIRO (nome da pasta), DESTINO = "teste" (privado do dono), "grupo" (grupo todo, fixa) ou "topico", TOPICO (id do topico)."""
 import json, os, time, urllib.error, urllib.request, uuid
 
 TOKEN = os.environ["TELEGRAM_TOKEN"]
@@ -40,7 +40,10 @@ def main():
         banner = f.read()
     campos = {"parse_mode": "HTML", "caption": legenda,
               "reply_markup": json.dumps({"inline_keyboard": [[{"text": texto, "url": link}]]})}
-    if os.environ.get("DESTINO", "teste") == "topico":
+    destino = os.environ.get("DESTINO", "teste")
+    if destino == "grupo":                                 # grupo todo, sem topico; a mensagem e fixada
+        campos["chat_id"] = GRUPO
+    elif destino == "topico":
         if not os.environ.get("TOPICO", "").isdigit():
             raise SystemExit("faltou o numero do topico")
         campos.update(chat_id=GRUPO, message_thread_id=os.environ["TOPICO"])
@@ -49,6 +52,11 @@ def main():
         campos["chat_id"] = next(a["user"]["id"] for a in admins if a["status"] == "creator")
     r = api("sendPhoto", campos, [("photo", "banner.jpg", banner)])
     print("enviado, mensagem", r["message_id"])
+    if destino == "grupo":
+        try:
+            api("pinChatMessage", {"chat_id": GRUPO, "message_id": r["message_id"], "disable_notification": "true"})
+        except urllib.error.HTTPError:
+            print("nao consegui fixar (o bot precisa poder fixar mensagens)")
 
 
 if __name__ == "__main__":

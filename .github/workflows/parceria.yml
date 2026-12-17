@@ -7,7 +7,7 @@ on:
         description: "Pasta em arte/parceiros"
         default: "bases_afk"
       destino:
-        description: "teste (so no privado do dono) ou topico (no grupo)"
+        description: "teste (so no privado do dono), grupo (no grupo, fixa) ou topico"
         default: "teste"
       topico:
         description: "Numero do topico (so se destino = topico)"
