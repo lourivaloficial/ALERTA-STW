@@ -13,6 +13,9 @@ W, H, FAIXA = 1080, 1350, 450
 CX_FIG, CX_DATA = 535, 898
 
 
+PRECO = ""          # texto do preco (so nas separadas); quem chama limpa depois
+
+
 def anton(t):
     return ImageFont.truetype(os.path.join(loja.PASTA, "Anton-Regular.ttf"), t)
 
@@ -242,6 +245,36 @@ def desenha_faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima
                     outline=(235, 235, 235), width=1)
         d.text((x + w / 2, FAIXA - (50 if novo else 48)), texto, font=f, fill=cor, anchor="mm")
         x += w + 6
+    if PRECO:                                          # so nas artes separadas: preco discreto logo abaixo do nome
+        num = PRECO.replace("A PARTIR DE ", "")
+        fp = ImageFont.truetype(os.path.join(loja.PASTA, "Poppins-SemiBold.ttf"), 27)
+        fa = ImageFont.truetype(os.path.join(loja.PASTA, "Poppins-Medium.ttf"), 19)
+        moeda = arte.cabe(arte.abre("vbuck.png"), 27, 27)
+        pre = "a partir de " if num != PRECO else ""
+        fim_nome = y + ((logo.height + (18 if ims else 0)) if logo else 0)
+        topo_etq = FAIXA - (68 if novo else 62)
+        meio = min(fim_nome + 30, topo_etq - 30)       # 12 px de folga do nome e das etiquetas
+        if meio - 16 < fim_nome + 4:                   # nome alto demais: vai como 3a etiqueta, no mesmo desenho
+            meio = FAIXA - (50 if novo else 48)
+            moeda = arte.cabe(arte.abre("vbuck.png"), 22, 22)
+            w = 8 + moeda.width + 6 + int(f.getlength(num)) + 9
+            d.rectangle([x, topo_etq, x + w, FAIXA - (32 if novo else 34)], fill=(10, 14, 26),
+                        outline=(235, 235, 235), width=1)
+            base.alpha_composite(moeda, (x + 8, round(meio - moeda.height / 2)))
+            d.text((x + 8 + moeda.width + 6, meio), num, font=f, fill="white", anchor="lm")
+        else:
+            cam = Image.new("RGBA", base.size)
+            dc = ImageDraw.Draw(cam)
+            xx = 52
+            if pre:
+                dc.text((xx, meio + 1), pre, font=fa, fill=(225, 230, 242), anchor="lm")
+                xx += fa.getlength(pre)
+            cam.alpha_composite(moeda, (round(xx), round(meio - moeda.height / 2)))
+            dc.text((xx + moeda.width + 8, meio + 1), num, font=fp, fill="white", anchor="lm")
+            sombra = arte.pinta(cam.getchannel("A").point(lambda v: v * 120 // 255), (0, 0, 0)).filter(ImageFilter.GaussianBlur(3))
+            base.alpha_composite(sombra, (0, 2))
+            base.alpha_composite(cam)
+            d = ImageDraw.Draw(base)
 
     # direita: FORTNITE, data
     fn = arte.pinta(arte.cabe(arte.abre("fn_logo.png"), 200, 60).getchannel("A"), (255, 255, 255))
@@ -255,7 +288,7 @@ def desenha_faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima
     poe(base, dt, CX_DATA - dt.width / 2, y + fn.height + 14)
     d = ImageDraw.Draw(base)
     if primeira:
-        poe(base, lv, W - lv.width - 22, topo_logo)
+        poe(base, lv, CX_DATA - lv.width / 2, topo_logo)      # logo na mesma coluna de FORTNITE / data
     if ultima and novo:
         x = W - 22
         for texto, cor in (("  |  #EPICPARTNER", "white"), ("LORIVAS", marca.DESTAQUE), ("CÓDIGO: ", "white")):

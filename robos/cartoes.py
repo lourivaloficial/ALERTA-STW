@@ -116,6 +116,19 @@ def tira(nome, url_fundo, itens, rotulo, alto, primeira, ultima):
 SEM_BANNER = {"musica", "musicas", "calcados", "sapatos", "tenis", "nike"}
 
 
+def preco_da_colecao(itens):
+    """Preco em V-Bucks do que aparece na arte (as skins; sem skin, os itens). Precos diferentes: "A PARTIR DE"."""
+    urls = itens.get("Outfit", [])[:2] or [u for t in itens if t != "Outros" for u in itens[t][:2]][:2]
+    precos = []
+    for u in urls:
+        cand = [e for e in arte._dados if u in ((arte.itens(e)[0].get("images") or {}).values())]
+        if cand:
+            precos.append(min(cand, key=lambda e: len(arte.itens(e)))["finalPrice"])
+    if not precos:
+        return ""
+    return ("A PARTIR DE " if len(set(precos)) > 1 else "") + loja.preco(min(precos))
+
+
 def story(trio, rotulo, n, total):
     """A mesma imagem do feed em 1080x1920 (Stories): as faixas no meio, logo e data em cima, codigo embaixo.
     Fica tudo fora das areas que o Instagram cobre (uns 250 px em cima e embaixo)."""
@@ -183,7 +196,16 @@ def montar(dia, novas, previa, catalogo, ofertas, instagram=False, stories=None)
                 stories.append(story(trio, rotulo, p + 1, total))
             except Exception as e:                      # Stories sao extra: nunca seguram o feed
                 print("sem a versao Stories:", repr(e))
-    soltas = [(nome, arte.jpg(tira(nome, url, itens, rotulo, 450, True, True), 95)) for nome, url, itens in tiras]
+    soltas = []
+    for nome, url, itens in tiras:
+        try:
+            faixas.PRECO = preco_da_colecao(itens)
+        except Exception as e:
+            print("sem preco na separada:", nome, repr(e))
+        try:
+            soltas.append((nome, arte.jpg(tira(nome, url, itens, rotulo, 450, True, True), 95)))
+        finally:
+            faixas.PRECO = ""
     arte._cache.clear()
     return juntas, soltas
 
