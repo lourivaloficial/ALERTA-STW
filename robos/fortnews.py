@@ -8,6 +8,7 @@ import assuntos
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+TOPICO = "noticias"                  # sala do grupo (numero em topicos.json)
 # Fontes de noticias. Para desligar uma, apague a linha dela.
 # "max" = limite de posts por execucao; "horas" = so noticias mais novas que isso.
 FONTES = [
@@ -454,11 +455,11 @@ def enviar(jpgs, legenda):
         teclado = {"reply_markup": json.dumps(botoes())}
         _json("sendMessage", chat_id=destino, text=f"⚠️ Confirme antes de publicar: {motivo}.")
     if not jpgs:                                   # materia sem imagem: vai so o texto
-        _json("sendMessage", **marca.nos_campos({"chat_id": destino, "text": legenda[:4000], "parse_mode": "HTML",
+        _json("sendMessage", **marca.nos_campos({"chat_id": destino, **marca.fio(TOPICO, destino), "text": legenda[:4000], "parse_mode": "HTML",
                                                  **teclado}, {"🚨": "noticias"}))
         return
     if len(jpgs) == 1:
-        campos = marca.nos_campos({"chat_id": destino, "caption": legenda, "parse_mode": "HTML", **teclado},
+        campos = marca.nos_campos({"chat_id": destino, **marca.fio(TOPICO, destino), "caption": legenda, "parse_mode": "HTML", **teclado},
                                   {"🚨": "noticias"})
         corpo, tipo = _multipart(campos, {"photo": jpgs[0]})
         metodo = "sendPhoto"
@@ -469,7 +470,7 @@ def enviar(jpgs, legenda):
             if k == 0:
                 m.update({"caption": legenda, "parse_mode": "HTML"})
             midia.append(m)
-        corpo, tipo = _multipart(marca.nos_campos({"chat_id": destino, "media": json.dumps(midia)}, {"🚨": "noticias"}),
+        corpo, tipo = _multipart(marca.nos_campos({"chat_id": destino, **marca.fio(TOPICO, destino), "media": json.dumps(midia)}, {"🚨": "noticias"}),
                                  {f"f{k}": j for k, j in enumerate(jpgs)})
         metodo = "sendMediaGroup"
     resposta = _telegram(metodo, corpo, tipo)
@@ -481,7 +482,7 @@ def enviar(jpgs, legenda):
 
 def enviar_video(url):
     """Segunda mensagem, sem som e sem link aparente: so o titulo e o player do YouTube."""
-    dados = {"chat_id": TELEGRAM_CHAT_ID, "text": "🎬 Assista ao vídeo", "disable_notification": True,
+    dados = {"chat_id": TELEGRAM_CHAT_ID, **marca.fio(TOPICO, TELEGRAM_CHAT_ID), "text": "🎬 Assista ao vídeo", "disable_notification": True,
              "link_preview_options": {"url": url, "prefer_large_media": True}}
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
                                  data=json.dumps(dados).encode(), headers={"Content-Type": "application/json"})
@@ -774,7 +775,7 @@ def baixar_video(url):
 
 
 def enviar_mp4(mp4, legenda):
-    campos = marca.nos_campos({"chat_id": TELEGRAM_CHAT_ID, "caption": legenda, "parse_mode": "HTML",
+    campos = marca.nos_campos({"chat_id": TELEGRAM_CHAT_ID, **marca.fio(TOPICO, TELEGRAM_CHAT_ID), "caption": legenda, "parse_mode": "HTML",
                                "supports_streaming": "true", "width": "1280", "height": "720"}, {"🚨": "noticias"})
     b = uuid.uuid4().hex
     corpo = b"".join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
@@ -804,7 +805,7 @@ def postar_video(url, legenda, insistir=False, repetido=False):
     botao = json.dumps({"inline_keyboard": [[{"text": "▶️ Assistir ao trailer", "url": url}]]})
     capa = url.rsplit("/", 1)[-1]
     for tamanho in ("maxresdefault", "hqdefault"):       # nem todo video tem a capa grande
-        dados = marca.nos_campos({"chat_id": TELEGRAM_CHAT_ID, "photo": f"https://i.ytimg.com/vi/{capa}/{tamanho}.jpg",
+        dados = marca.nos_campos({"chat_id": TELEGRAM_CHAT_ID, **marca.fio(TOPICO, TELEGRAM_CHAT_ID), "photo": f"https://i.ytimg.com/vi/{capa}/{tamanho}.jpg",
                                   "caption": legenda, "parse_mode": "HTML", "reply_markup": botao}, {"🚨": "noticias"})
         try:
             abrir(urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendPhoto",

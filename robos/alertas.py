@@ -11,6 +11,7 @@ DISCORD_TOKEN = os.environ.get("DISCORD_TOKEN", "")
 DISCORD_CHANNEL_ID = os.environ.get("DISCORD_CHANNEL_ID", "")
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+TOPICO = "alertas"                  # sala do grupo (numero em topicos.json)
 ESTADO = "estado/ultimo_id.txt"
 UA = {"User-Agent": "DiscordBot (alertas-stw, 1.0)"}
 
@@ -1165,7 +1166,8 @@ def http_json(url, dados=None, cab=None):
 
 def enviar_foto(jpg, silencioso=False, texto=""):
     b = uuid.uuid4().hex
-    campos = {"chat_id": TELEGRAM_CHAT_ID, "disable_notification": "true" if silencioso else "false"}
+    campos = {"chat_id": TELEGRAM_CHAT_ID, **marca.fio(TOPICO, TELEGRAM_CHAT_ID),
+              "disable_notification": "true" if silencioso else "false"}
     texto = marca.emojis(texto)
     if texto:
         campos.update(caption=texto, parse_mode="HTML")
@@ -1192,7 +1194,8 @@ def enviar_album(jpgs, silencioso=False, texto=""):
     texto = marca.emojis(texto)
     if texto:
         midia[0].update(caption=texto, parse_mode="HTML")
-    campos = {"chat_id": TELEGRAM_CHAT_ID, "disable_notification": "true" if silencioso else "false",
+    campos = {"chat_id": TELEGRAM_CHAT_ID, **marca.fio(TOPICO, TELEGRAM_CHAT_ID),
+              "disable_notification": "true" if silencioso else "false",
               "media": json.dumps(midia)}
     corpo = b""
     for k, v in campos.items():

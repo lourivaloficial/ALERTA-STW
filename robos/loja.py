@@ -5,6 +5,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+TOPICO = "loja"                  # sala do grupo (numero em topicos.json)
 URL_LOJA = "https://fortnite-api.com/v2/shop?language=pt-BR"
 ESTADO = "estado/ultima_loja.txt"
 UA = {"User-Agent": "Mozilla/5.0 (alertas-lorivas)"}
@@ -329,7 +330,7 @@ def enviar_album(imagens_jpg, legenda):
             item["parse_mode"] = "HTML"
         midia.append(item)
     corpo = b""
-    for k, v in (("chat_id", TELEGRAM_CHAT_ID), ("media", json.dumps(midia))):
+    for k, v in (("chat_id", TELEGRAM_CHAT_ID), *marca.fio(TOPICO, TELEGRAM_CHAT_ID).items(), ("media", json.dumps(midia))):
         corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
     for i, jpg in enumerate(imagens_jpg):
         corpo += (f'--{b}\r\nContent-Disposition: form-data; name="f{i}"; filename="loja{i}.jpg"\r\n'
@@ -940,7 +941,8 @@ def gerar_quadros(dados):
 def enviar_foto(jpg, legenda, botao=None, mudo=False):
     b = uuid.uuid4().hex
     corpo = b""
-    campos = [("chat_id", TELEGRAM_CHAT_ID), ("caption", marca.emojis(legenda)), ("parse_mode", "HTML")]
+    campos = [("chat_id", TELEGRAM_CHAT_ID), *marca.fio(TOPICO, TELEGRAM_CHAT_ID).items(),
+              ("caption", marca.emojis(legenda)), ("parse_mode", "HTML")]
     if botao:
         campos.append(("reply_markup", json.dumps({"inline_keyboard": [[{"text": botao[0], "url": botao[1]}]]})))
     if mudo:
@@ -1042,7 +1044,7 @@ def gerar_capas(dados):
 
 
 def enviar_texto(html_texto, botao=None, mudo=False):
-    dados = {"chat_id": TELEGRAM_CHAT_ID, "text": marca.emojis(html_texto[:4000]), "parse_mode": "HTML",
+    dados = {"chat_id": TELEGRAM_CHAT_ID, **marca.fio(TOPICO, TELEGRAM_CHAT_ID), "text": marca.emojis(html_texto[:4000]), "parse_mode": "HTML",
              "disable_web_page_preview": True}
     if botao:
         dados["reply_markup"] = {"inline_keyboard": [[{"text": botao[0], "url": botao[1]}]]}
@@ -1057,7 +1059,8 @@ def enviar_arquivo(dados_arquivo, nome, legenda, mudo=False):
     """Manda como documento: o Telegram nao comprime, quem baixa ve em alta."""
     b = uuid.uuid4().hex
     corpo = b""
-    campos = [("chat_id", TELEGRAM_CHAT_ID), ("caption", marca.emojis(legenda)), ("parse_mode", "HTML"),
+    campos = [("chat_id", TELEGRAM_CHAT_ID), *marca.fio(TOPICO, TELEGRAM_CHAT_ID).items(),
+              ("caption", marca.emojis(legenda)), ("parse_mode", "HTML"),
               ("disable_notification", "true" if mudo else "false")]
     for k, v in campos:
         corpo += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()

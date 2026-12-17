@@ -5,6 +5,7 @@ import marca
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+TOPICO = "noticias"                  # sala do grupo (numero em topicos.json)
 URL = "https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=pt-BR&country=BR&allowCountries=BR"
 ESTADO = "estado/gratis_estado.json"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
@@ -161,7 +162,7 @@ def tg(metodo, campos, arquivos=()):
 
 def enviar(j, jpg):
     botao = json.dumps({"inline_keyboard": [[{"text": "🎁 Resgatar na Epic", "url": j["link"]}]]})
-    campos = {"chat_id": TELEGRAM_CHAT_ID, "parse_mode": "HTML", "reply_markup": botao}
+    campos = {"chat_id": TELEGRAM_CHAT_ID, **marca.fio(TOPICO, TELEGRAM_CHAT_ID), "parse_mode": "HTML", "reply_markup": botao}
     if jpg:
         campos["caption"] = legenda(j)[:1024]
         tg("sendPhoto", campos, [("photo", jpg)])

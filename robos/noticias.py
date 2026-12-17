@@ -6,6 +6,7 @@ import assuntos
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+TOPICO = "noticias"                  # sala do grupo (numero em topicos.json)
 URL_NOTICIAS = "https://fortnite-api.com/v2/news?language=pt-BR"
 URL_MAPA = "https://fortnite-api.com/v1/map?language=pt-BR"
 ESTADO = "estado/noticias_estado.json"
@@ -133,7 +134,7 @@ def tg(metodo, campos, arquivos):
 
 def enviar_album(jpgs, legenda):
     if len(jpgs) == 1:
-        tg("sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, "caption": legenda}, [("photo", jpgs[0])])
+        tg("sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, **marca.fio(TOPICO, TELEGRAM_CHAT_ID), "caption": legenda}, [("photo", jpgs[0])])
         return
     midia = []
     for i in range(len(jpgs)):
@@ -141,7 +142,7 @@ def enviar_album(jpgs, legenda):
         if i == 0:
             item["caption"] = legenda
         midia.append(item)
-    tg("sendMediaGroup", {"chat_id": TELEGRAM_CHAT_ID, "media": json.dumps(midia)},
+    tg("sendMediaGroup", {"chat_id": TELEGRAM_CHAT_ID, **marca.fio(TOPICO, TELEGRAM_CHAT_ID), "media": json.dumps(midia)},
        [(f"f{i}", j) for i, j in enumerate(jpgs)])
 
 
@@ -302,7 +303,8 @@ def enviar_aviso(jpg, legenda):
         titulo = re.search(r"<b>(.*?)</b>", legenda, re.S)
         jpg = cartao_sem_arte(html.unescape(titulo.group(1)) if titulo else "Novidade no Fortnite",
                               "SALVE O MUNDO" if legenda.startswith("⛈") else "NOTÍCIAS FORTNITE")
-    tg("sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, "caption": legenda[:1024], "parse_mode": "HTML"},
+    sala = "alertas" if legenda.startswith("⛈") else TOPICO      # avisos do Salve o Mundo vao para a sala dos alertas
+    tg("sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, **marca.fio(sala, TELEGRAM_CHAT_ID), "caption": legenda[:1024], "parse_mode": "HTML"},
        [("photo", jpg)])
 
 
@@ -368,7 +370,7 @@ def main():
                     if novos:
                         leg += "\n📍 Lugares novos: " + html.escape(", ".join(novos[:10])) + "\n"
                     leg += "\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
-                    tg("sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, "caption": leg[:1024], "parse_mode": "HTML"},
+                    tg("sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, **marca.fio(TOPICO, TELEGRAM_CHAT_ID), "caption": leg[:1024], "parse_mode": "HTML"},
                        [("photo", buf.getvalue())])
                     print("mapa enviado")
             else:

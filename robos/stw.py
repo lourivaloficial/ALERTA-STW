@@ -362,6 +362,44 @@ def montar_loja(itens, dia):
     return imagem_loja(itens, dia), "🛒 <b>Loja semanal do Salve o Mundo</b>"
 
 
+# ---------- loja semanal e armas para o Drive ----------
+def fim_da_loja_semanal(agora):
+    """A loja semanal vira na quinta 00h UTC = quarta 21h (Brasilia): proxima virada depois de agora."""
+    dias = (2 - agora.weekday()) % 7
+    fim = (agora + timedelta(days=dias)).replace(hour=21, minute=0, second=0, microsecond=0)
+    return fim if fim > agora else fim + timedelta(days=7)
+
+
+def arte_para_o_drive(pasta, tipo, titulo, jpg, agora, fim, lista):
+    """Lorivas/<pasta>/DD-MM-AAAA: a arte, o banner do codigo e os textos (legenda.txt por ultimo).
+    Nunca atrapalha o Telegram: qualquer erro so vai para o log."""
+    login = os.environ.get("GDRIVE_LOGIN")
+    if not login or not jpg:
+        return False
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(PASTA), "ferramentas"))
+        import drive_nuvem
+        nuvem = drive_nuvem.Drive(login)
+        destino = nuvem.pasta("Lorivas", pasta, f"{agora:%d-%m-%Y}")
+        final = banner_do_codigo(agora)
+        for n, img in enumerate([jpg] + final, 1):
+            nuvem.enviar(destino, f"{n:02d}.jpg", img)
+        dados = {"data": f"{agora:%Y-%m-%d}", "tipo": tipo, "disponivel_ate": fim.isoformat() if fim else None,
+                 "itens": [i["nome"] for i in lista]}
+        nuvem.enviar(destino, "dados.json", json.dumps(dados, ensure_ascii=False, indent=2).encode("utf-8"))
+        secoes = "01: " + titulo.lower() + "\n" + ("02: banner do código\n" if final else "")
+        nuvem.enviar(destino, "secoes.txt", secoes.encode("utf-8-sig"))
+        prazo = f"Vale até {quando(fim)} (horário de Brasília)" if fim else f"Desde {agora:%d/%m}, durante o evento"
+        texto = (f"{titulo} do Salve o Mundo\n{prazo}\n\nUse o código de criador: lorivas\n\n"
+                 "#fortnite #salveomundo #savetheworld #fortnitebr #EpicPartner\n")
+        nuvem.enviar(destino, "legenda.txt", texto.encode("utf-8-sig"))
+        print("no Google Drive:", pasta)
+        return True
+    except Exception as e:
+        print("erro ao mandar", pasta, "para o Drive:", repr(e))
+        return False
+
+
 # ---------- herois da loja do evento ----------
 CLASSE_ICONE = {"T-Soldier-HID": "SOLDADO", "T-Constructor-HID": "CONSTRUTOR",
                 "T-Ninja-HID": "NINJA", "T-Outlander-HID": "FORASTEIRO"}
@@ -656,6 +694,7 @@ def gravar(estado):
 
 
 def main():
+    fn.TOPICO = "alertas"                    # tudo do Salve o Mundo vai para a sala Alertas STW
     estado = ler_estado()
     agora = datetime.now(BRT)
 
@@ -698,6 +737,8 @@ def main():
                 estado["loja"] = assinatura(itens)
                 gravar(estado)
                 print("loja semanal enviada")
+                arte_para_o_drive("Loja Semanal Salve o Mundo", "loja_semanal_salve_o_mundo", "Loja semanal",
+                                  jpg, agora, fim_da_loja_semanal(agora), itens)
     except Exception as e:
         print("erro na loja semanal:", e)
 
@@ -719,6 +760,9 @@ def main():
             estado[chave] = {"sig": sig, "vezes": vezes + 1, "ultima": agora.isoformat()}
             gravar(estado)
             print(f"{chave} da loja enviados ({vezes + 1}a vez)")
+            if chave == "armas" and vezes == 0:         # so na 1a vez (heroi ja tem o proprio envio)
+                arte_para_o_drive("Armas Salve o Mundo", "armas_salve_o_mundo", "Armas na loja", jpg, agora,
+                                  fim_na_epic(), itens)
         except Exception as e:
             print(f"erro nos {chave} da loja:", e)
 

@@ -6,6 +6,7 @@ import marca
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+TOPICO = "noticias"                  # sala do grupo (numero em topicos.json)
 URL_NOVOS = "https://fortnite-api.com/v2/cosmetics/new?language=pt-BR"
 URL_LOJA = "https://fortnite-api.com/v2/shop?language=pt-BR"
 ESTADO = "estado/skins_estado.json"
@@ -327,7 +328,7 @@ def tg(metodo, campos, arquivos):
 
 def enviar(jpgs, leg):
     if len(jpgs) == 1:
-        tg("sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, "caption": leg}, [("photo", jpgs[0])])
+        tg("sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, **marca.fio(TOPICO, TELEGRAM_CHAT_ID), "caption": leg}, [("photo", jpgs[0])])
         return
     midia = []
     for i in range(len(jpgs)):
@@ -335,7 +336,7 @@ def enviar(jpgs, leg):
         if i == 0:
             item["caption"] = leg
         midia.append(item)
-    tg("sendMediaGroup", {"chat_id": TELEGRAM_CHAT_ID, "media": json.dumps(midia)},
+    tg("sendMediaGroup", {"chat_id": TELEGRAM_CHAT_ID, **marca.fio(TOPICO, TELEGRAM_CHAT_ID), "media": json.dumps(midia)},
        [(f"f{i}", j) for i, j in enumerate(jpgs)])
 
 

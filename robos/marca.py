@@ -139,6 +139,19 @@ def emojis(texto, troca=None):
     return "".join(p if p.startswith("<tg-emoji") else achar.sub(novo, p) for p in partes)
 
 
+def fio(nome, chat_id=None):
+    """Sala (topico) do grupo para este tipo de post: {"message_thread_id": N}, ou {} se a sala ainda nao foi
+    configurada em topicos.json. So vale para o grupo (nunca para o privado do dono)."""
+    try:
+        with open(os.path.join(os.path.dirname(PASTA), "topicos.json"), encoding="utf-8") as f:
+            numero = json.load(f).get(nome)
+    except (OSError, ValueError):
+        return {}
+    if not numero or (chat_id is not None and str(chat_id) != os.environ.get("TELEGRAM_CHAT_ID", "")):
+        return {}
+    return {"message_thread_id": int(numero)}
+
+
 def nos_campos(campos, troca=None):
     """Aplica emojis() no texto e nas legendas de um envio. Texto simples vira HTML (com os simbolos protegidos)."""
     saida = dict(campos)
