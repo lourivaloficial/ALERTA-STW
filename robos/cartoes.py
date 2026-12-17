@@ -113,7 +113,7 @@ def tira(nome, url_fundo, itens, rotulo, alto, primeira, ultima):
                         primeira, ultima, pronto)
 
 
-SEM_BANNER = {"musica", "musicas", "calcados", "sapatos", "tenis", "nike"}
+SEM_BANNER = {"musica", "musicas", "calcados", "sapatos", "tenis", "nike", "gesto", "gestos", "danca", "dancas", "emote", "emotes"}
 
 
 def preco_da_colecao(itens):
@@ -170,7 +170,7 @@ def montar(dia, novas, previa, catalogo, ofertas, instagram=False, stories=None)
     for nome, _, url in novas:
         if "envelopamento" in marca.chave(nome):       # regra do dono: envelopamento so vai na lista da legenda
             continue
-        if SEM_BANNER & set(marca.chave(nome).split()):   # regra do dono: musica e sapatos nao ganham banner
+        if SEM_BANNER & set(marca.chave(nome).split()):   # regra do dono: musica, sapatos e gestos/dancas nao ganham banner
             continue
         secao = previa.get(marca.chave(nome))
         itens = (itens_da_secao(secao, catalogo) if secao else {}) or sem_previa(nome, catalogo, ofertas)
