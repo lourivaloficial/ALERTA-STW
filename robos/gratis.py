@@ -169,6 +169,13 @@ def enviar(j, jpg):
     else:
         campos["text"] = legenda(j)[:4000]
         tg("sendMessage", campos)
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ferramentas"))
+        import entrega
+        entrega.jogo_gratis(j["titulo"], re.sub(r"\s+", " ", j["descricao"]), data_br(j["fim"]) if j["fim"] else "",
+                            j["link"], jpg)
+    except Exception as e:
+        print("sem copia no Drive:", repr(e))
 
 
 def ler_estado():

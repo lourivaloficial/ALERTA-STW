@@ -1,0 +1,95 @@
+"""Entregas no Google Drive para o Muse (Instagram/Threads): noticias, jogo gratis e resumo do dia.
+Tudo aqui e opcional: sem o Secret GDRIVE_LOGIN, ou se algo falhar, nao faz nada e nunca derruba o robo.
+Regra: o texto.txt vai sempre por ultimo (marca que a entrega terminou); le-se como utf-8-sig."""
+import html, json, os, re, sys
+from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+TZ_BR = timezone(timedelta(hours=-3))
+RAIZ_NOTICIAS = ("Lorivas", "Notícias Fortnite")
+RAIZ_GRATIS = ("Lorivas", "Jogo Grátis Epic")
+
+
+def agora():
+    return datetime.now(timezone.utc).astimezone(TZ_BR)
+
+
+def limpo(legenda):
+    """Legenda do Telegram (HTML) em texto puro, sem o pedido de codigo no fim."""
+    t = re.sub(r"<br\s*/?>", "\n", legenda or "")
+    t = html.unescape(re.sub(r"<[^>]+>", "", t))
+    return re.sub(r"\n*💜[^\n]*$", "", t.strip()).strip()
+
+
+def slug(texto):
+    t = re.sub(r'[\\/:*?"<>|]', "", texto).strip(" .")
+    return re.sub(r"\s+", " ", t)[:50]
+
+
+def _drive():
+    login = os.environ.get("GDRIVE_LOGIN")
+    if not login:
+        return None
+    import drive_nuvem
+    return drive_nuvem.Drive(login)
+
+
+def noticia(titulo, legenda, fonte, confirmado, jpgs, link="", video=False):
+    """Pasta da noticia: 01.jpg.., dados.json e texto.txt (por ultimo). Sem imagem, nao entrega.
+    confirmado=True so para o que veio da Epic; terceiros vao como NAO CONFIRMADO."""
+    try:
+        if not jpgs:
+            print("noticia sem imagem: nao vai para o Drive:", titulo); return
+        nuvem = _drive()
+        if not nuvem:
+            return
+        a = agora()
+        dia = f"{a:%d-%m-%Y}"
+        pasta = nuvem.pasta(*RAIZ_NOTICIAS, dia, f"{a:%Hh%M} - {slug(titulo)}")
+        for n, jpg in enumerate(jpgs, 1):
+            nuvem.enviar(pasta, f"{n:02d}.jpg", jpg)
+        status = "CONFIRMADO (anúncio oficial da Epic)" if confirmado else f"NÃO CONFIRMADO: informação de {fonte}, conferir antes de postar"
+        corpo = limpo(legenda)
+        dados = {"data": f"{a:%Y-%m-%d}", "hora": f"{a:%H:%M}", "titulo": titulo, "fonte": fonte,
+                 "confirmado": bool(confirmado), "link": link, "tem_video": bool(video), "imagens": len(jpgs)}
+        nuvem.enviar(pasta, "dados.json", json.dumps(dados, ensure_ascii=False, indent=2).encode("utf-8"))
+        texto = (f"{titulo}\nData: {a:%d/%m/%Y} às {a:%H:%M} (Brasília)\nFonte: {fonte}\nSituação: {status}\n"
+                 + (f"Link: {link}\n" if link else "") + f"\n{corpo}\n\nUse o código de criador: lorivas\n"
+                 "#fortnite #fortnitebr #EpicPartner\n")
+        nuvem.enviar(pasta, "texto.txt", texto.encode("utf-8-sig"))
+        resumo_do_dia(nuvem, dia, titulo, fonte, confirmado, a)
+        print("noticia no Google Drive:", titulo)
+    except Exception as e:
+        print("noticia nao foi para o Drive:", repr(e))
+
+
+def resumo_do_dia(nuvem, dia, titulo, fonte, confirmado, a):
+    """resumo.txt da pasta do dia, para colar na sala de Noticias do Telegram (aqui pode falar de venda)."""
+    pasta = nuvem.pasta(*RAIZ_NOTICIAS, dia)
+    antigo = (nuvem.ler(pasta, "resumo.txt") or b"").decode("utf-8-sig", "replace")
+    linhas = [l for l in antigo.splitlines() if l.startswith("• ")]
+    nova = f"• {titulo}" + ("" if confirmado else " (não confirmado)") + f" — {fonte}"
+    if nova not in linhas:
+        linhas.append(nova)
+    texto = (f"📰 Resumo das notícias de Fortnite | {a:%d/%m}\n\n" + "\n".join(linhas)
+             + "\n\nCódigo de criador: lorivas\n")
+    nuvem.enviar(pasta, "resumo.txt", texto.encode("utf-8-sig"))
+
+
+def jogo_gratis(titulo, descricao, fim_br, link, jpg):
+    """Lorivas/Jogo Grátis Epic/DD-MM-AAAA: capa + texto.txt (por ultimo) com o prazo de resgate."""
+    try:
+        if not (jpg and fim_br):
+            print("jogo gratis sem capa ou sem prazo: nao vai para o Drive"); return
+        nuvem = _drive()
+        if not nuvem:
+            return
+        a = agora()
+        pasta = nuvem.pasta(*RAIZ_GRATIS, f"{a:%d-%m-%Y}", slug(titulo))
+        nuvem.enviar(pasta, "01.jpg", jpg)
+        texto = (f"Jogo grátis na Epic Games Store: {titulo}\nResgate até: {fim_br} (horário de Brasília)\n"
+                 f"Link: {link}\n\n{descricao}\n\nFonte: Epic Games Store\n")
+        nuvem.enviar(pasta, "texto.txt", texto.encode("utf-8-sig"))
+        print("jogo gratis no Google Drive:", titulo)
+    except Exception as e:
+        print("jogo gratis nao foi para o Drive:", repr(e))

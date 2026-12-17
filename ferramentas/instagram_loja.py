@@ -309,12 +309,13 @@ def nome_arquivo(texto):
     return re.sub(r'[\\/:*?"<>|]', "", texto).strip(" .")[:60]
 
 
-def texto_secoes(paineis, nomes):
-    """secoes.txt: uma linha por imagem, com as colecoes dela (a mesma divisao do cartoes.montar)."""
+def texto_secoes(paineis, nomes, novo=False):
+    """secoes.txt: uma linha por imagem, com as colecoes dela (a mesma divisao do cartoes.montar).
+    novo=True: marca `[novo]` no fim da linha (so colecao nova ganha imagem, entao todas as linhas)."""
     linhas, inicio = [], 0
     for p in range(paineis):
         quantas = -(-(len(nomes) - inicio) // (paineis - p))
-        linhas.append(f"{p + 1:02d}: " + ", ".join(nomes[inicio:inicio + quantas]))
+        linhas.append(f"{p + 1:02d}: " + ", ".join(nomes[inicio:inicio + quantas]) + (" [novo]" if novo else ""))
         inicio += quantas
     return "\n".join(linhas) + "\n"
 
@@ -425,7 +426,11 @@ def gerar(dados, destino, so_ultima=False):
     if n and not so_ultima:                                 # as colecoes na ordem das imagens
         nomes = [nm for nm, _ in soltas] if novas else [s["nome"] for s in secoes]
         with open(os.path.join(pasta, "secoes.txt"), "w", encoding="utf-8-sig") as f:
-            f.write(texto_secoes(len(novas), nomes) if novas else "\n".join(nomes) + "\n")
+            f.write(texto_secoes(len(novas), nomes, True) if novas
+                    else "".join(f"{s['nome']}" + (" [novo]" if s.get("nova") else "") + "\n" for s in secoes))
+        if soltas:                                          # as separadas, uma por linha, com o mesmo [novo]
+            with open(os.path.join(pasta, "novos.txt"), "w", encoding="utf-8-sig") as f:
+                f.write("".join(f"{i:02d} - {nome_arquivo(nm)}.jpg [novo]\n" for i, (nm, _) in enumerate(soltas, 1)))
     with open(os.path.join(pasta, "legenda.txt"), "w", encoding="utf-8-sig") as f:
         f.write(texto)
     print(f"{n} imagens da loja e {len(ultimas)} de ultima chance")

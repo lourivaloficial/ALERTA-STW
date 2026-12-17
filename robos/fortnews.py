@@ -817,6 +817,31 @@ def postar_video(url, legenda, insistir=False, repetido=False):
             print("sem capa grande:", e)
 
 
+def para_o_drive(titulo, legenda, fonte, confirmado, jpgs, link="", video=False):
+    """Copia a noticia para o Drive (Lorivas/Notícias Fortnite); nunca atrapalha o Telegram."""
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ferramentas"))
+        import entrega
+        entrega.noticia(titulo, legenda, fonte, confirmado, jpgs, link, video)
+    except Exception as e:
+        print("sem copia no Drive:", repr(e))
+
+
+def capa_do_video(url):
+    """Capa do trailer (JPEG) para a entrega do Drive; None se nao baixar."""
+    try:
+        capa = url.rsplit("/", 1)[-1].split("v=")[-1]
+        for tamanho in ("maxresdefault", "hqdefault"):
+            im = baixar(f"https://i.ytimg.com/vi/{capa}/{tamanho}.jpg")
+            if im is not None and im.width > 400:
+                buf = io.BytesIO()
+                im.convert("RGB").save(buf, "JPEG", quality=92)
+                return buf.getvalue()
+    except Exception as e:
+        print("sem capa do trailer:", repr(e))
+    return None
+
+
 def videos_oficiais(estado):
     canais = []
     for canal in (CANAL_BR, CANAL_GLOBAL):
@@ -875,6 +900,9 @@ def videos_oficiais(estado):
         estado["videos"] = (estado.get("videos", []) + urls)[-100:]
         json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
         print("video oficial enviado:", video["titulo"])
+        capa = capa_do_video(video["url"])
+        para_o_drive(titulo, legenda_video(titulo, descricao), "Canal oficial do Fortnite no YouTube", True,
+                     [capa] if capa else [], video["url"], True)
 
 
 def ler_estado():
@@ -931,6 +959,7 @@ def main():
             json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)       # salva a cada envio
             total += 1
             print(f"noticia enviada ({fonte['nome']}):", item["titulo"])
+            para_o_drive(item["titulo"], legenda, fonte["nome"], False, jpgs, item.get("link", ""), bool(item.get("video")))
             video = item.get("video")
             if video and video not in estado.get("videos", []):          # o mesmo trailer nao sai duas vezes
                 try:

@@ -308,6 +308,16 @@ def enviar_aviso(jpg, legenda):
        [("photo", jpg)])
 
 
+def para_o_drive(titulo, legenda, jpg, fonte="Epic Games (notícias do jogo)"):
+    """Copia o aviso (so se tiver arte) para o Drive; nunca atrapalha o Telegram."""
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ferramentas"))
+        import entrega
+        entrega.noticia(titulo, legenda, fonte, True, [jpg] if jpg else [])
+    except Exception as e:
+        print("sem copia no Drive:", repr(e))
+
+
 def assinatura_mapa(mapa):
     nomes = sorted({p["name"] for p in mapa.get("pois", []) if p.get("name")})
     return hashlib.md5("|".join(nomes).encode()).hexdigest(), nomes
@@ -341,7 +351,10 @@ def main():
                 print("assunto ja saiu:", t)
                 continue
             try:
-                enviar_aviso(imagem_limpa(baixar(u)), legenda_aviso(t, c, rot))
+                arte_aviso = imagem_limpa(baixar(u))
+                enviar_aviso(arte_aviso, legenda_aviso(t, c, rot))
+                if rot != "SALVE O MUNDO":
+                    para_o_drive(t, legenda_aviso(t, c, rot), arte_aviso)
             except Exception as e:
                 print("nao consegui enviar este aviso, tento na proxima vez:", t, "|", e)
                 continue
@@ -373,6 +386,7 @@ def main():
                     tg("sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, **marca.fio(TOPICO, TELEGRAM_CHAT_ID), "caption": leg[:1024], "parse_mode": "HTML"},
                        [("photo", buf.getvalue())])
                     print("mapa enviado")
+                    para_o_drive("O mapa do Fortnite mudou", leg, buf.getvalue())
             else:
                 print("mapa registrado (primeira vez, sem enviar)")
             estado["mapa_sig"], estado["mapa_nomes"] = sig, nomes

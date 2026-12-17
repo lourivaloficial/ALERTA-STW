@@ -60,6 +60,14 @@ class Drive:
             pai = achada
         return pai
 
+    def ler(self, pai, nome):
+        """Conteudo (bytes) do arquivo da pasta, ou None se nao existir."""
+        achado = self.achar(nome, pai)
+        if not achado:
+            return None
+        req = urllib.request.Request(f"{API}/{achado}?alt=media", headers=self.cab)
+        return urllib.request.urlopen(req, timeout=120).read()
+
     def enviar(self, pai, nome, dados):
         """Cria o arquivo na pasta; se ja existe um com esse nome, troca o conteudo."""
         tipo = "image/jpeg" if nome.endswith(".jpg") else "text/plain"
