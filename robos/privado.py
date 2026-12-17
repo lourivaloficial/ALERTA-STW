@@ -16,6 +16,8 @@ import tarja
 
 ESTADO = "estado/privado_estado.json"
 TIPOS = ["message", "callback_query"]
+EXTENSAO = 120      # segundos que ele continua escutando depois de cada mensagem ou toque do dono
+LIMITE = 540        # teto da rodada (o workflow tem 10 min)
 
 
 def botoes(extra=""):
@@ -276,7 +278,8 @@ def main():
     escutar = int(os.environ.get("ESCUTAR") or 0)
     if not 7 <= datetime.now(discord.BRT).hour < 24:
         escutar = 0                            # de madrugada so olha uma vez
-    fim = time.time() + escutar
+    inicio = time.time()
+    fim = inicio + escutar
     dono, feitos = None, set()
     while True:
         try:
@@ -284,6 +287,8 @@ def main():
             if novidades:
                 dono = dono or discord.dono()
                 atender(novidades, dono, feitos)
+                if escutar:                    # conversa em andamento (ex.: Anti copy, depois Publicar): fica ligado
+                    fim = max(fim, min(time.time() + EXTENSAO, inicio + LIMITE))
         except Exception as e:
             print("falha ao escutar:", e)
             time.sleep(5)
