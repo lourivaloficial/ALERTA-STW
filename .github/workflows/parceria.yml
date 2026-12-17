@@ -1,0 +1,31 @@
+name: Anuncio de parceiro
+
+on:
+  workflow_dispatch:     # so manual (Run workflow): nao tem horario
+    inputs:
+      parceiro:
+        description: "Pasta em arte/parceiros"
+        default: "bases_afk"
+      destino:
+        description: "teste (so no privado do dono) ou topico (no grupo)"
+        default: "teste"
+      topico:
+        description: "Numero do topico (so se destino = topico)"
+        default: ""
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Enviar anuncio
+        run: python robos/parceria.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PARCEIRO: ${{ inputs.parceiro }}
+          DESTINO: ${{ inputs.destino }}
+          TOPICO: ${{ inputs.topico }}
