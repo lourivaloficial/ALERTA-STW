@@ -1,11 +1,13 @@
 """Posta um anuncio de parceiro (banner + legenda + botao que abre o Telegram dele).
 Pasta do anuncio: arte/parceiros/<nome>/ com banner.jpg, legenda.txt (HTML) e botao.txt (texto|link).
 Variaveis: PARCEIRO (nome da pasta), DESTINO = "teste" (privado do dono), "grupo" (grupo todo, fixa) ou "topico", TOPICO (id do topico)."""
-import json, os, time, urllib.error, urllib.request, uuid
+import json, os, sys, time, urllib.error, urllib.request, uuid
 
 TOKEN = os.environ["TELEGRAM_TOKEN"]
 GRUPO = os.environ["TELEGRAM_CHAT_ID"]
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(RAIZ, "robos"))
+import marca
 
 
 def api(metodo, campos, arquivos=()):
@@ -44,9 +46,11 @@ def main():
     if destino == "grupo":                                 # grupo todo, sem topico; a mensagem e fixada
         campos["chat_id"] = GRUPO
     elif destino == "topico":
-        if not os.environ.get("TOPICO", "").isdigit():
-            raise SystemExit("faltou o numero do topico")
-        campos.update(chat_id=GRUPO, message_thread_id=os.environ["TOPICO"])
+        campos.update(chat_id=GRUPO, **marca.fio("parcerias", GRUPO))      # numero em topicos.json
+        if os.environ.get("TOPICO", "").isdigit():                          # ou o numero digitado no workflow
+            campos["message_thread_id"] = os.environ["TOPICO"]
+        if "message_thread_id" not in campos:
+            raise SystemExit("faltou o numero do topico (topicos.json: parcerias)")
     else:                                                  # teste: so o dono ve, no privado com o bot
         admins = api("getChatAdministrators", {"chat_id": GRUPO})
         campos["chat_id"] = next(a["user"]["id"] for a in admins if a["status"] == "creator")
