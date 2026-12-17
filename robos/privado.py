@@ -23,6 +23,17 @@ def botoes(extra=""):
                                  {"text": "❌ Descartar", "callback_data": "descartar"}]]}
 
 
+SALAS = [("loja", "🛒 Loja e Última Chance"), ("alertas", "🚨 Alertas STW"), ("noticias", "📰 Notícias"),
+         ("venda", "💰 Venda de V-Bucks"), ("papo", "💬 Bate-papo")]
+
+
+def botoes_salas(extra=""):
+    """Depois de tocar em Publicar: em qual sala do grupo vai? (extra = ":primeiro-ultimo" no caso de album)."""
+    linhas = [[{"text": nome, "callback_data": f"sala_{chave}{extra}"}] for chave, nome in SALAS]
+    linhas.append([{"text": "❌ Descartar", "callback_data": "descartar"}])
+    return {"inline_keyboard": linhas}
+
+
 AJUDA = ("⚠️ Não publiquei nada: mande um texto, uma imagem ou um vídeo (imagem como foto, não como arquivo). "
          "Eu pergunto o que fazer e você vê a prévia antes de publicar.")
 
@@ -177,8 +188,12 @@ def toque(cb, dono, feitos):
     tentar("answerCallbackQuery", callback_query_id=cb["id"])
     if not ident or ident in feitos or not msg.get("reply_markup"):
         return
-    feitos.add(ident)
     acao, _, album = cb.get("data", "").partition(":")
+    if acao == "publicar":                         # primeiro pergunta a sala; so publica no proximo toque
+        tentar("editMessageReplyMarkup", chat_id=dono, message_id=ident,
+               reply_markup=botoes_salas(":" + album if album else ""))
+        return
+    feitos.add(ident)
     if acao in ("anti", "corrigir"):
         estado = discord.ler(ESTADO)
         pedido = estado.get("pendentes", {}).pop(str(ident), None)
@@ -189,16 +204,19 @@ def toque(cb, dono, feitos):
         else:
             tentar("sendMessage", chat_id=dono, text="Esse pedido já passou. Mande de novo, por favor.")
         return
-    if acao == "publicar":
-        tentar("sendMessage", chat_id=dono, text="⏳ Publicando no grupo, aguarde.")
+    if acao.startswith("sala_"):
+        sala = acao[5:]
+        nome_sala = dict(SALAS).get(sala, sala)
+        sala_id = marca.fio(sala, fortnews.TELEGRAM_CHAT_ID)       # {} = Geral / Bate-papo (sem numero de sala)
+        tentar("sendMessage", chat_id=dono, text=f"⏳ Publicando em {nome_sala}, aguarde.")
         if album:
             primeiro, ultimo = map(int, album.split("-"))
             tg("copyMessages", chat_id=fortnews.TELEGRAM_CHAT_ID, from_chat_id=dono,
-               message_ids=list(range(primeiro, ultimo + 1)))
+               message_ids=list(range(primeiro, ultimo + 1)), **sala_id)
             post = msg.get("reply_to_message") or {}
             ids = list(range(primeiro, ultimo + 1))
         else:
-            tg("copyMessage", chat_id=fortnews.TELEGRAM_CHAT_ID, from_chat_id=dono, message_id=ident)
+            tg("copyMessage", chat_id=fortnews.TELEGRAM_CHAT_ID, from_chat_id=dono, message_id=ident, **sala_id)
             post = msg
             ids = [ident]
         estado = discord.ler(ESTADO)       # anota o assunto para os outros robos nao repetirem
@@ -208,12 +226,12 @@ def toque(cb, dono, feitos):
         if post.get("photo"):
             estado["publicados"] = estado.get("publicados", 0) + 1
         json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)
-        aviso = f"✅ Publicado no grupo às {datetime.now(discord.BRT):%Hh%M}."
+        aviso = f"✅ Publicado em {nome_sala} às {datetime.now(discord.BRT):%Hh%M}."
     else:
         aviso = "❌ Descartado. Nada foi para o grupo."
     tentar("editMessageReplyMarkup", chat_id=dono, message_id=ident)
     tentar("sendMessage", chat_id=dono, text=aviso, reply_to_message_id=ident)
-    if acao == "publicar":
+    if acao.startswith("sala_"):
         try:
             para_o_instagram(dono, ids, post.get("caption", ""))
         except Exception as e:                     # o post no grupo ja saiu: so a arte falhou
