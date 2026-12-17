@@ -593,6 +593,27 @@ def cores_da_arte(img):
     return (tuple(int(c * k) for c in media), tuple(int(c * k * 0.35) for c in media))
 
 
+def intercalar_por_cor(nomes):
+    """Reordena os herois para que vizinhos na lista tenham cores bem diferentes (matiz oposto):
+    ordena pelo matiz e alterna a primeira metade com a segunda. Sem cor conhecida, vai para o fim."""
+    import colorsys
+
+    def matiz(n):
+        cor = (CORES_HEROI.get(apelido(n)) or (None,))[0]
+        return colorsys.rgb_to_hsv(*(c / 255 for c in cor))[0] if cor else None
+
+    com = sorted((n for n in nomes if matiz(n) is not None), key=matiz)
+    sem = [n for n in nomes if matiz(n) is None]
+    dist = lambda x, y: min(abs(matiz(x) - matiz(y)), 1 - abs(matiz(x) - matiz(y)))
+    saida = com[:1]
+    resto = com[1:]
+    while resto:                                         # sempre o mais diferente do anterior
+        prox = max(resto, key=lambda n: (dist(saida[-1], n), n))
+        saida.append(prox)
+        resto.remove(prox)
+    return saida + sem
+
+
 def usar_heroi(data):
     """Um heroi por dia entre os que estao a venda; todas as imagens do dia saem nas cores dele."""
     salvos = [f[:-5] for f in os.listdir(PASTA_HEROIS) if f.endswith(".webp")] if os.path.isdir(PASTA_HEROIS) else []
@@ -603,6 +624,7 @@ def usar_heroi(data):
     # primeiro os que ja tem arte salva; os demais so sao procurados se a temporada trouxe nomes novos
     conhecidos = [n for n in nomes if apelido(n) in salvos]
     novos = [n for n in nomes if apelido(n) not in salvos]
+    conhecidos = intercalar_por_cor(conhecidos)         # dias seguidos nao repetem a cor
     ordem = conhecidos[dia % len(conhecidos):] + conhecidos[:dia % len(conhecidos)] if conhecidos else []
     if len(conhecidos) < 3:                              # loja trocada: os novos vem na frente
         ordem = novos + ordem
