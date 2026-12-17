@@ -755,6 +755,8 @@ def rotulo_do_dia(dados):
 
 def montar(dados):
     """Devolve {"data": "DEZ 15", "fotos": [jpg, jpg], "arquivo": jpg, "banners": [(nome, jpg)]}."""
+    global _ROTULO
+    _ROTULO = rotulo_do_dia(dados)
     dia = dados["date"][:10]
     _dados.clear()
     for e in dados["entries"]:
@@ -799,6 +801,691 @@ def montar(dados):
     print(f"loja nova: {len(_dados)} ofertas, {len(com_banner)} colecoes com banner, "
           f"{len(soltos)} em 'Tambem chegou', {len(banners)} banners")
     return {"data": rotulo, "fotos": fotos, "arquivo": arquivo, "banners": banners}
+
+
+# =====================================================================================================
+# Acabamento novo (16/12/2026): cartao com area de arte e placa de texto separadas, grade escolhida por
+# nota (formato dos quadros) e coluna da direita com data da loja. Os auxiliares acima nao mudam.
+# =====================================================================================================
+import itertools, math
+from PIL import ImageOps
+
+CX = 1665                       # meio da coluna da direita
+MG, GAP = 34, 18                # margem e vao da grade
+AREA = 1282                     # largura da grade (x de 34 a 1316)
+ALTO = H - 2 * MG               # altura da grade
+BRANCO = (255, 255, 255)
+_ROTULO = ""                    # "DEZ 16", preenchido em montar()
+
+
+def P(tam, peso="SemiBold"):
+    return ImageFont.truetype(os.path.join(loja.PASTA, f"Poppins-{peso}.ttf"), tam)
+
+
+def anton(tam):
+    return ImageFont.truetype(os.path.join(loja.PASTA, "Anton-Regular.ttf"), tam)
+
+
+def mistura(a, b, t):
+    return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
+
+
+def redonda(w, h, r):
+    m = Image.new("L", (w * 3, h * 3))
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, w * 3 - 1, h * 3 - 1], r * 3, fill=255)
+    return m.resize((w, h), Image.LANCZOS)
+
+
+def fundo_radial(w, h, c1, c3):
+    """Luz suave no alto do quadro, escurecendo para as bordas; so as cores oficiais do item."""
+    centro = mistura(mistura(c1, c3, 0.3), BRANCO, 0.08)
+    borda = mistura(mistura(c1, c3, 0.75), (0, 0, 0), 0.28)
+    g = Image.radial_gradient("L").resize((w * 2, h * 2), Image.BICUBIC)
+    g = g.crop((w // 2, h - int(h * 0.42), w // 2 + w, 2 * h - int(h * 0.42)))
+    return ImageOps.colorize(g.point(lambda v: min(255, int(v * 1.2))), centro, borda).convert("RGBA")
+
+
+def sombra_suave(c, p, x, y, forca=105, desfoque=11, desce=8):
+    cam = Image.new("RGBA", c.size)
+    cam.paste(p, (x, y))
+    c.alpha_composite(pinta(cam.getchannel("A").point(lambda v: v * forca // 255), (0, 0, 0))
+                      .filter(ImageFilter.GaussianBlur(desfoque)), (0, desce))
+    c.alpha_composite(cam)
+
+
+def luz(c, cx, cy, rx, ry, alfa=38):
+    m = Image.new("L", c.size)
+    ImageDraw.Draw(m).ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=alfa)
+    cam = Image.new("RGBA", c.size, BRANCO + (0,))
+    cam.putalpha(m.filter(ImageFilter.GaussianBlur(40)))
+    c.alpha_composite(cam)
+
+
+def toca_fundo(im):
+    caixa = im.getchannel("A").point(lambda v: 255 if v > 12 else 0).getbbox()
+    return bool(caixa) and caixa[3] >= im.height - 3
+
+
+def encaixa(c, im, x0, y0, w, h, base="b", sangra=0, forca=105):
+    """Poe a arte dentro da caixa, centrada; base="b" encosta no pe da caixa (pode sangrar por baixo da placa)."""
+    im = apara(im)
+    k = min(w / im.width, (h + sangra) / im.height)
+    p = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+    x = round(x0 + (w - p.width) / 2)
+    y = round(y0 + h + sangra - p.height) if base == "b" else round(y0 + (h - p.height) / 2)
+    sombra_suave(c, p, x, y, forca)
+    return p
+
+
+def poe_skin(c, im, x0, y0, w, h):
+    """Skin grande no quadro. Corpo inteiro e quadro curto: corta na cintura/coxa em vez de encolher."""
+    cortada_na_arte = toca_fundo(im)
+    im = apara(im)
+    if im.height > 1.45 * im.width:
+        f = min(1.0, max(0.58, h / (im.height * (w / im.width))))
+        if f < 0.999:
+            im = apara(im.crop((0, 0, im.width, int(im.height * f))))
+            cortada_na_arte = True
+    encaixa(c, im, x0, y0, w, h, "b", 16 if cortada_na_arte else 0)
+
+
+def lista_chips(c, imagens, x0, y0, w, h, extra=0, maximo=12):
+    """Itens do pacote em casinhas iguais, centradas na area (nada solto, nada cortado)."""
+    imagens = list(imagens)
+    if len(imagens) > maximo:
+        extra += len(imagens) - (maximo - 1)
+        imagens = imagens[:maximo - 1]
+    total = len(imagens) + (1 if extra else 0)
+    if not total:
+        return
+    g = 10
+    cel, cols = max(((min((w - g * (n - 1)) / n, (h - g * (-(-total // n) - 1)) / -(-total // n)), n)
+                     for n in range(1, total + 1)), key=lambda t: (round(t[0]), -t[1]))
+    cel = int(max(24, min(cel, 200)))
+    rows = -(-total // cols)
+    oy = y0 + (h - rows * cel - (rows - 1) * g) / 2
+    cam = Image.new("RGBA", c.size)
+    d = ImageDraw.Draw(cam)
+    pos = []
+    for i in range(total):
+        r, k = divmod(i, cols)
+        na_linha = min(cols, total - r * cols)
+        x = x0 + (w - na_linha * cel - (na_linha - 1) * g) / 2 + k * (cel + g)
+        y = oy + r * (cel + g)
+        d.rounded_rectangle([x, y, x + cel, y + cel], int(cel * 0.18), fill=(255, 255, 255, 30))
+        pos.append((x, y))
+    c.alpha_composite(cam)
+    for (x, y), im in zip(pos, imagens):
+        p = cabe(apara(im), int(cel * 0.8), int(cel * 0.8))
+        sombra_suave(c, p, round(x + (cel - p.width) / 2), round(y + (cel - p.height) / 2), 90, 6, 4)
+    if extra:
+        x, y = pos[-1]
+        ImageDraw.Draw(c).text((x + cel / 2, y + cel / 2), f"+{extra}", font=P(max(20, cel // 3)), fill="white", anchor="mm")
+
+
+def skins_em_linha(c, skins, x0, y0, w, h):
+    n = len(skins)
+    escala = {1: [1.0], 2: [1.0, 1.0], 3: [0.93, 1.0, 0.93]}.get(n, [1.0] * n)
+    larg = w / n * (1.0 if n == 1 else 1.22)
+    ordem = sorted(range(n), key=lambda i: -abs(i - (n - 1) / 2))            # as de fora primeiro, a do meio na frente
+    for i in ordem:
+        s = escala[i]
+        cx = x0 + w * (i + 0.5) / n
+        poe_skin(c, melhor(skins[i]), round(cx - larg * s / 2), round(y0 + h * (1 - s)), round(larg * s), round(h * s))
+
+
+def chips_linha(c, imagens, x0, y0, w, h, extra=0, cel_max=110):
+    """Icones numa unica fileira (centrada na caixa); o que nao couber vira "+N"."""
+    imagens = list(imagens)
+    g = 10
+    cel = max(46, min(cel_max, h))
+    cabem = max(1, int((w + g) // (cel + g)))
+    if len(imagens) + (1 if extra else 0) > cabem:
+        extra += len(imagens) - (cabem - 1)
+        imagens = imagens[:cabem - 1]
+    total = len(imagens) + (1 if extra else 0)
+    cel = int(min(cel_max, max(46, (w - g * (total - 1)) / total), h))
+    x = x0 + (w - total * cel - (total - 1) * g) / 2
+    y = y0 + (h - cel) / 2
+    cam = Image.new("RGBA", c.size)
+    d = ImageDraw.Draw(cam)
+    pos = [(x + k * (cel + g), y) for k in range(total)]
+    for px, py in pos:
+        d.rounded_rectangle([px, py, px + cel, py + cel], int(cel * 0.18), fill=(255, 255, 255, 34))
+    c.alpha_composite(cam)
+    for (px, py), im in zip(pos, imagens):
+        p = cabe(apara(im), int(cel * 0.8), int(cel * 0.8))
+        sombra_suave(c, p, round(px + (cel - p.width) / 2), round(py + (cel - p.height) / 2), 90, 6, 4)
+    if extra:
+        px, py = pos[-1]
+        ImageDraw.Draw(c).text((px + cel / 2, py + cel / 2), f"+{extra}", font=P(max(20, cel // 3)), fill="white", anchor="mm")
+    return cel
+
+
+def chips_coluna(c, imagens, x, y0, h, cel, maximo=3, extra=0):
+    """Coluna pequena de icones no canto de cima (nao cobre o pe nem o nome)."""
+    imagens = list(imagens)
+    if len(imagens) > maximo:
+        extra += len(imagens) - (maximo - 1)
+        imagens = imagens[:maximo - 1]
+    cam = Image.new("RGBA", c.size)
+    d = ImageDraw.Draw(cam)
+    pos = [(x, y0 + k * (cel + 8)) for k in range(len(imagens) + (1 if extra else 0))]
+    for px, py in pos:
+        d.rounded_rectangle([px, py, px + cel, py + cel], int(cel * 0.2), fill=(255, 255, 255, 34))
+    c.alpha_composite(cam)
+    for (px, py), im in zip(pos, imagens):
+        p = cabe(apara(im), int(cel * 0.8), int(cel * 0.8))
+        sombra_suave(c, p, round(px + (cel - p.width) / 2), round(py + (cel - p.height) / 2), 90, 6, 4)
+    if extra:
+        px, py = pos[-1]
+        ImageDraw.Draw(c).text((px + cel / 2, py + cel / 2), f"+{extra}", font=P(max(18, cel // 3)), fill="white", anchor="mm")
+
+
+def arte_veiculo(c, e, w, ah):
+    """Colecao de veiculo sem a cena pronta: o carro grande (~90% da largura), os outros itens pequenos no canto."""
+    its = itens(e)
+    carro = melhor(its[0])
+    resto, vistos = [], {icone(its[0])}
+    for i in its[1:]:
+        if icone(i) and icone(i) not in vistos:
+            vistos.add(icone(i))
+            resto.append(melhor(i))
+    cel = int(max(46, min(78, ah * 0.11)))
+    luz(c, w * 0.5, ah * 0.5, w * 0.34, ah * 0.3, 40)
+    k = cabe(apara(carro), int(w * 0.9), int(ah * 0.8))
+    sombra_suave(c, k, (w - k.width) // 2, int((ah - k.height) / 2 + ah * 0.04), 110, 14, 10)
+    if resto:
+        cols = 2 if len(resto) > 4 else 1
+        mx = 12
+        per = max(1, int((ah - 24) // (cel + 8)))
+        cam = Image.new("RGBA", c.size)
+        d = ImageDraw.Draw(cam)
+        pos = []
+        for n in range(min(len(resto), per * cols, 10)):
+            col, r = divmod(n, per)
+            pos.append((14 + col * (cel + 8), 14 + r * (cel + 8)))
+        for px, py in pos:
+            d.rounded_rectangle([px, py, px + cel, py + cel], int(cel * 0.2), fill=(255, 255, 255, 34))
+        c.alpha_composite(cam)
+        for (px, py), im in zip(pos, resto):
+            p = cabe(apara(im), int(cel * 0.8), int(cel * 0.8))
+            sombra_suave(c, p, round(px + (cel - p.width) / 2), round(py + (cel - p.height) / 2), 90, 6, 4)
+        if len(resto) > len(pos):
+            px, py = pos[-1]
+            ImageDraw.Draw(c).text((px + cel / 2, py + cel / 2), f"+{len(resto) - len(pos) + 1}", font=P(max(18, cel // 3)), fill="white", anchor="mm")
+
+
+def arte_pacote(c, e, w, ah):
+    its = itens(e)
+    skins, ids = [], set()
+    for i in its:
+        if skin(i) and i["id"] not in ids:
+            ids.add(i["id"])
+            skins.append(i)
+    outros, ic = [], set()
+    for i in its:
+        if not skin(i) and icone(i) and icone(i) not in ic:
+            ic.add(icone(i))
+            outros.append(i)
+    pad = 16
+    if skins:
+        luz(c, w * (0.7 if outros else 0.5), ah * 0.5, w * 0.3, ah * 0.4, 34)
+    if not skins and e.get("cars"):
+        arte_veiculo(c, e, w, ah)
+    elif not skins:
+        lista_chips(c, [melhor(i) for i in outros], pad, pad, w - 2 * pad, ah - pad)
+    elif not outros:
+        skins_em_linha(c, skins, pad, 8, w - 2 * pad, ah - 8)
+    elif w >= ah * 1.25:                                       # largo: itens a esquerda, skins a direita
+        fi = 0.42 if w < 700 else 0.40                        # icones em uma fileira; as skins ficam com o resto
+        chips_linha(c, [melhor(i) for i in outros], pad, pad, w * fi - 1.5 * pad, ah - 2 * pad, cel_max=int(max(56, min(96, ah * 0.28))))
+        skins_em_linha(c, skins, w * fi, 8, w * (1 - fi) - pad, ah - 8)
+    else:                                                      # alto: skins em cima, itens numa faixa embaixo
+        cel = int(max(40, min(58, w * 0.2)))                  # icones pequenos no canto de cima, longe do pe e do nome
+        skins_em_linha(c, skins, pad, 8, w - cel - 3 * pad, ah - 8)
+        chips_coluna(c, [melhor(i) for i in outros], w - cel - pad, pad, ah, cel)
+
+
+def arte_do_cartao(c, e, w, h, ah):
+    its = itens(e)
+    carro = cena(e)
+    if carro is None and e.get("cars") and not any(skin(i) for i in its) and len(its) > 1:
+        arte_veiculo(c, e, w, ah)
+    elif carro is not None:                                      # o carro inteiro, sobre ele mesmo desfocado
+        c.alpha_composite(carro.convert("RGB").resize((w, h)).filter(ImageFilter.GaussianBlur(60)).convert("RGBA"))
+        k = cabe(carro, w - 24, ah - 16)
+        c.alpha_composite(k, ((w - k.width) // 2, max(0, (ah - k.height) // 2)))
+    elif grande(e) or (e.get("bundle") and len(its) > 1):
+        arte_pacote(c, e, w, ah)
+    elif skin(its[0]):
+        r = renders(e) or [foto(its[0])]
+        lg = lego(e)
+        extras = [melhor(i) for i in its[1:2] if not skin(i)] + ([lg] if lg else [])
+        if w >= max(360, ah * 1.2) and extras:
+            luz(c, w * 0.34, ah * 0.5, w * 0.3, ah * 0.4, 34)
+            poe_skin(c, r[0], 8, 8, int(w * 0.62), ah - 8)
+            lista_chips(c, extras, int(w * 0.66), 14, int(w * 0.31), ah - 28)
+        else:
+            if w >= 500:
+                luz(c, w / 2, ah * 0.5, w * 0.28, ah * 0.4, 36)
+            poe_skin(c, r[0], 6, 8, w - 12, ah - 8)
+    else:
+        r = (renders(e) or [foto(its[0])])[:2]
+        if len(r) == 1:
+            encaixa(c, r[0], 14, 14, w - 28, ah - 24, "c")
+        elif w > 260:
+            for n, im in enumerate(r):
+                encaixa(c, im, 12 + n * (w - 24) // 2, 14, (w - 24) // 2 - 4, ah - 24, "c")
+        else:
+            for n, im in enumerate(r):
+                encaixa(c, im, 12, 12 + n * (ah - 16) // 2, w - 24, (ah - 16) // 2 - 4, "c")
+
+
+def textos(e, w):
+    """Letra, linhas do nome, preco e se vai tudo numa linha so (quadro largo)."""
+    nm = nome(e).split(" (")[0]
+    tam = 44 if w >= 800 else 40 if w >= 420 else 36 if w >= 330 else 32 if w >= 240 else 28
+    atual, cheio = loja.preco(e["finalPrice"]), (loja.preco(e["regularPrice"]) if e["regularPrice"] > e["finalPrice"] else "")
+    pct = round(100 * (1 - e["finalPrice"] / e["regularPrice"])) if cheio and e["regularPrice"] else 0
+    pad = max(13, int(tam * 0.42))
+    maximo = 2
+    while True:
+        f, pf = P(tam), max(22, round(tam * 0.9))
+        linhas = quebra(nm, f, w - 2 * pad)
+        cab = len(linhas) <= maximo and max(f.getlength(x) for x in linhas) <= w - 2 * pad
+        if cab or tam <= 24:
+            break
+        tam -= 1
+    larg_preco = (pf + 8) + 10 + P(pf).getlength(atual)
+    if cheio:
+        larg_preco += 16 + P(int(pf * 0.8), "Medium").getlength(cheio)
+    if pct >= 15:
+        larg_preco += 16 + P(int(pf * 0.72)).getlength(f"-{pct}%") + 22
+    uma = w >= 480 and f.getlength(nm) + larg_preco + 4 * pad <= w
+    return dict(nm=nm, tam=tam, pf=pf, f=f, pad=pad, linhas=[nm] if uma else linhas, uma=uma, atual=atual,
+                cheio=cheio, pct=pct, larg_preco=larg_preco, lh=int(tam * 1.2))
+
+
+def altura_placa(t):
+    if t["uma"]:
+        return 2 * t["pad"] + int(t["tam"] * 1.1)
+    return 2 * t["pad"] + len(t["linhas"]) * t["lh"] + 8 + int(t["pf"] * 1.2)
+
+
+def desenha_placa(c, t, w, h, corp, cor_placa):
+    pl = altura_placa(t)
+    fade = 46
+    g = Image.new("L", (1, pl + fade))
+    g.putdata([int(222 * min(1, (y / fade) ** 1.3)) if y < fade else 222 for y in range(pl + fade)])
+    c.alpha_composite(pinta(g.resize((w, pl + fade)), cor_placa), (0, h - pl - fade))
+    d = ImageDraw.Draw(c)
+    pad, pf = t["pad"], t["pf"]
+    moeda = cabe(abre("vbuck.png"), pf + 8, pf + 8)
+    fp = P(pf)
+
+    def preco(x, cy):
+        c.alpha_composite(moeda, (round(x), round(cy - moeda.height / 2)))
+        dd = ImageDraw.Draw(c)
+        x += moeda.width + 10
+        dd.text((x, cy), t["atual"], font=fp, fill="white", anchor="lm")
+        x += fp.getlength(t["atual"])
+        if t["cheio"]:
+            fr = P(int(pf * 0.8), "Medium")
+            x += 16
+            dd.text((x, cy), t["cheio"], font=fr, fill=(176, 186, 205), anchor="lm")
+            dd.line([x - 2, cy, x + fr.getlength(t["cheio"]) + 2, cy], fill=(176, 186, 205), width=2)
+            x += fr.getlength(t["cheio"])
+        if t["pct"] >= 15:
+            fc = P(int(pf * 0.72))
+            txt = f"-{t['pct']}%"
+            x += 16
+            cw = fc.getlength(txt) + 22
+            dd.rounded_rectangle([x, cy - pf * 0.5, x + cw, cy + pf * 0.5], int(pf * 0.5), fill=(255, 200, 40))
+            dd.text((x + cw / 2, cy + 1), txt, font=fc, fill=(18, 22, 40), anchor="mm")
+
+    if t["uma"]:
+        cy = h - pl / 2
+        d.text((pad, cy), t["nm"], font=t["f"], fill="white", anchor="lm")
+        preco(w - pad - t["larg_preco"], cy)
+    else:
+        y = h - pl + pad
+        for linha in t["linhas"]:
+            d.text((pad, y + t["lh"] / 2), linha, font=t["f"], fill="white", anchor="lm")
+            y += t["lh"]
+        preco(pad, y + 8 + pf * 0.6)
+
+
+def cartao2(e, w, h):
+    co = e["colors"]
+    c1, c3 = hexa(co["color1"]), hexa(co["color3"])
+    texto_fundo = hexa(co.get("textBackgroundColor") or co["color3"])
+    cor_placa = mistura(texto_fundo, (4, 6, 16), 0.38)
+    c = fundo_radial(w, h, c1, c3)
+    padrao(c, e.get("tileBackgroundMaterial"), nome(e))
+    t = textos(e, w)
+    pl = altura_placa(t)
+    while pl > h * 0.5 and t["tam"] > 30:                 # quadro baixo: letra menor
+        t = textos_com(e, w, t["tam"] - 2)
+        pl = altura_placa(t)
+    arte_do_cartao(c, e, w, h, h - pl)
+    desenha_placa(c, t, w, h, c1, cor_placa)
+    aro = Image.new("L", (w * 3, h * 3))
+    ImageDraw.Draw(aro).rounded_rectangle([1, 1, w * 3 - 2, h * 3 - 2], 66, outline=255, width=6)
+    aro = ImageChops.multiply(aro.resize((w, h), Image.LANCZOS),
+                              Image.linear_gradient("L").resize((w, h)).point(lambda v: 140 - v * 100 // 255))
+    c.paste(BRANCO + (255,), (0, 0), aro)
+    c.putalpha(redonda(w, h, 22))
+    return c
+
+
+def textos_com(e, w, tam_max):
+    """Mesmo que textos(), com limite de tamanho (quadro baixo)."""
+    antes = textos(e, w)
+    if antes["tam"] <= tam_max:
+        return antes
+    nm = antes["nm"]
+    tam = tam_max
+    pad = max(13, int(tam * 0.42))
+    maximo = 2
+    while True:
+        f, pf = P(tam), max(22, round(tam * 0.9))
+        linhas = quebra(nm, f, w - 2 * pad)
+        if (len(linhas) <= maximo and max(f.getlength(x) for x in linhas) <= w - 2 * pad) or tam <= 24:
+            break
+        tam -= 1
+    larg = (pf + 8) + 10 + P(pf).getlength(antes["atual"])
+    if antes["cheio"]:
+        larg += 16 + P(int(pf * 0.8), "Medium").getlength(antes["cheio"])
+    if antes["pct"] >= 15:
+        larg += 16 + P(int(pf * 0.72)).getlength(f"-{antes['pct']}%") + 22
+    uma = w >= 480 and f.getlength(nm) + larg + 4 * pad <= w
+    return dict(antes, tam=tam, pf=pf, f=f, pad=pad, linhas=[nm] if uma else linhas, uma=uma,
+                larg_preco=larg, lh=int(tam * 1.2))
+
+
+# ---------- grade escolhida por nota ----------
+def classe(e):
+    its = itens(e)
+    if grande(e):
+        return "pacote"
+    if its[0] and e.get("cars") and cena(e) is not None:
+        return "carro"
+    if e.get("bundle") and len(its) > 1:
+        return "bundle"
+    if skin(its[0]):
+        return "skin"
+    return "wrap" if tipo(its[0]) == "wrap" else "item"
+
+
+PRIO = {"pacote": 0, "carro": 1, "bundle": 2, "skin": 3, "item": 4, "wrap": 5}
+PESO_ALVO = {"pacote": (4.4, 2.6), "carro": (2.2, 1.6), "bundle": (1.8, 1.05), "skin": (1.2, 0.8),
+             "wrap": (1.0, 1.0), "item": (1.0, 0.86)}
+
+
+def alvo_da(e, cl):
+    peso, alvo = PESO_ALVO[cl]
+    if cl == "skin":
+        r = renders(e)
+        if r:
+            alvo = min(1.1, max(0.62, r[0].width / r[0].height * 0.92))
+    return peso, alvo
+
+
+_FP = {}
+_NL = {}
+
+
+def nlinhas(nm, w):
+    """Quantas linhas o nome ocupa numa letra de 30 (so para a nota da grade)."""
+    ch = (nm, int(w) // 10)
+    if ch not in _NL:
+        f = _FP.setdefault(30, P(30))
+        _NL[ch] = len(quebra(nm, f, int(w) - 26))
+    return _NL[ch]
+
+
+def pontua(info, cortes):
+    linhas = [info[a:b] for a, b in zip((0,) + cortes, cortes + (len(info),))]
+    k = len(linhas)
+    if any(len(lin) > 5 for lin in linhas):                   # no maximo 5 colunas (celular)
+        return 99.0, linhas, [], []
+    ideais, larg = [], []
+    for lin in linhas:
+        disp = AREA - GAP * (len(lin) - 1)
+        s = sum(p for _, p, _, _ in lin)
+        ws = [disp * p / s for _, p, _, _ in lin]
+        larg.append(ws)
+        ideais.append(math.exp(sum(math.log(w / a) for w, (_, _, a, _) in zip(ws, lin)) / len(lin)))
+    esc = (ALTO - GAP * (k - 1)) / sum(ideais)
+    alt = [esc * i for i in ideais]
+    desvio, pesos, ruim = 0.0, 0.0, 0.0
+    for lin, ws, h in zip(linhas, larg, alt):
+        for w, (e_, p, a, cl_) in zip(ws, lin):
+            d = abs(math.log(w / h / a))
+            if cl_ == "pacote" and h < 400:                         # o pacotao e o destaque: fileira baixa demais encolhe as skins
+                desvio += p * 1.6 * (400 - h) / 400
+            desvio += p * d
+            pesos += p
+            ruim = max(ruim, d)
+            if w < 330 and nlinhas(nome(e_), w) > 2:               # nome em 3 linhas: quadro mais largo
+                desvio += p * 0.9
+            if w < 170 or h < 260:
+                desvio += p * 1.0
+            elif w < 210 or h < 340:
+                desvio += p * 0.45
+    nota = desvio / pesos + 0.3 * ruim
+    if k > 1:                                                   # nenhuma fileira pode engolir a imagem
+        nota += sum(0.5 * (h - 640) / 640 for h in alt if h > 640)
+    topo = [h for lin, h in zip(linhas, alt) if any(c == "pacote" for *_, c in lin)]
+    if topo and len(alt) > 1:
+        nota += 0.25 * max(0.0, math.log(max(h for h in alt) / max(topo)))
+    return nota, linhas, larg, alt
+
+
+def grade_nova(ofertas, ordenar=True):
+    """[(oferta, x, y, w, h)]: testa as divisoes em fileiras e fica com a de quadros mais bem proporcionados."""
+    cls = [classe(e) for e in ofertas]
+    pares = list(zip(ofertas, cls))
+    if ordenar:
+        pares.sort(key=lambda p: (PRIO[p[1]], ordem(p[0])))
+    info = [(e, *alvo_da(e, cl), cl) for e, cl in pares]
+    n = len(info)
+    melhor_ = None
+    if n <= 22:
+        opcoes = (cortes for k in range(-(-n // 5), min(6, n) + 1) for cortes in itertools.combinations(range(1, n), k - 1))
+    else:                                                       # muitos: fileiras de pesos parecidos
+        total = sum(p for _, p, _, _ in info)
+
+        def parte(k):
+            cortes, soma = [], 0.0
+            for i, (_, p, _, _) in enumerate(info[:-1]):
+                soma += p
+                if soma >= total * (len(cortes) + 1) / k and len(cortes) < k - 1:
+                    cortes.append(i + 1)
+            return tuple(cortes)
+        opcoes = (parte(k) for k in range(-(-n // 5), -(-n // 5) + 3))
+    for cortes in opcoes:
+        r = pontua(info, tuple(cortes))
+        if r[0] < 99 and (melhor_ is None or r[0] < melhor_[0] - 1e-9):
+            melhor_ = r
+    _, linhas, larg, alt = melhor_
+    saida, y = [], MG
+    for lin, ws, h in zip(linhas, larg, alt):
+        x = MG
+        for (e, *_), w in zip(lin, ws):
+            saida.append((e, round(x), round(y), round(w), round(h)))
+            x += w + GAP
+        y += h + GAP
+    return saida
+
+
+def desenha_grade2(base, rects):
+    sombra = Image.new("RGBA", base.size)
+    for e, x, y, w, h in rects:
+        ImageDraw.Draw(sombra).rounded_rectangle([x, y + 10, x + w, y + h + 10], 22, fill=(0, 0, 0, 120))
+    base.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(11)))
+    for e, x, y, w, h in rects:
+        try:
+            c = cartao2(e, w, h)
+        except Exception as erro:                                 # um quadro com problema nao derruba o banner
+            print("quadro no desenho antigo:", nome(e), repr(erro))
+            c = cartao(e, w, h)
+        base.alpha_composite(c, (x, y))
+
+
+# ---------- coluna da direita ----------
+def escurece_coluna(base, cor):
+    r, g, b = base.crop((AREA + MG, 0, W, H * 2 // 3)).convert("RGB").resize((1, 1), Image.BOX).getpixel((0, 0))
+    claro = 0.3 * r + 0.6 * g + 0.1 * b
+    forca = 70 if claro < 100 else min(150, 70 + int((claro - 100) * 1.1))
+    x0 = AREA + MG - 50
+    f = Image.new("L", (W - x0, 1))
+    f.putdata([int(forca * min(1, x / 150)) for x in range(W - x0)])
+    base.alpha_composite(pinta(f.resize((W - x0, H)), mistura(cor, (0, 0, 0), 0.62)), (x0, 0))
+
+
+def luminancia(c):
+    f = lambda v: (v / 255 / 12.92) if v / 255 <= 0.03928 else (((v / 255) + 0.055) / 1.055) ** 2.4
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2])
+
+
+def contraste(a, b):
+    la, lb = sorted((luminancia(a), luminancia(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def fundo_da_coluna(base):
+    return base.crop((AREA + MG + 120, 30, W - 120, 190)).convert("RGB").resize((1, 1), Image.BOX).getpixel((0, 0))
+
+
+RODAPE = 84                     # faixa de baixo da coluna (codigo + #EpicPartner)
+
+
+def cabecalho_coluna(co, logo, nm, tipo_nome, fundo_med=(0, 0, 0)):
+    """Camada com FORTNITE, nome da colecao, logo Lorivas e a data. Devolve (camada, y final, cor de destaque)."""
+    cam = Image.new("RGBA", (W, H))
+    c2, c3 = hexa(co["color2"]), hexa(co["color3"])
+    claro = 0.3 * c2[0] + 0.6 * c2[1] + 0.1 * c2[2] > 150
+    frente = c2 if claro else (cor_da_logo(logo) if logo is not None else BRANCO)
+    al = abre("fn_logo.png").getchannel("A")
+    al = al.resize((430, round(al.height * 430 / al.width)), Image.LANCZOS)
+    fx, fy = CX - 215, 40
+    cam.alpha_composite(pinta(al.point(lambda v: v // 2), (0, 0, 0)).filter(ImageFilter.GaussianBlur(3)), (fx + 3, fy + 10))
+    if contraste(frente, fundo_med) < 4.5:                       # rosa sobre malva etc.: branco com sombra na cor da colecao
+        frente = BRANCO
+        c3 = mistura(c3, (0, 0, 0), 0.35)
+    cam.alpha_composite(pinta(al, c3), (fx, fy + 6))
+    cam.alpha_composite(pinta(al, frente), (fx, fy))
+    y = fy + al.height + 22
+
+    def risco(y):
+        ImageDraw.Draw(cam).rounded_rectangle([CX - 110, y, CX + 110, y + 4], 2, fill=frente + (210,))
+        return y + 26
+
+    y = risco(y)
+    if logo is not None:
+        lg = cabe(logo, 430, 175)
+        poe(cam, lg, CX, y + lg.height / 2, 130)
+        y += lg.height + 18
+    else:
+        y = nome_arte(cam, y, nm)
+    y = risco(y - 4)
+    lv = cabe(abre("logo.png"), 430, 195)
+    poe(cam, lv, CX, y + lv.height / 2, 130)
+    y += lv.height + 14
+    if _ROTULO:                                              # etiqueta com a data da loja
+        d = ImageDraw.Draw(cam)
+        f = anton(44)
+        txt = f"LOJA  {_ROTULO}"
+        w = int(d.textlength(txt, font=f)) + 52
+        d.rounded_rectangle([CX - w / 2, y, CX + w / 2, y + 62], 31, fill=(255, 200, 40))
+        d.text((CX, y + 33), txt, font=f, fill=(16, 20, 36), anchor="mm")
+        y += 62 + 16
+    return cam, y, frente
+
+
+def heroi(base, quem, y):
+    if not quem:
+        return
+    im = perto(busto(melhor(sorted(quem, key=lambda i: tipo(i) != "outfit")[0]), 0.55), H - y - 4 - RODAPE + 40, 660)
+    fade = Image.new("L", (1, im.height), 255)                 # a base do corte some aos poucos dentro da faixa do rodape
+    fade.putdata([255 if k < im.height - 70 else int(255 * (im.height - k) / 70) for k in range(im.height)])
+    im = im.copy()
+    im.putalpha(ImageChops.multiply(im.getchannel("A"), fade.resize(im.size)))
+    personagem(base, im, CX, H - RODAPE + 40 - im.height / 2)
+
+
+def leque2(base, ofertas, y0):
+    """Como o leque antigo (ate tres itens grandes no lugar do personagem), acima do rodape."""
+    vistos, arts = set(), []
+    for i in (i for e in ofertas for i in itens(e)):
+        if icone(i) and icone(i) not in vistos:
+            vistos.add(icone(i))
+            arts.append(melhor(i))
+        if len(arts) == 3:
+            break
+    esp, cy = H - RODAPE - y0, y0 + (H - RODAPE - y0) / 2
+    lugares = [(-150, -esp * 0.17, 370, 14), (160, -esp * 0.02, 370, -14), (-20, esp * 0.17, 500, 4)]
+    for im, (dx, dy, lado, giro) in zip(arts[1:] + arts[:1], lugares[-len(arts):]):
+        im = apara(cabe(im, lado, int(esp * 0.62)).rotate(giro, Image.BICUBIC, expand=True))
+        personagem(base, im, CX + dx, cy + dy)
+
+
+def rodape_novo(base):
+    """Faixa escura suave no pe da coluna com o codigo de criador e o #EpicPartner."""
+    x0 = AREA + MG + 8
+    g = Image.new("L", (1, RODAPE + 40))
+    g.putdata([int(165 * min(1, (k / 40) ** 1.2)) if k < 40 else 165 for k in range(RODAPE + 40)])
+    base.alpha_composite(pinta(g.resize((W - x0, RODAPE + 40)), (4, 8, 20)), (x0, H - RODAPE - 40))
+    ImageDraw.Draw(base).text(((x0 + W) / 2, H - RODAPE / 2 + 6), "CÓDIGO: LORIVAS  |  #EPICPARTNER", font=P(34),
+                              fill="white", anchor="mm")
+    return jpg(base, 95)
+
+
+def fundo_da_colecao(fundo):
+    if fundo:
+        bg = baixa(fundo)
+        if bg.width >= 100:
+            k = max(H / bg.height, W / bg.width)
+            return bg.resize((round(bg.width * k), round(bg.height * k)), Image.LANCZOS).crop((0, 0, W, H)).convert("RGBA")
+    return azul(W, H)
+
+
+def montar_banner(base, g, nm, rects, logo, so_um, quem):
+    escurece_coluna(base, hexa(g[0]["colors"]["color3"]))
+    desenha_grade2(base, rects)
+    cam, y, cor = cabecalho_coluna(g[0]["colors"], logo, nm, None, fundo_da_coluna(base))
+    carro = cena(g[0]) is not None and not quem
+    sem_figura = carro
+    desce = (H - RODAPE - y - 20) // 2 if sem_figura else 0
+    base.alpha_composite(cam.crop((0, 0, W, H - desce)), (0, desce))
+    if sem_figura:
+        pass
+    elif quem:
+        heroi(base, quem, y)
+    else:
+        leque2(base, g, y)
+    return rodape_novo(base)
+
+
+def banner(g, nm, fundo):
+    base = fundo_da_colecao(fundo)
+    arq = marca.arquivo_da_parceria(nm)
+    logo = apara(Image.open(arq).convert("RGBA")) if arq and os.path.exists(arq) else None
+    quem = [i for i in personagens(g[:1]) if tipo(i) == "outfit"] or personagens(g[:1]) or personagens(g)
+    so_um = len(g) == 1
+    return montar_banner(base, g, nm, grade_nova(g), logo, so_um, quem)
+
+
+def tambem_chegou(ofertas):
+    base = azul(W, H)
+    escurece_coluna(base, (10, 42, 102))
+    desenha_grade2(base, grade_nova(ofertas, ordenar=False))
+    cam, y, cor = cabecalho_coluna({"color2": "ffffffff", "color3": "0a2a66ff"}, None, "Também chegou", None, fundo_da_coluna(base))
+    base.alpha_composite(cam)
+    heroi(base, [i for i in personagens(ofertas) if tipo(i) == "outfit"], y)
+    return rodape_novo(base)
 
 
 if __name__ == "__main__":
