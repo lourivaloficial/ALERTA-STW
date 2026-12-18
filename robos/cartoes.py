@@ -39,6 +39,35 @@ def itens_da_secao(secao, catalogo):
     return out
 
 
+TIPO_ORDEM = {"outfit": "Outfit", "pickaxe": "Pickaxe", "backpack": "Back Bling", "glider": "Glider",
+              "sidekick": "Sidekick"}
+
+
+def itens_das_ofertas(ofertas, colecao=""):
+    """{tipo: [imagens]} so do que chegou hoje, lido da propria loja (sem a previa do itemshop.gg)."""
+    out, vistos = {}, set()
+    for e in sorted(ofertas, key=arte.ordem):
+        for i in e.get("brItems") or []:
+            t = TIPO_ORDEM.get(((i.get("type") or {}).get("value")))
+            im = i.get("images") or {}
+            u = im.get("featured") or im.get("icon")
+            if t and u and u not in vistos:
+                vistos.add(u)
+                out.setdefault(t, []).append(u)
+    if not out.get("Outfit"):
+        ch = marca.chave(colecao)                         # a arte da oferta (a mesma do banner do Telegram)
+        com_carro = [e for e in ofertas if e.get("cars") and arte.artes(e)]
+        com_carro.sort(key=lambda e: (not (ch and ch in marca.chave(arte.nome(e))), -len(arte.itens(e))))
+        if com_carro:
+            out = {"Outros": [arte.artes(com_carro[0])[0]]}
+        else:
+            for i in [i for e in ofertas for i in e.get("cars") or []][:1]:
+                u = (i.get("images") or {}).get("large")
+                if u:
+                    out = {"Outros": [u]}
+    return out
+
+
 def carro(oferta):
     ids = [oferta.get("id") or ""] + [(c.get("itemKey") or "").split(":")[-1] for c in oferta.get("contents") or []]
     return any(i.lower().startswith(("carbody_", "carskin_", "wheel_")) for i in ids)
@@ -158,7 +187,7 @@ def story(trio, rotulo, n, total):
     return arte.jpg(im, 95)
 
 
-def montar(dia, novas, previa, catalogo, ofertas, instagram=False, stories=None):
+def montar(dia, novas, previa, catalogo, ofertas, instagram=False, stories=None, da_loja=None):
     """novas = [(nome, abas, fundo)]; previa = {chave do nome: secao do itemshop.gg}.
     Devolve ([jpg com ate 3 colecoes], [(nome, jpg da colecao sozinha)]).
     Com stories=[] tambem enche essa lista com as versoes 1080x1920 (uma por imagem do feed)."""
@@ -172,8 +201,11 @@ def montar(dia, novas, previa, catalogo, ofertas, instagram=False, stories=None)
             continue
         if SEM_BANNER & set(marca.chave(nome).split()):   # regra do dono: musica, sapatos e gestos/dancas nao ganham banner
             continue
-        secao = previa.get(marca.chave(nome))
-        itens = (itens_da_secao(secao, catalogo) if secao else {}) or sem_previa(nome, catalogo, ofertas)
+        if da_loja is not None:                        # mesmas colecoes e itens do Telegram: a loja real
+            itens = itens_das_ofertas(da_loja.get(nome) or [], nome)
+        else:
+            secao = previa.get(marca.chave(nome))
+            itens = (itens_da_secao(secao, catalogo) if secao else {}) or sem_previa(nome, catalogo, ofertas)
         if itens:
             tiras.append((nome, url, itens))
         else:

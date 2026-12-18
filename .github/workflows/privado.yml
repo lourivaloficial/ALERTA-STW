@@ -30,6 +30,7 @@ jobs:
         env:
           ESCUTAR: "270"
           GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          GDRIVE_LOGIN: ${{ secrets.GDRIVE_LOGIN }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       - if: always()

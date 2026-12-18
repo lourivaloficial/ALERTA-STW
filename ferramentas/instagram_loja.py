@@ -338,11 +338,18 @@ def em_quadros(dados, stories=None):
     """As artes novas com a loja que entrou: (imagens com 3 colecoes, [(colecao, imagem separada)]).
     stories=[] recebe as mesmas imagens em 1080x1920."""
     try:
+        import loja_nova                                    # as mesmas colecoes do Telegram: a loja real, nao a previa
         dia = dados["date"][:10]
-        secoes = proxima_loja.secoes_novas(proxima_loja.ler_json(proxima_loja.URL_SECOES)["shopData"]["sections"], dia)
+        grupos = {}
+        for e in dados["entries"]:
+            if loja_nova.itens(e) and (e.get("layout") or {}).get("name"):
+                grupos.setdefault(loja_nova.secao(e), []).append(e)
+        chegaram = loja_nova.chegadas(grupos, dia)
+        fundos = loja_nova.fundos_da_epic()
+        secoes = [(n, len(v), fundos.get(n)) for n, v in chegaram.items()]
         catalogo = proxima_loja.ler_json(proxima_loja.URL_ITENS)["data"]
-        previa = proxima_loja.amanha(futuras=False)
-        return cartoes.montar(dia, secoes, previa, catalogo, dados["entries"], instagram=True, stories=stories)
+        return cartoes.montar(dia, secoes, {}, catalogo, dados["entries"], instagram=True, stories=stories,
+                              da_loja=chegaram)
     except Exception as e:
         print("quadros falharam (uso o formato antigo):", repr(e))
         return [], []
@@ -440,6 +447,28 @@ def gerar(dados, destino, so_ultima=False):
     return pasta
 
 
+def telegram_para_o_drive(dados, pasta):
+    """Tudo o que vai ao Telegram na loja (loja completa e cada banner) tambem fica no Drive, na subpasta Telegram.
+    Se algo falhar, avisa no registro (e no arquivo FALHOU.txt), nunca em silencio."""
+    sub = os.path.join(pasta, "Telegram")
+    os.makedirs(sub, exist_ok=True)
+    try:
+        import loja_nova
+        pronto = loja_nova.montar(dados)
+        for i, j in enumerate(pronto["fotos"], 1):
+            open(os.path.join(sub, f"00 - Loja completa {i}.jpg"), "wb").write(j)
+        open(os.path.join(sub, "00 - Loja completa (alta qualidade).jpg"), "wb").write(pronto["arquivo"])
+        for i, (nm, j) in enumerate(pronto["banners"], 1):
+            open(os.path.join(sub, f"{i:02d} - {nome_arquivo(nm)}.jpg"), "wb").write(j)
+        if pronto["falhas"]:
+            open(os.path.join(sub, "FALHOU.txt"), "w", encoding="utf-8").write(
+                "Sem banner por falha: " + ", ".join(pronto["falhas"]) + "\n")
+            print("ATENCAO: banners que falharam:", pronto["falhas"])
+    except Exception as e:
+        print("ATENCAO: nao consegui montar a loja do Telegram para o Drive:", repr(e))
+        open(os.path.join(sub, "FALHOU.txt"), "w", encoding="utf-8").write("Falhou: " + repr(e) + "\n")
+
+
 def para_o_drive():
     login = os.environ.get("GDRIVE_LOGIN")
     if not login:
@@ -455,8 +484,9 @@ def para_o_drive():
         print("a loja deste dia ja esta no Drive"); return
     with tempfile.TemporaryDirectory() as local:
         pasta = gerar(dados, local)
+        telegram_para_o_drive(dados, pasta)
         arquivos = sorted(os.listdir(pasta), key=lambda a: (a == "legenda.txt", a))   # a legenda vai por ultimo
-        for subpasta in ("Separadas", "Stories"):                                     # antes da legenda
+        for subpasta in ("Separadas", "Stories", "Telegram"):                                     # antes da legenda
             if subpasta in arquivos:
                 arquivos.remove(subpasta)
                 sub = nuvem.pasta("Lorivas", "Loja Fortnite", nome, subpasta)

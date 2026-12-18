@@ -196,8 +196,10 @@ def main():
             anota(mid)
     elif imagens:
         anota(loja.enviar_foto(imagens[0], texto))
-    elif not refazer:
-        anota(loja.enviar_texto(texto))
+    elif not refazer:                                    # nunca so texto: sem arte nao posta, tenta na proxima rodada
+        loja.avisar_dono("⚠️ Chegando na loja de " + dia + ": as imagens falharam, NAO postei so o texto. "
+                         "Tento de novo na proxima rodada.")
+        return
     print("proxima loja enviada:", len(imagens), "imagens")
     try:
         para_o_drive(imagens, texto, dia)

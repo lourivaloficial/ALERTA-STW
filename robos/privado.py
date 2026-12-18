@@ -161,6 +161,25 @@ def previa(pedido, modo, dono):
        reply_to_message_id=ids[0], reply_markup=botoes(f":{ids[0]}-{ids[-1]}"))
 
 
+def para_o_drive(dono, ids, legenda, sala):
+    """Copia do que foi publicado (com a tarja) no Drive, em Lorivas/Posts do Privado; nunca atrapalha o grupo."""
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ferramentas"))
+    import entrega
+    arquivos = []
+    for n, i in enumerate(ids[:10], 1):
+        m = tg("forwardMessage", chat_id=dono, from_chat_id=dono, message_id=i, disable_notification=True)
+        tentar("deleteMessage", chat_id=dono, message_id=m["message_id"])
+        if m.get("photo"):
+            arquivos.append((f"{n:02d}.jpg", baixar_foto(m["photo"][-1]["file_id"])))
+        elif m.get("video"):
+            arquivos.append((f"{n:02d}.mp4", baixar_foto(m["video"]["file_id"])))
+    agora = datetime.now(discord.BRT)
+    titulo = entrega.slug(entrega.limpo(legenda).split("\n")[0]) or "post"
+    entrega.guardar(("Lorivas", "Posts do Privado", f"{agora:%d-%m-%Y}", f"{agora:%Hh%M} - {titulo}"), arquivos,
+                    f"Sala: {sala}\n\n" + entrega.limpo(legenda))
+
+
 def para_o_instagram(dono, ids, legenda):
     """Manda ao dono, como arquivo, a imagem original com a logo e a legenda para copiar."""
     titulo, texto = insta_post.partes(legenda)
@@ -234,6 +253,10 @@ def toque(cb, dono, feitos):
     tentar("editMessageReplyMarkup", chat_id=dono, message_id=ident)
     tentar("sendMessage", chat_id=dono, text=aviso, reply_to_message_id=ident)
     if acao.startswith("sala_"):
+        try:
+            para_o_drive(dono, ids, post.get("caption") or post.get("text") or "", nome_sala)
+        except Exception as e:
+            print("ATENCAO: post do privado nao foi para o Drive:", repr(e))
         try:
             para_o_instagram(dono, ids, post.get("caption", ""))
         except Exception as e:                     # o post no grupo ja saiu: so a arte falhou

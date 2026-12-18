@@ -88,7 +88,17 @@ def main():
     anterior = None
     if APAGAR_ANTERIOR and os.path.exists(ESTADO):
         anterior = open(ESTADO).read().strip() or None
-    resp = enviar_foto(imagem_do_dia(), LEGENDA, TEXTO_BOTAO, CONTATO_URL)
+    imagem = imagem_do_dia()
+    try:                                                  # copia no Drive (so Telegram: tem venda, nao vai para o Instagram)
+        from datetime import datetime, timezone, timedelta
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ferramentas"))
+        import entrega
+        agora = datetime.now(timezone.utc) + timedelta(hours=-3)
+        entrega.guardar(("Lorivas", "Tabela V-Bucks (so Telegram)", f"{agora:%d-%m-%Y}"),
+                        [(f"{agora:%Hh%M} - Tabela.jpg", imagem)])
+    except Exception as e:
+        print("ATENCAO: tabela nao foi para o Drive:", repr(e))
+    resp = enviar_foto(imagem, LEGENDA, TEXTO_BOTAO, CONTATO_URL)
     novo_id = resp["result"]["message_id"]
     open(ESTADO, "w").write(str(novo_id))
     print("tabela enviada, message_id", novo_id)

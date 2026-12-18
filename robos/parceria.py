@@ -70,6 +70,13 @@ def main():
     r = api("sendPhoto", campos, [("photo", "banner.jpg", banner)])
     print("enviado, mensagem", r["message_id"])
     if destino != "teste":
+        try:                                               # copia no Drive, pasta propria das parcerias
+            sys.path.insert(0, os.path.join(RAIZ, "ferramentas"))
+            import entrega
+            entrega.guardar(("Lorivas", "Parcerias postadas", os.environ["PARCEIRO"], f"{hoje:%d-%m-%Y}"),
+                            [("banner.jpg", banner)], entrega.limpo(legenda))
+        except Exception as e:
+            print("ATENCAO: parceria nao foi para o Drive:", repr(e))
         with open(estado, "w", encoding="utf-8") as f:
             json.dump({"mensagem": r["message_id"], "dia": str(hoje)}, f)
     if destino == "grupo":

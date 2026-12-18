@@ -108,8 +108,10 @@ def recompensa(item, itens):
         v = v.replace("_SR_", "_UR_")
     padrao = {"Hero": "Herói", "Defender": "Defensor", "Worker": "Sobrevivente"}[tipo]
     nome = "Sobrevivente" if v.startswith("WorkerBasic") else info.get("nome", padrao)
-    arquivo = info.get("foto") or ("GenericWorker.webp" if v.startswith("Manager") else "")     # lider sem retrato
+    arquivo = info.get("foto") or ""
     foto = os.path.join(AQUI, "stw", "fotos", arquivo) if arquivo else ""
+    if not foto and v.startswith("Manager"):          # lider sem retrato: nunca a silhueta, o alertas.py avisa o dono
+        foto = "lider:" + nome
     return {"tipo": "heroi", "nome": nome, "variant": v, "icone": foto, "qtd": qtd}
 
 

@@ -108,10 +108,24 @@ def dono():
     return next(a["user"]["id"] for a in admins if a["status"] == "creator")
 
 
+def para_o_drive(texto_final, jpgs=(), mp4=None):
+    """Copia do anuncio para o Drive (fonte oficial da Epic); nunca atrapalha o Telegram."""
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ferramentas"))
+        import entrega
+        titulo = entrega.limpo(texto_final).split("\n")[0][:90] or "Anúncio do Fortnite"
+        entrega.noticia(titulo, texto_final, "Anúncio oficial da Epic (Discord)", True, list(jpgs),
+                        video=bool(mp4), extras=[("01.mp4", mp4)] if mp4 else [])
+    except Exception as e:
+        print("ATENCAO: anuncio nao foi para o Drive:", repr(e))
+
+
 def enviar(video, imagens, texto_final):
     if video:
         req = urllib.request.Request(video, headers=UA)
-        fortnews.enviar_mp4(fortnews.abrir(req, 120), texto_final)
+        mp4 = fortnews.abrir(req, 120)
+        fortnews.enviar_mp4(mp4, texto_final)
+        para_o_drive(texto_final, mp4=mp4)
         return
     jpgs = []
     for u in imagens:
@@ -122,6 +136,7 @@ def enviar(video, imagens, texto_final):
         noticias.enviar_aviso(None, texto_final)
         return
     fortnews.enviar(jpgs, texto_final)
+    para_o_drive(texto_final, jpgs)
 
 
 def ler(caminho):

@@ -99,7 +99,26 @@ def contar(uni):
 CACHE = {}
 
 
+SEM_FOTO = []                                        # lideres miticos sem retrato (o dono e avisado)
+
+
+def selo_lider(tam):
+    """Lider sem retrato: selo dourado escrito LIDER, nunca a silhueta preta."""
+    t = tam * 4
+    im = Image.new("RGBA", (t, t))
+    d = ImageDraw.Draw(im)
+    d.ellipse([0, 0, t - 1, t - 1], fill=(120, 84, 0, 255), outline=BORDA_MITICO + (255,), width=t // 16)
+    f = ImageFont.truetype(os.path.join(PASTA, "BarlowSemiCondensed-SemiBold.ttf"), t // 4) if os.path.exists(
+        os.path.join(PASTA, "BarlowSemiCondensed-SemiBold.ttf")) else ImageFont.load_default()
+    d.text((t / 2, t / 2), "LÍDER", font=f, fill="white", anchor="mm")
+    return im
+
+
 def icone(id_, tam):
+    if id_.startswith("lider:"):
+        if id_[6:] not in SEM_FOTO:
+            SEM_FOTO.append(id_[6:])
+        return selo_lider(tam).resize((tam, tam), Image.LANCZOS)
     if id_ not in CACHE:
         img = None
         if os.path.isfile(id_):                      # foto salva no projeto (dados da Epic)
@@ -820,10 +839,15 @@ def frase_total(chave, linhas):
     lendarios = sum(l["qtd"] for l in linhas if not l["mitico"])
     miticos = sum(l["qtd"] for l in linhas if l["mitico"])
     um, varios = RECOMPENSA[chave]
+    um_m, varios_m = ("líder mítico", "líderes míticos") if chave == "sobreviventes" else (f"{um} mítico", f"{varios} míticos")
     if not lendarios:
-        return f"{miticos} " + (f"{um} mítico" if miticos == 1 else f"{varios} míticos")
+        return f"{miticos} " + (um_m if miticos == 1 else varios_m)
     texto = f"{lendarios} " + (f"{um} lendário" if lendarios == 1 else f"{varios} lendários")
-    return texto + (f" + {miticos} " + ("mítico" if miticos == 1 else "míticos") if miticos else "")
+    if not miticos:
+        return texto
+    lider = chave == "sobreviventes"
+    return texto + f" + {miticos} " + (("líder mítico" if miticos == 1 else "líderes míticos") if lider
+                                       else ("mítico" if miticos == 1 else "míticos"))
 
 
 def retrato_redondo(id_, tam, cor):
@@ -1315,6 +1339,20 @@ def extra_160(mundo, data):
         return None
 
 
+def avisar_dono(texto):
+    """Aviso so no privado do dono; falhar aqui nao atrapalha os alertas."""
+    try:
+        def api(metodo, corpo):
+            req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{metodo}",
+                                         data=json.dumps(corpo).encode(), headers={"Content-Type": "application/json"})
+            return json.loads(urllib.request.urlopen(req, timeout=30).read())["result"]
+        dono = next(a["user"]["id"] for a in api("getChatAdministrators", {"chat_id": TELEGRAM_CHAT_ID})
+                    if a["status"] == "creator")
+        api("sendMessage", {"chat_id": dono, "text": texto})
+    except Exception as e:
+        print("nao consegui avisar o dono:", e)
+
+
 def enviar_lote(uni, marcar, mundo=None):
     """Desenha e envia; marcar() grava o estado logo apos o primeiro envio (evita repetir)."""
     data = datetime.now(timezone.utc).strftime("%d/%m/%y")   # mesma data que a loja usa (padrao do jogo, UTC)
@@ -1343,6 +1381,17 @@ def enviar_lote(uni, marcar, mundo=None):
             print("nao consegui enviar uma das imagens:", e)
     apagar_lote_anterior()
     print("enviado:", len(uni), "missoes,", len(jpgs), "imagens")
+    try:                                          # tudo o que foi ao Telegram tambem fica no Drive
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ferramentas"))
+        import entrega
+        entrega.guardar(("Lorivas", "Alertas Salve o Mundo", f"{datetime.now(timezone.utc):%d-%m-%Y}", "Telegram"),
+                        [(f"{i:02d}.jpg", j) for i, j in enumerate(jpgs, 1)],
+                        "\n\n".join(entrega.limpo(t) for t in textos))
+    except Exception as e:
+        print("ATENCAO: alertas nao foram para o Drive:", repr(e))
+    if SEM_FOTO:
+        avisar_dono("⚠️ Alertas de " + data[:5] + ": líder mítico SEM foto (saiu com o selo LÍDER, não com a silhueta): "
+                    + ", ".join(SEM_FOTO) + ". Preciso do retrato desse líder em arte/stw/fotos.")
 
 
 def main_epic():

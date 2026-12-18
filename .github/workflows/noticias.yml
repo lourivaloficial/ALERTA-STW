@@ -27,6 +27,7 @@ jobs:
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GDRIVE_LOGIN: ${{ secrets.GDRIVE_LOGIN }}
       - run: python robos/discord_noticias.py
         continue-on-error: true
         env:
@@ -34,6 +35,7 @@ jobs:
           DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GDRIVE_LOGIN: ${{ secrets.GDRIVE_LOGIN }}
       - run: python robos/proxima_loja.py
         continue-on-error: true
         env:

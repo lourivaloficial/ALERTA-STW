@@ -84,6 +84,9 @@ def legenda(secoes, n, data, chamada=True):
             + (f"\n\n{CHAMADA}" if chamada else ""))
 
 
+SLIDES = []                      # as imagens que foram ao Telegram (para o Drive)
+
+
 def enviar(cartoes, imagens, vb, data, saindo):
     """Album com os slides da arte nova (robos/estudio.py) e o botao logo abaixo; se falhar, a imagem unica antiga."""
     botao = (loja.TEXTO_BOTAO, loja.CONTATO_URL)
@@ -91,6 +94,7 @@ def enviar(cartoes, imagens, vb, data, saindo):
         try:
             mes, dia = loja.dia_mes(data)
             slides = estudio.ultima_chance(cartoes, mes, dia, imagens, vb, loja.eh_largo, loja.preco)
+            SLIDES[:] = slides
             if len(slides) == 1:
                 return [loja.enviar_foto(slides[0], legenda(saindo, len(cartoes), data), botao=botao)]
             ids = loja.enviar_album(slides, legenda(saindo, len(cartoes), data, chamada=False))
@@ -104,7 +108,9 @@ def enviar(cartoes, imagens, vb, data, saindo):
             except Exception as e:
                 print("o album foi, mas a mensagem do botao falhou:", repr(e))
             return ids
-    return [loja.enviar_foto(grade(cartoes, imagens, vb, data), legenda(saindo, len(cartoes), data), botao=botao)]
+    antiga = grade(cartoes, imagens, vb, data)
+    SLIDES[:] = [antiga]
+    return [loja.enviar_foto(antiga, legenda(saindo, len(cartoes), data), botao=botao)]
 
 
 def main():
@@ -127,6 +133,16 @@ def main():
     data = loja.data_brasilia(dados)
     ids = enviar(cartoes, imagens, vb, data, saindo)
     json.dump({"date": data_loja, "ids": ids}, open(ESTADO, "w"))
+    try:
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ferramentas"))
+        import entrega
+        dia_br = f"{data_loja[8:10]}-{data_loja[5:7]}-{data_loja[:4]}"
+        entrega.guardar(("Lorivas", "Loja Fortnite", dia_br, "Ultima chance Telegram"),
+                        [(f"{i:02d}.jpg", j) for i, j in enumerate(SLIDES, 1)],
+                        entrega.limpo(legenda(saindo, len(cartoes), data, chamada=False)))
+    except Exception as e:
+        print("ATENCAO: ultima chance nao foi para o Drive:", repr(e))
     print("ultima chance enviada:", len(saindo), "colecoes em", len(ids), "mensagens")
     if APAGAR_ANTERIOR and ult_ids:
         loja.apagar_mensagens(ult_ids)

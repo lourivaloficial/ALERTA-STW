@@ -100,7 +100,9 @@ def main():
         if not confirmado(feed, ev["confirma"], inicio):
             print("sem confirmacao ainda:", ev["titulo"])
             continue
-        noticias.enviar_aviso(arte(ev), legenda(ev, inicio, fim))
+        a, leg = arte(ev), legenda(ev, inicio, fim)
+        noticias.enviar_aviso(a, leg)
+        noticias.para_o_drive(ev["titulo"], leg, a, "Epic Games (evento do jogo)")
         estado[ev["id"]] = f"{inicio:%Y-%m-%d}"
         json.dump(estado, open(ESTADO, "w"))
         print("evento avisado:", ev["titulo"])

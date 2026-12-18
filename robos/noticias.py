@@ -353,8 +353,7 @@ def main():
             try:
                 arte_aviso = imagem_limpa(baixar(u))
                 enviar_aviso(arte_aviso, legenda_aviso(t, c, rot))
-                if rot != "SALVE O MUNDO":
-                    para_o_drive(t, legenda_aviso(t, c, rot), arte_aviso)
+                para_o_drive(t, legenda_aviso(t, c, rot), arte_aviso)
             except Exception as e:
                 print("nao consegui enviar este aviso, tento na proxima vez:", t, "|", e)
                 continue

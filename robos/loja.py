@@ -1090,6 +1090,20 @@ def enviar_loja_nova(pronto, ids):
         time.sleep(PAUSA_ENVIO)
 
 
+def avisar_dono(texto):
+    """Aviso no privado do dono (nunca no grupo). Falhar aqui nao atrapalha a loja."""
+    try:
+        def api(metodo, corpo):
+            req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{metodo}",
+                                         data=json.dumps(corpo).encode(), headers={"Content-Type": "application/json"})
+            return json.loads(abrir(req, 30).decode())["result"]
+        dono = next(a["user"]["id"] for a in api("getChatAdministrators", {"chat_id": TELEGRAM_CHAT_ID})
+                    if a["status"] == "creator")
+        api("sendMessage", {"chat_id": dono, "text": texto})
+    except Exception as e:
+        print("nao consegui avisar o dono:", e)
+
+
 def apagar_mensagens(ids):
     for mid in ids:
         try:
@@ -1176,6 +1190,9 @@ def main():
                     print("formato novo falhou, uso o antigo:", repr(e))
             if pronto:
                 enviar_loja_nova(pronto, ids)
+                if pronto.get("falhas"):
+                    avisar_dono("⚠️ Loja de " + pronto["data"] + " saiu SEM estas coleções (banner falhou): "
+                                + ", ".join(pronto["falhas"]) + ". Posso reenviar só elas.")
                 n_itens = len(dados["entries"])
             else:
                 quadros = gerar_quadros(dados)

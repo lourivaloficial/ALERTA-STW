@@ -34,6 +34,7 @@ jobs:
           PARCEIRO: ${{ inputs.parceiro }}
           DESTINO: ${{ inputs.destino }}
           TOPICO: ${{ inputs.topico }}
+          GDRIVE_LOGIN: ${{ secrets.GDRIVE_LOGIN }}
       - name: Salvar estado
         run: |
           git config user.name "github-actions"

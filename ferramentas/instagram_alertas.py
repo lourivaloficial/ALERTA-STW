@@ -51,7 +51,7 @@ def destaque_da_capa(grupos):
     vb = sum(l["vbucks"] for l in grupos["vbucks"])
     if vb:
         return str(vb), "V-BUCKS", a.icone_vbucks(150)
-    for chave, um, varios in (("sobreviventes", "SOBREVIVENTE", "SOBREVIVENTES"), ("herois", "HERÓI", "HERÓIS"),
+    for chave, um, varios in (("sobreviventes", "LÍDER", "LÍDERES"), ("herois", "HERÓI", "HERÓIS"),
                               ("defensores", "DEFENSOR", "DEFENSORES")):
         miticos = [l for l in grupos[chave] if l["mitico"]]
         if miticos:

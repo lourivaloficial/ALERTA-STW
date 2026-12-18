@@ -34,11 +34,30 @@ def _drive():
     return drive_nuvem.Drive(login)
 
 
-def noticia(titulo, legenda, fonte, confirmado, jpgs, link="", video=False):
+def guardar(raiz, arquivos, legenda=None):
+    """Copia para o Drive o que foi ao Telegram: raiz = ("Lorivas", "Pasta", "DD-MM-AAAA", ...), arquivos =
+    [(nome, bytes)]. A legenda.txt vai por ultimo. Sem GDRIVE_LOGIN nao faz nada; se falhar, so avisa no log."""
+    try:
+        nuvem = _drive()
+        if not nuvem or not arquivos:
+            return False
+        pasta = nuvem.pasta(*raiz)
+        for nome, dados in arquivos:
+            nuvem.enviar(pasta, nome, dados)
+        if legenda:
+            nuvem.enviar(pasta, "legenda.txt", legenda.encode("utf-8-sig"))
+        print("no Google Drive:", "/".join(raiz), len(arquivos), "arquivos")
+        return True
+    except Exception as e:
+        print("ATENCAO: nao foi para o Drive:", "/".join(raiz), repr(e))
+        return False
+
+
+def noticia(titulo, legenda, fonte, confirmado, jpgs, link="", video=False, extras=()):
     """Pasta da noticia: 01.jpg.., dados.json e texto.txt (por ultimo). Sem imagem, nao entrega.
     confirmado=True so para o que veio da Epic; terceiros vao como NAO CONFIRMADO."""
     try:
-        if not jpgs:
+        if not jpgs and not extras:
             print("noticia sem imagem: nao vai para o Drive:", titulo); return
         nuvem = _drive()
         if not nuvem:
@@ -48,6 +67,8 @@ def noticia(titulo, legenda, fonte, confirmado, jpgs, link="", video=False):
         pasta = nuvem.pasta(*RAIZ_NOTICIAS, dia, f"{a:%Hh%M} - {slug(titulo)}")
         for n, jpg in enumerate(jpgs, 1):
             nuvem.enviar(pasta, f"{n:02d}.jpg", jpg)
+        for nome, dados in extras:                     # ex.: ("01.mp4", bytes) quando a noticia e um video
+            nuvem.enviar(pasta, nome, dados)
         status = "CONFIRMADO (anúncio oficial da Epic)" if confirmado else f"NÃO CONFIRMADO: informação de {fonte}, conferir antes de postar"
         corpo = limpo(legenda)
         dados = {"data": f"{a:%Y-%m-%d}", "hora": f"{a:%H:%M}", "titulo": titulo, "fonte": fonte,

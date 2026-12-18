@@ -753,6 +753,31 @@ def rotulo_do_dia(dados):
     return f"{loja.MESES[d.month - 1]} {d.day}"
 
 
+
+SEM_BANNER_TIPOS = {"emote", "wrap", "shoe", "spray", "loadingscreen"}      # so entram na loja completa
+
+
+def elegivel(e):
+    """Oferta que pode ter banner: skin, item de skin, carro ou LEGO. Musica, sapato, envelopamento,
+    gesto e danca ficam so na loja completa (regra do dono, 17/12)."""
+    its = [i for k in ("brItems", "cars", "legoKits") for i in (e.get(k) or [])]
+    return bool(its) and not all(tipo(i) in SEM_BANNER_TIPOS for i in its)
+
+
+def chegadas(secoes, dia):
+    """{colecao: [ofertas novas]} na ordem da loja. Colecao que ja existia entra se tiver item novo; so as
+    ofertas novas vao no banner. Colecoes de musica, sapato, envelopamento e gesto/danca ficam de fora."""
+    import cartoes                                       # import aqui: cartoes importa este arquivo
+    out = {}
+    for n, v in secoes.items():
+        if cartoes.SEM_BANNER & set(marca.chave(n).split()) or "envelopamento" in marca.chave(n):
+            continue
+        novas = [e for e in v if (e.get("inDate") or "")[:10] >= dia and elegivel(e)]
+        if novas:
+            out[n] = novas
+    return out
+
+
 def montar(dados):
     """Devolve {"data": "DEZ 15", "fotos": [jpg, jpg], "arquivo": jpg, "banners": [(nome, jpg)]}."""
     global _ROTULO
@@ -775,32 +800,39 @@ def montar(dados):
     with ThreadPoolExecutor(12) as ex:
         list(ex.map(baixa, urls))
 
-    novo = lambda e: (e.get("inDate") or "")[:10] >= dia
     secoes = {}
     for e in sorted(_dados, key=lambda e: (e["layout"].get("index") or 999)):
         secoes.setdefault(secao(e), []).append(e)
-    # banner: so a colecao que chegou inteira hoje (so faixas de musica nao ganha banner)
-    chegaram = [n for n, v in secoes.items()
-                if all(novo(e) for e in v) and any(e.get("brItems") or e.get("cars") or e.get("legoKits") for e in v)]
+    chegaram = chegadas(secoes, dia)
     fundos = fundos_da_epic()
-    banners, com_banner = [], set()
-    for n in chegaram:
-        grupos = grupos_da_colecao(secoes[n])
+    banners, com_banner, falhas = [], set(), []
+    for n, novas in chegaram.items():                  # toda colecao com item novo, so com o que chegou
+        grupos = grupos_da_colecao(novas)
         if len(banners) + len(grupos) > MAX_BANNERS:
             continue
+        try:
+            feitos = [(n, banner(g, n, fundos.get(n))) for g in grupos]
+        except Exception as err:
+            print("FALHOU o banner de", n, ":", repr(err))
+            falhas.append(n)
+            continue
+        banners += feitos
         com_banner.add(n)
-        for g in grupos:
-            banners.append((n, banner(g, n, fundos.get(n))))
-    soltos = [e for n, v in secoes.items() if n not in com_banner for e in v if novo(e)]
+    soltos = [e for n, v in chegaram.items() if n not in com_banner and n not in falhas for e in v]
     soltos.sort(key=lambda e: (secao(e), ordem(e)))
     for i in range(0, len(soltos), MAX_SOLTOS):
-        banners.append(("Também chegou", tambem_chegou(soltos[i:i + MAX_SOLTOS])))
+        try:
+            banners.append(("Também chegou", tambem_chegou(soltos[i:i + MAX_SOLTOS])))
+        except Exception as err:
+            print("FALHOU o Tambem chegou:", repr(err))
+            falhas.append("Também chegou")
     rotulo = rotulo_do_dia(dados)
     fotos, arquivo = loja_completa(rotulo)
     _cache.clear()
     print(f"loja nova: {len(_dados)} ofertas, {len(com_banner)} colecoes com banner, "
           f"{len(soltos)} em 'Tambem chegou', {len(banners)} banners")
-    return {"data": rotulo, "fotos": fotos, "arquivo": arquivo, "banners": banners}
+    return {"data": rotulo, "fotos": fotos, "arquivo": arquivo, "banners": banners, "falhas": falhas,
+            "colecoes": list(chegaram)}
 
 
 # =====================================================================================================
