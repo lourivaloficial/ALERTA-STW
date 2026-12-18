@@ -1219,6 +1219,22 @@ def main():
     print("loja enviada:", len(capas), "capas,", n_itens, "itens na grade,", len(ids), "mensagens")
     if APAGAR_ANTERIOR and ult_ids:
         apagar_mensagens(ult_ids)               # so depois de postar a nova, o grupo nunca fica sem loja
+    apagar_ultima_chance()                      # a "Ultima chance" do dia anterior sai junto com a loja velha
+
+
+def apagar_ultima_chance():
+    """A Ultima chance (20:37) ja cumpriu o papel quando a loja nova entra: apaga do grupo e zera os ids no estado."""
+    arq = "estado/ultima_chance_estado.json"
+    try:
+        est = json.load(open(arq))
+        ids = est.get("ids") or []
+        if ids:
+            apagar_mensagens(ids)
+            est["ids"] = []
+            open(arq, "w").write(json.dumps(est))
+            print("ultima chance anterior apagada:", len(ids), "mensagens")
+    except Exception as e:
+        print("nao consegui apagar a ultima chance (tudo bem):", repr(e))
 
 
 if __name__ == "__main__":

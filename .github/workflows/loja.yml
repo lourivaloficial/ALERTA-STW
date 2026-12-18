@@ -35,7 +35,7 @@ jobs:
       - run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
-          git add estado/ultima_loja.txt || true
+          git add estado/ultima_loja.txt estado/ultima_chance_estado.json || true
           git diff --staged --quiet || (git commit -m "atualiza loja" && git pull --rebase && git push)
 
   # Artes do Instagram direto no Google Drive do dono; roda junto, sem atrasar nem atrapalhar o Telegram.
