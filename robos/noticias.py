@@ -299,7 +299,9 @@ def legenda_aviso(titulo, corpo, rotulo):
 
 
 def enviar_aviso(jpg, legenda):
-    if jpg is None:                                  # sem arte: desenha o cartao com o titulo
+    if not legenda.startswith("⛈") and marca.sem_post_direto(legenda):   # avisos do Salve o Mundo (sala dos alertas) continuam
+        return
+    if jpg is None:                                 # sem arte: desenha o cartao com o titulo
         titulo = re.search(r"<b>(.*?)</b>", legenda, re.S)
         jpg = cartao_sem_arte(html.unescape(titulo.group(1)) if titulo else "Novidade no Fortnite",
                               "SALVE O MUNDO" if legenda.startswith("⛈") else "NOTÍCIAS FORTNITE")
@@ -358,7 +360,8 @@ def main():
                 print("nao consegui enviar este aviso, tento na proxima vez:", t, "|", e)
                 continue
             estado["ids"] = (estado.get("ids", []) + [ident])[-200:]
-            assuntos.anotar(estado, t)
+            if rot == "SALVE O MUNDO" or marca.NOTICIA_DIRETA:     # sem post direto nao anota o assunto (o coletor/Muse ainda precisam ver)
+                assuntos.anotar(estado, t)
             json.dump(estado, open(ESTADO, "w"), ensure_ascii=False)   # salva a cada envio
             enviados += 1
         print("avisos enviados:", enviados)
@@ -382,9 +385,10 @@ def main():
                     if novos:
                         leg += "\n📍 Lugares novos: " + html.escape(", ".join(novos[:10])) + "\n"
                     leg += "\n💜 Use o código <b>lorivas</b> ao comprar. Vai ajudar muito!"
-                    tg("sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, **marca.fio(TOPICO, TELEGRAM_CHAT_ID), "caption": leg[:1024], "parse_mode": "HTML"},
-                       [("photo", buf.getvalue())])
-                    print("mapa enviado")
+                    if not marca.sem_post_direto("mapa mudou"):
+                        tg("sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, **marca.fio(TOPICO, TELEGRAM_CHAT_ID), "caption": leg[:1024], "parse_mode": "HTML"},
+                           [("photo", buf.getvalue())])
+                        print("mapa enviado")
                     para_o_drive("O mapa do Fortnite mudou", leg, buf.getvalue())
             else:
                 print("mapa registrado (primeira vez, sem enviar)")

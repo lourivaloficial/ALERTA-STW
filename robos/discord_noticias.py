@@ -191,7 +191,7 @@ def main():
                 enviar(video, imagens, legenda(texto))    # se falhar, o estado nao anda e tenta de novo
             finally:
                 fortnews.TELEGRAM_CHAT_ID = noticias.TELEGRAM_CHAT_ID = grupo
-            if not teste:
+            if not teste and fortnews.marca.NOTICIA_DIRETA:     # sem post direto nao anota o assunto
                 assuntos.anotar(estado, titulo, video=bool(video))
             print("anuncio enviado:", msg["id"])
         estado["ultimo"] = msg["id"]

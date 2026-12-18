@@ -447,6 +447,8 @@ def botoes(extra=""):
 
 def enviar(jpgs, legenda):
     """Vai para o grupo; o que for duvidoso vai para o privado do dono, com os botoes Publicar e Descartar."""
+    if marca.sem_post_direto(legenda):
+        return
     destino, teclado = TELEGRAM_CHAT_ID, {}
     motivo = motivo_para_confirmar(jpgs, legenda)
     if motivo:
@@ -482,6 +484,8 @@ def enviar(jpgs, legenda):
 
 def enviar_video(url):
     """Segunda mensagem, sem som e sem link aparente: so o titulo e o player do YouTube."""
+    if marca.sem_post_direto(url):
+        return
     dados = {"chat_id": TELEGRAM_CHAT_ID, **marca.fio(TOPICO, TELEGRAM_CHAT_ID), "text": "🎬 Assista ao vídeo", "disable_notification": True,
              "link_preview_options": {"url": url, "prefer_large_media": True}}
     req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
@@ -775,6 +779,8 @@ def baixar_video(url):
 
 
 def enviar_mp4(mp4, legenda):
+    if marca.sem_post_direto(legenda):
+        return
     campos = marca.nos_campos({"chat_id": TELEGRAM_CHAT_ID, **marca.fio(TOPICO, TELEGRAM_CHAT_ID), "caption": legenda, "parse_mode": "HTML",
                                "supports_streaming": "true", "width": "1280", "height": "720"}, {"🚨": "noticias"})
     b = uuid.uuid4().hex
@@ -801,6 +807,8 @@ def postar_video(url, legenda, insistir=False, repetido=False):
             return True
         except urllib.error.HTTPError as e:          # o Telegram recusou: usa o player
             print("telegram recusou o video:", e)
+    if not marca.NOTICIA_DIRETA:                      # sem post direto: nada de reserva com imagem
+        return "repetido" if not mp4 else True
     if insistir or NO_PC:
         return False
     if repetido:                     # sem o video, a imagem so repetiria o que o grupo ja viu
@@ -897,7 +905,7 @@ def videos_oficiais(estado):
                 print("video nao baixou, tento na proxima rodada:", video["url"])
                 continue
             falhas.pop(video["url"], None)
-            if resultado != "repetido":
+            if resultado != "repetido" and marca.NOTICIA_DIRETA:     # sem post direto nao anota: o coletor/Muse ainda precisam ver o assunto
                 assuntos.anotar(estado, original, video=resultado is True)
         except Exception as e:
             print("nao consegui enviar o video:", video["url"], "|", e)

@@ -327,6 +327,8 @@ def tg(metodo, campos, arquivos):
 
 
 def enviar(jpgs, leg):
+    if marca.sem_post_direto(leg):
+        return
     if len(jpgs) == 1:
         tg("sendPhoto", {"chat_id": TELEGRAM_CHAT_ID, **marca.fio(TOPICO, TELEGRAM_CHAT_ID), "caption": leg}, [("photo", jpgs[0])])
         return

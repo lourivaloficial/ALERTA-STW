@@ -8,6 +8,19 @@ from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 PASTA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "arte")   # imagens e fontes
 
+# Desde 18/12/2026 a sala de Noticias so recebe o que o Muse deixou pronto (postar.txt, pelo postador.py).
+# Os robos antigos de noticia continuam coletando (estado e copia no Drive), mas nao postam direto no grupo.
+# Para religar de emergencia: variavel NOTICIA_DIRETA=1 no workflow.
+NOTICIA_DIRETA = os.environ.get("NOTICIA_DIRETA") == "1"
+
+
+def sem_post_direto(o_que=""):
+    """True quando o robo NAO pode postar noticia direto no grupo (e avisa no log)."""
+    if NOTICIA_DIRETA:
+        return False
+    print("post direto desligado (so o postador do Muse posta na sala de Noticias):", o_que[:80])
+    return True
+
 AZUL_CLARO = (0, 178, 250)     # meio do fundo
 AZUL = (0, 62, 216)            # bordas do fundo
 MARINHO = (0, 28, 100)         # contorno das letras e texto sobre branco
