@@ -15,6 +15,10 @@
   "1rnxdjRpRfUrs_7pALPSU6emrc0dami3l": {
    "nome": "18-12-2026/11h05 - XP em dobro e horas infinitas",
    "quando": "2026-12-18T14:32:37.546898+00:00"
+  },
+  "1OiB3bKhAMCsAEpPMxZE7Dd7SoL27nfqg": {
+   "nome": "18-12-2026/12h32 - Copa da Chani skin gratis",
+   "quando": "2026-12-18T15:37:48.832682+00:00"
   }
  },
  "avisados": {},
@@ -54,6 +58,16 @@
    ],
    "2026-12-18T14:32:54.951222+00:00",
    false
+  ],
+  [
+   [
+    "chani",
+    "copa",
+    "gratis",
+    "skin"
+   ],
+   "2026-12-18T15:38:01.226112+00:00",
+   true
   ]
  ]
 }
