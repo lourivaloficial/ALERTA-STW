@@ -1264,10 +1264,12 @@
 "nome": "Joaninhassuco"
 },
 "managerdoctor_sr_kingsly_t01": {
+"foto": "marlin_kingsly.webp",
 "mitico": true,
 "nome": "Marlin Kingsly"
 },
 "managerdoctor_sr_noctor_t01": {
+"foto": "gregson_noctor_holmes.webp",
 "mitico": true,
 "nome": "Gregson \"Noctor\" Holmes"
 },
@@ -1281,6 +1283,7 @@
 "nome": "Líder Sobrevivente"
 },
 "managerengineer_sr_countess_t01": {
+"foto": "lacey_countess_ads.webp",
 "mitico": true,
 "nome": "Lacey \"Condessa\" Ads"
 },
@@ -1290,6 +1293,7 @@
 "nome": "Emma \"Matemágica\" Nolen"
 },
 "managerengineer_sr_sobs_t01": {
+"foto": "jeev_sobs.webp",
 "mitico": true,
 "nome": "Jeev Sobs"
 },
@@ -1298,15 +1302,17 @@
 "nome": "Líder Sobrevivente"
 },
 "managerexplorer_sr_birdie_t01": {
+"foto": "saka_birdie_gale.webp",
 "mitico": true,
 "nome": "Saka \"Pássaro\" Gale"
 },
 "managerexplorer_sr_eagle_t01": {
+"foto": "amy_eagle_deerhart.webp",
 "mitico": true,
 "nome": "Amy \"Águia\" Deerhart"
 },
 "managerexplorer_sr_spacebound_t01": {
-"foto": "T-SR-NedLegstrong-L.webp",
+"foto": "ned_spacebound_legstrong.webp",
 "mitico": true,
 "nome": "Ned \"Elo Espacial\" Legstrong"
 },
@@ -1344,6 +1350,7 @@
 "nome": "Cary \"Radiação\" Mary"
 },
 "managerinventor_sr_square_t01": {
+"foto": "alfred_square_winestein.webp",
 "mitico": true,
 "nome": "Alfred \"Quadrado\" Winestein"
 },
@@ -1357,10 +1364,12 @@
 "nome": "Sie \"Dragão\" Lung"
 },
 "managermartialartist_sr_samurai_t01": {
+"foto": "mishiro_samurai_tofune.webp",
 "mitico": true,
 "nome": "Mishiro \"Samurai\" Tofune"
 },
 "managermartialartist_sr_tiger_t01": {
+"foto": "misha_tiger_yu.webp",
 "mitico": true,
 "nome": "Misha \"Tigre\" Yu"
 },
@@ -1374,10 +1383,12 @@
 "nome": "Malcolm"
 },
 "managersoldier_sr_princess_t01": {
+"foto": "lacy_princess_luw.webp",
 "mitico": true,
 "nome": "Lacy \"Princesa\" Luw"
 },
 "managersoldier_sr_ramsie_t01": {
+"foto": "joe_ramsie_bo.webp",
 "mitico": true,
 "nome": "Joe \"Ramsie\" Bo"
 },
@@ -1386,10 +1397,12 @@
 "nome": "Líder Sobrevivente"
 },
 "managertrainer_sr_jumpy_t01": {
+"foto": "damon_sprawl_fitch.webp",
 "mitico": true,
 "nome": "Damon \"Nocaute\" Fitch"
 },
 "managertrainer_sr_raider_t01": {
+"foto": "cara_indiana_loft.webp",
 "mitico": true,
 "nome": "Cara \"Indiana\" Loft"
 },

@@ -1,0 +1,34 @@
+{
+ "doctor": {
+  "feminino": "lendario_doctor_feminino.webp",
+  "masculino": "lendario_doctor_masculino.webp"
+ },
+ "engineer": {
+  "feminino": "lendario_engineer_feminino.webp",
+  "masculino": "lendario_engineer_masculino.webp"
+ },
+ "explorer": {
+  "feminino": "lendario_explorer_feminino.webp",
+  "masculino": "lendario_explorer_masculino.webp"
+ },
+ "gadgeteer": {
+  "feminino": "lendario_gadgeteer_feminino.webp",
+  "masculino": "lendario_gadgeteer_masculino.webp"
+ },
+ "inventor": {
+  "feminino": "lendario_inventor_feminino.webp",
+  "masculino": "lendario_inventor_masculino.webp"
+ },
+ "marksman": {
+  "feminino": "lendario_marksman_feminino.webp",
+  "masculino": "lendario_marksman_masculino.webp"
+ },
+ "martial_artist": {
+  "feminino": "lendario_martial_artist_feminino.webp",
+  "masculino": "lendario_martial_artist_masculino.webp"
+ },
+ "trainer": {
+  "feminino": "lendario_trainer_feminino.webp",
+  "masculino": "lendario_trainer_masculino.webp"
+ }
+}

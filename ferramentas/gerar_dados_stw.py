@@ -39,8 +39,23 @@ def baixar(url):
     return urllib.request.urlopen(req, timeout=60).read()
 
 
-# lider mitico sem retrato na fonte: o arquivo foi posto em arte/stw/fotos a mao (PennyDB)
-FOTOS_MANUAIS = {"managerexplorer_sr_spacebound_t01": "T-SR-NedLegstrong-L.webp"}
+# lider mitico sem retrato na fonte: arquivos postos a mao em arte/stw/fotos (pacote Fortnite Wiki/PennyDB, 17/12/2026)
+FOTOS_MANUAIS = {
+    "managerdoctor_sr_kingsly_t01": "marlin_kingsly.webp",
+    "managerdoctor_sr_noctor_t01": "gregson_noctor_holmes.webp",
+    "managerengineer_sr_countess_t01": "lacey_countess_ads.webp",
+    "managerengineer_sr_sobs_t01": "jeev_sobs.webp",
+    "managerexplorer_sr_birdie_t01": "saka_birdie_gale.webp",
+    "managerexplorer_sr_eagle_t01": "amy_eagle_deerhart.webp",
+    "managerinventor_sr_square_t01": "alfred_square_winestein.webp",
+    "managermartialartist_sr_samurai_t01": "mishiro_samurai_tofune.webp",
+    "managermartialartist_sr_tiger_t01": "misha_tiger_yu.webp",
+    "managersoldier_sr_princess_t01": "lacy_princess_luw.webp",
+    "managersoldier_sr_ramsie_t01": "joe_ramsie_bo.webp",
+    "managertrainer_sr_jumpy_t01": "damon_sprawl_fitch.webp",
+    "managertrainer_sr_raider_t01": "cara_indiana_loft.webp",
+    "managerexplorer_sr_spacebound_t01": "ned_spacebound_legstrong.webp"
+}
 
 
 def salvar(url, destino, tam):
