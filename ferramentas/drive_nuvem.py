@@ -1,6 +1,7 @@
 """Envia as artes para o Google Drive do dono (usado no GitHub, com o PC desligado).
 
-  python ferramentas/drive_nuvem.py autorizar [arquivo.json]
+  python ferramentas/drive_nuvem.py autorizar [arquivo.json] [--leitura]
+      --leitura: chave SO DE LEITURA (drive.readonly) para o Secret GDRIVE_LEITURA; a GDRIVE_LOGIN continua a mesma.
       Uma vez so, no PC: abre o Google para o dono autorizar e deixa a chave na area de transferencia,
       para colar no Secret GDRIVE_LOGIN do GitHub. A chave nunca e impressa nem salva em arquivo.
 
@@ -8,6 +9,7 @@ Permissao pedida: drive.file, ou seja, o robo so enxerga o que ele mesmo criou n
 import base64, glob, hashlib, http.server, json, os, re, secrets, struct, subprocess, sys, time, urllib.parse, urllib.request, uuid, webbrowser
 
 ESCOPO = "https://www.googleapis.com/auth/drive.file"
+ESCOPO_LEITURA = "https://www.googleapis.com/auth/drive.readonly"     # so ler (ve os arquivos do Muse; nao grava nada)
 URL_TOKEN = "https://oauth2.googleapis.com/token"
 API = "https://www.googleapis.com/drive/v3/files"
 ENVIO = "https://www.googleapis.com/upload/drive/v3/files"
@@ -96,7 +98,8 @@ class Drive:
               {**self.cab, "Content-Type": f"multipart/related; boundary={b}"}, "PATCH" if antigo else "POST")
 
 
-def autorizar(arquivo):
+def autorizar(arquivo, leitura=False):
+    escopo = ESCOPO_LEITURA if leitura else ESCOPO
     d = json.load(open(arquivo, encoding="utf-8"))
     d = d.get("installed") or d.get("web") or d
     recebido = {}
@@ -121,7 +124,7 @@ def autorizar(arquivo):
     servidor.timeout = 600
     volta = f"http://127.0.0.1:{servidor.server_port}"
     url = "https://accounts.google.com/o/oauth2/v2/auth?" + urllib.parse.urlencode({
-        "client_id": d["client_id"], "redirect_uri": volta, "response_type": "code", "scope": ESCOPO,
+        "client_id": d["client_id"], "redirect_uri": volta, "response_type": "code", "scope": escopo,
         "access_type": "offline", "prompt": "consent", "state": estado,
         "code_challenge": desafio, "code_challenge_method": "S256"})
     print("Abrindo o navegador: entre na conta dos 2 TB e clique em Permitir.")
@@ -136,22 +139,24 @@ def autorizar(arquivo):
         "redirect_uri": volta, "grant_type": "authorization_code", "code_verifier": verificador}).encode())
     login = json.dumps({"client_id": d["client_id"], "client_secret": d["client_secret"],
                         "refresh_token": r["refresh_token"]})
-    Drive(login)                                            # confere que a chave funciona
+    if not leitura:
+        Drive(login)                                        # confere que a chave funciona
     subprocess.run("clip", input=login.encode("ascii"), check=True)
-    print("Autorizado. A chave está copiada: cole no Secret GDRIVE_LOGIN do GitHub (Ctrl+V).")
+    print("Autorizado. A chave está copiada: cole no Secret " + ("GDRIVE_LEITURA" if leitura else "GDRIVE_LOGIN") + " do GitHub (Ctrl+V).")
 
 
 def main():
     if len(sys.argv) < 2 or sys.argv[1] != "autorizar":
         sys.exit(__doc__)
-    if len(sys.argv) > 2:
-        arquivo = sys.argv[2]
+    args = [a for a in sys.argv[2:] if a != "--leitura"]
+    if args:
+        arquivo = args[0]
     else:
         baixados = glob.glob(os.path.join(os.path.expanduser("~"), "Downloads", "client_secret*.json"))
         if not baixados:
             sys.exit("Não achei o arquivo client_secret...json na pasta Downloads.")
         arquivo = max(baixados, key=os.path.getmtime)
-    autorizar(arquivo)
+    autorizar(arquivo, "--leitura" in sys.argv)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,31 @@
+name: Coletor de noticias
+
+# Le canais publicos do Telegram (robos/coletor_fontes.json) e entrega no Drive para o Muse. Nao posta no grupo.
+# Por enquanto so manual; quando houver canal configurado, ligar o horario (minutos diferentes dos outros robos).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coletor
+  cancel-in-progress: false
+
+jobs:
+  coletor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python robos/coletor.py
+        env:
+          GDRIVE_LOGIN: ${{ secrets.GDRIVE_LOGIN }}
+      - run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add estado/coletor_estado.json || true
+          git diff --staged --quiet || (git commit -m "atualiza coletor" && git pull --rebase && git push)
