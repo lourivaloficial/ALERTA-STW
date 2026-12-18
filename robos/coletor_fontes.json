@@ -1,1 +1,4 @@
-{"telegram": ["brasilfortnite"]}
+{"telegram": [
+  "brasilfortnite",
+  {"canal": "Fortnitenews", "nome": "Fortnite News", "idioma": "italiano"}
+]}

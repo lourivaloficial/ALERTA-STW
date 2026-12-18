@@ -55,11 +55,17 @@ def ler_pagina(pagina, canal):
     return msgs
 
 
+ANUNCIO = re.compile(r"rainbet|casino|cassin[oò]|\bbet(ting)?\b|apostas?|scommess|\.com/?\s|use o c[oó]digo|promo code|codice sconto", re.I)
+MOLDURA = re.compile(r"^[\W_]*(news|leaks?|itemshop|item shop|sezioni|sezione|loja|vazamentos?|noticias|notícias)?[\W_]*$", re.I)
+
+
 def titulo_de(texto):
+    """Primeira linha que diz alguma coisa: pula molduras de secao (➖🔺News🔺➖), @canais e links."""
     for linha in texto.splitlines():
         linha = re.sub(r"[\*_`#>]+", "", linha).strip()
-        if len(linha) >= 8:
-            return linha[:90]
+        if MOLDURA.match(linha) or linha.startswith(("@", "http")) or len(re.findall(r"\w", linha)) < 6:
+            continue
+        return linha[:90]
     return ""
 
 
@@ -132,6 +138,8 @@ def na_virada_da_loja(agora=None):
 def decidir(m, canal, fatos, estado, hoje):
     """Devolve dict da entrega ou (None, motivo). Duvida = nao entrega."""
     texto = m["texto"]
+    linhas = [l for l in texto.splitlines() if not ANUNCIO.search(l)]       # rodape de patrocinio sai; a noticia fica
+    texto = m["texto"] = "\n".join(linhas).strip()
     if not (m["fotos"] or m["video"]):
         return None, "sem midia (noticia sem imagem ou video nao entra)"
     titulo = titulo_de(texto)
@@ -166,7 +174,7 @@ def baixar_midia(m):
     return jpgs, extras
 
 
-def entregar(m, d):
+def entregar(m, d, idioma=""):
     import entrega
     jpgs, extras = baixar_midia(m)
     if not jpgs and not extras:
@@ -176,6 +184,7 @@ def entregar(m, d):
         "CONFIRMADO" if d["confirmado"] else "NÃO CONFIRMADO (vazamento ou informação de canal)")
     corpo = (f"{marca_tipo}\nFonte: {d['fonte']}\n"
              + (f"Confirmação: {d['prova']} (cobre só a existência do assunto; preço, data e detalhes do texto o Muse confere)\n" if d["confirmado"] else "Confirmação: nenhuma (só o canal diz)\n")
+             + (f"Idioma do canal: {idioma} (o Muse traduz e reescreve)\n" if idioma else "")
              + f"\nO canal escreveu:\n{m['texto']}\n")
     entrega.noticia(d["titulo"], corpo, d["fonte"], d["confirmado"], jpgs, m["link"], bool(extras), extras=extras)
     return True
@@ -193,12 +202,15 @@ def main():
     estado["assuntos_do_dia"] = {hoje: estado["assuntos_do_dia"].get(hoje, [])}      # so o dia de hoje
     fatos = None
     feitos = 0
-    for canal in canais:
+    for entrada in canais:
+        canal, nome, idioma = (entrada, entrada, "") if isinstance(entrada, str) else (
+            entrada["canal"], entrada.get("nome") or entrada["canal"], entrada.get("idioma", ""))
         try:
             msgs = ler_pagina(abrir(f"https://t.me/s/{canal}").decode("utf-8", "replace"), canal)
         except Exception as e:
             print(f"ATENCAO: nao consegui ler o canal {canal}:", repr(e)); continue
-        if not any(i.startswith(canal + "/") for i in estado["ids"]):
+        prefixo = (msgs[0]["id"].split("/")[0] if msgs else canal).lower() + "/"
+        if not any(i.lower().startswith(prefixo) for i in estado["ids"]):
             estado["ids"] += [m["id"] for m in msgs]          # primeira vez: marca o que ja existe, nao entrega o passado
             print(f"{canal}: primeira leitura, {len(msgs)} mensagens marcadas como ja vistas")
             continue
@@ -206,11 +218,11 @@ def main():
             if m["id"] in estado["ids"] or feitos >= MAX_POR_RODADA:
                 continue
             fatos = fatos if fatos is not None else fatos_oficiais()
-            d, motivo = decidir(m, canal, fatos, estado, hoje)
+            d, motivo = decidir(m, nome, fatos, estado, hoje)
             estado["ids"].append(m["id"])
             if not d:
                 print("pulei", m["id"], "-", motivo); continue
-            if entregar(m, d):
+            if entregar(m, d, idioma):
                 estado["assuntos_do_dia"][hoje].append(d["chave"])
                 feitos += 1
                 print("coletado:", d["titulo"], "|", "confirmado" if d["confirmado"] else "NAO confirmado")
