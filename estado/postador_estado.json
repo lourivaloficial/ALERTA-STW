@@ -7,6 +7,14 @@
   "1U58k4Zu38Xyy_REo14vGTkqiL4dBgPFu": {
    "nome": "18-12-2026/10h00 - Senhor dos Aneis vazamento",
    "quando": "2026-12-18T13:02:17.599086+00:00"
+  },
+  "15nTj72lRPsqkThGLGmJVDFO0zPMVBse-": {
+   "nome": "18-12-2026/11h00 - Fique do lado do Doutor Destino ou dos Vingadores",
+   "quando": "2026-12-18T14:32:37.546898+00:00"
+  },
+  "1rnxdjRpRfUrs_7pALPSU6emrc0dami3l": {
+   "nome": "18-12-2026/11h05 - XP em dobro e horas infinitas",
+   "quando": "2026-12-18T14:32:37.546898+00:00"
   }
  },
  "avisados": {},
@@ -27,6 +35,24 @@
     "vazamento"
    ],
    "2026-12-18T13:02:23.184623+00:00",
+   false
+  ],
+  [
+   [
+    "doomsday",
+    "fique",
+    "lado",
+    "vingadores"
+   ],
+   "2026-12-18T14:32:52.227722+00:00",
+   false
+  ],
+  [
+   [
+    "dobro",
+    "hours"
+   ],
+   "2026-12-18T14:32:54.951222+00:00",
    false
   ]
  ]
