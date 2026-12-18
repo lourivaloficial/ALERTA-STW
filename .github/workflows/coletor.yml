@@ -1,8 +1,11 @@
 name: Coletor de noticias
 
 # Le canais publicos do Telegram (robos/coletor_fontes.json) e entrega no Drive para o Muse. Nao posta no grupo.
-# Por enquanto so manual; quando houver canal configurado, ligar o horario (minutos diferentes dos outros robos).
+# Horario ligado em 18/12/2026 apos a primeira leitura; minutos 7, 27 e 47 (diferentes dos outros robos).
+# O proprio robo nao varre entre 20:50 e 21:15 (virada da loja).
 on:
+  schedule:
+    - cron: "7,27,47 * * * *"
   workflow_dispatch:
 
 permissions:
