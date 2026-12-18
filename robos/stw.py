@@ -370,7 +370,7 @@ def fim_da_loja_semanal(agora):
     return fim if fim > agora else fim + timedelta(days=7)
 
 
-def arte_para_o_drive(pasta, tipo, titulo, jpg, agora, fim, lista):
+def arte_para_o_drive(pasta, tipo, titulo, jpg, agora, fim, lista, titulo_arte=None, dia_arte=None):
     """Lorivas/<pasta>/DD-MM-AAAA: a arte, o banner do codigo e os textos (legenda.txt por ultimo).
     Nunca atrapalha o Telegram: qualquer erro so vai para o log."""
     login = os.environ.get("GDRIVE_LOGIN")
@@ -388,6 +388,14 @@ def arte_para_o_drive(pasta, tipo, titulo, jpg, agora, fim, lista):
                  "itens": [i["nome"] for i in lista]}
         nuvem.enviar(destino, "dados.json", json.dumps(dados, ensure_ascii=False, indent=2).encode("utf-8"))
         secoes = "01: " + titulo.lower() + "\n" + ("02: banner do código\n" if final else "")
+        try:                                       # Stories 1080x1920 tela cheia (extra: nunca segura o feed)
+            sto = imagem_loja(lista, dia_arte or agora.strftime("%d/%m"), titulo_arte or titulo.upper(), 1920)
+            nuvem.enviar(nuvem.pasta("Lorivas", pasta, f"{agora:%d-%m-%Y}", "Stories"), "stories-01-loja.jpg", sto)
+            import instagram_alertas
+            cod = instagram_alertas.saida(agora.strftime("%d/%m/%y"), tipo="herois", stories=True)
+            nuvem.enviar(nuvem.pasta("Lorivas", pasta, f"{agora:%d-%m-%Y}", "Stories"), "stories-99-codigo.jpg", cod)
+        except Exception as e:
+            print("ATENCAO: sem os Stories de", pasta, repr(e))
         nuvem.enviar(destino, "secoes.txt", secoes.encode("utf-8-sig"))
         prazo = f"Vale até {quando(fim)} (horário de Brasília)" if fim else f"Desde {agora:%d/%m}, durante o evento"
         texto = (f"{titulo} do Salve o Mundo\n{prazo}\n\nUse o código de criador: lorivas\n\n"
@@ -738,7 +746,7 @@ def main():
                 gravar(estado)
                 print("loja semanal enviada")
                 arte_para_o_drive("Loja Semanal Salve o Mundo", "loja_semanal_salve_o_mundo", "Loja semanal",
-                                  jpg, agora, fim_da_loja_semanal(agora), itens)
+                                  jpg, agora, fim_da_loja_semanal(agora), itens, "LOJA SEMANAL")
     except Exception as e:
         print("erro na loja semanal:", e)
 
@@ -762,7 +770,7 @@ def main():
             print(f"{chave} da loja enviados ({vezes + 1}a vez)")
             if chave == "armas" and vezes == 0:         # so na 1a vez (heroi ja tem o proprio envio)
                 arte_para_o_drive("Armas Salve o Mundo", "armas_salve_o_mundo", "Armas na loja", jpg, agora,
-                                  fim_na_epic(), itens)
+                                  fim_na_epic(), itens, "ARMAS NA LOJA", ate(agora.strftime("%d/%m")))
         except Exception as e:
             print(f"erro nos {chave} da loja:", e)
 

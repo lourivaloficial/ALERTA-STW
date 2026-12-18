@@ -565,19 +565,25 @@ def grade_stw(itens, titulo_, data, cores, cenario=None, altura=None):
     cabe = (H - topo - rodape - gap * (len(linhas) - 1)) // len(linhas)
     cel = min(330, max(305, cabe))
     alto = max(900, topo + len(linhas) * (cel + gap) - gap + rodape + 16)
+    dy = 0
     if altura:                                             # Instagram: sempre 4:5
         alto, cel = altura, min(360, cabe)
+        if altura > 1500:                                  # Stories 9:16: cabecalho e grade descem, longe da barra do perfil
+            dy = 150
+            topo += dy - 20
+            cabe = (alto - topo - rodape - gap * (len(linhas) - 1)) // len(linhas)    # a grade cresce e enche a tela
+            cel = min(400, cabe)
     im = fundo_stw(W, alto, cores, cenario)
     lg = logo(300, 156)
-    marca.sombra_de(im, lg, 34, 26)
-    im.alpha_composite(lg, (34, 26))
+    marca.sombra_de(im, lg, 34, 26 + dy)
+    im.alpha_composite(lg, (34, 26 + dy))
     d = ImageDraw.Draw(im)
     tam = 100
     while titulo(tam).getlength(titulo_) > W - 34 - 34 - lg.width - 30 and tam > 50:
         tam -= 2
-    escrever(d, (W - 34, 92), titulo_, titulo(tam), marca.DESTAQUE, "rm", 6)
-    escrever(d, (W - 34, 176), f"SALVE O MUNDO   •   {data}", titulo(40), BRANCO, "rm")
-    d.rectangle([34, 218, W - 34, 224], fill=marca.DESTAQUE)
+    escrever(d, (W - 34, 92 + dy), titulo_, titulo(tam), marca.DESTAQUE, "rm", 6)
+    escrever(d, (W - 34, 176 + dy), f"SALVE O MUNDO   •   {data}", titulo(40), BRANCO, "rm")
+    d.rectangle([34, 218 + dy, W - 34, 224 + dy], fill=marca.DESTAQUE)
 
     caixas = caixas_da_pagina(linhas, 26, topo, W - 52, alto - topo - rodape, colunas, gap, altura_max=cel)
     marca.sombra_quadros(im, [c[1:] for c in caixas], raio=18, desce=9, desfoque=12, cor=(4, 4, 12))
