@@ -352,34 +352,47 @@
    "onde": "pagina",
    "sairam": [],
    "visto": "17/12 19:51"
+  },
+  {
+   "data": "2026-12-18",
+   "entraram": [
+    "Gabaritou no Visual",
+    "The Elf on the Shelf"
+   ],
+   "onde": "loja",
+   "sairam": [
+    "Bombando no Vestiário",
+    "Family Guy",
+    "Marvel",
+    "Os Simpsons"
+   ],
+   "visto": "17/12 21:19"
   }
  ],
- "loja_data": "2026-12-17T10:00:00Z",
+ "loja_data": "2026-12-18T00:00:00Z",
  "loja_secoes": [
   "Ameaça Tripla",
   "Bob Esponja Calça Quadrada",
-  "Bombando no Vestiário",
   "David Beckham",
   "Drake",
   "FNCS",
-  "Family Guy",
   "Festival Invernal ",
+  "Gabaritou no Visual",
   "Gestos Icônicos",
   "Hello Neighbor",
   "HoloLive",
   "Kung Fu Panda",
   "Loja de Envelopamentos",
-  "Marvel",
   "MrBeast",
   "Músicas",
   "Nem Suei",
   "O Esquadrão dos Mascotes",
-  "Os Simpsons",
   "Pegue Seus Calçados",
   "Post Malone",
   "Reanimal",
   "Ripper",
   "Stampede",
+  "The Elf on the Shelf",
   "Vestiário do Esquadrão das Garotas"
  ],
  "pagina": {
