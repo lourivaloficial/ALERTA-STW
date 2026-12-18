@@ -5,6 +5,11 @@ on:
     - cron: "50 23 * * *"
     - cron: "5 0 * * *"
   workflow_dispatch:
+    inputs:
+      drive_de_novo:
+        description: "Refazer so o Drive da loja de hoje (nao repete nada no Telegram)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -46,3 +51,4 @@ jobs:
       - run: python ferramentas/instagram_loja.py --esperar --drive
         env:
           GDRIVE_LOGIN: ${{ secrets.GDRIVE_LOGIN }}
+          FORCAR: ${{ inputs.drive_de_novo && '1' || '' }}
