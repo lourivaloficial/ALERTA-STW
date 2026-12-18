@@ -367,6 +367,67 @@
     "Os Simpsons"
    ],
    "visto": "17/12 21:19"
+  },
+  {
+   "abas": {
+    "Acessórios de Veículo": [
+     1,
+     2
+    ],
+    "Carros ": [
+     1,
+     2
+    ],
+    "Festival Invernal ": [
+     20,
+     23
+    ],
+    "Gabaritou no Visual": [
+     3,
+     8
+    ],
+    "Gestos Icônicos": [
+     3,
+     6
+    ],
+    "HoloLive": [
+     11,
+     12
+    ],
+    "Kung Fu Panda": [
+     8,
+     4
+    ],
+    "Marvel": [
+     8,
+     7
+    ],
+    "MrBeast": [
+     3,
+     6
+    ],
+    "Pegue Seus Calçados": [
+     3,
+     6
+    ],
+    "Post Malone": [
+     10,
+     5
+    ]
+   },
+   "alterada": "2026-12-18T21:51:08.463Z",
+   "novas": {
+    "Duna: Parte Três": 3,
+    "Hatsune Miku": 2,
+    "Ônibus de Batalha": 1
+   },
+   "onde": "pagina",
+   "sairam": [
+    "Bombando no Vestiário",
+    "Family Guy",
+    "Os Simpsons"
+   ],
+   "visto": "18/12 18:53"
   }
  ],
  "loja_data": "2026-12-18T00:00:00Z",
@@ -396,39 +457,39 @@
   "Vestiário do Esquadrão das Garotas"
  ],
  "pagina": {
-  "Acessórios de Veículo": 1,
+  "Acessórios de Veículo": 2,
   "Ameaça Tripla": 4,
   "Bob Esponja Calça Quadrada": 8,
-  "Bombando no Vestiário": 3,
-  "Carros ": 1,
+  "Carros ": 2,
   "Clube Fortnite e Passes": 6,
   "David Beckham": 2,
   "Drake": 6,
+  "Duna: Parte Três": 3,
   "Escolhas Selecionadas": 1,
   "FNCS": 1,
-  "Family Guy": 2,
-  "Festival Invernal ": 20,
-  "Gabaritou no Visual": 3,
-  "Gestos Icônicos": 3,
+  "Festival Invernal ": 23,
+  "Gabaritou no Visual": 8,
+  "Gestos Icônicos": 6,
+  "Hatsune Miku": 2,
   "Hello Neighbor": 1,
-  "HoloLive": 11,
-  "Kung Fu Panda": 8,
+  "HoloLive": 12,
+  "Kung Fu Panda": 4,
   "Loja de Envelopamentos": 2,
-  "Marvel": 8,
-  "MrBeast": 3,
+  "Marvel": 7,
+  "MrBeast": 6,
   "Músicas": 8,
   "Nem Suei": 2,
   "O Esquadrão dos Mascotes": 2,
   "OS MAIS VENDIDOS DE HOJE": 1,
   "Oferta de Boas-vindas": 1,
   "Ofertas e Pacotões Especiais": 7,
-  "Os Simpsons": 5,
-  "Pegue Seus Calçados": 3,
-  "Post Malone": 10,
+  "Pegue Seus Calçados": 6,
+  "Post Malone": 5,
   "Reanimal": 1,
   "Ripper": 1,
   "Stampede": 1,
   "The Elf on the Shelf": 1,
-  "Vestiário do Esquadrão das Garotas": 2
+  "Vestiário do Esquadrão das Garotas": 2,
+  "Ônibus de Batalha": 1
  }
 }
