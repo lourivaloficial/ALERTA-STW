@@ -786,10 +786,14 @@ def enviar_mp4(mp4, legenda):
                                  headers={"Content-Type": f"multipart/form-data; boundary={b}"}), 180, tentativas=2)
 
 
+ULTIMO_MP4 = []
+
+
 def postar_video(url, legenda, insistir=False, repetido=False):
     """Envia o proprio video; se o download falhar, vai a imagem do trailer com um botao para assistir.
     Com insistir=True nao manda a reserva: devolve False para tentar o video na proxima rodada."""
     mp4 = baixar_video(url)
+    ULTIMO_MP4[:] = [mp4] if mp4 else []                 # para a copia no Drive (01.mp4 + capa.jpg)
     if mp4:
         try:
             enviar_mp4(mp4, legenda)
@@ -817,12 +821,13 @@ def postar_video(url, legenda, insistir=False, repetido=False):
             print("sem capa grande:", e)
 
 
-def para_o_drive(titulo, legenda, fonte, confirmado, jpgs, link="", video=False):
+def para_o_drive(titulo, legenda, fonte, confirmado, jpgs, link="", video=False, mp4=None):
     """Copia a noticia para o Drive (Lorivas/Notícias Fortnite); nunca atrapalha o Telegram."""
     try:
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ferramentas"))
         import entrega
-        entrega.noticia(titulo, legenda, fonte, confirmado, jpgs, link, video)
+        entrega.noticia(titulo, legenda, fonte, confirmado, jpgs, link, video,
+                        extras=[("01.mp4", mp4)] if mp4 else [])
     except Exception as e:
         print("sem copia no Drive:", repr(e))
 
@@ -902,7 +907,8 @@ def videos_oficiais(estado):
         print("video oficial enviado:", video["titulo"])
         capa = capa_do_video(video["url"])
         para_o_drive(titulo, legenda_video(titulo, descricao), "Canal oficial do Fortnite no YouTube", True,
-                     [capa] if capa else [], video["url"], True)
+                     [capa] if capa else [], video["url"], True, ULTIMO_MP4[0] if ULTIMO_MP4 else None)
+        ULTIMO_MP4.clear()
 
 
 def ler_estado():

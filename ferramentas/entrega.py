@@ -65,14 +65,16 @@ def noticia(titulo, legenda, fonte, confirmado, jpgs, link="", video=False, extr
         a = agora()
         dia = f"{a:%d-%m-%Y}"
         pasta = nuvem.pasta(*RAIZ_NOTICIAS, dia, f"{a:%Hh%M} - {slug(titulo)}")
-        for n, jpg in enumerate(jpgs, 1):
-            nuvem.enviar(pasta, f"{n:02d}.jpg", jpg)
+        tem_mp4 = any(nome.endswith(".mp4") for nome, _ in extras)
+        for n, jpg in enumerate(jpgs, 1):                # com video: 01.mp4 + capa.jpg (sem 01.jpg)
+            nuvem.enviar(pasta, "capa.jpg" if tem_mp4 and n == 1 else f"{n:02d}.jpg", jpg)
         for nome, dados in extras:                     # ex.: ("01.mp4", bytes) quando a noticia e um video
             nuvem.enviar(pasta, nome, dados)
         status = "CONFIRMADO (anúncio oficial da Epic)" if confirmado else f"NÃO CONFIRMADO: informação de {fonte}, conferir antes de postar"
         corpo = limpo(legenda)
         dados = {"data": f"{a:%Y-%m-%d}", "hora": f"{a:%H:%M}", "titulo": titulo, "fonte": fonte,
-                 "confirmado": bool(confirmado), "link": link, "tem_video": bool(video), "imagens": len(jpgs)}
+                 "confirmado": bool(confirmado), "situacao": "confirmado" if confirmado else "nao_confirmado",
+                 "link": link, "tem_video": bool(video), "imagens": len(jpgs)}
         nuvem.enviar(pasta, "dados.json", json.dumps(dados, ensure_ascii=False, indent=2).encode("utf-8"))
         texto = (f"{titulo}\nData: {a:%d/%m/%Y} às {a:%H:%M} (Brasília)\nFonte: {fonte}\nSituação: {status}\n"
                  + (f"Link: {link}\n" if link else "") + f"\n{corpo}\n\nUse o código de criador: lorivas\n"
