@@ -39,6 +39,10 @@ def baixar(url):
     return urllib.request.urlopen(req, timeout=60).read()
 
 
+# lider mitico sem retrato na fonte: o arquivo foi posto em arte/stw/fotos a mao (PennyDB)
+FOTOS_MANUAIS = {"managerexplorer_sr_spacebound_t01": "T-SR-NedLegstrong-L.webp"}
+
+
 def salvar(url, destino, tam):
     if not os.path.exists(destino):
         img = Image.open(io.BytesIO(baixar(url))).convert("RGBA")
@@ -79,6 +83,9 @@ def main():
                 item["foto"] = icone + ".webp"
             except Exception as e:
                 print("sem foto:", ident, e)
+        manual = FOTOS_MANUAIS.get(ident)                    # retrato que a Epic/fonte nao tem, posto a mao
+        if manual and os.path.exists(os.path.join(PASTA, "fotos", manual)):
+            item["foto"] = manual
         if "foto" not in item:
             faltou += 1
         itens[ident] = item
