@@ -86,15 +86,28 @@ def fatos_oficiais():
     return fatos
 
 
+COMUNS = set("""jogo jogos mais ainda ficar fica ficou sera serao tudo todo todos toda todas outro outra outros
+sobre depois antes desde ate durante apos entre pela pelas pelo pelos esta estao esse essa isso aqui ali pode podem
+vai vao tem tinha teve foram desse dessa deste desta quando onde qual quais muito muita muitos muitas agora ainda
+disponivel disponiveis dispon\u00edvel dispon\u00edveis loja itens item novo nova novos novas""".split())
+MIN_PALAVRAS = 3          # confirmar exige 3 palavras que identificam o assunto na mesma fonte oficial
+
+
+def distintas(texto):
+    return {p for p in assuntos.palavras(texto) if len(p) >= 5 and p not in COMUNS}
+
+
 def cruzar(texto, fatos):
-    """(confirmado, prova). Confirma so com 2+ palavras que identificam o assunto presentes na mesma fonte oficial."""
-    meus = set(assuntos.palavras(texto))
+    """(confirmado, prova). Confirma so com 3+ palavras distintivas presentes na mesma fonte oficial (Epic ou loja).
+    A confirmacao cobre a EXISTENCIA do assunto; os detalhes do texto (preco, data, promessa) o Muse confere."""
+    meus = distintas(texto)
     melhor = (0, "")
     for origem, base in fatos:
-        comuns = meus & set(assuntos.palavras(base))
+        comuns = meus & distintas(base)
         if len(comuns) > melhor[0]:
             melhor = (len(comuns), f"{origem}: {', '.join(sorted(comuns)[:5])}")
-    return (melhor[0] >= 2, melhor[1] if melhor[0] >= 2 else "")
+    ok = melhor[0] >= MIN_PALAVRAS
+    return ok, melhor[1] if ok else ""
 
 
 # ---------- estado ----------
@@ -162,7 +175,7 @@ def entregar(m, d):
     marca_tipo = "CORREÇÃO de canal (não é notícia nova)" if d["correcao"] else (
         "CONFIRMADO" if d["confirmado"] else "NÃO CONFIRMADO (vazamento ou informação de canal)")
     corpo = (f"{marca_tipo}\nFonte: {d['fonte']}\n"
-             + (f"Confirmação: {d['prova']}\n" if d["confirmado"] else "Confirmação: nenhuma (só o canal diz)\n")
+             + (f"Confirmação: {d['prova']} (cobre só a existência do assunto; preço, data e detalhes do texto o Muse confere)\n" if d["confirmado"] else "Confirmação: nenhuma (só o canal diz)\n")
              + f"\nO canal escreveu:\n{m['texto']}\n")
     entrega.noticia(d["titulo"], corpo, d["fonte"], d["confirmado"], jpgs, m["link"], bool(extras), extras=extras)
     return True
