@@ -53,6 +53,24 @@ def guardar(raiz, arquivos, legenda=None):
         return False
 
 
+def capa_do_mp4(mp4):
+    """Um quadro do video (JPEG) para servir de capa.jpg quando a fonte nao trouxe capa; None se nao der.
+    Usa o ffmpeg do pacote imageio-ffmpeg (se nao estiver instalado, so devolve None)."""
+    try:
+        import subprocess, tempfile, imageio_ffmpeg
+        with tempfile.TemporaryDirectory() as d:
+            ent, sai = os.path.join(d, "v.mp4"), os.path.join(d, "capa.jpg")
+            open(ent, "wb").write(mp4)
+            for t in ("1", "0"):                          # 1 s de video; se for mais curto, o primeiro quadro
+                subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-ss", t, "-i", ent, "-frames:v", "1",
+                                "-q:v", "2", sai], capture_output=True, timeout=60)
+                if os.path.exists(sai) and os.path.getsize(sai) > 5000:
+                    return open(sai, "rb").read()
+    except Exception as e:
+        print("sem capa tirada do video:", repr(e))
+    return None
+
+
 def noticia(titulo, legenda, fonte, confirmado, jpgs, link="", video=False, extras=(), sem_midia=False):
     """Pasta da noticia: 01.jpg.., dados.json e texto.txt (por ultimo). Sem imagem, nao entrega.
     confirmado=True so para o que veio da Epic; terceiros vao como NAO CONFIRMADO."""
@@ -66,6 +84,9 @@ def noticia(titulo, legenda, fonte, confirmado, jpgs, link="", video=False, extr
         dia = f"{a:%d-%m-%Y}"
         pasta = nuvem.pasta(*RAIZ_NOTICIAS, dia, f"{a:%Hh%M} - {slug(titulo)}")
         tem_mp4 = any(nome.endswith(".mp4") for nome, _ in extras)
+        if tem_mp4 and not jpgs:                         # video sempre com capa.jpg
+            capa = capa_do_mp4(next(d for n, d in extras if n.endswith(".mp4")))
+            jpgs = [capa] if capa else []
         for n, jpg in enumerate(jpgs, 1):                # com video: 01.mp4 + capa.jpg (sem 01.jpg)
             nuvem.enviar(pasta, "capa.jpg" if tem_mp4 and n == 1 else f"{n:02d}.jpg", jpg)
         for nome, dados in extras:                     # ex.: ("01.mp4", bytes) quando a noticia e um video
@@ -74,7 +95,10 @@ def noticia(titulo, legenda, fonte, confirmado, jpgs, link="", video=False, extr
         corpo = limpo(legenda)
         dados = {"data": f"{a:%Y-%m-%d}", "hora": f"{a:%H:%M}", "titulo": titulo, "fonte": fonte,
                  "confirmado": bool(confirmado), "situacao": "confirmado" if confirmado else "nao_confirmado",
-                 "link": link, "tem_video": bool(video), "imagens": len(jpgs), "midia_copiada": not sem_midia}
+                 "link": link, "tem_video": bool(video), "imagens": len(jpgs), "midia_copiada": not sem_midia,
+                 "midia_limpa": bool(jpgs or tem_mp4) and not sem_midia,
+                 "arquivos_de_midia": ("01.mp4 + capa.jpg" if tem_mp4 and jpgs else "01.mp4 (sem capa)" if tem_mp4
+                                       else f"{len(jpgs)} imagem(ns)" if jpgs else "nenhum")}
         nuvem.enviar(pasta, "dados.json", json.dumps(dados, ensure_ascii=False, indent=2).encode("utf-8"))
         texto = (f"{titulo}\nData: {a:%d/%m/%Y} às {a:%H:%M} (Brasília)\nFonte: {fonte}\nSituação: {status}\n"
                  + (f"Link: {link}\n" if link else "") + f"\n{corpo}\n\nUse o código de criador: lorivas\n"
@@ -86,15 +110,33 @@ def noticia(titulo, legenda, fonte, confirmado, jpgs, link="", video=False, extr
         print("noticia nao foi para o Drive:", repr(e))
 
 
+def ja_postadas(a, arquivo="estado/postador_estado.json"):
+    """Linhas '- 21h07 - assunto' do que o postador ja postou hoje na sala de Noticias (le o estado do repositorio)."""
+    try:
+        postados = json.load(open(arquivo, encoding="utf-8")).get("postados", {})
+        achadas = []
+        for info in postados.values():
+            quando = datetime.fromisoformat(info["quando"]).astimezone(TZ_BR)
+            if quando.date() == a.date():
+                assunto = re.sub(r"^.*?/\d{1,2}h\d{2}\s*-\s*", "", info["nome"])
+                achadas.append((quando, f"- {quando:%Hh%M} - {assunto}"))
+        return [t for _, t in sorted(achadas)]
+    except Exception:
+        return []
+
+
 def resumo_do_dia(nuvem, dia, titulo, fonte, confirmado, a):
     """resumo.txt da pasta do dia, para colar na sala de Noticias do Telegram (aqui pode falar de venda)."""
     pasta = nuvem.pasta(*RAIZ_NOTICIAS, dia)
     antigo = (nuvem.ler(pasta, "resumo.txt") or b"").decode("utf-8-sig", "replace")
     linhas = [l for l in antigo.splitlines() if l.startswith("• ")]
+    postadas = ja_postadas(a)
     nova = f"• {titulo}" + ("" if confirmado else " (não confirmado)") + f" — {fonte}"
     if nova not in linhas:
         linhas.append(nova)
     texto = (f"📰 Resumo das notícias de Fortnite | {a:%d/%m}\n\n" + "\n".join(linhas)
+             + ("\n\n✅ Já postado na sala de Notícias (não repetir o assunto):\n" + "\n".join(postadas)
+                if postadas else "")
              + "\n\nCódigo de criador: lorivas\n")
     nuvem.enviar(pasta, "resumo.txt", texto.encode("utf-8-sig"))
 
