@@ -68,9 +68,22 @@ class Drive:
         req = urllib.request.Request(f"{API}/{achado}?alt=media", headers=self.cab)
         return urllib.request.urlopen(req, timeout=120).read()
 
+    def manter_so(self, pai, nomes, padrao=r".*\.jpg$"):
+        """Ao refazer uma pasta: manda para a lixeira as imagens (que casam com `padrao`) que nao estao em `nomes`,
+        para nao sobrar resíduo da rodada anterior. So mexe no que o proprio robo criou."""
+        q = f"'{pai}' in parents and trashed = false"
+        r = pedir(API + "?" + urllib.parse.urlencode({"q": q, "fields": "files(id,name)", "pageSize": 200}),
+                  cabecalhos=self.cab)
+        for f in r["files"]:
+            if re.match(padrao, f["name"]) and f["name"] not in nomes:
+                pedir(f"{API}/{f['id']}", json.dumps({"trashed": True}).encode(),
+                      {**self.cab, "Content-Type": "application/json"}, "PATCH")
+                print("residuo da rodada anterior na lixeira:", f["name"])
+
     def enviar(self, pai, nome, dados):
         """Cria o arquivo na pasta; se ja existe um com esse nome, troca o conteudo."""
-        tipo = "image/jpeg" if nome.endswith(".jpg") else "text/plain"
+        tipo = ("image/jpeg" if nome.endswith(".jpg") else "image/png" if nome.endswith(".png")
+                else "video/mp4" if nome.endswith(".mp4") else "text/plain")
         if tipo == "image/jpeg":
             dados = com_data(nome, dados)
         antigo = self.achar(nome, pai)

@@ -490,9 +490,13 @@ def para_o_drive():
             if subpasta in arquivos:
                 arquivos.remove(subpasta)
                 sub = nuvem.pasta("Lorivas", "Loja Fortnite", nome, subpasta)
+                if subpasta in ("Separadas", "Telegram"):                              # refazer nao deixa resíduo
+                    nuvem.manter_so(sub, set(os.listdir(os.path.join(pasta, subpasta))))
                 for a in sorted(os.listdir(os.path.join(pasta, subpasta))):
                     with open(os.path.join(pasta, subpasta, a), "rb") as f:
                         nuvem.enviar(sub, a, f.read())
+        if "01 - Loja.jpg" in arquivos or "02 - Loja.jpg" in arquivos:
+            nuvem.manter_so(destino, set(arquivos), r"^\d\d - Loja\.jpg$")
         for a in arquivos:                                                            # (marca que terminou)
             with open(os.path.join(pasta, a), "rb") as f:
                 nuvem.enviar(destino, a, f.read())
