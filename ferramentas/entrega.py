@@ -53,11 +53,11 @@ def guardar(raiz, arquivos, legenda=None):
         return False
 
 
-def noticia(titulo, legenda, fonte, confirmado, jpgs, link="", video=False, extras=()):
+def noticia(titulo, legenda, fonte, confirmado, jpgs, link="", video=False, extras=(), sem_midia=False):
     """Pasta da noticia: 01.jpg.., dados.json e texto.txt (por ultimo). Sem imagem, nao entrega.
     confirmado=True so para o que veio da Epic; terceiros vao como NAO CONFIRMADO."""
     try:
-        if not jpgs and not extras:
+        if not jpgs and not extras and not sem_midia:
             print("noticia sem imagem: nao vai para o Drive:", titulo); return
         nuvem = _drive()
         if not nuvem:
@@ -74,7 +74,7 @@ def noticia(titulo, legenda, fonte, confirmado, jpgs, link="", video=False, extr
         corpo = limpo(legenda)
         dados = {"data": f"{a:%Y-%m-%d}", "hora": f"{a:%H:%M}", "titulo": titulo, "fonte": fonte,
                  "confirmado": bool(confirmado), "situacao": "confirmado" if confirmado else "nao_confirmado",
-                 "link": link, "tem_video": bool(video), "imagens": len(jpgs)}
+                 "link": link, "tem_video": bool(video), "imagens": len(jpgs), "midia_copiada": not sem_midia}
         nuvem.enviar(pasta, "dados.json", json.dumps(dados, ensure_ascii=False, indent=2).encode("utf-8"))
         texto = (f"{titulo}\nData: {a:%d/%m/%Y} às {a:%H:%M} (Brasília)\nFonte: {fonte}\nSituação: {status}\n"
                  + (f"Link: {link}\n" if link else "") + f"\n{corpo}\n\nUse o código de criador: lorivas\n"
