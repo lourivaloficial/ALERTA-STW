@@ -70,6 +70,33 @@ class Drive:
         req = urllib.request.Request(f"{API}/{achado}?alt=media", headers=self.cab)
         return urllib.request.urlopen(req, timeout=120).read()
 
+    def caminho(self, *nomes):
+        """Id de Meu Drive/nomes[0]/nomes[1]/... SEM criar nada (serve com a chave so de leitura); None se faltar."""
+        pai = "root"
+        for nome in nomes:
+            pai = self.achar(nome, pai)
+            if not pai:
+                return None
+        return pai
+
+    def filhos(self, pai):
+        """Arquivos e pastas dentro de `pai`: [{id, name, mimeType, modifiedTime, size}]."""
+        saida, pagina = [], None
+        while True:
+            consulta = {"q": f"'{pai}' in parents and trashed = false", "pageSize": 200,
+                        "fields": "nextPageToken,files(id,name,mimeType,modifiedTime,size)"}
+            if pagina:
+                consulta["pageToken"] = pagina
+            r = pedir(API + "?" + urllib.parse.urlencode(consulta), cabecalhos=self.cab)
+            saida += r["files"]
+            pagina = r.get("nextPageToken")
+            if not pagina:
+                return saida
+
+    def baixar(self, ident):
+        req = urllib.request.Request(f"{API}/{ident}?alt=media", headers=self.cab)
+        return urllib.request.urlopen(req, timeout=180).read()
+
     def manter_so(self, pai, nomes, padrao=r".*\.jpg$"):
         """Ao refazer uma pasta: manda para a lixeira as imagens (que casam com `padrao`) que nao estao em `nomes`,
         para nao sobrar resíduo da rodada anterior. So mexe no que o proprio robo criou."""

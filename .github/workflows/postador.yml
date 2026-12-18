@@ -1,0 +1,35 @@
+name: Postador de noticias (Muse)
+
+# Le no Drive (chave SO DE LEITURA) as noticias que o Muse revisou (postar.txt) e posta na sala de Noticias.
+# Sem postar.txt nao posta nada. Minutos 3, 13, 23, 33, 43, 53 (diferentes dos outros robos que gravam estado).
+on:
+  schedule:
+    - cron: "3,13,23,33,43,53 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: postador
+  cancel-in-progress: false
+
+jobs:
+  postador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python robos/postador.py
+        env:
+          GDRIVE_LEITURA: ${{ secrets.GDRIVE_LEITURA }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add estado/postador_estado.json || true
+          git diff --staged --quiet || (git commit -m "atualiza postador" && git pull --rebase && git push)
