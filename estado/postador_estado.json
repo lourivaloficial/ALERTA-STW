@@ -19,6 +19,10 @@
   "1OiB3bKhAMCsAEpPMxZE7Dd7SoL27nfqg": {
    "nome": "18-12-2026/12h32 - Copa da Chani skin gratis",
    "quando": "2026-12-18T15:37:48.832682+00:00"
+  },
+  "12rJNnac1H_W-zJJGCOoMppy42H3j6IDo": {
+   "nome": "18-12-2026/14h41 - 🏆 CAMPEONATO PETER NOEL Fortnite x Family Guy",
+   "quando": "2026-12-18T18:32:18.743272+00:00"
   }
  },
  "avisados": {},
@@ -68,6 +72,16 @@
    ],
    "2026-12-18T15:38:01.226112+00:00",
    true
+  ],
+  [
+   [
+    "campeonato",
+    "family",
+    "noel",
+    "peter"
+   ],
+   "2026-12-18T18:32:28.202778+00:00",
+   false
   ]
  ]
 }
