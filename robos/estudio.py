@@ -692,9 +692,12 @@ RECADOS = {
 }
 
 
-def banner_codigo(fundo, tela, tipo="alertas", foco=0.5, rodape=None):
-    """Arte oficial em cima, titulo de capa por cima dela e a tela do codigo embaixo."""
-    alto = 1080                                                       # altura da arte
+def banner_codigo(fundo, tela, tipo="alertas", foco=0.5, rodape=None, stories=False):
+    """Arte oficial em cima, titulo de capa por cima dela e a tela do codigo embaixo.
+    stories=True: 1080x1920 tela cheia; a arte cresce e tudo desce, longe das bordas que o Instagram cobre."""
+    H = 1920 if stories else 1350                                     # (vale so aqui dentro)
+    dy = 370 if stories else 0                                        # quanto o conteudo desce no Story
+    alto = 1080 + dy                                                  # altura da arte
     esc = max(W / fundo.width, alto / fundo.height)
     a = fundo.convert("RGB").resize((round(fundo.width * esc), round(fundo.height * esc)), Image.LANCZOS)
     x = min(max(round(a.width * foco - W / 2), 0), a.width - W)
@@ -729,8 +732,8 @@ def banner_codigo(fundo, tela, tipo="alertas", foco=0.5, rodape=None):
         cores.putalpha(m)
         im.alpha_composite(cores)
 
-    gigante("USE O CÓDIGO", 120, 800, BRANCO, (230, 232, 244))
-    gigante("LORIVAS", 270, 970, marca.DESTAQUE, (255, 164, 24))
+    gigante("USE O CÓDIGO", 120, 800 + dy, BRANCO, (230, 232, 244))
+    gigante("LORIVAS", 270, 970 + dy, marca.DESTAQUE, (255, 164, 24))
 
     t = tela.convert("RGB")                                           # tela do jogo, no tom da arte
     t = ImageOps.colorize(t.convert("L"), black=(0, 0, 0), white=BRANCO, mid=tom(0.42, 0.6), midpoint=90).convert("RGBA")
@@ -739,7 +742,7 @@ def banner_codigo(fundo, tela, tipo="alertas", foco=0.5, rodape=None):
     ImageDraw.Draw(m).rounded_rectangle([0, 0, t.width - 1, t.height - 1], 16, fill=255)
     t.putalpha(m)
     ImageDraw.Draw(t).rounded_rectangle([0, 0, t.width - 1, t.height - 1], 16, outline=(235, 235, 245), width=2)
-    y = 1094
+    y = 1094 + dy
     marca.sombra_de(im, t, 40, y, forca=0.7, desfoque=22, desce=12)
     im.alpha_composite(t, (40, y))
 
@@ -754,9 +757,10 @@ def banner_codigo(fundo, tela, tipo="alertas", foco=0.5, rodape=None):
         escrever(d, (esquerda, meio + (i - 1) * (tam + 16)), texto, titulo(tam),
                  marca.DESTAQUE if i == 2 else BRANCO, "lm", 4)
 
+    ly = 150 if stories else 30                                        # no Story a logo fica abaixo da barra do app
     lg = logo(200, 105)
-    marca.sombra_de(im, lg, 34, 30)
-    im.alpha_composite(lg, (34, 30))
-    escrever(d, (W / 2, H - 20), rodape or "Usou o código? Manda o print no grupo no Telegram (link na bio)   •   #EpicPartner",
+    marca.sombra_de(im, lg, 34, ly)
+    im.alpha_composite(lg, (34, ly))
+    escrever(d, (W / 2, H - (230 if stories else 20)), rodape or "Usou o código? Manda o print no grupo no Telegram (link na bio)   •   #EpicPartner",
              letra(27, "BarlowSemiCondensed-SemiBold"), BRANCO, "mm", 2)
     return jpg(im)

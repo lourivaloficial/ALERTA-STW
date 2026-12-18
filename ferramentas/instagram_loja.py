@@ -375,7 +375,7 @@ def gerar(dados, destino, so_ultima=False):
     sto = os.path.join(pasta, "Stories")
     if os.path.isdir(sto):
         for antiga in os.listdir(sto):
-            if re.match(r"Ultima chance.*\.jpg$" if so_ultima else r".*\.jpg$", antiga):
+            if re.match(r"(stories-ultima-chance|Ultima chance).*\.jpg$" if so_ultima else r".*\.jpg$", antiga):
                 os.remove(os.path.join(sto, antiga))
 
     def gravar(nome, conteudo):
@@ -391,18 +391,24 @@ def gerar(dados, destino, so_ultima=False):
     if stories:                                            # versao 9:16, mesma ordem e numero do feed
         os.makedirs(sto, exist_ok=True)
         for i, jpg_ in enumerate(stories, 1):
-            gravar(os.path.join("Stories", f"{i:02d} - Loja.jpg"), jpg_)
+            gravar(os.path.join("Stories", f"stories-{i:02d}-loja.jpg"), jpg_)
     for sec in ([] if so_ultima or novas else secoes):     # se os quadros falharem, o formato antigo
         for jpg_ in slides_secao(sec, data, imagens, vb):
             n += 1
             gravar(f"{n:02d} - {nome_arquivo(sec['nome'])}.jpg", jpg_)
     if novas:                                              # slide do codigo, com nome fixo, por ultimo
+        import instagram_alertas
+        dia_br = datetime.strptime(data_loja, "%Y-%m-%d").strftime("%d/%m/%y")
         try:
-            import instagram_alertas
-            gravar("99-codigo.jpg", instagram_alertas.saida(
-                datetime.strptime(data_loja, "%Y-%m-%d").strftime("%d/%m/%y"), tipo="loja"))
+            gravar("99-codigo.jpg", instagram_alertas.saida(dia_br, tipo="loja"))
         except Exception as e:
             print("sem o slide do codigo:", repr(e))
+        try:                                               # o mesmo, em 9:16, no fim dos Stories
+            os.makedirs(sto, exist_ok=True)
+            gravar(os.path.join("Stories", "stories-99-codigo.jpg"),
+                   instagram_alertas.saida(dia_br, tipo="loja", stories=True))
+        except Exception as e:
+            print("ATENCAO: sem o codigo nos Stories:", repr(e))
     if soltas:                                             # cada colecao sozinha, para dar destaque a uma
         os.makedirs(os.path.join(pasta, "Separadas"), exist_ok=True)
         for i, (nm, jpg_) in enumerate(soltas, 1):
@@ -417,7 +423,7 @@ def gerar(dados, destino, so_ultima=False):
             os.makedirs(sto, exist_ok=True)
             for i, jpg_ in enumerate(estudio.ultima_chance(cartoes_, mes, dia, imagens, vb, loja.eh_largo,
                                                            loja.preco, stories=True), 1):
-                gravar(os.path.join("Stories", f"Ultima chance {i}.jpg"), jpg_)
+                gravar(os.path.join("Stories", f"stories-ultima-chance-{i}.jpg"), jpg_)
         except Exception as e:
             print("sem a ultima chance nos Stories:", repr(e))
 
@@ -492,6 +498,9 @@ def para_o_drive():
                 sub = nuvem.pasta("Lorivas", "Loja Fortnite", nome, subpasta)
                 if subpasta in ("Separadas", "Telegram"):                              # refazer nao deixa resíduo
                     nuvem.manter_so(sub, set(os.listdir(os.path.join(pasta, subpasta))))
+                elif subpasta == "Stories":                                            # e tira os nomes antigos
+                    nuvem.manter_so(sub, set(os.listdir(os.path.join(pasta, subpasta))),
+                                    r"^(stories-.*|\d\d - Loja|Ultima chance \d+)\.jpg$")
                 for a in sorted(os.listdir(os.path.join(pasta, subpasta))):
                     with open(os.path.join(pasta, subpasta, a), "rb") as f:
                         nuvem.enviar(sub, a, f.read())
