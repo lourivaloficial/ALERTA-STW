@@ -137,7 +137,10 @@ ALIAS_FIGURA = {"sid_launcher_grenade_winter_sr": "launcher_wintergrenade_sr",
 # nao confirmado no Salve o Mundo; troca por o da fonte de nomes quando ela tiver
 EXTRAS = {"sid_assault_chaosexploder_rifle_sr": {"nome": "Rifle Explosivo do Caos", "categoria": "arma",
                                                  "mitico": False, "nome_reserva": True,
-                                                 "figura": "assault_chaosexploder_rifle_sr"}}
+                                                 "figura": "assault_chaosexploder_rifle_sr"},
+          # entrada defensiva: so UMA fonte lista como projeto do STW (pode ser arma do Battle Royale); provavelmente nunca cai
+          "sid_pistol_dual_sr": {"nome": "Pistolas Duplas", "categoria": "arma", "mitico": False,
+                                 "nome_reserva": True, "nao_confirmado": True, "figura": "pistol_dual_sr"}}
 
 
 def projetos():

@@ -1014,6 +1014,14 @@
 "mitico": false,
 "nome": "Sopro do Dragão"
 },
+"sid_pistol_dual_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_dual_sr.webp",
+"mitico": false,
+"nao_confirmado": true,
+"nome": "Pistolas Duplas",
+"nome_reserva": true
+},
 "sid_pistol_firecracker_sr": {
 "categoria": "arma",
 "foto": "sid_pistol_firecracker_sr.webp",
