@@ -445,6 +445,53 @@
     "Vestiário do Esquadrão das Garotas"
    ],
    "visto": "18/12 21:19"
+  },
+  {
+   "abas": {
+    "Acessórios de Veículo": [
+     2,
+     1
+    ],
+    "Duna: Parte Três": [
+     3,
+     6
+    ],
+    "Festival Invernal ": [
+     23,
+     26
+    ],
+    "Gabaritou no Visual": [
+     8,
+     9
+    ],
+    "HoloLive": [
+     12,
+     6
+    ],
+    "Marvel": [
+     7,
+     4
+    ],
+    "MrBeast": [
+     6,
+     3
+    ],
+    "Músicas": [
+     8,
+     4
+    ]
+   },
+   "alterada": "2026-12-19T20:48:21.456Z",
+   "novas": {
+    "TFUE": 2
+   },
+   "onde": "pagina",
+   "sairam": [
+    "Ameaça Tripla",
+    "Stampede",
+    "Vestiário do Esquadrão das Garotas"
+   ],
+   "visto": "19/12 17:52"
   }
  ],
  "loja_data": "2026-12-19T00:00:00Z",
@@ -476,27 +523,26 @@
   "Ônibus de Batalha"
  ],
  "pagina": {
-  "Acessórios de Veículo": 2,
-  "Ameaça Tripla": 4,
+  "Acessórios de Veículo": 1,
   "Bob Esponja Calça Quadrada": 8,
   "Carros ": 2,
   "Clube Fortnite e Passes": 6,
   "David Beckham": 2,
   "Drake": 6,
-  "Duna: Parte Três": 3,
+  "Duna: Parte Três": 6,
   "Escolhas Selecionadas": 1,
   "FNCS": 1,
-  "Festival Invernal ": 23,
-  "Gabaritou no Visual": 8,
+  "Festival Invernal ": 26,
+  "Gabaritou no Visual": 9,
   "Gestos Icônicos": 6,
   "Hatsune Miku": 2,
   "Hello Neighbor": 1,
-  "HoloLive": 12,
+  "HoloLive": 6,
   "Kung Fu Panda": 4,
   "Loja de Envelopamentos": 2,
-  "Marvel": 7,
-  "MrBeast": 6,
-  "Músicas": 8,
+  "Marvel": 4,
+  "MrBeast": 3,
+  "Músicas": 4,
   "Nem Suei": 2,
   "O Esquadrão dos Mascotes": 2,
   "OS MAIS VENDIDOS DE HOJE": 1,
@@ -506,9 +552,8 @@
   "Post Malone": 5,
   "Reanimal": 1,
   "Ripper": 1,
-  "Stampede": 1,
+  "TFUE": 2,
   "The Elf on the Shelf": 1,
-  "Vestiário do Esquadrão das Garotas": 2,
   "Ônibus de Batalha": 1
  }
 }
