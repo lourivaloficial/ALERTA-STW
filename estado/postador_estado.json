@@ -35,6 +35,10 @@
   "13GSm4OzFL1RVp9byB3nwJ3gH0fd-tGGj": {
    "nome": "18-12-2026/20h47 - 🍬 A Picareta Machado Doce retorna à Loja do Fortni",
    "quando": "2026-12-19T00:22:20.930660+00:00"
+  },
+  "1RRQStucQGcwRGB6_bprdSpEqhCadhIqS": {
+   "nome": "18-12-2026/21h27 - È stata decriptataaggiunta l'emote Spend Dat ai fi",
+   "quando": "2026-12-19T03:12:21.982867+00:00"
   }
  },
  "avisados": {},
@@ -124,6 +128,16 @@
     "retorna"
    ],
    "2026-12-19T00:22:33.345401+00:00",
+   false
+  ],
+  [
+   [
+    "decriptataaggiunta",
+    "emote",
+    "spend",
+    "stata"
+   ],
+   "2026-12-19T03:12:33.217839+00:00",
    false
   ]
  ]
