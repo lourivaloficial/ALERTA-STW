@@ -1,0 +1,32 @@
+name: Fixar mensagens dos topicos
+
+# So por botao (Run workflow). Envia e fixa a apresentacao de cada sala do grupo; antes confere a permissao do bot.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fixar-topicos
+  cancel-in-progress: false
+
+jobs:
+  fixar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python robos/fixar_topicos.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - if: always()
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add estado/fixadas.json || true
+          git diff --staged --quiet || (git commit -m "atualiza fixadas" && git pull --rebase && git push)

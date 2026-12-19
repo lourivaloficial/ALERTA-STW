@@ -283,7 +283,8 @@ def anotar_membros(novidades):
     for u in novidades:
         m = u.get("message") or {}
         if str((m.get("chat") or {}).get("id")) == str(fortnews.TELEGRAM_CHAT_ID) and m.get("message_thread_id") == sala \
-                and not (m.get("from") or {}).get("is_bot") and not m.get("forum_topic_created"):
+                and not (m.get("from") or {}).get("is_bot") and not m.get("forum_topic_created") \
+                and not m.get("pinned_message"):
             achadas.append(m["message_id"])
     if not achadas:
         return

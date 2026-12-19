@@ -1264,6 +1264,12 @@ def apagar_lote_anterior():
         feitos_m = json.load(open(ESTADO_MSGS)).get("membros_apagados", [])
     except (OSError, ValueError):
         feitos_m = []
+    try:                                           # mensagens fixadas da sala (robos/fixar_topicos.py): nunca apagar
+        fixadas = {v["id"] for v in json.load(open("estado/fixadas.json", encoding="utf-8")).values()}
+    except (OSError, ValueError, KeyError, TypeError):
+        fixadas = set()
+    antigos = [m for m in antigos if m not in fixadas]
+    membros = [m for m in membros if m not in fixadas]
     corte = min(ENVIADOS) if ENVIADOS else 0
     de_membros = [m for m in membros if m < corte and m not in feitos_m]
     apagadas, apagadas_m, ja_sumiam, pendentes, membros_ok = 0, 0, 0, [], []
