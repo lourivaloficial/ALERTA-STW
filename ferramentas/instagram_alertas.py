@@ -21,7 +21,8 @@ alertas.MAT_POR_PAGINA = 13
 
 def legenda(grupos, data):
     """Curta (cabe no Threads, limite de 500 letras) e sem falar em venda."""
-    itens = "\n".join(f"• {rotulo}: {total}" for rotulo, total, *_ in alertas.contagem(grupos) if total)
+    itens = "\n".join(f"• {rotulo}: {total}" for rotulo, total, *_ in alertas.contagem(grupos)
+                      if total and rotulo != "Projetos lendários")
     proj = grupos.get("projetos_lendarios") or []
     if proj:                                                # nomes e onde cai (cabe no limite do Threads)
         nomes = "; ".join(f"{l['nome']} ({l['mapa'] or 'mapa'}, poder {l['power']})" for l in proj[:4])
@@ -98,6 +99,27 @@ def selo(im, grupos):
     d.text((tx, y + 205), rotulo, font=a.anton(tam), fill="white", anchor="lm")
 
 
+def linha_projetos(im, grupos):
+    """Capa: uma faixa fina acima do quadro do numero com os projetos lendarios do dia (so quando houver)."""
+    a = alertas
+    proj = grupos.get("projetos_lendarios") or []
+    if not proj:
+        return
+    nomes = [l["nome"] for l in proj[:2]]
+    texto = "PROJETOS LENDÁRIOS: " + "  •  ".join(nomes).upper() + (f"  +{len(proj) - 2}" if len(proj) > 2 else "")
+    d = ImageDraw.Draw(im)
+    tam = 36
+    while d.textlength(texto, font=a.anton(tam)) > im.width - 200 and tam > 22:
+        tam -= 2
+    larg = int(d.textlength(texto, font=a.anton(tam))) + 70
+    x, y, alt = (im.width - larg) // 2, 934, 58
+    camada = Image.new("RGBA", im.size)
+    ImageDraw.Draw(camada).rounded_rectangle([x, y, x + larg, y + alt], 29, fill=FUNDO_CAPA + (225,),
+                                             outline=a.DESTAQUE, width=3)
+    im.alpha_composite(camada)
+    ImageDraw.Draw(im).text((im.width / 2, y + alt / 2 + 1), texto, font=a.anton(tam), fill="white", anchor="mm")
+
+
 def capa(data, qual=None, grupos=None):
     """Poster que abre o carrossel: uma arte oficial por dia, com o titulo em cima."""
     a = alertas
@@ -141,6 +163,10 @@ def capa(data, qual=None, grupos=None):
             selo(im, grupos)
         except Exception as e:
             print("sem o selo na capa:", repr(e))
+        try:
+            linha_projetos(im, grupos)
+        except Exception as e:
+            print("sem a linha de projetos na capa:", repr(e))
     buf = io.BytesIO()
     im.convert("RGB").save(buf, "JPEG", quality=97, subsampling=0)
     return buf.getvalue()

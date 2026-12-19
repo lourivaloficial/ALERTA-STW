@@ -7,6 +7,11 @@ on:
     workflows: ["Alertas STW"]
     types: [completed]
   workflow_dispatch:
+    inputs:
+      so_drive:
+        description: "So Drive: gera e sobe a pasta no Drive, sem mandar nada no privado nem postar (desmarque para mandar o pacote no privado tambem)"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -24,6 +29,7 @@ jobs:
           python-version: "3.12"
       - run: pip install pillow
       - name: Enviar artes
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.so_drive) }}
         run: python ferramentas/instagram_alertas.py --telegram ${{ github.event_name == 'workflow_dispatch' && '--de-novo' || '' }}
         env:
           EPIC_LOGIN: ${{ secrets.EPIC_LOGIN }}

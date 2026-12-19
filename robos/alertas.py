@@ -1096,6 +1096,7 @@ def contagem(grupos):
              item("Sobreviventes lendários", "sobreviventes", lendario("Worker"), BORDA_LENDARIO),
              item("Heróis lendários", "herois", lendario("HID_"), BORDA_LENDARIO),
              item("Defensores lendários", "defensores", lendario("DID_"), BORDA_LENDARIO),
+             item("Projetos lendários", "projetos_lendarios", lambda l: True, BORDA_LENDARIO),
              item("Missões 4x materiais", "materiais", lambda l: True, marca.CIANO)]
     return [i for i in itens if i[1] or i[0] == "V-Bucks"]
 
