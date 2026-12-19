@@ -1,0 +1,30 @@
+{
+ "alertas": {
+  "id": 5058,
+  "texto": "🚨 Aqui saem os alertas do Salve o Mundo todo dia por volta das 21h, completos: líder mítico, sobreviventes, heróis, defensores, missões 4x e V-Bucks quando tiver.\n\nQuando vier plano lendário de arma ou armadilha no alerta, ele aparece aqui também.\n\nEssa sala é só pros alertas, então ela é limpa a cada lote novo pra ficar fácil de achar o do dia."
+ },
+ "noticias": {
+  "id": 5060,
+  "texto": "📰 Notícias e vazamentos do Fortnite aqui, perto do tempo real, sempre com imagem ou vídeo.\n\nConfirmado só quando a Epic ou a loja real confirmam. Vazamento sai marcado como não confirmado, com a fonte nomeada. Informação errada aqui não entra.\n\nConsidere usar o code LORIVAS para fortalecer ✨"
+ },
+ "loja": {
+  "id": 5062,
+  "texto": "🛒 Aqui sai a loja do Fortnite todo dia às 21h, completa, seção por seção, e o aviso de última chance do que vai sair.\n\nViu alguma skin que curtiu? Considere usar o code LORIVAS para fortalecer ✨"
+ },
+ "venda": {
+  "id": 5064,
+  "texto": "💰 Aqui fica só a tabela de V-Bucks e as vendas do grupo, pra não misturar com as outras salas.\n\nChama no privado pra comprar e confere a tabela mais recente aqui na sala antes de fechar.\n\nE na loja do jogo, código lorivas 💜 Obrigado de coração a quem usa, é isso que mantém o projeto vivo."
+ },
+ "parcerias": {
+  "id": 5066,
+  "texto": "🤝 Aqui ficam as parcerias do grupo: divulgação de quem apoia o projeto e de criadores parceiros.\n\nQuer divulgar seu canal ou fechar parceria? Chama o Lourival no privado antes de postar. Spam sem combinar sai da sala."
+ },
+ "bate_papo": {
+  "id": 5068,
+  "texto": "💬 Sala livre pra conversar de Fortnite e do que mais quiserem, sem poluir as outras salas.\n\nRespeito com todo mundo, nada de spam nem link estranho. Loja, alertas e notícias ficam nas salas do lado.\n\nMe segue lá também: Instagram e Threads @lorivasbr. Na loja do jogo, código lorivas 💜"
+ },
+ "jogos_gratis": {
+  "id": 5070,
+  "texto": "🎮 Aqui sai o jogo grátis da Epic Games.\n\nNo evento de Natal é 1 jogo por dia às 13h, com 24h pra resgatar. Não deixa pra depois, porque perdeu o prazo, perdeu o jogo."
+ }
+}
