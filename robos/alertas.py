@@ -1223,21 +1223,53 @@ def guardar_ids(resposta):
 
 
 def apagar_lote_anterior():
-    """Depois de postar o lote novo, apaga o do dia anterior: a sala fica sempre so com o ultimo."""
+    """Depois de postar o lote novo, apaga o do dia anterior: a sala fica sempre so com o ultimo.
+    Mexe SO em numeros anotados (deleteMessage apaga por numero: nao toca outras salas): os do proprio robo e os
+    de membros que o privado.py anotou na sala Alertas (autorizado pelo dono em 19/12). Mostra no log quantas
+    apagou; as do robo que falharem por rede ficam para a proxima."""
     try:
         antigos = json.load(open(ESTADO_MSGS)).get("ids", [])
     except (OSError, ValueError):
         antigos = []
-    for mid in antigos:
+    # mensagens de MEMBROS na sala (anotadas pelo privado.py): so as anteriores ao lote novo
+    try:
+        membros = json.load(open("estado/alertas_membros.json")).get("ids", [])
+    except (OSError, ValueError):
+        membros = []
+    try:
+        feitos_m = json.load(open(ESTADO_MSGS)).get("membros_apagados", [])
+    except (OSError, ValueError):
+        feitos_m = []
+    corte = min(ENVIADOS) if ENVIADOS else 0
+    de_membros = [m for m in membros if m < corte and m not in feitos_m]
+    apagadas, apagadas_m, ja_sumiam, pendentes, membros_ok = 0, 0, 0, [], []
+    for mid in antigos + de_membros:
         try:
             req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/deleteMessage",
                                          data=json.dumps({"chat_id": TELEGRAM_CHAT_ID, "message_id": mid}).encode(),
                                          headers={"Content-Type": "application/json"})
             abrir(req, 30)
+            if mid in de_membros:
+                membros_ok.append(mid)
+                apagadas_m += 1
+            else:
+                apagadas += 1
         except Exception as e:
+            motivo = str(e)
+            if "400" in motivo:                       # "message to delete not found": ja foi apagada
+                ja_sumiam += 1
+                if mid in de_membros:
+                    membros_ok.append(mid)
+            elif mid not in de_membros:
+                pendentes.append(mid)
             print("nao consegui apagar", mid, "(tudo bem):", e)
+    print(f"LIMPEZA DA SALA ALERTAS: {apagadas} mensagem(ns) do robo e {apagadas_m} de membros apagada(s) "
+          f"({len(de_membros)} de membros estavam anotadas); {ja_sumiam} ja tinham sumido, "
+          f"{len(pendentes)} do robo ficam para a proxima; lote novo guardado: {len(ENVIADOS)} mensagem(ns). "
+          f"Sobrou alerta velho conhecido: {'SIM ' + str(pendentes) if pendentes else 'nao'}.")
     if ENVIADOS:
-        json.dump({"ids": list(ENVIADOS)}, open(ESTADO_MSGS, "w"))
+        json.dump({"ids": pendentes + list(ENVIADOS), "membros_apagados": (feitos_m + membros_ok)[-500:]},
+                  open(ESTADO_MSGS, "w"))
 
 
 def enviar_foto(jpg, silencioso=False, texto=""):

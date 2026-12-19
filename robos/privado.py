@@ -15,6 +15,7 @@ import redator
 import tarja
 
 ESTADO = "estado/privado_estado.json"
+MEMBROS = "estado/alertas_membros.json"     # mensagens de membros na sala Alertas (o robo dos alertas apaga na limpeza)
 TIPOS = ["message", "callback_query"]
 EXTENSAO = 120      # segundos que ele continua escutando depois de cada mensagem ou toque do dono
 LIMITE = 540        # teto da rodada (o workflow tem 10 min)
@@ -272,7 +273,30 @@ def ler_novidades(espera):
     return novas
 
 
+def anotar_membros(novidades):
+    """Anota o numero das mensagens de MEMBROS na sala Alertas do grupo (so dela), para a limpeza do lote seguinte.
+    O bot e admin e recebe as mensagens do grupo por aqui; o numero e tudo que a limpeza precisa."""
+    sala = marca.fio("alertas", fortnews.TELEGRAM_CHAT_ID).get("message_thread_id")
+    if not sala:
+        return
+    achadas = []
+    for u in novidades:
+        m = u.get("message") or {}
+        if str((m.get("chat") or {}).get("id")) == str(fortnews.TELEGRAM_CHAT_ID) and m.get("message_thread_id") == sala \
+                and not (m.get("from") or {}).get("is_bot") and not m.get("forum_topic_created"):
+            achadas.append(m["message_id"])
+    if not achadas:
+        return
+    try:
+        ids = json.load(open(MEMBROS)).get("ids", [])
+    except (OSError, ValueError):
+        ids = []
+    json.dump({"ids": sorted(set(ids + achadas))[-500:]}, open(MEMBROS, "w"))
+    print(f"sala Alertas: {len(achadas)} mensagem(ns) de membros anotada(s) para a limpeza")
+
+
 def atender(novidades, dono, feitos):
+    anotar_membros(novidades)
     blocos = []                                # as partes de um album chegam como mensagens separadas
     for u in novidades:
         album = (u.get("message") or {}).get("media_group_id")

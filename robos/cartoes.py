@@ -61,10 +61,11 @@ def itens_das_ofertas(ofertas, colecao=""):
         if com_carro:
             out = {"Outros": [arte.artes(com_carro[0])[0]]}
         else:
-            for i in [i for e in ofertas for i in e.get("cars") or []][:1]:
-                u = (i.get("images") or {}).get("large")
-                if u:
-                    out = {"Outros": [u]}
+            if not arte.arte_quebrada(ofertas):               # so adesivos brancos = arte quebrada: nao usa
+                for i in [i for e in ofertas for i in e.get("cars") or []][:1]:
+                    u = (i.get("images") or {}).get("large")
+                    if u:
+                        out = {"Outros": [u]}
     return out
 
 
@@ -142,6 +143,7 @@ def tira(nome, url_fundo, itens, rotulo, alto, primeira, ultima):
                         primeira, ultima, pronto)
 
 
+FALHAS = []        # colecoes que ficaram sem arte neste ciclo (o Drive marca no secoes.txt)
 SEM_BANNER = {"musica", "musicas", "calcados", "sapatos", "tenis", "nike", "gesto", "gestos", "danca", "dancas", "emote", "emotes"}
 
 
@@ -191,6 +193,7 @@ def montar(dia, novas, previa, catalogo, ofertas, instagram=False, stories=None,
     """novas = [(nome, abas, fundo)]; previa = {chave do nome: secao do itemshop.gg}.
     Devolve ([jpg com ate 3 colecoes], [(nome, jpg da colecao sozinha)]).
     Com stories=[] tambem enche essa lista com as versoes 1080x1920 (uma por imagem do feed)."""
+    FALHAS.clear()
     arte._dados.clear()
     arte._dados.extend(e for e in ofertas if arte.itens(e))
     d = date.fromisoformat(dia)
@@ -210,6 +213,7 @@ def montar(dia, novas, previa, catalogo, ofertas, instagram=False, stories=None,
             tiras.append((nome, url, itens))
         else:
             print("sem imagem:", nome)
+            FALHAS.append(nome)
     # 10 imagens e o limite; no Instagram a 10a e o slide do codigo, entao ate 4 colecoes por imagem
     tiras = tiras[:36 if instagram else 30]
     juntas, inicio, total = [], 0, -(-len(tiras) // 3)

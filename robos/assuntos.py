@@ -17,7 +17,7 @@ SINONIMOS = (("vingadores: doutor destino", "doomsday"), ("dia do juízo final",
 # palavras que aparecem em qualquer noticia e nao identificam o assunto
 GENERICAS = set("""fortnite epic games game battle royale reload trailer season chapter drop island into with from your
 december january novembro dezembro janeiro chega chegam chegando coming arrives novo nova novos novas agora hoje para
-pelo pela como the and temporada capítulo ilha modo mode official oficial infinite infinito""".split())
+pelo pela como the and itens achados temporada capítulo ilha modo mode official oficial infinite infinito""".split())
 
 
 def palavras(titulo):

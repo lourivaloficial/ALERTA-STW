@@ -309,13 +309,19 @@ def nome_arquivo(texto):
     return re.sub(r'[\\/:*?"<>|]', "", texto).strip(" .")[:60]
 
 
-def texto_secoes(paineis, nomes, novo=False):
+def texto_secoes(paineis, nomes, novo=False, novas=None):
     """secoes.txt: uma linha por imagem, com as colecoes dela (a mesma divisao do cartoes.montar).
-    novo=True: marca `[novo]` no fim da linha (so colecao nova ganha imagem, entao todas as linhas)."""
+    novo=True: marca `[novo]` (so colecao NOVA de verdade); novas = nomes que entraram hoje. Colecao que so
+    continuou e ganhou item (ex.: Marvel de 19/12) sai como `[continua, item novo]`, nunca `[novo]`."""
     linhas, inicio = [], 0
     for p in range(paineis):
         quantas = -(-(len(nomes) - inicio) // (paineis - p))
-        linhas.append(f"{p + 1:02d}: " + ", ".join(nomes[inicio:inicio + quantas]) + (" [novo]" if novo else ""))
+        grupo = nomes[inicio:inicio + quantas]
+        if not novo or novas is None or all(n in novas for n in grupo):
+            linhas.append(f"{p + 1:02d}: " + ", ".join(grupo) + (" [novo]" if novo else ""))
+        else:
+            linhas.append(f"{p + 1:02d}: " + ", ".join(n + (" [novo]" if n in novas else " [continua, item novo]")
+                                                       for n in grupo))
         inicio += quantas
     return "\n".join(linhas) + "\n"
 
@@ -382,6 +388,7 @@ def gerar(dados, destino, so_ultima=False):
         with open(os.path.join(pasta, nome), "wb") as f:
             f.write(conteudo)
 
+    nomes_novos = {s["nome"] for s in loja.marcar_secoes(loja.agrupar_secoes(dados["entries"]), data_loja) if s.get("nova")}
     n = 0
     stories = []
     novas, soltas = ([], []) if so_ultima else em_quadros(dados, stories)     # 3 colecoes novas por imagem
@@ -439,11 +446,16 @@ def gerar(dados, destino, so_ultima=False):
     if n and not so_ultima:                                 # as colecoes na ordem das imagens
         nomes = [nm for nm, _ in soltas] if novas else [s["nome"] for s in secoes]
         with open(os.path.join(pasta, "secoes.txt"), "w", encoding="utf-8-sig") as f:
-            f.write(texto_secoes(len(novas), nomes, True) if novas
+            f.write(texto_secoes(len(novas), nomes, True, nomes_novos) if novas
                     else "".join(f"{s['nome']}" + (" [novo]" if s.get("nova") else "") + "\n" for s in secoes))
         if soltas:                                          # as separadas, uma por linha, com o mesmo [novo]
             with open(os.path.join(pasta, "novos.txt"), "w", encoding="utf-8-sig") as f:
-                f.write("".join(f"{i:02d} - {nome_arquivo(nm)}.jpg [novo]\n" for i, (nm, _) in enumerate(soltas, 1)))
+                f.write("".join(f"{i:02d} - {nome_arquivo(nm)}.jpg " + ("[novo]" if nm in nomes_novos else "[continua, item novo]")
+                                + "\n" for i, (nm, _) in enumerate(soltas, 1)))
+    if cartoes.FALHAS and not so_ultima:                    # trava: seção sem arte não vai disfarçada
+        with open(os.path.join(pasta, "secoes.txt"), "a", encoding="utf-8-sig") as f:
+            f.write("".join(f"ATENÇÃO - SEM ARTE (não postar, falta resolver): {nm}\n" for nm in cartoes.FALHAS))
+        print("ATENCAO: colecoes sem arte:", cartoes.FALHAS)
     with open(os.path.join(pasta, "legenda.txt"), "w", encoding="utf-8-sig") as f:
         f.write(texto)
     print(f"{n} imagens da loja e {len(ultimas)} de ultima chance")

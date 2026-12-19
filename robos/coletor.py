@@ -9,10 +9,15 @@ Regras (pacote de 17/12/2026):
   - assunto que ja saiu no grupo ou que ja foi coletado no dia nao entra de novo (duvida = nao entrega);
   - nao varre perto da virada da loja (20:50 a 21:15 de Brasilia).
 
-Fontes em robos/coletor_fontes.json: {"telegram": ["nome_do_canal", ...]}  (nome publico, sem @).
+Fontes em robos/coletor_fontes.json: {"telegram": ["nome_do_canal", ...], "rss": [{"nome", "url", "tipo"}]}.
+  tipo "datamine" = feed do GitHub Fortnite-Datamining (item novo na API da Epic: nunca confirmado so por ele);
+  tipo "site" = Dexerto, Fortnite Insider (so texto e link; midia NUNCA, tem marca/credito do site).
+  Mesmo assunto de varias fontes = UMA pasta so, com todas as fontes no dados.json. Feed que cair: so registra no log.
 Teste sem enviar:  python robos/coletor.py teste <pagina.html>   (le uma pagina salva e mostra o que entregaria)
 """
 import html, json, os, re, sys, urllib.request
+import xml.etree.ElementTree as ET
+from itertools import zip_longest
 from datetime import datetime, timedelta, timezone
 
 import assuntos
@@ -24,7 +29,7 @@ UA = {"User-Agent": "Mozilla/5.0 (alertas-lorivas)"}
 BRT = timezone(timedelta(hours=-3))
 URL_NOTICIAS = "https://fortnite-api.com/v2/news/br?language=pt-BR"
 URL_LOJA = "https://fortnite-api.com/v2/shop?language=pt-BR"
-MAX_POR_RODADA = 6
+MAX_POR_RODADA = 8
 MAX_MP4_MB = 40
 CORRECAO = re.compile(r"\b(corre[cç][aã]o|corrigindo|errata|atualiza[cç][aã]o:|update:)", re.I)
 
@@ -134,6 +139,92 @@ def na_virada_da_loja(agora=None):
     return 20 * 60 + 50 <= a <= 21 * 60 + 15
 
 
+# ---------- feeds RSS (somam as fontes de Telegram; nunca derrubam o coletor) ----------
+GUIA = re.compile(r"\b(how to|guide|tutorial|tips?|tricks?|best (loadouts?|weapons?|skins?|places?|spots?)|tier list|"
+                  r"top \d+|where to (find|get)|walkthrough|explained|all (the )?(fortnite )?.{0,60}"
+                  r"(rewards|locations|challenges|quests|skins|codes|presents|items)|every .{0,40}(location|skin|reward)|"
+                  r"cheat ?sheet|checklist|what is|what are|list of|answers?|hints?|wordle|octordle|quordle|connections|crossword|puzzle)\b", re.I)
+GUIA_CATEGORIA = {"guides", "guide", "tips", "how to", "tutorials"}
+VAZADORES = re.compile(r"\b(HYPEX|ShiinaBR|Shiina|iFireMonkey|FireMonkey|SosaFN|Lucas7yoshi|Wensoing|SypherPK|"
+                       r"Fortnite ?Status|Hypex)\b", re.I)
+
+
+def ler_rss(xml_bytes, nome):
+    """[{id, data, titulo, texto, link, categorias[]}] de um feed RSS 2.0 (so o resumo curto, nunca a materia toda)."""
+    raiz = ET.fromstring(xml_bytes)
+    itens = []
+    for it in raiz.iter("item"):
+        def t(tag):
+            e = it.find(tag)
+            return (e.text or "").strip() if e is not None and e.text else ""
+        titulo = html.unescape(t("title"))
+        resumo = html.unescape(re.sub(r"<[^>]+>", " ", t("description")))
+        resumo = re.sub(r"\s+", " ", resumo).strip()[:400]
+        guid = t("guid") or t("link") or titulo
+        itens.append({"id": f"rss:{nome}:{guid}", "data": t("pubDate"), "titulo": titulo, "texto": resumo,
+                      "link": t("link"), "categorias": [html.unescape((c.text or "").strip()).lower() for c in it.findall("category")]})
+    return itens
+
+
+ESCOPOS_DATAMINE = ("BR Cosmetics", "News", "Playlists", "Cars", "Jam Tracks")      # "Item Shop" sozinho e coberto pelo robo da loja
+
+
+def titulo_datamine(titulo):
+    """Titulo do commit do Datamining -> frase legivel, ou '' quando nao traz item novo de verdade
+    (so Item Shop, Epic Content Pages, AES Keys ou Build update nao viram noticia)."""
+    m = re.match(r"^(.*?)\s+-\s+\+(\d+) new \((.*)\)(?:\s+-\s+-\d+ removed)?\s*$", titulo)
+    if not m or not any(e in m.group(1) for e in ESCOPOS_DATAMINE):
+        return ""
+    lista = m.group(3)
+    mais = re.search(r",?\s*\+(\d+) more\s*$", lista)
+    nomes = [n.strip() for n in re.sub(r",?\s*\+\d+ more\s*$", "", lista).split(",") if n.strip()]
+    resto = f" (+{mais.group(1)} outros)" if mais else ""
+    return f"Itens novos achados na API da Epic: {', '.join(nomes[:5])}{resto}"
+
+
+def decidir_rss(it, fonte, tipo, fatos, estado, hoje):
+    """(dict da entrega ou None, motivo). Guia/tutorial/lista nao e noticia. Duvida = nao entrega."""
+    titulo = it["titulo"]
+    if tipo == "datamine":
+        titulo = titulo_datamine(titulo)
+        if not titulo:
+            return None, "commit do datamining sem cosmetico novo"
+    else:
+        if GUIA.search(titulo) or GUIA_CATEGORIA & set(it["categorias"]):
+            return None, "guia/tutorial/lista nao e noticia"
+    chave = " ".join(assuntos.palavras(titulo))
+    if not chave:
+        return None, "titulo sem palavras que identifiquem o assunto"
+    texto = titulo + ("\n" + it["texto"] if it["texto"] and tipo != "datamine" else "")
+    achou = VAZADORES.search(texto)
+    leaker = {"hypex": "HYPEX", "shiina": "ShiinaBR", "shiinabr": "ShiinaBR", "ifiremonkey": "FireMonkey",
+              "firemonkey": "FireMonkey"}.get(achou.group(1).lower(), achou.group(1)) if achou else ""
+    repetido = achar_assunto(estado, hoje, titulo)
+    if not repetido and assuntos.ja_saiu(titulo):
+        return None, "assunto ja saiu no grupo"
+    confirmado, prova = cruzar(texto, fatos)
+    return {"titulo": titulo, "chave": chave, "confirmado": confirmado, "prova": prova, "correcao": False,
+            "fonte": fonte, "repetido": repetido, "leaker": leaker, "tipo": tipo, "texto": texto, "link": it["link"]}, ""
+
+
+def achar_assunto(estado, hoje, titulo):
+    """Entrada de hoje (estado['pastas']) que trata do mesmo assunto: 2+ palavras que identificam em comum,
+    ou 1 quando um dos titulos e curtinho (<=2 palavras). Compara assunto, nao so link."""
+    meus = set(assuntos.palavras(titulo))
+    for ent in estado.get("pastas", {}).get(hoje, []):
+        outras = set(ent["p"])
+        comuns = meus & outras
+        if len(comuns) >= 2 or (comuns and min(len(meus), len(outras)) <= 2):
+            return ent
+    return None
+
+
+def lembrar_assunto(estado, hoje, titulo, entrega_ret, fonte):
+    estado.setdefault("pastas", {}).setdefault(hoje, []).append(
+        {"p": assuntos.palavras(titulo), "dia": entrega_ret[0] if entrega_ret else "",
+         "pasta": entrega_ret[1] if entrega_ret else "", "fontes": [fonte], "titulo": titulo})
+
+
 # ---------- decisao e entrega ----------
 def decidir(m, canal, fatos, estado, hoje, usa_midia=True):
     """Devolve dict da entrega ou (None, motivo). Duvida = nao entrega."""
@@ -148,13 +239,16 @@ def decidir(m, canal, fatos, estado, hoje, usa_midia=True):
     chave = " ".join(assuntos.palavras(titulo))
     if not chave:
         return None, "titulo sem palavras que identifiquem o assunto"
-    if chave in estado["assuntos_do_dia"].get(hoje, []) and not CORRECAO.search(texto):
+    corrige = bool(CORRECAO.search(texto))
+    repetido = None if corrige else achar_assunto(estado, hoje, titulo)
+    if chave in estado["assuntos_do_dia"].get(hoje, []) and not corrige and not repetido:
         return None, "assunto ja coletado hoje"
-    if assuntos.ja_saiu(titulo) and not CORRECAO.search(texto):
+    if not repetido and assuntos.ja_saiu(titulo) and not corrige:
         return None, "assunto ja saiu no grupo"
     confirmado, prova = cruzar(texto, fatos)
     return {"titulo": titulo, "chave": chave, "confirmado": confirmado, "prova": prova,
-            "correcao": bool(CORRECAO.search(texto)), "fonte": f"Canal {canal} (Telegram)"}, ""
+            "correcao": corrige, "fonte": f"Canal {canal} (Telegram)", "repetido": repetido, "leaker": "",
+            "link": m["link"], "texto": texto}, ""
 
 
 def baixar_midia(m):
@@ -174,12 +268,13 @@ def baixar_midia(m):
     return jpgs, extras
 
 
-def entregar(m, d, idioma="", usa_midia=True):
+def entregar(m, d, idioma="", usa_midia=True, outras=()):
+    """Entrega no Drive. outras = [{"nome","link"}] das demais fontes do mesmo assunto. Devolve (ok, retorno do Drive)."""
     import entrega
     jpgs, extras = baixar_midia(m) if usa_midia else ([], [])
     if usa_midia and not jpgs and not extras:
         print("midia nao baixou, tento na proxima rodada:", m["id"])
-        return False
+        return False, None
     marca_tipo = "CORREÇÃO de canal (não é notícia nova)" if d["correcao"] else (
         "CONFIRMADO" if d["confirmado"] else "NÃO CONFIRMADO (vazamento ou informação de canal)")
     corpo = (f"{marca_tipo}\nFonte: {d['fonte']}\n"
@@ -188,27 +283,37 @@ def entregar(m, d, idioma="", usa_midia=True):
                 "buscar arte oficial da Epic ou da loja para ilustrar.\n" if not usa_midia else "")
              + (f"Idioma do canal: {idioma} (o Muse traduz e reescreve)\n" if idioma else "")
              + f"\nO canal escreveu:\n{m['texto']}\n")
-    entrega.noticia(d["titulo"], corpo, d["fonte"], d["confirmado"], jpgs, m["link"], bool(extras), extras=extras,
-                    sem_midia=not usa_midia)
-    return True
+    ret = entrega.noticia(d["titulo"], corpo, d["fonte"], d["confirmado"], jpgs, m["link"], bool(extras), extras=extras,
+                          sem_midia=not usa_midia, fontes=list(outras), leaker=d.get("leaker", ""))
+    return True, ret
 
 
-def main():
-    cfg = json.load(open(FONTES, encoding="utf-8"))
-    canais = cfg.get("telegram") or []
-    if not canais:
-        print("nenhum canal configurado em coletor_fontes.json; nada a coletar"); return
-    if na_virada_da_loja() and not os.environ.get("FORCAR"):
-        print("virada da loja (20:50-21:15): nao varro agora"); return
-    sys.path.insert(0, os.path.join(os.path.dirname(AQUI), "ferramentas"))
-    estado, hoje = ler_estado(), f"{datetime.now(BRT):%Y-%m-%d}"
-    estado["assuntos_do_dia"] = {hoje: estado["assuntos_do_dia"].get(hoje, [])}      # so o dia de hoje
+def entregar_rss(d, outras=()):
+    """Materia de feed: so titulo, resumo curto e link; midia nunca (midia_limpa=false, o Nikito decide)."""
+    import entrega
+    tipo_txt = ("Achado nos arquivos da API da Epic (datamine): NÃO CONFIRMADO até a loja real ou a Epic mostrarem"
+                if d["tipo"] == "datamine" else
+                ("CONFIRMADO" if d["confirmado"] else "NÃO CONFIRMADO (site republicando informação de terceiros)"))
+    corpo = (f"{tipo_txt}\nFonte: {d['fonte']}\n"
+             + (f"Confirmação: {d['prova']} (cobre só a existência do assunto)\n" if d["confirmado"] else "Confirmação: nenhuma\n")
+             + (f"Vazamento atribuído a: {d['leaker']}\n" if d["leaker"] else "")
+             + "SEM MÍDIA: imagens e vídeos de site têm marca/crédito deles. Não usar; buscar arte oficial.\n"
+             + f"\nResumo da fonte (idioma original: inglês; o Muse traduz e reescreve):\n{d['texto']}\n")
+    ret = entrega.noticia(d["titulo"], corpo, d["fonte"], d["confirmado"], [], d["link"], False, sem_midia=True,
+                          fontes=list(outras), leaker=d["leaker"])
+    return True, ret
+
+
+def ler_candidatos(cfg, estado, hoje, fatos_fn):
+    """Le todas as fontes e devolve (candidatos, contagem por fonte, fatos). Fonte que cai so registra no log."""
+    cands, contagem = [], {}
     fatos = None
-    feitos = 0
-    for entrada in canais:
+    for entrada in cfg.get("telegram") or []:
         canal, nome, idioma = (entrada, entrada, "") if isinstance(entrada, str) else (
             entrada["canal"], entrada.get("nome") or entrada["canal"], entrada.get("idioma", ""))
         usa_midia = True if isinstance(entrada, str) else entrada.get("midia", True)
+        rotulo = f"Canal {nome} (Telegram)"
+        contagem.setdefault(rotulo, {"novos": 0, "entregues": 0, "somados": 0})
         try:
             msgs = ler_pagina(abrir(f"https://t.me/s/{canal}").decode("utf-8", "replace"), canal)
         except Exception as e:
@@ -219,21 +324,124 @@ def main():
             print(f"{canal}: primeira leitura, {len(msgs)} mensagens marcadas como ja vistas")
             continue
         for m in msgs:
-            if m["id"] in estado["ids"] or feitos >= MAX_POR_RODADA:
+            if m["id"] in estado["ids"]:
                 continue
-            fatos = fatos if fatos is not None else fatos_oficiais()
+            fatos = fatos if fatos is not None else fatos_fn()
+            contagem[rotulo]["novos"] += 1
             d, motivo = decidir(m, nome, fatos, estado, hoje, usa_midia)
             estado["ids"].append(m["id"])
             if not d:
                 print("pulei", m["id"], "-", motivo); continue
-            if entregar(m, d, idioma, usa_midia):
-                estado["assuntos_do_dia"][hoje].append(d["chave"])
-                feitos += 1
-                print("coletado:", d["titulo"], "|", "confirmado" if d["confirmado"] else "NAO confirmado")
-            else:
-                estado["ids"].remove(m["id"])
-    estado["ids"] = estado["ids"][-600:]
+            cands.append({"d": d, "m": m, "idioma": idioma, "usa_midia": usa_midia, "origem": "telegram", "rotulo": rotulo})
+    for f in cfg.get("rss") or []:
+        nome, url, tipo = f["nome"], f["url"], f.get("tipo", "site")
+        contagem.setdefault(nome, {"novos": 0, "entregues": 0, "somados": 0})
+        try:
+            itens = ler_rss(abrir(url, 40), nome)
+        except Exception as e:
+            print(f"ATENCAO: feed {nome} nao respondeu ({repr(e)}); sigo com as outras fontes"); continue
+        if not any(i.startswith(f"rss:{nome}:") for i in estado["ids"]):
+            estado["ids"] += [i["id"] for i in itens]
+            print(f"{nome}: primeira leitura, {len(itens)} itens marcados como ja vistos")
+            continue
+        for it in itens:
+            if it["id"] in estado["ids"]:
+                continue
+            fatos = fatos if fatos is not None else fatos_fn()
+            contagem[nome]["novos"] += 1
+            d, motivo = decidir_rss(it, nome, tipo, fatos, estado, hoje)
+            estado["ids"].append(it["id"])
+            if not d:
+                print("pulei", nome, "-", it["titulo"][:70], "-", motivo); continue
+            cands.append({"d": d, "m": it, "idioma": "inglês", "usa_midia": False, "origem": "rss", "rotulo": nome})
+    return cands, contagem
+
+
+def agrupar(cands):
+    """Junta candidatos do mesmo assunto (entre fontes) numa lista so: [[cand, cand], ...]."""
+    grupos = []
+    for c in cands:
+        meus = set(assuntos.palavras(c["d"]["titulo"]))
+        for g in grupos:
+            outras = set(assuntos.palavras(g[0]["d"]["titulo"]))
+            comuns = meus & outras
+            if len(comuns) >= 2 or (comuns and min(len(meus), len(outras)) <= 2):
+                g.append(c)
+                break
+        else:
+            grupos.append([c])
+    por_fonte = {}                         # revezamento: cada fonte tem a vez antes de a mesma repetir (Dexerto e Insider
+    for g in grupos:                       # nao ficam de fora quando os canais de Telegram trazem muita coisa)
+        por_fonte.setdefault(g[0]["rotulo"], []).append(g)
+    grupos = [g for rodada in zip_longest(*por_fonte.values()) for g in rodada if g]
+    for g in grupos:                       # principal = quem traz midia dos canais com midia; depois a ordem de leitura
+        g.sort(key=lambda c: not (c["origem"] == "telegram" and c["usa_midia"]))
+    return grupos
+
+
+def main():
+    cfg = json.load(open(FONTES, encoding="utf-8"))
+    if not (cfg.get("telegram") or cfg.get("rss")):
+        print("nenhuma fonte configurada em coletor_fontes.json; nada a coletar"); return
+    if na_virada_da_loja() and not os.environ.get("FORCAR"):
+        print("virada da loja (20:50-21:15): nao varro agora"); return
+    sys.path.insert(0, os.path.join(os.path.dirname(AQUI), "ferramentas"))
+    estado, hoje = ler_estado(), f"{datetime.now(BRT):%Y-%m-%d}"
+    estado["assuntos_do_dia"] = {hoje: estado["assuntos_do_dia"].get(hoje, [])}      # so o dia de hoje
+    estado["pastas"] = {hoje: estado.get("pastas", {}).get(hoje, [])}
+    cands, contagem = ler_candidatos(cfg, estado, hoje, fatos_oficiais)
+    feitos = 0
+    exemplos = []
+    for g in agrupar(cands):
+        c = g[0]
+        d = c["d"]
+        outras = list({o["d"]["fonte"]: {"nome": o["d"]["fonte"], "link": o["d"]["link"]}
+                       for o in g[1:] if o["d"]["fonte"] != d["fonte"]}.values())
+        leaker = next((o["d"]["leaker"] for o in g if o["d"].get("leaker")), "")
+        d["leaker"] = leaker
+        existente = next((o["d"]["repetido"] for o in g if o["d"].get("repetido")), None)
+        if existente:                                       # assunto ja esta no Drive: soma as fontes novas na pasta
+            for o in g:
+                nome_f = o["d"]["fonte"]
+                if nome_f in existente["fontes"]:
+                    print("assunto ja coletado e a fonte ja esta na pasta:", nome_f, "-", o["d"]["titulo"][:60])
+                    continue
+                if existente.get("pasta"):
+                    import entrega
+                    entrega.acrescentar_fonte(existente["dia"], existente["pasta"], nome_f, o["d"]["link"], leaker)
+                existente["fontes"].append(nome_f)
+                contagem[o["rotulo"]]["somados"] += 1
+                print("somei a fonte", nome_f, "na pasta de", existente["titulo"][:60])
+            continue
+        if feitos >= MAX_POR_RODADA:
+            for o in g:                                      # fica para a proxima rodada
+                estado["ids"].remove(o["m"]["id"])
+            continue
+        if c["origem"] == "telegram":
+            ok, ret = entregar(c["m"], d, c["idioma"], c["usa_midia"], outras)
+        else:
+            ok, ret = entregar_rss(d, outras)
+        if not ok:
+            for o in g:
+                estado["ids"].remove(o["m"]["id"])
+            continue
+        fontes_nomes = [d["fonte"]] + [x["nome"] for x in outras]
+        estado["assuntos_do_dia"][hoje].append(d["chave"])
+        lembrar_assunto(estado, hoje, d["titulo"], ret, d["fonte"])
+        estado["pastas"][hoje][-1]["fontes"] = fontes_nomes
+        for o in g:
+            contagem[o["rotulo"]]["entregues" if o is c else "somados"] += 1
+        feitos += 1
+        if not any(o["origem"] == "telegram" for o in g) and len(exemplos) < 3:
+            exemplos.append(f"{d['fonte']}: {d['titulo'][:90]}")
+        print("coletado:", d["titulo"], "|", "confirmado" if d["confirmado"] else "NAO confirmado",
+              "|", " + ".join(fontes_nomes))
+    estado["ids"] = estado["ids"][-900:]
     gravar_estado(estado)
+    print("\nRESUMO DO CICLO (itens novos lidos por fonte):")
+    for nome, n in contagem.items():
+        print(f"  {nome}: {n['novos']} novos, {n['entregues']} entregues como pasta, {n['somados']} somados em pasta de outra fonte")
+    print("EXEMPLOS que os canais de Telegram nao tinham:", exemplos or "nenhum neste ciclo")
 
 
 if __name__ == "__main__":

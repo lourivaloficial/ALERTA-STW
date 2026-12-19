@@ -71,9 +71,12 @@ def capa_do_mp4(mp4):
     return None
 
 
-def noticia(titulo, legenda, fonte, confirmado, jpgs, link="", video=False, extras=(), sem_midia=False):
+def noticia(titulo, legenda, fonte, confirmado, jpgs, link="", video=False, extras=(), sem_midia=False,
+            fontes=(), leaker=""):
     """Pasta da noticia: 01.jpg.., dados.json e texto.txt (por ultimo). Sem imagem, nao entrega.
-    confirmado=True so para o que veio da Epic; terceiros vao como NAO CONFIRMADO."""
+    confirmado=True so para o que veio da Epic; terceiros vao como NAO CONFIRMADO.
+    fontes = outras fontes do MESMO assunto [{"nome", "link"}] (todas vao no dados.json); leaker = quem vazou, se a
+    materia nomear. Devolve (dia, nome da pasta) quando entregou, senao None."""
     try:
         if not jpgs and not extras and not sem_midia:
             print("noticia sem imagem: nao vai para o Drive:", titulo); return
@@ -82,7 +85,8 @@ def noticia(titulo, legenda, fonte, confirmado, jpgs, link="", video=False, extr
             return
         a = agora()
         dia = f"{a:%d-%m-%Y}"
-        pasta = nuvem.pasta(*RAIZ_NOTICIAS, dia, f"{a:%Hh%M} - {slug(titulo)}")
+        nome_pasta = f"{a:%Hh%M} - {slug(titulo)}"
+        pasta = nuvem.pasta(*RAIZ_NOTICIAS, dia, nome_pasta)
         tem_mp4 = any(nome.endswith(".mp4") for nome, _ in extras)
         if tem_mp4 and not jpgs:                         # video sempre com capa.jpg
             capa = capa_do_mp4(next(d for n, d in extras if n.endswith(".mp4")))
@@ -95,19 +99,52 @@ def noticia(titulo, legenda, fonte, confirmado, jpgs, link="", video=False, extr
         corpo = limpo(legenda)
         dados = {"data": f"{a:%Y-%m-%d}", "hora": f"{a:%H:%M}", "titulo": titulo, "fonte": fonte,
                  "confirmado": bool(confirmado), "situacao": "confirmado" if confirmado else "nao_confirmado",
-                 "link": link, "tem_video": bool(video), "imagens": len(jpgs), "midia_copiada": not sem_midia,
+                 "link": link, "fontes": [{"nome": fonte, "link": link}] + [dict(f) for f in fontes],
+                 "leaker": leaker, "tem_video": bool(video), "imagens": len(jpgs), "midia_copiada": not sem_midia,
                  "midia_limpa": bool(jpgs or tem_mp4) and not sem_midia,
                  "arquivos_de_midia": ("01.mp4 + capa.jpg" if tem_mp4 and jpgs else "01.mp4 (sem capa)" if tem_mp4
                                        else f"{len(jpgs)} imagem(ns)" if jpgs else "nenhum")}
         nuvem.enviar(pasta, "dados.json", json.dumps(dados, ensure_ascii=False, indent=2).encode("utf-8"))
         texto = (f"{titulo}\nData: {a:%d/%m/%Y} às {a:%H:%M} (Brasília)\nFonte: {fonte}\nSituação: {status}\n"
-                 + (f"Link: {link}\n" if link else "") + f"\n{corpo}\n\nUse o código de criador: lorivas\n"
+                 + (f"Link: {link}\n" if link else "")
+                 + "".join(f"Também em: {f['nome']} - {f.get('link', '')}\n" for f in fontes)
+                 + (f"Vazamento atribuído a: {leaker}\n" if leaker else "") + f"\n{corpo}\n\nUse o código de criador: lorivas\n"
                  "#fortnite #fortnitebr #EpicPartner\n")
         nuvem.enviar(pasta, "texto.txt", texto.encode("utf-8-sig"))
         resumo_do_dia(nuvem, dia, titulo, fonte, confirmado, a)
         print("noticia no Google Drive:", titulo)
+        return dia, nome_pasta
     except Exception as e:
         print("noticia nao foi para o Drive:", repr(e))
+    return None
+
+
+def acrescentar_fonte(dia, nome_pasta, fonte, link="", leaker=""):
+    """Outra fonte falou do mesmo assunto que ja esta no Drive: soma em dados.json e texto.txt (mesma pasta).
+    Nao muda confirmado/nao confirmado. Devolve True se atualizou."""
+    try:
+        nuvem = _drive()
+        if not nuvem:
+            return False
+        pasta = nuvem.pasta(*RAIZ_NOTICIAS, dia, nome_pasta)
+        dados = json.loads((nuvem.ler(pasta, "dados.json") or b"{}").decode("utf-8-sig"))
+        fontes = dados.setdefault("fontes", [{"nome": dados.get("fonte", ""), "link": dados.get("link", "")}])
+        if any(f.get("nome") == fonte and f.get("link") == link for f in fontes):
+            return True
+        fontes.append({"nome": fonte, "link": link})
+        if leaker and not dados.get("leaker"):
+            dados["leaker"] = leaker
+        nuvem.enviar(pasta, "dados.json", json.dumps(dados, ensure_ascii=False, indent=2).encode("utf-8"))
+        texto = (nuvem.ler(pasta, "texto.txt") or b"").decode("utf-8-sig")
+        extra = f"Também em: {fonte} - {link}\n" + (f"Vazamento atribuído a: {leaker}\n" if leaker else "")
+        i = texto.find("\n\n")                          # as linhas de cabecalho terminam na primeira linha em branco
+        texto = (texto[:i + 1] + extra + texto[i + 1:]) if i >= 0 else texto + "\n" + extra
+        nuvem.enviar(pasta, "texto.txt", texto.encode("utf-8-sig"))
+        print("fonte somada a pasta existente:", nome_pasta, "+", fonte)
+        return True
+    except Exception as e:
+        print("nao somei a fonte na pasta existente:", repr(e))
+        return False
 
 
 def ja_postadas(a, arquivo="estado/postador_estado.json"):

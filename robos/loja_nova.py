@@ -158,8 +158,13 @@ def foto(i):
 
 
 def artes(e, marca_produto="Product.BR"):
-    return [r["image"] for r in ((e.get("newDisplayAsset") or {}).get("renderImages") or [])
-            if r.get("productTag") == marca_produto]
+    todas = (e.get("newDisplayAsset") or {}).get("renderImages") or []
+    achadas = [r["image"] for r in todas if r.get("productTag") == marca_produto]
+    if not achadas and marca_produto == "Product.BR" and e.get("cars"):
+        # pacote de veiculo (ex.: Onibus de Batalha, 19/12) so tem a cena oficial com outro productTag (DelMar);
+        # sem ela os itens sao so adesivos brancos e a arte sai quebrada
+        achadas = [r["image"] for r in todas if r.get("image")]
+    return achadas
 
 
 def esfuma(im):
@@ -764,6 +769,18 @@ def elegivel(e):
     return bool(its) and not all(tipo(i) in SEM_BANNER_TIPOS for i in its)
 
 
+def arte_quebrada(ofertas):
+    """True se a colecao so tem adesivos de veiculo (icones brancos) e nenhuma cena oficial, skin ou carro:
+    o banner sairia so com uma figura solta, sem os itens (caso do Onibus de Batalha, 19/12)."""
+    for e in ofertas:
+        its = itens(e)
+        if any(skin(i) for i in its) or any(tipo(i) not in ("skin", "wheel", None) for i in (e.get("cars") or [])):
+            return False
+        if not e.get("cars") or cena(e) is not None:
+            return False
+    return bool(ofertas)
+
+
 def chegadas(secoes, dia):
     """{colecao: [ofertas novas]} na ordem da loja. Colecao que ja existia entra se tiver item novo; so as
     ofertas novas vao no banner. Colecoes de musica, sapato, envelopamento e gesto/danca ficam de fora."""
@@ -810,6 +827,10 @@ def montar(dados):
         grupos = grupos_da_colecao(novas)
         if len(banners) + len(grupos) > MAX_BANNERS:
             continue
+        if arte_quebrada(novas):                       # nao posta arte sem os itens: avisa e segue com o resto
+            print("ARTE QUEBRADA (sem os itens), banner nao feito:", n)
+            falhas.append(f"{n} (arte sem os itens)")
+            continue
         try:
             feitos = [(n, banner(g, n, fundos.get(n))) for g in grupos]
         except Exception as err:
@@ -818,7 +839,8 @@ def montar(dados):
             continue
         banners += feitos
         com_banner.add(n)
-    soltos = [e for n, v in chegaram.items() if n not in com_banner and n not in falhas for e in v]
+    soltos = [e for n, v in chegaram.items() if n not in com_banner and n not in falhas
+              and not arte_quebrada(v) for e in v]
     soltos.sort(key=lambda e: (secao(e), ordem(e)))
     for i in range(0, len(soltos), MAX_SOLTOS):
         try:

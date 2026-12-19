@@ -1,4 +1,9 @@
 {"telegram": [
   "brasilfortnite",
   {"canal": "Fortnitenews", "nome": "Fortnite News", "idioma": "italiano", "midia": false}
+],
+ "rss": [
+  {"nome": "Fortnite-Datamining (GitHub)", "url": "https://raw.githubusercontent.com/Fortnite-Datamining/Fortnite-Datamining/main/feed.xml", "tipo": "datamine"},
+  {"nome": "Dexerto Fortnite", "url": "https://www.dexerto.com/fortnite/feed", "tipo": "site"},
+  {"nome": "Fortnite Insider", "url": "https://fortniteinsider.com/feed", "tipo": "site"}
 ]}
