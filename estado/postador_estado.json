@@ -51,6 +51,10 @@
   "1HUAaKAsToUMACusuEr13eITGjHyQMHRP": {
    "nome": "19-12-2026/00h27 - Ela anima Hokkaido durante o inverno. Peguem seus ",
    "quando": "2026-12-19T03:52:39.120363+00:00"
+  },
+  "1g5cGP0zsjept8XbE5xRATzu4H87npLGe": {
+   "nome": "19-12-2026/10h09 - BABYMETAL METAL NITE show gratuito",
+   "quando": "2026-12-19T13:22:19.241452+00:00"
   }
  },
  "avisados": {},
@@ -184,6 +188,17 @@
     "seus"
    ],
    "2026-12-19T03:52:54.897956+00:00",
+   false
+  ],
+  [
+   [
+    "babymetal",
+    "gratuito",
+    "metal",
+    "nite",
+    "show"
+   ],
+   "2026-12-19T13:22:30.624849+00:00",
    false
   ]
  ]
