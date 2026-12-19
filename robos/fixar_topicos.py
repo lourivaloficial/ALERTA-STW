@@ -3,7 +3,7 @@
 Antes de enviar, confere se o bot pode fixar; se nao puder, avisa o dono no privado e NAO envia nada.
 Texto puro, sem marcacao. Guarda o numero de cada mensagem em estado/fixadas.json: a limpeza da sala Alertas
 (alertas.py) nunca apaga esses numeros. Rodar de novo com o mesmo texto nao repete; com texto novo troca a antiga.
-Salas sem numero em topicos.json (Bate-papo, Jogos Gratis Epic) sao puladas e listadas no final."""
+Salas sem numero em topicos.json sao puladas e listadas no final. bate_papo = 1 e a sala Geral."""
 import json, os, urllib.request
 
 TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
@@ -32,9 +32,6 @@ E na loja do jogo, código lorivas 💜 Obrigado de coração a quem usa, é iss
     "parcerias": """🤝 Aqui ficam as parcerias do grupo: divulgação de quem apoia o projeto e de criadores parceiros.
 
 Quer divulgar seu canal ou fechar parceria? Chama o Lourival no privado antes de postar. Spam sem combinar sai da sala.""",
-}
-# ficam para quando a sala tiver numero em topicos.json (o dono confirma): bate_papo, jogos_gratis
-PENDENTES = {
     "bate_papo": """💬 Sala livre pra conversar de Fortnite e do que mais quiserem, sem poluir as outras salas.
 
 Respeito com todo mundo, nada de spam nem link estranho. Loja, alertas e notícias ficam nas salas do lado.
@@ -44,8 +41,6 @@ Me segue lá também: Instagram e Threads @lorivasbr. Na loja do jogo, código l
 
 No evento de Natal é 1 jogo por dia às 13h, com 24h pra resgatar. Não deixa pra depois, porque perdeu o prazo, perdeu o jogo.""",
 }
-
-
 def api(metodo, **campos):
     req = urllib.request.Request(f"https://api.telegram.org/bot{TOKEN}/{metodo}", data=json.dumps(campos).encode(),
                                  headers={"Content-Type": "application/json"})
@@ -80,7 +75,7 @@ def main():
         estado = json.load(open(ESTADO, encoding="utf-8"))
     except (OSError, ValueError):
         estado = {}
-    feitas, puladas = [], [k for k in PENDENTES]
+    feitas, puladas = [], []
     for sala, texto in TEXTOS.items():
         topico = salas.get(sala)
         if not topico:
@@ -88,7 +83,8 @@ def main():
         antigo = estado.get(sala) or {}
         if antigo.get("texto") == texto:
             print(sala, ": ja esta fixada com este texto"); continue
-        msg = api("sendMessage", chat_id=CHAT, message_thread_id=int(topico), text=texto)
+        extra = {} if int(topico) == 1 else {"message_thread_id": int(topico)}      # sala Geral = sem numero de sala
+        msg = api("sendMessage", chat_id=CHAT, text=texto, **extra)
         try:
             api("pinChatMessage", chat_id=CHAT, message_id=msg["message_id"], disable_notification=True)
         except Exception as e:
