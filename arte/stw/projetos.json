@@ -829,6 +829,7 @@
 },
 "sid_launcher_grenade_winter_sr": {
 "categoria": "arma",
+"foto": "sid_launcher_grenade_winter_sr.webp",
 "mitico": false,
 "nome": "Lançador de Bola de Neve"
 },
@@ -1182,6 +1183,7 @@
 },
 "sid_pistol_vacuumtube_auto_sr": {
 "categoria": "arma",
+"foto": "sid_pistol_vacuumtube_auto_sr.webp",
 "mitico": false,
 "nome": "Pistola de Relâmpagos"
 },

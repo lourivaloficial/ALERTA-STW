@@ -128,6 +128,11 @@ def base_projeto(ident):
     return re.sub(r"(_(ore|crystal))?_t\d\d$", "", ident.lower())
 
 
+# projeto cujo id na fonte de nomes e diferente do id na fonte de figuras
+ALIAS_FIGURA = {"sid_launcher_grenade_winter_sr": "launcher_wintergrenade_sr",
+                "sid_pistol_vacuumtube_auto_sr": "pistol_auto_vacuumtube_sr"}
+
+
 def projetos():
     """Projetos (armas e armadilhas) lendarios e miticos: nome pt-BR, tipo e figura -> arte/stw/projetos.json
     e arte/stw/projetos/*.webp. Rodar no PC quando sair projeto novo:  python ferramentas/gerar_dados_stw.py projetos"""
@@ -148,7 +153,7 @@ def projetos():
         item = {"nome": (v["name"].get("pt-BR") or v["name"].get("en") or "").strip(),
                 "categoria": "armadilha" if v["type"] == "trap" else "arma",
                 "mitico": v["rarity"] == "mythic"}
-        icone = fotos.get(re.sub(r"^sid_", "", base), {}).get("icon")
+        icone = fotos.get(ALIAS_FIGURA.get(base) or re.sub(r"^sid_", "", base), {}).get("icon")
         if icone in caminhos:
             try:
                 salvar(BRUTO + caminhos[icone], os.path.join(PASTA, "projetos", base + ".webp"), 256)
