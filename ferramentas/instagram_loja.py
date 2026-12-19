@@ -487,6 +487,73 @@ def telegram_para_o_drive(dados, pasta):
         open(os.path.join(sub, "FALHOU.txt"), "w", encoding="utf-8").write("Falhou: " + repr(e) + "\n")
 
 
+def conferir_pasta(pasta, data_loja):
+    """Checklist antes de fechar a pasta do dia. Devolve a lista do que esta errado ([] = pode fechar):
+    arquivos esperados, data, dimensoes (feed 1080x1350, Stories 1080x1920), arte em branco e arquivo orfao."""
+    erros = []
+    ls = lambda sub="": sorted(os.listdir(os.path.join(pasta, sub))) if os.path.isdir(os.path.join(pasta, sub)) else []
+    raiz, stories, sep, tel = ls(), ls("Stories"), ls("Separadas"), ls("Telegram")
+    feed = [a for a in raiz if a.lower().endswith(".jpg")]
+    novas = [a for a in feed if re.match(r"\d\d - Loja\.jpg$", a)]
+
+    def lido(nome):
+        try:
+            return open(os.path.join(pasta, nome), encoding="utf-8-sig").read()
+        except OSError:
+            return None
+    for nome in ("legenda.txt", "secoes.txt"):
+        if lido(nome) is None and not (nome == "secoes.txt" and not novas and not feed):
+            erros.append(f"falta {nome}")
+    if novas:
+        for nome in ("99-codigo.jpg",):
+            if nome not in raiz:
+                erros.append(f"falta {nome}")
+        if "stories-99-codigo.jpg" not in stories:
+            erros.append("falta Stories/stories-99-codigo.jpg")
+        if not [a for a in stories if re.match(r"stories-\d\d-loja\.jpg$", a)]:
+            erros.append("faltam os Stories 9:16 da loja")
+        if not sep:
+            erros.append("a pasta Separadas esta vazia")
+        if lido("novos.txt") is None:
+            erros.append("falta novos.txt")
+        else:                                               # Separadas = exatamente o que o novos.txt lista (sem orfao)
+            listados = {m.group(1) for m in re.finditer(r"^(.*?\.jpg)\s", lido("novos.txt"), re.M)}
+            if listados != set(sep):
+                erros.append("Separadas nao bate com novos.txt: sobra " + str(sorted(set(sep) - listados))
+                             + ", falta " + str(sorted(listados - set(sep))))
+        painel = len([l for l in (lido("secoes.txt") or "").splitlines() if re.match(r"\d\d: ", l)])
+        if painel and painel != len(novas):
+            erros.append(f"secoes.txt descreve {painel} imagens mas a pasta tem {len(novas)}")
+    if "FALHOU.txt" in tel:
+        erros.append("a loja do Telegram falhou (Telegram/FALHOU.txt)")
+    elif not any(a.startswith("00 - Loja completa") for a in tel):
+        erros.append("falta a loja completa na subpasta Telegram")
+    leg = lido("legenda.txt") or ""
+    esperado = datetime.strptime(data_loja, "%Y-%m-%d")
+    if leg and f"{loja.MESES[esperado.month - 1]} {esperado.day}" not in leg:
+        erros.append("a data da legenda nao e a da pasta (" + f"{loja.MESES[esperado.month - 1]} {esperado.day}" + ")")
+
+    def confere(sub, nomes, tam):
+        for a in nomes:
+            if not a.lower().endswith(".jpg"):
+                continue
+            try:
+                im = Image.open(os.path.join(pasta, sub, a))
+                if im.size != tam:
+                    erros.append(f"{os.path.join(sub, a)} tem {im.size[0]}x{im.size[1]} (esperado {tam[0]}x{tam[1]})")
+                    continue
+                cinza = ImageOps.grayscale(im.convert("RGB")).resize((64, 64))
+                px = list(cinza.getdata())
+                media = sum(px) / len(px)
+                if (sum((v - media) ** 2 for v in px) / len(px)) ** 0.5 < 8:
+                    erros.append(f"{os.path.join(sub, a)} parece em branco ou quebrada")
+            except Exception as e:
+                erros.append(f"{os.path.join(sub, a)} nao abre: {e!r}")
+    confere("", feed, (1080, 1350))
+    confere("Stories", stories, (1080, 1920))
+    return erros
+
+
 def para_o_drive():
     login = os.environ.get("GDRIVE_LOGIN")
     if not login:
@@ -503,6 +570,17 @@ def para_o_drive():
     with tempfile.TemporaryDirectory() as local:
         pasta = gerar(dados, local)
         telegram_para_o_drive(dados, pasta)
+        erros = conferir_pasta(pasta, dados["date"][:10])
+        if erros:                                      # entrega o resto, marca o defeito e avisa: nunca em silencio
+            print("CHECKLIST DA LOJA FALHOU:", erros)
+            nuvem.enviar(destino, "ATENCAO.txt", ("Checklist da entrega falhou:\n- " + "\n- ".join(erros) + "\n").encode("utf-8-sig"))
+            try:
+                loja.avisar_dono(f"⚠️ Loja de {nome}: a conferência da pasta no Drive achou problema (a pasta foi "
+                                 "entregue com o arquivo ATENCAO.txt):\n- " + "\n- ".join(erros[:8]))
+            except Exception as e:
+                print("nao consegui avisar o dono:", repr(e))
+        else:                                          # passou: tira o aviso de uma entrega anterior do mesmo dia
+            nuvem.manter_so(destino, set(), r"^ATENCAO\.txt$")
         arquivos = sorted(os.listdir(pasta), key=lambda a: (a == "legenda.txt", a))   # a legenda vai por ultimo
         for subpasta in ("Separadas", "Stories", "Telegram"):                                     # antes da legenda
             if subpasta in arquivos:

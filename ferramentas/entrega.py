@@ -72,11 +72,13 @@ def capa_do_mp4(mp4):
 
 
 def noticia(titulo, legenda, fonte, confirmado, jpgs, link="", video=False, extras=(), sem_midia=False,
-            fontes=(), leaker=""):
+            fontes=(), leaker="", limpa=True, motivo_midia=""):
     """Pasta da noticia: 01.jpg.., dados.json e texto.txt (por ultimo). Sem imagem, nao entrega.
     confirmado=True so para o que veio da Epic; terceiros vao como NAO CONFIRMADO.
     fontes = outras fontes do MESMO assunto [{"nome", "link"}] (todas vao no dados.json); leaker = quem vazou, se a
-    materia nomear. Devolve (dia, nome da pasta) quando entregou, senao None."""
+    materia nomear. limpa=False quando a midia veio de terceiros (canal que republica leak, site): nasce com
+    midia_limpa=false e o motivo no dados.json, o Nikito confere ou troca por arte oficial.
+    Devolve (dia, nome da pasta) quando entregou, senao None."""
     try:
         if not jpgs and not extras and not sem_midia:
             print("noticia sem imagem: nao vai para o Drive:", titulo); return
@@ -101,7 +103,8 @@ def noticia(titulo, legenda, fonte, confirmado, jpgs, link="", video=False, extr
                  "confirmado": bool(confirmado), "situacao": "confirmado" if confirmado else "nao_confirmado",
                  "link": link, "fontes": [{"nome": fonte, "link": link}] + [dict(f) for f in fontes],
                  "leaker": leaker, "tem_video": bool(video), "imagens": len(jpgs), "midia_copiada": not sem_midia,
-                 "midia_limpa": bool(jpgs or tem_mp4) and not sem_midia,
+                 "midia_limpa": bool(jpgs or tem_mp4) and not sem_midia and limpa,
+                 "midia_limpa_motivo": (motivo_midia if not limpa else "") or ("sem midia copiada" if sem_midia else ""),
                  "arquivos_de_midia": ("01.mp4 + capa.jpg" if tem_mp4 and jpgs else "01.mp4 (sem capa)" if tem_mp4
                                        else f"{len(jpgs)} imagem(ns)" if jpgs else "nenhum")}
         nuvem.enviar(pasta, "dados.json", json.dumps(dados, ensure_ascii=False, indent=2).encode("utf-8"))

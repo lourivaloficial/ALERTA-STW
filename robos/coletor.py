@@ -202,21 +202,48 @@ def decidir_rss(it, fonte, tipo, fatos, estado, hoje):
     repetido = achar_assunto(estado, hoje, titulo)
     if not repetido and assuntos.ja_saiu(titulo):
         return None, "assunto ja saiu no grupo"
+    if not repetido and ja_postado(titulo):
+        return None, "assunto ja postado no grupo nas ultimas 48h (sem fato novo)"
     confirmado, prova = cruzar(texto, fatos)
     return {"titulo": titulo, "chave": chave, "confirmado": confirmado, "prova": prova, "correcao": False,
             "fonte": fonte, "repetido": repetido, "leaker": leaker, "tipo": tipo, "texto": texto, "link": it["link"]}, ""
 
 
+def parecido(meus, outras):
+    """Mesmo assunto: 2+ palavras que identificam em comum, ou 1 quando um dos titulos e curtinho (<=2 palavras)."""
+    comuns = set(meus) & set(outras)
+    return len(comuns) >= 2 or (bool(comuns) and min(len(meus), len(outras)) <= 2)
+
+
 def achar_assunto(estado, hoje, titulo):
-    """Entrada de hoje (estado['pastas']) que trata do mesmo assunto: 2+ palavras que identificam em comum,
-    ou 1 quando um dos titulos e curtinho (<=2 palavras). Compara assunto, nao so link."""
+    """Entrada (hoje ou ontem) de estado['pastas'] que trata do mesmo assunto. Compara assunto, nao so link."""
     meus = set(assuntos.palavras(titulo))
-    for ent in estado.get("pastas", {}).get(hoje, []):
-        outras = set(ent["p"])
-        comuns = meus & outras
-        if len(comuns) >= 2 or (comuns and min(len(meus), len(outras)) <= 2):
-            return ent
+    for dia in sorted(estado.get("pastas", {}), reverse=True):
+        for ent in estado["pastas"][dia]:
+            if parecido(meus, ent["p"]):
+                return ent
     return None
+
+
+def ja_postado(titulo, horas=48, arquivo="estado/postador_estado.json"):
+    """Titulo do que o postador JA POSTOU no grupo nas ultimas `horas` que trata do mesmo assunto (ou '').
+    Nao cria pasta de assunto repetido: cada pasta repetida e leitura e conferencia a toa."""
+    meus = set(assuntos.palavras(titulo))
+    try:
+        postados = json.load(open(arquivo, encoding="utf-8")).get("postados", {})
+    except Exception:
+        return ""
+    limite = datetime.now(timezone.utc) - timedelta(hours=horas)
+    for info in postados.values():
+        try:
+            if datetime.fromisoformat(info["quando"]) < limite:
+                continue
+        except Exception:
+            continue
+        assunto = re.sub(r"^.*?/\d{1,2}h\d{2}\s*-\s*", "", info.get("nome", ""))
+        if parecido(meus, assuntos.palavras(assunto)):
+            return assunto
+    return ""
 
 
 def lembrar_assunto(estado, hoje, titulo, entrega_ret, fonte):
@@ -245,6 +272,8 @@ def decidir(m, canal, fatos, estado, hoje, usa_midia=True):
         return None, "assunto ja coletado hoje"
     if not repetido and assuntos.ja_saiu(titulo) and not corrige:
         return None, "assunto ja saiu no grupo"
+    if not repetido and not corrige and not m["video"] and ja_postado(titulo):      # video novo pode completar o post
+        return None, "assunto ja postado no grupo nas ultimas 48h (sem fato novo)"
     confirmado, prova = cruzar(texto, fatos)
     return {"titulo": titulo, "chave": chave, "confirmado": confirmado, "prova": prova,
             "correcao": corrige, "fonte": f"Canal {canal} (Telegram)", "repetido": repetido, "leaker": "",
@@ -281,10 +310,14 @@ def entregar(m, d, idioma="", usa_midia=True, outras=()):
              + (f"Confirmação: {d['prova']} (cobre só a existência do assunto; preço, data e detalhes do texto o Muse confere)\n" if d["confirmado"] else "Confirmação: nenhuma (só o canal diz)\n")
              + ("MÍDIA DO CANAL NÃO FOI COPIADA: as imagens e vídeos dele têm a marca do canal. Não usar; "
                 "buscar arte oficial da Epic ou da loja para ilustrar.\n" if not usa_midia else "")
+             + ("MÍDIA DO CANAL: NÃO é considerada limpa (midia_limpa=false). Conferir se tem marca do canal "
+                "ou trocar por arte oficial antes de postar.\n" if usa_midia else "")
              + (f"Idioma do canal: {idioma} (o Muse traduz e reescreve)\n" if idioma else "")
              + f"\nO canal escreveu:\n{m['texto']}\n")
     ret = entrega.noticia(d["titulo"], corpo, d["fonte"], d["confirmado"], jpgs, m["link"], bool(extras), extras=extras,
-                          sem_midia=not usa_midia, fontes=list(outras), leaker=d.get("leaker", ""))
+                          sem_midia=not usa_midia, fontes=list(outras), leaker=d.get("leaker", ""),
+                          limpa=False, motivo_midia="midia copiada de canal que republica dataminer: pode ter marca "
+                          "do canal (ex.: iannzits); nao e limpa ate o Nikito conferir ou trocar por arte oficial")
     return True, ret
 
 
@@ -304,6 +337,36 @@ def entregar_rss(d, outras=()):
     return True, ret
 
 
+FALHAS_PARA_AVISAR = 6          # leituras seguidas com erro (~2h no ciclo de 20 min) = fonte caiu de verdade
+
+
+def avisar_dono(texto):
+    """Aviso no privado do dono (nunca no grupo); sem as chaves do Telegram so registra no log."""
+    token, chat = os.environ.get("TELEGRAM_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
+    if not (token and chat):
+        print("aviso (sem chave do Telegram):", texto); return
+    try:
+        def chamar(metodo, corpo):
+            req = urllib.request.Request(f"https://api.telegram.org/bot{token}/{metodo}", data=json.dumps(corpo).encode(),
+                                         headers={"Content-Type": "application/json"})
+            return json.loads(urllib.request.urlopen(req, timeout=30).read().decode())["result"]
+        dono = next(a["user"]["id"] for a in chamar("getChatAdministrators", {"chat_id": chat}) if a["status"] == "creator")
+        chamar("sendMessage", {"chat_id": dono, "text": texto})
+    except Exception as e:
+        print("nao consegui avisar o dono:", repr(e))
+
+
+def registrar_leitura(estado, fonte, ok):
+    """Conta leituras seguidas com erro; avisa 1 vez quando a fonte cai de vez e zera quando ela volta."""
+    falhas = estado.setdefault("falhas_feed", {})
+    if ok:
+        falhas.pop(fonte, None); return
+    falhas[fonte] = falhas.get(fonte, 0) + 1
+    if falhas[fonte] == FALHAS_PARA_AVISAR:
+        avisar_dono(f"⚠️ O coletor não consegue ler a fonte “{fonte}” há {FALHAS_PARA_AVISAR} ciclos seguidos "
+                    f"(~2 h). As outras fontes seguem normal.")
+
+
 def ler_candidatos(cfg, estado, hoje, fatos_fn):
     """Le todas as fontes e devolve (candidatos, contagem por fonte, fatos). Fonte que cai so registra no log."""
     cands, contagem = [], {}
@@ -317,7 +380,8 @@ def ler_candidatos(cfg, estado, hoje, fatos_fn):
         try:
             msgs = ler_pagina(abrir(f"https://t.me/s/{canal}").decode("utf-8", "replace"), canal)
         except Exception as e:
-            print(f"ATENCAO: nao consegui ler o canal {canal}:", repr(e)); continue
+            print(f"ATENCAO: nao consegui ler o canal {canal}:", repr(e)); registrar_leitura(estado, rotulo, False); continue
+        registrar_leitura(estado, rotulo, True)
         prefixo = (msgs[0]["id"].split("/")[0] if msgs else canal).lower() + "/"
         if not any(i.lower().startswith(prefixo) for i in estado["ids"]):
             estado["ids"] += [m["id"] for m in msgs]          # primeira vez: marca o que ja existe, nao entrega o passado
@@ -339,7 +403,9 @@ def ler_candidatos(cfg, estado, hoje, fatos_fn):
         try:
             itens = ler_rss(abrir(url, 40), nome)
         except Exception as e:
-            print(f"ATENCAO: feed {nome} nao respondeu ({repr(e)}); sigo com as outras fontes"); continue
+            print(f"ATENCAO: feed {nome} nao respondeu ({repr(e)}); sigo com as outras fontes")
+            registrar_leitura(estado, nome, False); continue
+        registrar_leitura(estado, nome, True)
         if not any(i.startswith(f"rss:{nome}:") for i in estado["ids"]):
             estado["ids"] += [i["id"] for i in itens]
             print(f"{nome}: primeira leitura, {len(itens)} itens marcados como ja vistos")
@@ -363,9 +429,7 @@ def agrupar(cands):
     for c in cands:
         meus = set(assuntos.palavras(c["d"]["titulo"]))
         for g in grupos:
-            outras = set(assuntos.palavras(g[0]["d"]["titulo"]))
-            comuns = meus & outras
-            if len(comuns) >= 2 or (comuns and min(len(meus), len(outras)) <= 2):
+            if parecido(meus, assuntos.palavras(g[0]["d"]["titulo"])):
                 g.append(c)
                 break
         else:
@@ -388,7 +452,9 @@ def main():
     sys.path.insert(0, os.path.join(os.path.dirname(AQUI), "ferramentas"))
     estado, hoje = ler_estado(), f"{datetime.now(BRT):%Y-%m-%d}"
     estado["assuntos_do_dia"] = {hoje: estado["assuntos_do_dia"].get(hoje, [])}      # so o dia de hoje
-    estado["pastas"] = {hoje: estado.get("pastas", {}).get(hoje, [])}
+    ontem = f"{datetime.now(BRT) - timedelta(days=1):%Y-%m-%d}"
+    estado["pastas"] = {d: v for d, v in estado.get("pastas", {}).items() if d in (hoje, ontem)}
+    estado["pastas"].setdefault(hoje, [])
     cands, contagem = ler_candidatos(cfg, estado, hoje, fatos_oficiais)
     feitos = 0
     exemplos = []

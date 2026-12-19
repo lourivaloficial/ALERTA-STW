@@ -358,6 +358,36 @@ def mandar(paginas, texto, agora):
                  [(f"f{i}", nomes[i], jpg) for i, jpg in enumerate(paginas)])
 
 
+def conferir(paginas, texto, dados, agora):
+    """Checklist antes de fechar a pasta dos alertas: imagens 1080x1350 e nao em branco, slide do codigo por ultimo,
+    dados.json valido (com o campo projetos_lendarios), data da legenda igual a do dia. [] = pode fechar."""
+    erros = []
+    if len(paginas) < 3:
+        erros.append(f"so {len(paginas)} imagens (esperado capa, alertas e o slide do codigo)")
+    for n, jpg in enumerate(paginas, 1):
+        try:
+            im = Image.open(io.BytesIO(jpg))
+            if im.size != (1080, 1350):
+                erros.append(f"imagem {n:02d} tem {im.size[0]}x{im.size[1]} (esperado 1080x1350)"); continue
+            px = list(ImageOps.grayscale(im.convert("RGB")).resize((64, 64)).getdata())
+            media = sum(px) / len(px)
+            if (sum((v - media) ** 2 for v in px) / len(px)) ** 0.5 < 8:
+                erros.append(f"imagem {n:02d} parece em branco ou quebrada")
+        except Exception as e:
+            erros.append(f"imagem {n:02d} nao abre: {e!r}")
+    try:
+        d = json.loads(dados)
+        if "projetos_lendarios" not in d:
+            erros.append("dados.json sem o campo projetos_lendarios")
+        if d.get("data") != f"{agora:%Y-%m-%d}":
+            erros.append("data do dados.json diferente da pasta")
+    except ValueError:
+        erros.append("dados.json invalido")
+    if f"{agora:%d/%m}" not in texto:
+        erros.append("a data da legenda nao e a do dia")
+    return erros
+
+
 def para_o_drive(mundo, agora):
     login = os.environ.get("GDRIVE_LOGIN")
     if not login:
@@ -368,6 +398,17 @@ def para_o_drive(mundo, agora):
     if "--de-novo" not in sys.argv and nuvem.achar("legenda.txt", destino):
         print("os alertas deste dia já estão no Drive"); return
     paginas, texto, dados = gerar(mundo, agora)
+    erros = conferir(paginas, texto, dados, agora)
+    if erros:                                           # entrega mesmo assim, marca o defeito e avisa: nunca em silencio
+        print("CHECKLIST DOS ALERTAS FALHOU:", erros)
+        nuvem.enviar(destino, "ATENCAO.txt", ("Checklist da entrega falhou:\n- " + "\n- ".join(erros) + "\n").encode("utf-8-sig"))
+        try:
+            alertas.avisar_dono(f"⚠️ Alertas de {agora:%d/%m}: a conferência da pasta no Drive achou problema "
+                                "(entregue com ATENCAO.txt):\n- " + "\n- ".join(erros[:8]))
+        except Exception as e:
+            print("nao consegui avisar o dono:", repr(e))
+    else:
+        nuvem.manter_so(destino, set(), r"^ATENCAO\.txt$")
     for n, jpg in enumerate(paginas, 1):                # o ultimo e o slide do codigo, com nome fixo
         nuvem.enviar(destino, "99-codigo.jpg" if n == len(paginas) else f"{n:02d}.jpg", jpg)
     nuvem.enviar(destino, "dados.json", dados.encode("utf-8"))

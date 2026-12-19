@@ -21,6 +21,7 @@ RAIZ = ("Lorivas", "Notícias Fortnite")
 DIAS = 3                      # olha hoje e os 2 dias anteriores
 ESPERA = 60                   # segundos: o postar.txt precisa estar parado (o Muse pode ainda estar enviando)
 LIMITE_VIDEO = 49 * 1024 * 1024
+PARADO_MIN = 20               # postar.txt pronto ha mais que isso e sem sair: avisa o dono (1 vez)
 SALA = "noticias"
 
 
@@ -139,6 +140,17 @@ def pastas_prontas(drive, agora=None):
     return achadas
 
 
+def avisar_parado(estado, ident, nome, txt, agora, motivo):
+    """postar.txt pronto ha mais de PARADO_MIN minutos sem sair: avisa o dono no privado, uma vez so por pasta."""
+    avisados = estado.setdefault("avisados", {})
+    if parado_ha(txt, agora) < PARADO_MIN * 60 or ("parado:" + ident) in avisados:
+        return False
+    avisar_dono(f"⚠️ A notícia “{nome}” está com postar.txt pronto há mais de {PARADO_MIN} min e NÃO saiu na sala "
+                f"de Notícias. Motivo: {motivo}. O robô tenta de novo a cada 10 min.")
+    avisados["parado:" + ident] = nome
+    return True
+
+
 def rodar(drive, agora=None):
     agora = agora or datetime.now(timezone.utc)
     estado = ler_estado()
@@ -171,11 +183,13 @@ def rodar(drive, agora=None):
             continue
         texto = drive.baixar(txt["id"]).decode("utf-8-sig").strip()
         if not texto:
+            mudou |= avisar_parado(estado, ident, nome, txt, agora, "o postar.txt está vazio")
             continue
         try:
             enviar(texto, nome_midia, drive.baixar(arq["id"]))
         except Exception as e:                      # nao marca: tenta de novo na proxima rodada
             print("falhou ao postar", nome, repr(e))
+            mudou |= avisar_parado(estado, ident, nome, txt, agora, f"o Telegram recusou ({str(e)[:120]})")
             continue
         postados[ident] = {"nome": nome, "quando": agora.isoformat()}
         assuntos.anotar(estado, titulo_da_pasta(pasta["name"]), video=nome_midia.endswith(".mp4"))
