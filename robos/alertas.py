@@ -114,7 +114,22 @@ def selo_lider(tam):
     return im
 
 
+def selo_projeto(categoria, tam):
+    """Projeto sem figura no cadastro: selo escrito ARMA ou ARMADILHA (nunca figura inventada)."""
+    t = tam * 4
+    im = Image.new("RGBA", (t, t))
+    d = ImageDraw.Draw(im)
+    d.ellipse([0, 0, t - 1, t - 1], fill=(40, 62, 110, 255), outline=DESTAQUE + (255,), width=t // 16)
+    texto = "ARMADILHA" if categoria == "armadilha" else "ARMA"
+    f = ImageFont.truetype(os.path.join(PASTA, "BarlowSemiCondensed-SemiBold.ttf"), t // (7 if len(texto) > 5 else 4)) \
+        if os.path.exists(os.path.join(PASTA, "BarlowSemiCondensed-SemiBold.ttf")) else ImageFont.load_default()
+    d.text((t / 2, t / 2), texto, font=f, fill="white", anchor="mm")
+    return im
+
+
 def icone(id_, tam):
+    if id_.startswith("projeto:"):
+        return selo_projeto(id_[8:], tam).resize((tam, tam), Image.LANCZOS)
     if id_.startswith("lider:"):
         if id_[6:] not in SEM_FOTO:
             SEM_FOTO.append(id_[6:])
@@ -161,6 +176,7 @@ GRUPOS = (("vbucks", "V-BUCKS", marca.CIANO),
           ("sobreviventes", "SOBREVIVENTES", DESTAQUE),
           ("herois", "HERÓIS", DESTAQUE),
           ("defensores", "DEFENSORES", DESTAQUE),
+          ("projetos_lendarios", "PROJETOS LENDÁRIOS", DESTAQUE),
           ("materiais", "MATERIAIS 4X OU MAIS", DESTAQUE))
 
 
@@ -301,7 +317,7 @@ def juntar_iguais(recs):
     """A mesma recompensa duas vezes na mesma missao vira uma so, com a quantidade somada."""
     saida, vistos = [], {}
     for r in recs:
-        if r["tipo"] != "heroi":
+        if r["tipo"] not in ("heroi", "projeto"):
             saida.append(r)
         elif r["variant"] in vistos:
             vistos[r["variant"]]["qtd"] += r["qtd"]
@@ -353,6 +369,11 @@ def separar(uni):
             if r["tipo"] == "material":
                 linha.update(nome=r["nome"], ordem=r["ordem"])
                 grupos["materiais"].append(linha)
+                continue
+            if r["tipo"] == "projeto":                          # arma ou armadilha lendaria (ou mitica) do alerta
+                linha.update(nome=r["nome"], variant=r["variant"], qtd=r["qtd"], mitico=r["mitico"],
+                             categoria=r["categoria"])
+                grupos["projetos_lendarios"].append(linha)
                 continue
             if r["tipo"] == "recurso":
                 if eh_vbucks(r["nome"]):
@@ -827,6 +848,7 @@ def heroi_do_placar(im, data, y0):
 
 
 RECOMPENSA = {"sobreviventes": ("sobrevivente", "sobreviventes"), "herois": ("herói", "heróis"),
+              "projetos_lendarios": ("projeto", "projetos"),
               "defensores": ("defensor", "defensores")}
 
 
@@ -951,12 +973,13 @@ def pagina_lista(linhas, data, chave, titulo, todas=None):
         premio = re.sub(r"^\d+x ", "", l["nome"])
         simbolo = icone(l["tipo_id"], 40)
         x = tx
-        if chave in ("herois", "defensores"):           # nome do heroi em cima, missao e mapa embaixo
+        if chave in ("herois", "defensores", "projetos_lendarios"):   # nome em cima, missao e mapa embaixo
             sub_x = tx
             colar(icone(l["tipo_id"], 30), tx, meio + 9)
             if simbolo:
                 sub_x += 38
-            tipo = "Herói" if variante.startswith("HID_") else ""
+            tipo = ("Armadilha" if l.get("categoria") == "armadilha" else "Arma") if chave == "projetos_lendarios" \
+                else "Herói" if variante.startswith("HID_") else ""
             partes = [(tipo, (255, 176, 80)), (missao, marca.GELO), (mapa, DESTAQUE)]
             cheio = premio
         else:
@@ -1043,6 +1066,7 @@ def icones_materiais(linhas):
 def legendas(grupos, data):
     """Uma por imagem, na mesma ordem de [resumo] + imagens(). Mini titulo em todas; a lista so nos V-Bucks."""
     titulos = {"vbucks": f"Alerta de V-Bucks {MOEDA}", "sobreviventes": "🧍 Alerta de sobreviventes",
+               "projetos_lendarios": "🔫 Alerta de projetos lendários",
                "herois": "🦸 Alerta de heróis", "defensores": "🛡️ Alerta de defensores",
                "materiais": "Alerta de materiais 4x ou mais"}
     saida = [f"<b>📋 Resumo dos alertas {data[:5]}</b>"]
@@ -1421,6 +1445,10 @@ def enviar_lote(uni, marcar, mundo=None):
                         "\n\n".join(entrega.limpo(t) for t in textos))
     except Exception as e:
         print("ATENCAO: alertas nao foram para o Drive:", repr(e))
+    if epic.PROJETOS_SEM_CADASTRO:
+        faltam = sorted(set(epic.PROJETOS_SEM_CADASTRO))
+        avisar_dono("⚠️ Alertas de " + data[:5] + ": projeto lendário que não está no cadastro, ficou FORA da arte "
+                    "(não invento nome): " + ", ".join(faltam) + ". Rodar: python ferramentas/gerar_dados_stw.py projetos")
     if SEM_FOTO:
         avisar_dono("⚠️ Alertas de " + data[:5] + ": líder mítico SEM foto (saiu com o selo LÍDER, não com a silhueta): "
                     + ", ".join(SEM_FOTO) + ". Preciso do retrato desse líder em arte/stw/fotos.")

@@ -22,6 +22,10 @@ alertas.MAT_POR_PAGINA = 13
 def legenda(grupos, data):
     """Curta (cabe no Threads, limite de 500 letras) e sem falar em venda."""
     itens = "\n".join(f"• {rotulo}: {total}" for rotulo, total, *_ in alertas.contagem(grupos) if total)
+    proj = grupos.get("projetos_lendarios") or []
+    if proj:                                                # nomes e onde cai (cabe no limite do Threads)
+        nomes = "; ".join(f"{l['nome']} ({l['mapa'] or 'mapa'}, poder {l['power']})" for l in proj[:4])
+        itens += f"\n• Projetos lendários: {nomes}" + (f" e mais {len(proj) - 4}" if len(proj) > 4 else "")
     return (f"Alertas do Salve o Mundo - {data[:5]}\n\n{itens}\n\n"
             "Use o código de criador: lorivas\n\n#fortnite #fortnitebr #salveomundo")
 
@@ -278,7 +282,10 @@ def dados_json(grupos, agora):
     def linha(l):
         d = {"nome": l["nome"], "poder": l["power"], "missao": alertas.texto_missao(l["missao"]),
              "mapa": l["mapa"], "aventura": l["aventura"], "mitico": l["mitico"]}
-        if "vbucks" in l:
+        if "categoria" in l:                                  # projeto lendario: arma ou armadilha
+            d["categoria"] = l["categoria"]
+            d["quantidade"] = l.get("qtd", 1)
+        elif "vbucks" in l:
             d["vbucks"] = l["vbucks"]
         else:
             d["quantidade"] = l.get("qtd", 1)

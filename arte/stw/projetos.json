@@ -1,0 +1,1722 @@
+{
+"sid_assault_artdeco_sr": {
+"categoria": "arma",
+"foto": "sid_assault_artdeco_sr.webp",
+"mitico": false,
+"nome": "O Blefe"
+},
+"sid_assault_auto_founders_sr": {
+"categoria": "arma",
+"foto": "sid_assault_auto_founders_sr.webp",
+"mitico": false,
+"nome": "Nocturno"
+},
+"sid_assault_auto_halloween_sr": {
+"categoria": "arma",
+"foto": "sid_assault_auto_halloween_sr.webp",
+"mitico": false,
+"nome": "Coveiro"
+},
+"sid_assault_auto_sr": {
+"categoria": "arma",
+"foto": "sid_assault_auto_sr.webp",
+"mitico": false,
+"nome": "Exterminador de Cercos"
+},
+"sid_assault_auto_vt_sr": {
+"categoria": "arma",
+"foto": "sid_assault_auto_vt_sr.webp",
+"mitico": false,
+"nome": "Pulsor Vindertech"
+},
+"sid_assault_autodrum_sr": {
+"categoria": "arma",
+"foto": "sid_assault_autodrum_sr.webp",
+"mitico": false,
+"nome": "Mafiosa"
+},
+"sid_assault_autodrum_teddy_sr": {
+"categoria": "arma",
+"foto": "sid_assault_autodrum_teddy_sr.webp",
+"mitico": false,
+"nome": "Papai Urso"
+},
+"sid_assault_bone_sr": {
+"categoria": "arma",
+"foto": "sid_assault_bone_sr.webp",
+"mitico": false,
+"nome": "Rifle Primal"
+},
+"sid_assault_boombox_sr": {
+"categoria": "arma",
+"foto": "sid_assault_boombox_sr.webp",
+"mitico": false,
+"nome": "Destruidor de Batidas"
+},
+"sid_assault_burst_retroscifi_sr": {
+"categoria": "arma",
+"foto": "sid_assault_burst_retroscifi_sr.webp",
+"mitico": false,
+"nome": "Gammatron 9000"
+},
+"sid_assault_burst_sr": {
+"categoria": "arma",
+"foto": "sid_assault_burst_sr.webp",
+"mitico": false,
+"nome": "Fio da Navalha"
+},
+"sid_assault_doubleshot_sr": {
+"categoria": "arma",
+"foto": "sid_assault_doubleshot_sr.webp",
+"mitico": false,
+"nome": "Guarda"
+},
+"sid_assault_dragon_sr": {
+"categoria": "arma",
+"foto": "sid_assault_dragon_sr.webp",
+"mitico": false,
+"nome": "Rugido do Dragão"
+},
+"sid_assault_fleming_sr": {
+"categoria": "arma",
+"foto": "sid_assault_fleming_sr.webp",
+"mitico": false,
+"nome": "O Resmungão"
+},
+"sid_assault_flintlock_sr": {
+"categoria": "arma",
+"foto": "sid_assault_flintlock_sr.webp",
+"mitico": false,
+"nome": "Trabuco"
+},
+"sid_assault_hydra_sr": {
+"categoria": "arma",
+"foto": "sid_assault_hydra_sr.webp",
+"mitico": false,
+"nome": "Hidra"
+},
+"sid_assault_hydraulic_drum_sr": {
+"categoria": "arma",
+"foto": "sid_assault_hydraulic_drum_sr.webp",
+"mitico": false,
+"nome": "Rebitador"
+},
+"sid_assault_invasion_pulserifle_sr": {
+"categoria": "arma",
+"foto": "sid_assault_invasion_pulserifle_sr.webp",
+"mitico": false,
+"nome": "Pulsar Potente"
+},
+"sid_assault_lmg_drum_founders_sr": {
+"categoria": "arma",
+"foto": "sid_assault_lmg_drum_founders_sr.webp",
+"mitico": false,
+"nome": "Rufo de Tambor do Fundador"
+},
+"sid_assault_lmg_halloween_sr": {
+"categoria": "arma",
+"foto": "sid_assault_lmg_halloween_sr.webp",
+"mitico": false,
+"nome": "ML de Bala de Milho"
+},
+"sid_assault_lmg_military_sr": {
+"categoria": "arma",
+"foto": "sid_assault_lmg_military_sr.webp",
+"mitico": false,
+"nome": "HackSAW"
+},
+"sid_assault_lmg_sr": {
+"categoria": "arma",
+"foto": "sid_assault_lmg_sr.webp",
+"mitico": false,
+"nome": "Exterminador"
+},
+"sid_assault_medieval_smg_sr": {
+"categoria": "arma",
+"foto": "sid_assault_medieval_smg_sr.webp",
+"mitico": false,
+"nome": "Cicuta"
+},
+"sid_assault_military_auto_sr": {
+"categoria": "arma",
+"foto": "sid_assault_military_auto_sr.webp",
+"mitico": false,
+"nome": "Lince-pardo"
+},
+"sid_assault_military_burst_sr": {
+"categoria": "arma",
+"foto": "sid_assault_military_burst_sr.webp",
+"mitico": false,
+"nome": "Lince"
+},
+"sid_assault_military_silenced_sr": {
+"categoria": "arma",
+"foto": "sid_assault_military_silenced_sr.webp",
+"mitico": false,
+"nome": "Aparição"
+},
+"sid_assault_military_surgical_sr": {
+"categoria": "arma",
+"foto": "sid_assault_military_surgical_sr.webp",
+"mitico": false,
+"nome": "Tigre"
+},
+"sid_assault_neonglow_lmg_sr": {
+"categoria": "arma",
+"foto": "sid_assault_neonglow_lmg_sr.webp",
+"mitico": false,
+"nome": "Metralhadora Leve Mercúrio"
+},
+"sid_assault_neonglow_sr": {
+"categoria": "arma",
+"foto": "sid_assault_neonglow_sr.webp",
+"mitico": false,
+"nome": "Rifle de Assalto Argônio"
+},
+"sid_assault_ratrod_autodrum_sr": {
+"categoria": "arma",
+"foto": "sid_assault_ratrod_autodrum_sr.webp",
+"mitico": false,
+"nome": "Cisne"
+},
+"sid_assault_ratrod_slug_sr": {
+"categoria": "arma",
+"foto": "sid_assault_ratrod_slug_sr.webp",
+"mitico": false,
+"nome": "Rei Rato"
+},
+"sid_assault_raygun_sr": {
+"categoria": "arma",
+"foto": "sid_assault_raygun_sr.webp",
+"mitico": false,
+"nome": "Raio da Morte"
+},
+"sid_assault_scavenger_sr": {
+"categoria": "arma",
+"foto": "sid_assault_scavenger_sr.webp",
+"mitico": false,
+"nome": "Corte Rente"
+},
+"sid_assault_semiauto_sr": {
+"categoria": "arma",
+"foto": "sid_assault_semiauto_sr.webp",
+"mitico": false,
+"nome": "Caçador"
+},
+"sid_assault_semiauto_steampunk_sr": {
+"categoria": "arma",
+"foto": "sid_assault_semiauto_steampunk_sr.webp",
+"mitico": false,
+"nome": "Pistão a Vapor"
+},
+"sid_assault_shockwave_sr": {
+"categoria": "arma",
+"foto": "sid_assault_shockwave_sr.webp",
+"mitico": false,
+"nome": "Rifle de Letro Choque"
+},
+"sid_assault_singleshot_blackmetal_sr": {
+"categoria": "arma",
+"foto": "sid_assault_singleshot_blackmetal_sr.webp",
+"mitico": false,
+"nome": "Apagão"
+},
+"sid_assault_singleshot_sr": {
+"categoria": "arma",
+"foto": "sid_assault_singleshot_sr.webp",
+"mitico": false,
+"nome": "Martelo Esmagador"
+},
+"sid_assault_smg_invasion_raygun_sr": {
+"categoria": "arma",
+"foto": "sid_assault_smg_invasion_raygun_sr.webp",
+"mitico": false,
+"nome": "Estrela Cadente"
+},
+"sid_assault_smg_silenced_military_sr": {
+"categoria": "arma",
+"foto": "sid_assault_smg_silenced_military_sr.webp",
+"mitico": false,
+"nome": "Espectro com Silenciador"
+},
+"sid_assault_snowball_sr": {
+"categoria": "arma",
+"foto": "sid_assault_snowball_sr.webp",
+"mitico": false,
+"nome": "Bombardeiro de Bola de Neve"
+},
+"sid_assault_steampunk_drum_sr": {
+"categoria": "arma",
+"foto": "sid_assault_steampunk_drum_sr.webp",
+"mitico": false,
+"nome": "Dueto"
+},
+"sid_assault_stormking_sr": {
+"categoria": "arma",
+"foto": "sid_assault_stormking_sr.webp",
+"mitico": true,
+"nome": "Flagelo do Rei da Tempestade"
+},
+"sid_assault_surgical_sr": {
+"categoria": "arma",
+"foto": "sid_assault_surgical_sr.webp",
+"mitico": false,
+"nome": "Sicário"
+},
+"sid_assault_vacuumtube_sr": {
+"categoria": "arma",
+"foto": "sid_assault_vacuumtube_sr.webp",
+"mitico": false,
+"nome": "Rifle com Válvula Termiônica"
+},
+"sid_assault_winter_sr": {
+"categoria": "arma",
+"foto": "sid_assault_winter_sr.webp",
+"mitico": false,
+"nome": "Trem da Dor"
+},
+"sid_blunt_boxing_glove_club_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_boxing_glove_club_sr.webp",
+"mitico": false,
+"nome": "O Competidor"
+},
+"sid_blunt_club_light_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_club_light_sr.webp",
+"mitico": false,
+"nome": "Driver do Masters"
+},
+"sid_blunt_hammer_artdeco_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_hammer_artdeco_sr.webp",
+"mitico": false,
+"nome": "O Pesopesado"
+},
+"sid_blunt_hammer_boombox_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_hammer_boombox_sr.webp",
+"mitico": false,
+"nome": "Batida Perfeita"
+},
+"sid_blunt_hammer_flintlock_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_hammer_flintlock_sr.webp",
+"mitico": false,
+"nome": "Surrador"
+},
+"sid_blunt_hammer_heavy_dragon_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_hammer_heavy_dragon_sr.webp",
+"mitico": false,
+"nome": "Punho do Dragão"
+},
+"sid_blunt_hammer_heavy_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_hammer_heavy_sr.webp",
+"mitico": false,
+"nome": "Martelo da Perdição"
+},
+"sid_blunt_hammer_hydraulic_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_hammer_hydraulic_sr.webp",
+"mitico": false,
+"nome": "Pulverizador"
+},
+"sid_blunt_hammer_medieval_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_hammer_medieval_sr.webp",
+"mitico": false,
+"nome": "Martelo Martelão"
+},
+"sid_blunt_hammer_ratrod_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_hammer_ratrod_sr.webp",
+"mitico": false,
+"nome": "Marreta de Chumbo"
+},
+"sid_blunt_hammer_retroscifi_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_hammer_retroscifi_sr.webp",
+"mitico": false,
+"nome": "Teletransportador de Carcaças"
+},
+"sid_blunt_hammer_rocket_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_hammer_rocket_sr.webp",
+"mitico": false,
+"nome": "Esmaga-carcaças"
+},
+"sid_blunt_hammer_rocket_vt_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_hammer_rocket_vt_sr.webp",
+"mitico": false,
+"nome": "Batedor Vindertech"
+},
+"sid_blunt_hammer_steampunk_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_hammer_steampunk_sr.webp",
+"mitico": false,
+"nome": "O Barão"
+},
+"sid_blunt_hammer_stormking_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_hammer_stormking_sr.webp",
+"mitico": true,
+"nome": "Fúria do Rei da Tempestade"
+},
+"sid_blunt_heavy_flintlock_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_heavy_flintlock_sr.webp",
+"mitico": false,
+"nome": "Dom Corujito"
+},
+"sid_blunt_light_boombox_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_light_boombox_sr.webp",
+"mitico": false,
+"nome": "Macrofone"
+},
+"sid_blunt_light_retroscifi_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_light_retroscifi_sr.webp",
+"mitico": false,
+"nome": "Tacotron 9000"
+},
+"sid_blunt_light_rocketbat_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_light_rocketbat_sr.webp",
+"mitico": false,
+"nome": "Bastão Fortsville 3000"
+},
+"sid_blunt_light_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_light_sr.webp",
+"mitico": false,
+"nome": "Sr. Vermelho"
+},
+"sid_blunt_medium_ratrod_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_medium_ratrod_sr.webp",
+"mitico": false,
+"nome": "Andarilho"
+},
+"sid_blunt_medium_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_medium_sr.webp",
+"mitico": false,
+"nome": "Rebatedor com Encaixe"
+},
+"sid_blunt_scavenger_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_scavenger_sr.webp",
+"mitico": false,
+"nome": "Levando um Cano!"
+},
+"sid_blunt_shovel_halloween_sr": {
+"categoria": "arma",
+"foto": "sid_blunt_shovel_halloween_sr.webp",
+"mitico": false,
+"nome": "A Sete Palmos"
+},
+"sid_ceiling_electric_aoe_sr": {
+"categoria": "armadilha",
+"foto": "sid_ceiling_electric_aoe_sr.webp",
+"mitico": false,
+"nome": "Campo Elétrico de Teto"
+},
+"sid_ceiling_electric_single_sr": {
+"categoria": "armadilha",
+"foto": "sid_ceiling_electric_single_sr.webp",
+"mitico": false,
+"nome": "Zapper de Teto"
+},
+"sid_ceiling_falling_sr": {
+"categoria": "armadilha",
+"foto": "sid_ceiling_falling_sr.webp",
+"mitico": false,
+"nome": "Armadilha de Teto Vacilante"
+},
+"sid_ceiling_gas_sr": {
+"categoria": "armadilha",
+"foto": "sid_ceiling_gas_sr.webp",
+"mitico": false,
+"nome": "Armadilha de Gás de Teto"
+},
+"sid_edged_airplane_axe_sr": {
+"categoria": "arma",
+"foto": "sid_edged_airplane_axe_sr.webp",
+"mitico": false,
+"nome": "Talhador Supersônico"
+},
+"sid_edged_axe_artdeco_sr": {
+"categoria": "arma",
+"foto": "sid_edged_axe_artdeco_sr.webp",
+"mitico": false,
+"nome": "O Grande Machado Deco"
+},
+"sid_edged_axe_blackmetal_sr": {
+"categoria": "arma",
+"foto": "sid_edged_axe_blackmetal_sr.webp",
+"mitico": false,
+"nome": "Triturador de Carcaças"
+},
+"sid_edged_axe_heavy_sr": {
+"categoria": "arma",
+"foto": "sid_edged_axe_heavy_sr.webp",
+"mitico": false,
+"nome": "Vingança do Caçador de Tempestades"
+},
+"sid_edged_axe_heavy_vacuumtube_sr": {
+"categoria": "arma",
+"foto": "sid_edged_axe_heavy_vacuumtube_sr.webp",
+"mitico": false,
+"nome": "Machado com Válvula Termiônica"
+},
+"sid_edged_axe_light_ratrod_sr": {
+"categoria": "arma",
+"foto": "sid_edged_axe_light_ratrod_sr.webp",
+"mitico": false,
+"nome": "Eixo"
+},
+"sid_edged_axe_light_sr": {
+"categoria": "arma",
+"foto": "sid_edged_axe_light_sr.webp",
+"mitico": false,
+"nome": "Martelão"
+},
+"sid_edged_axe_medieval_sr": {
+"categoria": "arma",
+"foto": "sid_edged_axe_medieval_sr.webp",
+"mitico": false,
+"nome": "Vento Vil"
+},
+"sid_edged_axe_medium_laser_sr": {
+"categoria": "arma",
+"foto": "sid_edged_axe_medium_laser_sr.webp",
+"mitico": false,
+"nome": "Armagedom"
+},
+"sid_edged_axe_medium_sr": {
+"categoria": "arma",
+"foto": "sid_edged_axe_medium_sr.webp",
+"mitico": false,
+"nome": "Ira do Reencarnado"
+},
+"sid_edged_axe_neonglow_sr": {
+"categoria": "arma",
+"foto": "sid_edged_axe_neonglow_sr.webp",
+"mitico": false,
+"nome": "Machado Argônio"
+},
+"sid_edged_axe_scavenger_sr": {
+"categoria": "arma",
+"foto": "sid_edged_axe_scavenger_sr.webp",
+"mitico": false,
+"nome": "Machado Achado"
+},
+"sid_edged_axe_vt_sr": {
+"categoria": "arma",
+"foto": "sid_edged_axe_vt_sr.webp",
+"mitico": false,
+"nome": "Rompedor Vindertech"
+},
+"sid_edged_icesword_sr": {
+"categoria": "arma",
+"foto": "sid_edged_icesword_sr.webp",
+"mitico": false,
+"nome": "Sincelar"
+},
+"sid_edged_scythe_blackmetal_sr": {
+"categoria": "arma",
+"foto": "sid_edged_scythe_blackmetal_sr.webp",
+"mitico": false,
+"nome": "Fatiador Melancólico"
+},
+"sid_edged_scythe_flintlock_sr": {
+"categoria": "arma",
+"foto": "sid_edged_scythe_flintlock_sr.webp",
+"mitico": false,
+"nome": "Anzol de Pesca"
+},
+"sid_edged_scythe_laser_sr": {
+"categoria": "arma",
+"foto": "sid_edged_scythe_laser_sr.webp",
+"mitico": false,
+"nome": "Foice da Morte"
+},
+"sid_edged_scythe_neonglow_sr": {
+"categoria": "arma",
+"foto": "sid_edged_scythe_neonglow_sr.webp",
+"mitico": false,
+"nome": "Foice Neon"
+},
+"sid_edged_scythe_sr": {
+"categoria": "arma",
+"foto": "sid_edged_scythe_sr.webp",
+"mitico": false,
+"nome": "Foice Elegante"
+},
+"sid_edged_scythe_steampunk_sr": {
+"categoria": "arma",
+"foto": "sid_edged_scythe_steampunk_sr.webp",
+"mitico": false,
+"nome": "Debulhador a Vapor"
+},
+"sid_edged_sword_artdeco_sr": {
+"categoria": "arma",
+"foto": "sid_edged_sword_artdeco_sr.webp",
+"mitico": false,
+"nome": "A Estraga-prazeres"
+},
+"sid_edged_sword_blackmetal_sr": {
+"categoria": "arma",
+"foto": "sid_edged_sword_blackmetal_sr.webp",
+"mitico": false,
+"nome": "Lâmina Negra"
+},
+"sid_edged_sword_christmas_sr": {
+"categoria": "arma",
+"foto": "sid_edged_sword_christmas_sr.webp",
+"mitico": false,
+"nome": "Árvore Iluminada"
+},
+"sid_edged_sword_dragon_sr": {
+"categoria": "arma",
+"foto": "sid_edged_sword_dragon_sr.webp",
+"mitico": false,
+"nome": "Dente do Dragão"
+},
+"sid_edged_sword_halloween_sr": {
+"categoria": "arma",
+"foto": "sid_edged_sword_halloween_sr.webp",
+"mitico": false,
+"nome": "Lâmina Espectral"
+},
+"sid_edged_sword_heavy_sr": {
+"categoria": "arma",
+"foto": "sid_edged_sword_heavy_sr.webp",
+"mitico": false,
+"nome": "Exterminador de Carcaças"
+},
+"sid_edged_sword_hydraulic_sr": {
+"categoria": "arma",
+"foto": "sid_edged_sword_hydraulic_sr.webp",
+"mitico": false,
+"nome": "Cortador de Pressão"
+},
+"sid_edged_sword_light_sr": {
+"categoria": "arma",
+"foto": "sid_edged_sword_light_sr.webp",
+"mitico": false,
+"nome": "O Grande Golpeador III"
+},
+"sid_edged_sword_medieval_sr": {
+"categoria": "arma",
+"foto": "sid_edged_sword_medieval_sr.webp",
+"mitico": false,
+"nome": "Vontade do Guardião"
+},
+"sid_edged_sword_medium_laser_founders_sr": {
+"categoria": "arma",
+"foto": "sid_edged_sword_medium_laser_founders_sr.webp",
+"mitico": false,
+"nome": "Masamune Flamejante do Fundador"
+},
+"sid_edged_sword_medium_laser_sr": {
+"categoria": "arma",
+"foto": "sid_edged_sword_medium_laser_sr.webp",
+"mitico": false,
+"nome": "Tempestuosa"
+},
+"sid_edged_sword_medium_sr": {
+"categoria": "arma",
+"foto": "sid_edged_sword_medium_sr.webp",
+"mitico": false,
+"nome": "Fatiador"
+},
+"sid_edged_sword_medium_vacuumtube_sr": {
+"categoria": "arma",
+"foto": "sid_edged_sword_medium_vacuumtube_sr.webp",
+"mitico": false,
+"nome": "Espada com Válvula Termiônica"
+},
+"sid_edged_sword_medium_vt_sr": {
+"categoria": "arma",
+"foto": "sid_edged_sword_medium_vt_sr.webp",
+"mitico": false,
+"nome": "Fatiador Vindertech"
+},
+"sid_edged_sword_neonglow_sr": {
+"categoria": "arma",
+"foto": "sid_edged_sword_neonglow_sr.webp",
+"mitico": false,
+"nome": "Espada Criptônio"
+},
+"sid_edged_sword_pirate_sr": {
+"categoria": "arma",
+"foto": "sid_edged_sword_pirate_sr.webp",
+"mitico": false,
+"nome": "Corsária"
+},
+"sid_edged_sword_stormking_sr": {
+"categoria": "arma",
+"foto": "sid_edged_sword_stormking_sr.webp",
+"mitico": true,
+"nome": "Devastação do Rei da Tempestade"
+},
+"sid_explosive_ancient_launcher_sr": {
+"categoria": "arma",
+"foto": "sid_explosive_ancient_launcher_sr.webp",
+"mitico": false,
+"nome": "Lançador Ancestral"
+},
+"sid_explosive_artdeco_sr": {
+"categoria": "arma",
+"foto": "sid_explosive_artdeco_sr.webp",
+"mitico": false,
+"nome": "O Lavrador"
+},
+"sid_explosive_blackmetal_sr": {
+"categoria": "arma",
+"foto": "sid_explosive_blackmetal_sr.webp",
+"mitico": false,
+"nome": "Saqueador do Metal"
+},
+"sid_explosive_boombox_sr": {
+"categoria": "arma",
+"foto": "sid_explosive_boombox_sr.webp",
+"mitico": false,
+"nome": "Destruidor de Decibéis"
+},
+"sid_explosive_fleming_sr": {
+"categoria": "arma",
+"foto": "sid_explosive_fleming_sr.webp",
+"mitico": false,
+"nome": "O Crítico"
+},
+"sid_explosive_invasion_plasmacannon_sr": {
+"categoria": "arma",
+"foto": "sid_explosive_invasion_plasmacannon_sr.webp",
+"mitico": false,
+"nome": "Descarga de Plasma"
+},
+"sid_explosive_launcher_military_sr": {
+"categoria": "arma",
+"foto": "sid_explosive_launcher_military_sr.webp",
+"mitico": false,
+"nome": "Lançador Quádruplo"
+},
+"sid_explosive_launcher_neonglow_sr": {
+"categoria": "arma",
+"foto": "sid_explosive_launcher_neonglow_sr.webp",
+"mitico": false,
+"nome": "Lançador Nobre"
+},
+"sid_explosive_launcher_ratrod_sr": {
+"categoria": "arma",
+"foto": "sid_explosive_launcher_ratrod_sr.webp",
+"mitico": false,
+"nome": "Lançador V6"
+},
+"sid_explosive_medieval_sr": {
+"categoria": "arma",
+"foto": "sid_explosive_medieval_sr.webp",
+"mitico": false,
+"nome": "O Jaguadarte"
+},
+"sid_explosive_retroscifi_sr": {
+"categoria": "arma",
+"foto": "sid_explosive_retroscifi_sr.webp",
+"mitico": false,
+"nome": "Desatomizador 9000"
+},
+"sid_explosive_rocket_winter_sr": {
+"categoria": "arma",
+"foto": "sid_explosive_rocket_winter_sr.webp",
+"mitico": false,
+"nome": "Ajudante do Papai Noel"
+},
+"sid_explosive_shark_sr": {
+"categoria": "arma",
+"foto": "sid_explosive_shark_sr.webp",
+"mitico": false,
+"nome": "Ataque de Tubarão!"
+},
+"sid_explosive_steampunk_sr": {
+"categoria": "arma",
+"foto": "sid_explosive_steampunk_sr.webp",
+"mitico": false,
+"nome": "Canhoneio"
+},
+"sid_explosive_stormking_sr": {
+"categoria": "arma",
+"foto": "sid_explosive_stormking_sr.webp",
+"mitico": true,
+"nome": "Ira do Rei da Tempestade"
+},
+"sid_floor_campfire_sr": {
+"categoria": "armadilha",
+"foto": "sid_floor_campfire_sr.webp",
+"mitico": false,
+"nome": "Fogueira Aconchegante"
+},
+"sid_floor_flamegrill_sr": {
+"categoria": "armadilha",
+"foto": "sid_floor_flamegrill_sr.webp",
+"mitico": false,
+"nome": "Armadilha de Piso Fogo de Grelha"
+},
+"sid_floor_freeze_sr": {
+"categoria": "armadilha",
+"foto": "sid_floor_freeze_sr.webp",
+"mitico": false,
+"nome": "Armadilha Congelante de Piso"
+},
+"sid_floor_health_sr": {
+"categoria": "armadilha",
+"foto": "sid_floor_health_sr.webp",
+"mitico": false,
+"nome": "Plataforma de Cura"
+},
+"sid_floor_launcher_sr": {
+"categoria": "armadilha",
+"foto": "sid_floor_launcher_sr.webp",
+"mitico": false,
+"nome": "Lançador de Piso"
+},
+"sid_floor_spikes_sr": {
+"categoria": "armadilha",
+"foto": "sid_floor_spikes_sr.webp",
+"mitico": false,
+"nome": "Estacas de Piso Retráteis"
+},
+"sid_floor_spikes_wood_sr": {
+"categoria": "armadilha",
+"foto": "sid_floor_spikes_wood_sr.webp",
+"mitico": false,
+"nome": "Estacas de Madeira de Piso"
+},
+"sid_floor_tar_sr": {
+"categoria": "armadilha",
+"foto": "sid_floor_tar_sr.webp",
+"mitico": false,
+"nome": "Poço de Piche"
+},
+"sid_floor_ward_sr": {
+"categoria": "armadilha",
+"foto": "sid_floor_ward_sr.webp",
+"mitico": false,
+"nome": "Armadilha Antiaérea"
+},
+"sid_launcher_flintlock_sr": {
+"categoria": "arma",
+"foto": "sid_launcher_flintlock_sr.webp",
+"mitico": false,
+"nome": "Canhoneta"
+},
+"sid_launcher_grenade_easter_sr": {
+"categoria": "arma",
+"foto": "sid_launcher_grenade_easter_sr.webp",
+"mitico": false,
+"nome": "Lançador de Ovos de Páscoa"
+},
+"sid_launcher_grenade_sr": {
+"categoria": "arma",
+"foto": "sid_launcher_grenade_sr.webp",
+"mitico": false,
+"nome": "Explodidor"
+},
+"sid_launcher_grenade_winter_sr": {
+"categoria": "arma",
+"mitico": false,
+"nome": "Lançador de Bola de Neve"
+},
+"sid_launcher_hydraulic_sr": {
+"categoria": "arma",
+"foto": "sid_launcher_hydraulic_sr.webp",
+"mitico": false,
+"nome": "Estoura Represa"
+},
+"sid_launcher_pumpkin_rpg_sr": {
+"categoria": "arma",
+"foto": "sid_launcher_pumpkin_rpg_sr.webp",
+"mitico": false,
+"nome": "Lançabóbora"
+},
+"sid_launcher_rocket_dragon_sr": {
+"categoria": "arma",
+"foto": "sid_launcher_rocket_dragon_sr.webp",
+"mitico": false,
+"nome": "Fúria do Dragão"
+},
+"sid_launcher_rocket_sr": {
+"categoria": "arma",
+"foto": "sid_launcher_rocket_sr.webp",
+"mitico": false,
+"nome": "Bazuca"
+},
+"sid_launcher_scavenger_sr": {
+"categoria": "arma",
+"foto": "sid_launcher_scavenger_sr.webp",
+"mitico": false,
+"nome": "Canhão de Lixo"
+},
+"sid_launcher_vacuumtube_sr": {
+"categoria": "arma",
+"foto": "sid_launcher_vacuumtube_sr.webp",
+"mitico": false,
+"nome": "Lançador com Válvula Termiônica"
+},
+"sid_piercing_junkyard_sr": {
+"categoria": "arma",
+"foto": "sid_piercing_junkyard_sr.webp",
+"mitico": false,
+"nome": "Lança da Sucata"
+},
+"sid_piercing_spear_blackmetal_sr": {
+"categoria": "arma",
+"foto": "sid_piercing_spear_blackmetal_sr.webp",
+"mitico": false,
+"nome": "Anoitecer"
+},
+"sid_piercing_spear_boombox_sr": {
+"categoria": "arma",
+"foto": "sid_piercing_spear_boombox_sr.webp",
+"mitico": false,
+"nome": "Racha-tímpano"
+},
+"sid_piercing_spear_dragon_sr": {
+"categoria": "arma",
+"foto": "sid_piercing_spear_dragon_sr.webp",
+"mitico": false,
+"nome": "Presa do Dragão"
+},
+"sid_piercing_spear_hydraulic_sr": {
+"categoria": "arma",
+"foto": "sid_piercing_spear_hydraulic_sr.webp",
+"mitico": false,
+"nome": "Dente Serrilhado"
+},
+"sid_piercing_spear_laser_sr": {
+"categoria": "arma",
+"foto": "sid_piercing_spear_laser_sr.webp",
+"mitico": false,
+"nome": "Glória do Fazendeiro"
+},
+"sid_piercing_spear_medieval_sr": {
+"categoria": "arma",
+"foto": "sid_piercing_spear_medieval_sr.webp",
+"mitico": false,
+"nome": "Dom Lancelote"
+},
+"sid_piercing_spear_military_sr": {
+"categoria": "arma",
+"foto": "sid_piercing_spear_military_sr.webp",
+"mitico": false,
+"nome": "Dissecadora"
+},
+"sid_piercing_spear_retroscifi_sr": {
+"categoria": "arma",
+"foto": "sid_piercing_spear_retroscifi_sr.webp",
+"mitico": false,
+"nome": "Expansor de Luz Atômico"
+},
+"sid_piercing_spear_scavenger_sr": {
+"categoria": "arma",
+"foto": "sid_piercing_spear_scavenger_sr.webp",
+"mitico": false,
+"nome": "Cortadora de Cabeças"
+},
+"sid_piercing_spear_sr": {
+"categoria": "arma",
+"foto": "sid_piercing_spear_sr.webp",
+"mitico": false,
+"nome": "Lança Giratória"
+},
+"sid_piercing_spear_steampunk_sr": {
+"categoria": "arma",
+"foto": "sid_piercing_spear_steampunk_sr.webp",
+"mitico": false,
+"nome": "Espeto a Vapor"
+},
+"sid_piercing_spear_vacuumtube_sr": {
+"categoria": "arma",
+"foto": "sid_piercing_spear_vacuumtube_sr.webp",
+"mitico": false,
+"nome": "Lança com Válvula Termiônica"
+},
+"sid_pistol_artdeco_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_artdeco_sr.webp",
+"mitico": false,
+"nome": "A Porta-voz"
+},
+"sid_pistol_auto_retroscifi_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_auto_retroscifi_sr.webp",
+"mitico": false,
+"nome": "Minidestruitron"
+},
+"sid_pistol_auto_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_auto_sr.webp",
+"mitico": false,
+"nome": "Víbora"
+},
+"sid_pistol_autoheavy_founders_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_autoheavy_founders_sr.webp",
+"mitico": false,
+"nome": "Tiro Rápido do Fundador"
+},
+"sid_pistol_autoheavy_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_autoheavy_sr.webp",
+"mitico": false,
+"nome": "Debulhador"
+},
+"sid_pistol_autoheavy_vt_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_autoheavy_vt_sr.webp",
+"mitico": false,
+"nome": "Flamejador Vindertech"
+},
+"sid_pistol_bolt_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_bolt_sr.webp",
+"mitico": false,
+"nome": "Mecanismo"
+},
+"sid_pistol_bone_pistol_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_bone_pistol_sr.webp",
+"mitico": false,
+"nome": "Pistola Primal"
+},
+"sid_pistol_boombox_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_boombox_sr.webp",
+"mitico": false,
+"nome": "Toca-fitas Portátil"
+},
+"sid_pistol_dragon_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_dragon_sr.webp",
+"mitico": false,
+"nome": "Sopro do Dragão"
+},
+"sid_pistol_firecracker_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_firecracker_sr.webp",
+"mitico": false,
+"nome": "Arauto da Liberdade"
+},
+"sid_pistol_fleming_scoped_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_fleming_scoped_sr.webp",
+"mitico": false,
+"nome": "A Ciclope"
+},
+"sid_pistol_fleming_tactical_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_fleming_tactical_sr.webp",
+"mitico": false,
+"nome": "A Vira-casaca"
+},
+"sid_pistol_flintlock_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_flintlock_sr.webp",
+"mitico": false,
+"nome": "Duelista"
+},
+"sid_pistol_gatling_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_gatling_sr.webp",
+"mitico": false,
+"nome": "Monção"
+},
+"sid_pistol_halloween_handcannon_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_halloween_handcannon_sr.webp",
+"mitico": false,
+"nome": "Pistola Fantasma"
+},
+"sid_pistol_handcannon_de_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_handcannon_de_sr.webp",
+"mitico": false,
+"nome": "Águia-careca"
+},
+"sid_pistol_handcannon_semi_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_handcannon_semi_sr.webp",
+"mitico": false,
+"nome": "Falcão"
+},
+"sid_pistol_handcannon_semi_vt_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_handcannon_semi_vt_sr.webp",
+"mitico": false,
+"nome": "Dispersor Vindertech"
+},
+"sid_pistol_handcannon_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_handcannon_sr.webp",
+"mitico": false,
+"nome": "Juiz"
+},
+"sid_pistol_handcannon_vt_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_handcannon_vt_sr.webp",
+"mitico": false,
+"nome": "Destruidor Vindertech"
+},
+"sid_pistol_hydraulic_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_hydraulic_sr.webp",
+"mitico": false,
+"nome": "Cuspidor de Pistão"
+},
+"sid_pistol_medieval_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_medieval_sr.webp",
+"mitico": false,
+"nome": "Basilisco"
+},
+"sid_pistol_neonglow_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_neonglow_sr.webp",
+"mitico": false,
+"nome": "Pistola Criptônio"
+},
+"sid_pistol_paper_airplane_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_paper_airplane_sr.webp",
+"mitico": false,
+"nome": "O Retalhador de Papel"
+},
+"sid_pistol_pirate_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_pirate_sr.webp",
+"mitico": false,
+"nome": "Vingança de Jack"
+},
+"sid_pistol_rapid_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_rapid_sr.webp",
+"mitico": false,
+"nome": "Tempestade Violenta"
+},
+"sid_pistol_ratrod_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_ratrod_sr.webp",
+"mitico": false,
+"nome": "Ratatá"
+},
+"sid_pistol_retroscifi_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_retroscifi_sr.webp",
+"mitico": false,
+"nome": "Plasmatron 9000"
+},
+"sid_pistol_revolver_singleaction_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_revolver_singleaction_sr.webp",
+"mitico": false,
+"nome": "Última Palavra"
+},
+"sid_pistol_rocket_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_rocket_sr.webp",
+"mitico": false,
+"nome": "Pequeno Instrumento da Morte"
+},
+"sid_pistol_scavenger_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_scavenger_sr.webp",
+"mitico": false,
+"nome": "Contracorrente"
+},
+"sid_pistol_semiauto_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_semiauto_sr.webp",
+"mitico": false,
+"nome": "Chacal"
+},
+"sid_pistol_silenced_christmas_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_silenced_christmas_sr.webp",
+"mitico": false,
+"nome": "Cacau .45"
+},
+"sid_pistol_silenced_military_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_silenced_military_sr.webp",
+"mitico": false,
+"nome": "Whisper .45"
+},
+"sid_pistol_singleburst_blackmetal_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_singleburst_blackmetal_sr.webp",
+"mitico": false,
+"nome": "Marcha Fúnebre"
+},
+"sid_pistol_space_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_space_sr.webp",
+"mitico": false,
+"nome": "Invasor Espacial"
+},
+"sid_pistol_steampunk_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_steampunk_sr.webp",
+"mitico": false,
+"nome": "Rolo Compressor"
+},
+"sid_pistol_stormking_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_stormking_sr.webp",
+"mitico": true,
+"nome": "Massacre do Rei da Tempestade"
+},
+"sid_pistol_vacuumtube_auto_sr": {
+"categoria": "arma",
+"mitico": false,
+"nome": "Pistola de Relâmpagos"
+},
+"sid_pistol_vacuumtube_revolver_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_vacuumtube_revolver_sr.webp",
+"mitico": false,
+"nome": "Revólver com Válvula Termiônica"
+},
+"sid_pistol_winter_gingerbread_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_winter_gingerbread_sr.webp",
+"mitico": false,
+"nome": "Destruidor de Gengibre"
+},
+"sid_pistol_zapper_sr": {
+"categoria": "arma",
+"foto": "sid_pistol_zapper_sr.webp",
+"mitico": false,
+"nome": "Zap Zapp"
+},
+"sid_shotgun_artdeco_break_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_artdeco_break_sr.webp",
+"mitico": false,
+"nome": "A Maioral"
+},
+"sid_shotgun_artdeco_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_artdeco_sr.webp",
+"mitico": false,
+"nome": "A Desdenha"
+},
+"sid_shotgun_auto_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_auto_sr.webp",
+"mitico": false,
+"nome": "Rugido do Tigre"
+},
+"sid_shotgun_bone_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_bone_sr.webp",
+"mitico": false,
+"nome": "Espingarda Primal"
+},
+"sid_shotgun_boombox_break_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_boombox_break_sr.webp",
+"mitico": false,
+"nome": "Woofer"
+},
+"sid_shotgun_boombox_drum_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_boombox_drum_sr.webp",
+"mitico": false,
+"nome": "Staccato"
+},
+"sid_shotgun_break_flintlock_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_break_flintlock_sr.webp",
+"mitico": false,
+"nome": "Dragoon"
+},
+"sid_shotgun_break_ou_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_break_ou_sr.webp",
+"mitico": false,
+"nome": "Maverick"
+},
+"sid_shotgun_break_scavenger_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_break_scavenger_sr.webp",
+"mitico": false,
+"nome": "Velha Fumaceira"
+},
+"sid_shotgun_break_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_break_sr.webp",
+"mitico": false,
+"nome": "Trovejante"
+},
+"sid_shotgun_burst_blackmetal_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_burst_blackmetal_sr.webp",
+"mitico": false,
+"nome": "Tambor Preto"
+},
+"sid_shotgun_dragon_drum_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_dragon_drum_sr.webp",
+"mitico": false,
+"nome": "Fogo do Dragão"
+},
+"sid_shotgun_dragon_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_dragon_sr.webp",
+"mitico": false,
+"nome": "Poder do Dragão"
+},
+"sid_shotgun_fleming_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_fleming_sr.webp",
+"mitico": false,
+"nome": "A Intimidadora"
+},
+"sid_shotgun_heavy_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_heavy_sr.webp",
+"mitico": false,
+"nome": "Quebra-ossos"
+},
+"sid_shotgun_hydraulic_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_hydraulic_sr.webp",
+"mitico": false,
+"nome": "Pancadão"
+},
+"sid_shotgun_longarm_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_longarm_sr.webp",
+"mitico": false,
+"nome": "Algoz da Carabina"
+},
+"sid_shotgun_medieval_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_medieval_sr.webp",
+"mitico": false,
+"nome": "Escudeiro Robusto"
+},
+"sid_shotgun_military_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_military_sr.webp",
+"mitico": false,
+"nome": "Infantaria"
+},
+"sid_shotgun_minigun_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_minigun_sr.webp",
+"mitico": false,
+"nome": "Devastador"
+},
+"sid_shotgun_neonglow_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_neonglow_sr.webp",
+"mitico": false,
+"nome": "Espingarda Hélio"
+},
+"sid_shotgun_ratrod_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_ratrod_sr.webp",
+"mitico": false,
+"nome": "Bifásica"
+},
+"sid_shotgun_retroscifi_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_retroscifi_sr.webp",
+"mitico": false,
+"nome": "Pulsor 9000"
+},
+"sid_shotgun_semiauto_scavenger_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_semiauto_scavenger_sr.webp",
+"mitico": false,
+"nome": "Estoura-carcaças"
+},
+"sid_shotgun_semiauto_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_semiauto_sr.webp",
+"mitico": false,
+"nome": "Estouro"
+},
+"sid_shotgun_standard_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_standard_sr.webp",
+"mitico": false,
+"nome": "O Urso"
+},
+"sid_shotgun_standard_vt_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_standard_vt_sr.webp",
+"mitico": false,
+"nome": "Desintegradora Vindertech"
+},
+"sid_shotgun_steampunk_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_steampunk_sr.webp",
+"mitico": false,
+"nome": "Caldeira Dupla"
+},
+"sid_shotgun_tactical_founders_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_tactical_founders_sr.webp",
+"mitico": false,
+"nome": "Desconstrutor do Fundador"
+},
+"sid_shotgun_tactical_precision_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_tactical_precision_sr.webp",
+"mitico": false,
+"nome": "Garra Noturna"
+},
+"sid_shotgun_vacuumtube_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_vacuumtube_sr.webp",
+"mitico": false,
+"nome": "Espingarda com Válvula Termiônica"
+},
+"sid_shotgun_winter_sr": {
+"categoria": "arma",
+"foto": "sid_shotgun_winter_sr.webp",
+"mitico": false,
+"nome": "Atira-rolha"
+},
+"sid_smg_bone_sr": {
+"categoria": "arma",
+"foto": "sid_smg_bone_sr.webp",
+"mitico": false,
+"nome": "SMG Primal"
+},
+"sid_smg_fleming_burstfire_sr": {
+"categoria": "arma",
+"foto": "sid_smg_fleming_burstfire_sr.webp",
+"mitico": false,
+"nome": "A Trindade"
+},
+"sid_smg_fleming_sidefeed_sr": {
+"categoria": "arma",
+"foto": "sid_smg_fleming_sidefeed_sr.webp",
+"mitico": false,
+"nome": "Spray de Pimenta"
+},
+"sid_sniper_amr_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_amr_sr.webp",
+"mitico": false,
+"nome": "Zapotron"
+},
+"sid_sniper_artdeco_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_artdeco_sr.webp",
+"mitico": false,
+"nome": "O Declínio"
+},
+"sid_sniper_auto_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_auto_sr.webp",
+"mitico": false,
+"nome": "Asa da Morte"
+},
+"sid_sniper_bbgun_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_bbgun_sr.webp",
+"mitico": false,
+"nome": "Vingança de Ralphie"
+},
+"sid_sniper_blackmetal_bow_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_blackmetal_bow_sr.webp",
+"mitico": false,
+"nome": "Notívago"
+},
+"sid_sniper_blackmetal_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_blackmetal_sr.webp",
+"mitico": false,
+"nome": "Espreitador da Meia-noite"
+},
+"sid_sniper_boltaction_scope_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_boltaction_scope_sr.webp",
+"mitico": false,
+"nome": "Tiro Certeiro"
+},
+"sid_sniper_boombox_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_boombox_sr.webp",
+"mitico": false,
+"nome": "Crescendo"
+},
+"sid_sniper_crossbow_military_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_crossbow_military_sr.webp",
+"mitico": false,
+"nome": "Besta"
+},
+"sid_sniper_crossbow_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_crossbow_sr.webp",
+"mitico": false,
+"nome": "Destruidor de Corações"
+},
+"sid_sniper_dragon_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_dragon_sr.webp",
+"mitico": false,
+"nome": "Garra do Dragão"
+},
+"sid_sniper_explosivebow_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_explosivebow_sr.webp",
+"mitico": false,
+"nome": "Arco Bombástico"
+},
+"sid_sniper_fleming_bow_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_fleming_bow_sr.webp",
+"mitico": false,
+"nome": "O Instigador"
+},
+"sid_sniper_fleming_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_fleming_sr.webp",
+"mitico": false,
+"nome": "O Limpador"
+},
+"sid_sniper_flintlock_bow_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_flintlock_bow_sr.webp",
+"mitico": false,
+"nome": "O Barril de Pólvora"
+},
+"sid_sniper_flintlock_scope_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_flintlock_scope_sr.webp",
+"mitico": false,
+"nome": "Luneta"
+},
+"sid_sniper_flintlock_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_flintlock_sr.webp",
+"mitico": false,
+"nome": "Velha Betsy"
+},
+"sid_sniper_hydraulic_bow_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_hydraulic_bow_sr.webp",
+"mitico": false,
+"nome": "Dispersor de Compressão"
+},
+"sid_sniper_hydraulic_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_hydraulic_sr.webp",
+"mitico": false,
+"nome": "Tsunami"
+},
+"sid_sniper_invasion_railgun_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_invasion_railgun_sr.webp",
+"mitico": false,
+"nome": "Terceiro Trilho"
+},
+"sid_sniper_medieval_bow_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_medieval_bow_sr.webp",
+"mitico": false,
+"nome": "Arco Cavalheiresco"
+},
+"sid_sniper_medieval_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_medieval_sr.webp",
+"mitico": false,
+"nome": "Ordenança"
+},
+"sid_sniper_military_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_military_sr.webp",
+"mitico": false,
+"nome": "Obliterador"
+},
+"sid_sniper_neon_bow_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_neon_bow_sr.webp",
+"mitico": false,
+"nome": "Arco Xénon"
+},
+"sid_sniper_neonglow_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_neonglow_sr.webp",
+"mitico": false,
+"nome": "Rifle de Precisão Neon"
+},
+"sid_sniper_primal_flamebow_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_primal_flamebow_sr.webp",
+"mitico": false,
+"nome": "Arco de Chamas Primal"
+},
+"sid_sniper_primal_stinkbow_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_primal_stinkbow_sr.webp",
+"mitico": false,
+"nome": "Arco de Fedor Primal"
+},
+"sid_sniper_ratrod_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_ratrod_sr.webp",
+"mitico": false,
+"nome": "Manitiro"
+},
+"sid_sniper_retroscifi_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_retroscifi_sr.webp",
+"mitico": false,
+"nome": "Destruitron 9000"
+},
+"sid_sniper_scavenger_bow_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_scavenger_bow_sr.webp",
+"mitico": false,
+"nome": "Sucatearco"
+},
+"sid_sniper_scavenger_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_scavenger_sr.webp",
+"mitico": false,
+"nome": "Anoitecedor"
+},
+"sid_sniper_shredder_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_shredder_sr.webp",
+"mitico": false,
+"nome": "Super Retalhador"
+},
+"sid_sniper_standard_scope_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_standard_scope_sr.webp",
+"mitico": false,
+"nome": "Libélula com Mira Telescópica"
+},
+"sid_sniper_standard_scope_vt_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_standard_scope_vt_sr.webp",
+"mitico": false,
+"nome": "Eletrocutador Vindertech"
+},
+"sid_sniper_standard_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_standard_sr.webp",
+"mitico": false,
+"nome": "Libélula"
+},
+"sid_sniper_standard_winter_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_standard_winter_sr.webp",
+"mitico": false,
+"nome": "Congelamento"
+},
+"sid_sniper_steampunk_bow_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_steampunk_bow_sr.webp",
+"mitico": false,
+"nome": "Aguaceiro"
+},
+"sid_sniper_steampunk_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_steampunk_sr.webp",
+"mitico": false,
+"nome": "Bon Voyage"
+},
+"sid_sniper_tripleshot_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_tripleshot_sr.webp",
+"mitico": false,
+"nome": "Tiro Triplo"
+},
+"sid_sniper_vacuumtube_bow_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_vacuumtube_bow_sr.webp",
+"mitico": false,
+"nome": "Arco com Válvula Termiônica"
+},
+"sid_sniper_vacuumtube_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_vacuumtube_sr.webp",
+"mitico": false,
+"nome": "Rifle de Precisão com Válvula Termiônica"
+},
+"sid_sniper_valentine_bow_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_valentine_bow_sr.webp",
+"mitico": false,
+"nome": "Música Romântica"
+},
+"sid_sniper_vindertech_bow_sr": {
+"categoria": "arma",
+"foto": "sid_sniper_vindertech_bow_sr.webp",
+"mitico": false,
+"nome": "Rastreador Vindertech"
+},
+"sid_wall_cannons_sr": {
+"categoria": "armadilha",
+"foto": "sid_wall_cannons_sr.webp",
+"mitico": false,
+"nome": "Artilharia Lateral"
+},
+"sid_wall_darts_sr": {
+"categoria": "armadilha",
+"foto": "sid_wall_darts_sr.webp",
+"mitico": false,
+"nome": "Dardos de Parede"
+},
+"sid_wall_electric_sr": {
+"categoria": "armadilha",
+"foto": "sid_wall_electric_sr.webp",
+"mitico": false,
+"nome": "Dínamo de Parede"
+},
+"sid_wall_launcher_sr": {
+"categoria": "armadilha",
+"foto": "sid_wall_launcher_sr.webp",
+"mitico": false,
+"nome": "Lançador de Parede"
+},
+"sid_wall_light_sr": {
+"categoria": "armadilha",
+"foto": "sid_wall_light_sr.webp",
+"mitico": false,
+"nome": "Luzes de Parede"
+},
+"sid_wall_mechstructor_sr": {
+"categoria": "armadilha",
+"foto": "sid_wall_mechstructor_sr.webp",
+"mitico": false,
+"nome": "Zap-o-max"
+},
+"sid_wall_speaker_sr": {
+"categoria": "armadilha",
+"foto": "sid_wall_speaker_sr.webp",
+"mitico": false,
+"nome": "Parede Acústica"
+},
+"sid_wall_wood_spikes_sr": {
+"categoria": "armadilha",
+"foto": "sid_wall_wood_spikes_sr.webp",
+"mitico": false,
+"nome": "Estacas de Parede"
+}
+}

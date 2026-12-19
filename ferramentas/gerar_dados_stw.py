@@ -2,7 +2,7 @@
 
 Fontes: nomes de PRO100KatYT/SaveTheWorldClaimer; ligacao item -> foto e imagens de Ciensprog/Aerial-Launcher.
 A arte e da Epic Games."""
-import io, json, os, re, urllib.request
+import io, json, os, re, sys, urllib.request
 from PIL import Image
 
 NOMES = "https://raw.githubusercontent.com/PRO100KatYT/SaveTheWorldClaimer/main/stringlist.json"
@@ -122,5 +122,46 @@ def main():
     print(len(itens), "itens;", faltou, "sem foto propria")
 
 
+def base_projeto(ident):
+    """'sid_assault_auto_sr_ore_t05' e 'sid_floor_launcher_sr_t01' -> 'sid_assault_auto_sr' / 'sid_floor_launcher_sr'
+    (tira o material e o nivel: o alerta da Epic traz so uma variante do projeto)."""
+    return re.sub(r"(_(ore|crystal))?_t\d\d$", "", ident.lower())
+
+
+def projetos():
+    """Projetos (armas e armadilhas) lendarios e miticos: nome pt-BR, tipo e figura -> arte/stw/projetos.json
+    e arte/stw/projetos/*.webp. Rodar no PC quando sair projeto novo:  python ferramentas/gerar_dados_stw.py projetos"""
+    nomes = json.loads(baixar(NOMES).decode("utf-8-sig"))["Items"]
+    fotos = json.loads(baixar(BRUTO + "assets/data/stw-items.json"))
+    arvore = json.loads(baixar(f"https://api.github.com/repos/{REPO}/git/trees/main?recursive=1"))["tree"]
+    caminhos = {x["path"].split("/")[-1][:-5]: x["path"] for x in arvore if x["path"].endswith(".webp")}
+    os.makedirs(os.path.join(PASTA, "projetos"), exist_ok=True)
+    saida, sem_foto = {}, []
+    for chave, v in nomes.items():
+        tipo, _, ident = chave.partition(":")
+        if tipo != "Schematic" or v.get("rarity") not in ("legendary", "mythic") \
+                or v.get("type") not in ("weapon", "trap"):
+            continue
+        base = base_projeto(ident)
+        if base in saida:
+            continue
+        item = {"nome": (v["name"].get("pt-BR") or v["name"].get("en") or "").strip(),
+                "categoria": "armadilha" if v["type"] == "trap" else "arma",
+                "mitico": v["rarity"] == "mythic"}
+        icone = fotos.get(re.sub(r"^sid_", "", base), {}).get("icon")
+        if icone in caminhos:
+            try:
+                salvar(BRUTO + caminhos[icone], os.path.join(PASTA, "projetos", base + ".webp"), 256)
+                item["foto"] = base + ".webp"
+            except Exception as e:
+                print("sem foto:", base, e)
+        if "foto" not in item:
+            sem_foto.append(base)
+        saida[base] = item
+    with open(os.path.join(PASTA, "projetos.json"), "w", encoding="utf-8") as f:
+        json.dump(saida, f, ensure_ascii=False, indent=0, sort_keys=True)
+    print(len(saida), "projetos;", len(sem_foto), "sem foto:", sem_foto[:15])
+
+
 if __name__ == "__main__":
-    main()
+    projetos() if sys.argv[1:] == ["projetos"] else main()

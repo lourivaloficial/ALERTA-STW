@@ -94,10 +94,35 @@ def variante(ident):
     return v
 
 
-def recompensa(item, itens):
+PROJETOS_SEM_CADASTRO = []          # projetos lendarios do alerta que nao estao em projetos.json (o alertas.py avisa o dono)
+
+
+def base_projeto(ident):
+    """'sid_assault_auto_sr_ore_t05' -> 'sid_assault_auto_sr' (mesma regra de ferramentas/gerar_dados_stw.py)."""
+    return re.sub(r"(_(ore|crystal))?_t\d\d$", "", ident.lower())
+
+
+def projeto(ident, qtd, projetos):
+    """Projeto (arma ou armadilha) LENDARIO ou MITICO do alerta; None para raro/epico ou o que nao e projeto.
+    Nome so do cadastro (arte/stw/projetos.json): sem cadastro nao inventa nome, so avisa."""
+    base = base_projeto(ident)
+    info = (projetos or {}).get(base)
+    if info is None:
+        if re.search(r"_(sr|ur)$", base) and base.startswith("sid_"):
+            PROJETOS_SEM_CADASTRO.append(base)
+        return None
+    arquivo = info.get("foto") or ""
+    foto = os.path.join(AQUI, "stw", "projetos", arquivo) if arquivo else ""
+    return {"tipo": "projeto", "nome": info["nome"], "variant": base, "categoria": info["categoria"],
+            "icone": foto or "projeto:" + info["categoria"], "qtd": qtd, "mitico": bool(info.get("mitico"))}
+
+
+def recompensa(item, itens, projetos=None):
     tipo, _, ident = item["itemType"].partition(":")
     ident = ident.lower()
     qtd = item.get("quantity", 1)
+    if tipo == "Schematic":
+        return projeto(ident, qtd, projetos)
     if tipo == "AccountResource" and "currency_mtx" in ident:
         return {"tipo": "recurso", "nome": "currency_mtxswap", "icone": "", "qtd": str(qtd)}
     if tipo not in ("Hero", "Defender", "Worker"):
@@ -175,6 +200,11 @@ def materiais(mundo, mapas):
 def missoes(mundo):
     with open(os.path.join(AQUI, "stw", "itens.json"), encoding="utf-8") as f:
         itens = json.load(f)
+    try:
+        with open(os.path.join(AQUI, "stw", "projetos.json"), encoding="utf-8") as f:
+            projetos = json.load(f)
+    except OSError:
+        projetos = {}
     por_mapa = {t["theaterId"]: {m["tileIndex"]: m for m in t["availableMissions"]} for t in mundo["missions"]}
     mapas = mapas_validos(mundo)
     saida = []
@@ -185,7 +215,7 @@ def missoes(mundo):
             m = por_mapa.get(t["theaterId"], {}).get(a["tileIndex"])
             if not m:
                 continue
-            recs = [r for r in (recompensa(i, itens) for i in a["missionAlertRewards"]["items"]) if r]
+            recs = [r for r in (recompensa(i, itens, projetos) for i in a["missionAlertRewards"]["items"]) if r]
             missao = montar_missao(m, mapas[t["theaterId"]], recs)
             if missao:
                 saida.append(missao)
