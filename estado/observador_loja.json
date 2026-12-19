@@ -428,22 +428,42 @@
     "Os Simpsons"
    ],
    "visto": "18/12 18:53"
+  },
+  {
+   "data": "2026-12-19",
+   "entraram": [
+    "Carros ",
+    "Duna: Parte Três",
+    "Hatsune Miku",
+    "Marvel",
+    "Ônibus de Batalha"
+   ],
+   "onde": "loja",
+   "sairam": [
+    "Ameaça Tripla",
+    "Stampede",
+    "Vestiário do Esquadrão das Garotas"
+   ],
+   "visto": "18/12 21:19"
   }
  ],
- "loja_data": "2026-12-18T00:00:00Z",
+ "loja_data": "2026-12-19T00:00:00Z",
  "loja_secoes": [
-  "Ameaça Tripla",
   "Bob Esponja Calça Quadrada",
+  "Carros ",
   "David Beckham",
   "Drake",
+  "Duna: Parte Três",
   "FNCS",
   "Festival Invernal ",
   "Gabaritou no Visual",
   "Gestos Icônicos",
+  "Hatsune Miku",
   "Hello Neighbor",
   "HoloLive",
   "Kung Fu Panda",
   "Loja de Envelopamentos",
+  "Marvel",
   "MrBeast",
   "Músicas",
   "Nem Suei",
@@ -452,9 +472,8 @@
   "Post Malone",
   "Reanimal",
   "Ripper",
-  "Stampede",
   "The Elf on the Shelf",
-  "Vestiário do Esquadrão das Garotas"
+  "Ônibus de Batalha"
  ],
  "pagina": {
   "Acessórios de Veículo": 2,
