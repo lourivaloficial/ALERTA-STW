@@ -135,8 +135,8 @@ ALIAS_FIGURA = {"sid_launcher_grenade_winter_sr": "launcher_wintergrenade_sr",
 
 # projetos reais que a fonte de nomes ainda nao tem (pesquisa de 19/12/2026). nome_reserva = nome pt-BR do Battle Royale,
 # nao confirmado no Salve o Mundo; troca por o da fonte de nomes quando ela tiver
-EXTRAS = {"sid_assault_chaosexploder_rifle_sr": {"nome": "Rifle Explosivo do Caos", "categoria": "arma",
-                                                 "mitico": False, "nome_reserva": True,
+EXTRAS = {"sid_assault_chaosexploder_rifle_sr": {"nome": "Explosivo do Caos", "categoria": "arma",
+                                                 "mitico": False, "so_loja": True,    # nome confirmado pelo dono (19/12)
                                                  "figura": "assault_chaosexploder_rifle_sr"},
           # entrada defensiva: so UMA fonte lista como projeto do STW (pode ser arma do Battle Royale); provavelmente nunca cai
           "sid_pistol_dual_sr": {"nome": "Pistolas Duplas", "categoria": "arma", "mitico": False,

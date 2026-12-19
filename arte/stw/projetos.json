@@ -69,8 +69,8 @@
 "categoria": "arma",
 "foto": "sid_assault_chaosexploder_rifle_sr.webp",
 "mitico": false,
-"nome": "Rifle Explosivo do Caos",
-"nome_reserva": true
+"nome": "Explosivo do Caos",
+"so_loja": true
 },
 "sid_assault_doubleshot_sr": {
 "categoria": "arma",
