@@ -133,6 +133,13 @@ ALIAS_FIGURA = {"sid_launcher_grenade_winter_sr": "launcher_wintergrenade_sr",
                 "sid_pistol_vacuumtube_auto_sr": "pistol_auto_vacuumtube_sr"}
 
 
+# projetos reais que a fonte de nomes ainda nao tem (pesquisa de 19/12/2026). nome_reserva = nome pt-BR do Battle Royale,
+# nao confirmado no Salve o Mundo; troca por o da fonte de nomes quando ela tiver
+EXTRAS = {"sid_assault_chaosexploder_rifle_sr": {"nome": "Rifle Explosivo do Caos", "categoria": "arma",
+                                                 "mitico": False, "nome_reserva": True,
+                                                 "figura": "assault_chaosexploder_rifle_sr"}}
+
+
 def projetos():
     """Projetos (armas e armadilhas) lendarios e miticos: nome pt-BR, tipo e figura -> arte/stw/projetos.json
     e arte/stw/projetos/*.webp. Rodar no PC quando sair projeto novo:  python ferramentas/gerar_dados_stw.py projetos"""
@@ -162,6 +169,17 @@ def projetos():
                 print("sem foto:", base, e)
         if "foto" not in item:
             sem_foto.append(base)
+        saida[base] = item
+    for base, extra in EXTRAS.items():
+        if base in saida:                                   # a fonte de nomes ja passou a ter: vale a dela
+            continue
+        item = {k: v for k, v in extra.items() if k != "figura"}
+        icone = fotos.get(extra["figura"], {}).get("icon")
+        if icone in caminhos:
+            salvar(BRUTO + caminhos[icone], os.path.join(PASTA, "projetos", base + ".webp"), 256)
+            item["foto"] = base + ".webp"
+        else:
+            print("sem figura para", base)
         saida[base] = item
     with open(os.path.join(PASTA, "projetos.json"), "w", encoding="utf-8") as f:
         json.dump(saida, f, ensure_ascii=False, indent=0, sort_keys=True)
