@@ -63,6 +63,10 @@
   "1iWVhZnloNRR7L5XkFYCvX-8hiQLr4M7w": {
    "nome": "19-12-2026/12h27 - Roblox and Fortnite turn The Rock and Jack Black i",
    "quando": "2026-12-19T15:42:23.024861+00:00"
+  },
+  "17CZHKdz9UHiRNrzL6zPljzDqKS-u9CJf": {
+   "nome": "19-12-2026/14h09 - Tfue Serie Icones chega a loja",
+   "quando": "2026-12-19T17:22:18.499130+00:00"
   }
  },
  "avisados": {},
@@ -229,6 +233,16 @@
     "turn"
    ],
    "2026-12-19T15:42:37.371923+00:00",
+   false
+  ],
+  [
+   [
+    "icones",
+    "loja",
+    "serie",
+    "tfue"
+   ],
+   "2026-12-19T17:22:31.484484+00:00",
    false
   ]
  ]
