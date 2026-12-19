@@ -39,6 +39,18 @@
   "1RRQStucQGcwRGB6_bprdSpEqhCadhIqS": {
    "nome": "18-12-2026/21h27 - È stata decriptataaggiunta l'emote Spend Dat ai fi",
    "quando": "2026-12-19T03:12:21.982867+00:00"
+  },
+  "1C2hqNk28ioOL8KV1Vq9sfz0Csypf79qv": {
+   "nome": "19-12-2026/00h27 - A McLaren Senna, ícone da F1 feita em homenagem ao",
+   "quando": "2026-12-19T03:52:39.120363+00:00"
+  },
+  "1mQZADnZhY4V_fPZ4wsBgWp_fXsWitfvI": {
+   "nome": "19-12-2026/00h27 - Agora você pilota! Aperte o cinto e parta para a v",
+   "quando": "2026-12-19T03:52:39.120363+00:00"
+  },
+  "1HUAaKAsToUMACusuEr13eITGjHyQMHRP": {
+   "nome": "19-12-2026/00h27 - Ela anima Hokkaido durante o inverno. Peguem seus ",
+   "quando": "2026-12-19T03:52:39.120363+00:00"
   }
  },
  "avisados": {},
@@ -138,6 +150,40 @@
     "stata"
    ],
    "2026-12-19T03:12:33.217839+00:00",
+   false
+  ],
+  [
+   [
+    "feita",
+    "homenagem",
+    "mclaren",
+    "senna",
+    "ícone"
+   ],
+   "2026-12-19T03:52:50.729656+00:00",
+   true
+  ],
+  [
+   [
+    "aperte",
+    "cinto",
+    "parta",
+    "pilota",
+    "você"
+   ],
+   "2026-12-19T03:52:53.335875+00:00",
+   true
+  ],
+  [
+   [
+    "anima",
+    "durante",
+    "hokkaido",
+    "inverno",
+    "peguem",
+    "seus"
+   ],
+   "2026-12-19T03:52:54.897956+00:00",
    false
   ]
  ]
