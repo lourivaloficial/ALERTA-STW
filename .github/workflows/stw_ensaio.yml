@@ -1,0 +1,27 @@
+name: Ensaio Salve o Mundo (so Drive)
+
+# So por botao. Gera a loja semanal e as armas com a loja de HOJE e grava no Drive em pastas "ENSAIO - ...",
+# conferindo de volta (arquivos, tamanhos, arte em branco) num RELATORIO.txt. NAO posta no Telegram e NAO mexe no estado.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stw-ensaio
+  cancel-in-progress: false
+
+jobs:
+  ensaio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - run: python robos/stw.py ensaio
+        env:
+          GDRIVE_LOGIN: ${{ secrets.GDRIVE_LOGIN }}

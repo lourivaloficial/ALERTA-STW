@@ -849,8 +849,78 @@ def previa(pasta):
         print(f"===== {nome}\n{pronto[1]}")
 
 
+def conferir_ensaio(nuvem, pasta, dia):
+    """Le de volta o que foi para o Drive e confere: arquivos esperados, dimensoes e arte em branco. Devolve linhas."""
+    linhas = []
+    destino = nuvem.caminho("Lorivas", pasta, dia)
+    if not destino:
+        return [f"ERRO: a pasta {pasta}/{dia} nao existe no Drive"]
+    nomes = {f["name"]: f for f in nuvem.filhos(destino)}
+    for esperado in ("01.jpg", "dados.json", "secoes.txt", "legenda.txt", "Stories"):
+        linhas.append(("ok   " if esperado in nomes else "FALTA ") + esperado)
+    tem_codigo = any(n.startswith("02") for n in nomes)
+    linhas.append(("ok   " if tem_codigo else "FALTA ") + "02.jpg (banner do codigo)")
+
+    def olhar(nome, f, tam):
+        try:
+            im = Image.open(io.BytesIO(nuvem.baixar(f["id"])))
+            px = list(ImageOps.grayscale(im.convert("RGB")).resize((64, 64)).getdata())
+            media = sum(px) / len(px)
+            em_branco = (sum((v - media) ** 2 for v in px) / len(px)) ** 0.5 < 8
+            certo = im.size == tam if tam else True
+            linhas.append(f"{'ok   ' if certo and not em_branco else 'ERRO '} {nome}: {im.size[0]}x{im.size[1]}"
+                          + (" (esperado " + "x".join(map(str, tam)) + ")" if tam and not certo else "")
+                          + (" PARECE EM BRANCO" if em_branco else ""))
+        except Exception as e:
+            linhas.append(f"ERRO  {nome} nao abre: {e!r}")
+    if "01.jpg" in nomes:
+        olhar("01.jpg", nomes["01.jpg"], None)
+    if "Stories" in nomes:
+        for f in nuvem.filhos(nomes["Stories"]["id"]):
+            if f["name"].endswith(".jpg"):
+                olhar("Stories/" + f["name"], f, (1080, 1920))
+    return linhas
+
+
+def ensaio():
+    """ENSAIO da estreia da loja semanal e das armas (23/12): gera com a loja de HOJE e grava no Drive em pastas
+    'ENSAIO - ...', confere de volta e escreve RELATORIO.txt. NAO posta no Telegram, NAO mexe no estado."""
+    agora = datetime.now(BRT)
+    login = os.environ.get("GDRIVE_LOGIN")
+    if not login:
+        raise SystemExit("falta GDRIVE_LOGIN")
+    sys.path.insert(0, os.path.join(os.path.dirname(PASTA), "ferramentas"))
+    import drive_nuvem
+    nuvem = drive_nuvem.Drive(login)
+    loja = baixar_texto(URL_LOJA)
+    dia = f"{agora:%d-%m-%Y}"
+    saidas = []
+    itens = ler_loja(loja)
+    if itens:
+        jpg, _ = montar_loja(itens, agora.strftime("%d/%m"))
+        arte_para_o_drive("ENSAIO - Loja Semanal Salve o Mundo", "loja_semanal_salve_o_mundo", "Loja semanal",
+                          jpg, agora, fim_da_loja_semanal(agora), itens, "LOJA SEMANAL")
+        saidas.append(("ENSAIO - Loja Semanal Salve o Mundo", len(itens)))
+    armas = so_armas(ler_loja(loja, "Event Shop"))
+    if armas:
+        jpg, _ = montar_armas(armas, agora.strftime("%d/%m"))
+        arte_para_o_drive("ENSAIO - Armas Salve o Mundo", "armas_salve_o_mundo", "Armas na loja", jpg, agora,
+                          fim_na_epic(), armas, "ARMAS NA LOJA", ate(agora.strftime("%d/%m")))
+        saidas.append(("ENSAIO - Armas Salve o Mundo", len(armas)))
+    if not saidas:
+        print("ensaio: a loja de hoje nao trouxe itens"); return
+    for pasta, n in saidas:
+        linhas = [f"Ensaio de {agora:%d/%m/%Y %H:%M} (Brasília) com a loja de hoje: {n} itens. Nada foi postado.", ""]
+        linhas += conferir_ensaio(nuvem, pasta, dia)
+        destino = nuvem.pasta("Lorivas", pasta, dia)
+        nuvem.enviar(destino, "RELATORIO.txt", ("\n".join(linhas) + "\n").encode("utf-8-sig"))
+        print("\n".join(linhas))
+
+
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "previa":
+    if len(sys.argv) > 1 and sys.argv[1] == "ensaio":
+        ensaio()
+    elif len(sys.argv) > 1 and sys.argv[1] == "previa":
         previa(sys.argv[2] if len(sys.argv) > 2 else "previa_stw")
     else:
         main()
