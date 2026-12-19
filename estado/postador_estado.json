@@ -27,6 +27,14 @@
   "1EwxCw5TA-ZvMqo2Dytt40r46d2atnJi1": {
    "nome": "18-12-2026/11h47 - 🟤 TRAILER — FORTNITE DUNA PARTE 3",
    "quando": "2026-12-18T22:17:03.624318+00:00"
+  },
+  "1S-qMtXM5q20pLxQEPUfY_r4EjPS8CEB-": {
+   "nome": "18-12-2026/20h47 - O calçado “MSCHF Big Red Boot” retorna à Loja do F",
+   "quando": "2026-12-19T00:22:20.930660+00:00"
+  },
+  "13GSm4OzFL1RVp9byB3nwJ3gH0fd-tGGj": {
+   "nome": "18-12-2026/20h47 - 🍬 A Picareta Machado Doce retorna à Loja do Fortni",
+   "quando": "2026-12-19T00:22:20.930660+00:00"
   }
  },
  "avisados": {},
@@ -94,6 +102,29 @@
    ],
    "2026-12-18T22:17:13.193326+00:00",
    true
+  ],
+  [
+   [
+    "boot",
+    "calçado",
+    "loja",
+    "mschf",
+    "retorna"
+   ],
+   "2026-12-19T00:22:31.039481+00:00",
+   false
+  ],
+  [
+   [
+    "doce",
+    "fortni",
+    "loja",
+    "machado",
+    "picareta",
+    "retorna"
+   ],
+   "2026-12-19T00:22:33.345401+00:00",
+   false
   ]
  ]
 }
