@@ -55,6 +55,10 @@
   "1g5cGP0zsjept8XbE5xRATzu4H87npLGe": {
    "nome": "19-12-2026/10h09 - BABYMETAL METAL NITE show gratuito",
    "quando": "2026-12-19T13:22:19.241452+00:00"
+  },
+  "1hH9No3N2UwKSoMqVC1JlAsiagp8LU9sM": {
+   "nome": "19-12-2026/11h07 - 📂 Sono stati decriptatiaggiunti 6 nuovi cosmetici ",
+   "quando": "2026-12-19T14:48:46.901687+00:00"
   }
  },
  "avisados": {},
@@ -199,6 +203,17 @@
     "show"
    ],
    "2026-12-19T13:22:30.624849+00:00",
+   false
+  ],
+  [
+   [
+    "cosmetici",
+    "decriptatiaggiunti",
+    "nuovi",
+    "sono",
+    "stati"
+   ],
+   "2026-12-19T14:49:03.466506+00:00",
    false
   ]
  ]
