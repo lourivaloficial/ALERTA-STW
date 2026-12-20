@@ -50,10 +50,18 @@ def ja_estavam(dia):
         return set()
 
 
+CONTINUAM = set()         # chaves das colecoes que ja estavam na loja e ganham item novo (vao com "itens novos")
+
+
 def secoes_novas(paginas, dia):
-    """Secoes que so comecam no dia da proxima loja: [(nome, abas, fundo)]."""
+    """Secoes que so comecam no dia da proxima loja: [(nome, abas, fundo)].
+    Colecao que continua entra se o itemshop.gg mostra item dela que comeca no dia (skin nova do mesmo jeito)."""
     out = []
+    com_item = set(amanha(dia=dia))
     antigas = ja_estavam(dia)
+    CONTINUAM.clear()
+    CONTINUAM.update(antigas & com_item)
+    antigas -= com_item
     for s in paginas:
         nome = (s.get("displayName") or "").strip()
         datas = {x for x in inicios(s, set()) if x > "2023-01-01"}     # 2023-01-01 e data de enfeite da Epic
@@ -64,11 +72,20 @@ def secoes_novas(paginas, dia):
     return out
 
 
-def amanha(futuras=True):
+def amanha(futuras=True, dia=None):
     """{colecao (nome em portugues): secao do itemshop.gg}. futuras = as que ainda vao abrir; False = todas
-    (depois das 21h). {} se o site falhar."""
+    (depois das 21h). dia = tambem as colecoes que continuam mas tem item que comeca nesse dia (so esses itens).
+    {} se o site falhar."""
     try:
-        secoes = [s for s in ler_json(URL_AMANHA)["data"]["sections"] if s.get("upcoming") or not futuras]
+        todas = ler_json(URL_AMANHA)["data"]["sections"]
+        secoes = [s for s in todas if s.get("upcoming") or not futuras]
+        if dia:
+            for s in todas:
+                if s in secoes:
+                    continue
+                novos = [i for i in s.get("items") or [] if ((i.get("availability") or {}).get("from") or "")[:10] == dia]
+                if novos:
+                    secoes.append(dict(s, items=novos))
         if not secoes:
             return {}
         pt, en = (ler_json(u)["shopData"]["sections"] for u in (URL_SECOES, URL_SECOES.replace("pt-BR", "en-US")))
@@ -120,7 +137,8 @@ def figuras(nome, itens, atual):
 
 def legenda(novas, dia):
     data = date.fromisoformat(dia)
-    lista = "\n".join(f"• {html.escape(n)}" + (f" ({a} abas)" if a > 1 else "") for n, a, _ in novas)
+    lista = "\n".join(f"• {html.escape(n)}" + (f" ({a} abas)" if a > 1 else "")
+                      + (" — itens novos" if marca.chave(n) in CONTINUAM else "") for n, a, _ in novas)
     return (f"🛒 <b>Chegando na loja | {loja.MESES[data.month - 1]} {data.day}</b>\n\n{lista}\n\n"
             "A loja vira às 21h (horário de Brasília)\nCódigo de criador: <b>lorivas</b>")
 
@@ -162,12 +180,18 @@ def main():
     print("novas:", [n for n, _, _ in novas])
     if not novas:
         return
-    previa = amanha()
+    previa = amanha(dia=dia)
     faltam = [n for n, _, _ in novas if marca.chave(n) not in previa]
     print("sem previa ainda:", faltam)
     # a previa sai entre 16h e 20h: espera ate 20:15 para nao postar pela metade
     if faltam and not teste and not forcar and not refazer and (agora.hour, agora.minute) < (20, 15):
         return
+    if faltam and not teste and not forcar and not previa:      # fonte fora do ar: nunca parcial em silencio
+        loja.avisar_dono("⚠️ Chegando na loja de " + dia + ": a previa do itemshop.gg nao veio. Coleção que continua "
+                         "com item novo pode ficar de fora. Confira a loja das 21h.")
+    if not CONTINUAM and not teste and not forcar and not refazer:   # sintoma de 19/12: so coleção nova, nenhuma com item novo
+        loja.avisar_dono("ℹ️ Chegando na loja de " + dia + ": veio so coleção nova, nenhuma coleção que continua com "
+                         "item novo. Se voce viu skin nova em coleção antiga na loja das 21h, me avise.")
     try:
         import cartoes
         imagens, _ = cartoes.montar(dia, novas, previa, ler_json(URL_ITENS)["data"], atual["entries"])
