@@ -83,6 +83,10 @@
   "1O7Uo312S3UxKCAOM_F9tckjsfScASU1X": {
    "nome": "19-12-2026/20h47 - ❄️MAIS UM! O Traje Embananado — Congelado NÃO é ma",
    "quando": "2026-12-20T00:22:20.909388+00:00"
+  },
+  "1uoOgaqLHe6MLiB8qXjvrMZY1wUMICuNR": {
+   "nome": "19-12-2026/22h35 - Seafue reativo video Tfue",
+   "quando": "2026-12-20T01:42:27.888688+00:00"
   }
  },
  "avisados": {},
@@ -299,6 +303,16 @@
    ],
    "2026-12-20T00:22:41.761631+00:00",
    false
+  ],
+  [
+   [
+    "reativo",
+    "seafue",
+    "tfue",
+    "video"
+   ],
+   "2026-12-20T01:42:51.044582+00:00",
+   true
   ]
  ]
 }
