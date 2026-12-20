@@ -111,6 +111,10 @@
   "1mcAmG7OLgwFVxQa2v656Cg4G_k0HdAWz": {
    "nome": "20-12-2026/14h09 - Trailer oficial Family Guy Fortnite",
    "quando": "2026-12-20T17:21:13.699189+00:00"
+  },
+  "1r_Q6SsfVmCsY6tcnjBj-J6bFRJS4i0my": {
+   "nome": "20-12-2026/16h07 - 🔸 Una nuova collaborazione con KIM KARDASHIAN usci",
+   "quando": "2026-12-20T20:02:52.237176+00:00"
   }
  },
  "avisados": {},
@@ -398,6 +402,16 @@
    ],
    "2026-12-20T17:21:41.240461+00:00",
    true
+  ],
+  [
+   [
+    "collaborazione",
+    "kardashian",
+    "nuova",
+    "usci"
+   ],
+   "2026-12-20T20:03:18.952772+00:00",
+   false
   ]
  ]
 }
