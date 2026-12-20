@@ -99,6 +99,10 @@
   "1iU4zwF3uNiSQJNtDkPtmHOMIORuSix0o": {
    "nome": "20-12-2026/12h10 - Destaque Fawna e Elfina Beldades Invernais",
    "quando": "2026-12-20T15:12:21.043924+00:00"
+  },
+  "16vjFE9GD9IRK6706wTJDVKURAmGM24In": {
+   "nome": "20-12-2026/12h22 - Elfina e Fawna showcase pacote Beldades Invernais",
+   "quando": "2026-12-20T15:32:19.483891+00:00"
   }
  },
  "avisados": {},
@@ -357,6 +361,18 @@
    ],
    "2026-12-20T15:12:46.606013+00:00",
    false
+  ],
+  [
+   [
+    "beldades",
+    "elfina",
+    "fawna",
+    "invernais",
+    "pacote",
+    "showcase"
+   ],
+   "2026-12-20T15:32:36.904809+00:00",
+   true
   ]
  ]
 }
