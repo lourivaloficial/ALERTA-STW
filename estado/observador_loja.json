@@ -492,13 +492,24 @@
     "Vestiário do Esquadrão das Garotas"
    ],
    "visto": "19/12 17:52"
+  },
+  {
+   "data": "2026-12-20",
+   "entraram": [
+    "TFUE"
+   ],
+   "onde": "loja",
+   "sairam": [
+    "Bob Esponja Calça Quadrada",
+    "David Beckham",
+    "Hello Neighbor"
+   ],
+   "visto": "19/12 21:09"
   }
  ],
- "loja_data": "2026-12-19T00:00:00Z",
+ "loja_data": "2026-12-20T00:00:00Z",
  "loja_secoes": [
-  "Bob Esponja Calça Quadrada",
   "Carros ",
-  "David Beckham",
   "Drake",
   "Duna: Parte Três",
   "FNCS",
@@ -506,7 +517,6 @@
   "Gabaritou no Visual",
   "Gestos Icônicos",
   "Hatsune Miku",
-  "Hello Neighbor",
   "HoloLive",
   "Kung Fu Panda",
   "Loja de Envelopamentos",
@@ -519,6 +529,7 @@
   "Post Malone",
   "Reanimal",
   "Ripper",
+  "TFUE",
   "The Elf on the Shelf",
   "Ônibus de Batalha"
  ],
