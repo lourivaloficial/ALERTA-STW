@@ -103,6 +103,10 @@
   "16vjFE9GD9IRK6706wTJDVKURAmGM24In": {
    "nome": "20-12-2026/12h22 - Elfina e Fawna showcase pacote Beldades Invernais",
    "quando": "2026-12-20T15:32:19.483891+00:00"
+  },
+  "1Fbz18Jun_TazHLc6jriszZ8gvVQ_VGok": {
+   "nome": "20-12-2026/13h05 - Jogo gratis Epic Graveyard Keeper",
+   "quando": "2026-12-20T16:12:20.846102+00:00"
   }
  },
  "avisados": {},
@@ -373,6 +377,16 @@
    ],
    "2026-12-20T15:32:36.904809+00:00",
    true
+  ],
+  [
+   [
+    "gratis",
+    "graveyard",
+    "jogo",
+    "keeper"
+   ],
+   "2026-12-20T16:12:37.187170+00:00",
+   false
   ]
  ]
 }
