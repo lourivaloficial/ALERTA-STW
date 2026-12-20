@@ -79,6 +79,10 @@
   "11Hzf0fYfD1VeVTshxNYfSgGcinQiXfks": {
    "nome": "19-12-2026/19h39 - Drops Twitch Tfue spray e emoticon gratis",
    "quando": "2026-12-19T22:51:15.814606+00:00"
+  },
+  "1O7Uo312S3UxKCAOM_F9tckjsfScASU1X": {
+   "nome": "19-12-2026/20h47 - ❄️MAIS UM! O Traje Embananado — Congelado NÃO é ma",
+   "quando": "2026-12-20T00:22:20.909388+00:00"
   }
  },
  "avisados": {},
@@ -284,6 +288,16 @@
     "twitch"
    ],
    "2026-12-19T22:51:35.660151+00:00",
+   false
+  ],
+  [
+   [
+    "congelado",
+    "embananado",
+    "mais",
+    "traje"
+   ],
+   "2026-12-20T00:22:41.761631+00:00",
    false
   ]
  ]
