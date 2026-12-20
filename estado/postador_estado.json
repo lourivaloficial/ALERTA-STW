@@ -87,6 +87,10 @@
   "1uoOgaqLHe6MLiB8qXjvrMZY1wUMICuNR": {
    "nome": "19-12-2026/22h35 - Seafue reativo video Tfue",
    "quando": "2026-12-20T01:42:27.888688+00:00"
+  },
+  "1ZycEg4LM4xksIKPjvF3VcY10NdhdGHPh": {
+   "nome": "20-12-2026/11h59 - Family Guy showcase Peter Griffin",
+   "quando": "2026-12-20T15:02:18.405399+00:00"
   }
  },
  "avisados": {},
@@ -312,6 +316,16 @@
     "video"
    ],
    "2026-12-20T01:42:51.044582+00:00",
+   true
+  ],
+  [
+   [
+    "family",
+    "griffin",
+    "peter",
+    "showcase"
+   ],
+   "2026-12-20T15:02:41.332918+00:00",
    true
   ]
  ]
