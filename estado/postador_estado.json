@@ -91,6 +91,14 @@
   "1ZycEg4LM4xksIKPjvF3VcY10NdhdGHPh": {
    "nome": "20-12-2026/11h59 - Family Guy showcase Peter Griffin",
    "quando": "2026-12-20T15:02:18.405399+00:00"
+  },
+  "1ZJtJugarCk07JDHDHgu_Ul393rP9igUa": {
+   "nome": "20-12-2026/12h07 - Stewie e Brian showcase mascotes Family Guy",
+   "quando": "2026-12-20T15:12:21.043924+00:00"
+  },
+  "1iU4zwF3uNiSQJNtDkPtmHOMIORuSix0o": {
+   "nome": "20-12-2026/12h10 - Destaque Fawna e Elfina Beldades Invernais",
+   "quando": "2026-12-20T15:12:21.043924+00:00"
   }
  },
  "avisados": {},
@@ -327,6 +335,28 @@
    ],
    "2026-12-20T15:02:41.332918+00:00",
    true
+  ],
+  [
+   [
+    "brian",
+    "family",
+    "mascotes",
+    "showcase",
+    "stewie"
+   ],
+   "2026-12-20T15:12:44.569201+00:00",
+   true
+  ],
+  [
+   [
+    "beldades",
+    "destaque",
+    "elfina",
+    "fawna",
+    "invernais"
+   ],
+   "2026-12-20T15:12:46.606013+00:00",
+   false
   ]
  ]
 }
