@@ -30,7 +30,7 @@ BRT = timezone(timedelta(hours=-3))
 URL_NOTICIAS = "https://fortnite-api.com/v2/news/br?language=pt-BR"
 URL_LOJA = "https://fortnite-api.com/v2/shop?language=pt-BR"
 MAX_POR_RODADA = 8
-MAX_MP4_MB = 40
+MAX_MP4_MB = 80
 CORRECAO = re.compile(r"\b(corre[cç][aã]o|corrigindo|errata|atualiza[cç][aã]o:|update:)", re.I)
 
 
@@ -268,9 +268,10 @@ def decidir(m, canal, fatos, estado, hoje, usa_midia=True):
         return None, "titulo sem palavras que identifiquem o assunto"
     corrige = bool(CORRECAO.search(texto))
     repetido = None if corrige else achar_assunto(estado, hoje, titulo)
-    if chave in estado["assuntos_do_dia"].get(hoje, []) and not corrige and not repetido:
+    # Video de skin/gesto nunca e descartado por assunto repetido: cai no Drive com midia_limpa=false e o Muse confere
+    if chave in estado["assuntos_do_dia"].get(hoje, []) and not corrige and not repetido and not m["video"]:
         return None, "assunto ja coletado hoje"
-    if not repetido and assuntos.ja_saiu(titulo) and not corrige:
+    if not repetido and assuntos.ja_saiu(titulo) and not corrige and not m["video"]:
         return None, "assunto ja saiu no grupo"
     if not repetido and not corrige and not m["video"] and ja_postado(titulo):      # video novo pode completar o post
         return None, "assunto ja postado no grupo nas ultimas 48h (sem fato novo)"
@@ -392,11 +393,12 @@ def ler_candidatos(cfg, estado, hoje, fatos_fn):
                 continue
             fatos = fatos if fatos is not None else fatos_fn()
             contagem[rotulo]["novos"] += 1
-            d, motivo = decidir(m, nome, fatos, estado, hoje, usa_midia)
+            usa = usa_midia or bool(m["video"])               # canal sem midia: o VIDEO ainda vai (midia_limpa=false)
+            d, motivo = decidir(m, nome, fatos, estado, hoje, usa)
             estado["ids"].append(m["id"])
             if not d:
                 print("pulei", m["id"], "-", motivo); continue
-            cands.append({"d": d, "m": m, "idioma": idioma, "usa_midia": usa_midia, "origem": "telegram", "rotulo": rotulo})
+            cands.append({"d": d, "m": m, "idioma": idioma, "usa_midia": usa, "origem": "telegram", "rotulo": rotulo})
     for f in cfg.get("rss") or []:
         nome, url, tipo = f["nome"], f["url"], f.get("tipo", "site")
         contagem.setdefault(nome, {"novos": 0, "entregues": 0, "somados": 0})
