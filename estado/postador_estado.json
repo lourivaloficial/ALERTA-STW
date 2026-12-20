@@ -119,6 +119,10 @@
   "1J7Er2uLxZlR3LbVA9FM1klM74aY7Ct9N": {
    "nome": "20-12-2026/16h07 - 🔸 LUNEDÌ DELLA MAESTRIA DOMANI DALLE 1500",
    "quando": "2026-12-20T20:52:17.948908+00:00"
+  },
+  "1BfhnKfdLCWe5JrkR6br2kqcduqdOKPip": {
+   "nome": "20-12-2026/20h30 - Kim Kardashian vermelha showcase em jogo",
+   "quando": "2026-12-20T23:42:19.993449+00:00"
   }
  },
  "avisados": {},
@@ -427,6 +431,16 @@
    ],
    "2026-12-20T20:52:42.034632+00:00",
    false
+  ],
+  [
+   [
+    "jogo",
+    "kardashian",
+    "showcase",
+    "vermelha"
+   ],
+   "2026-12-20T23:42:49.301290+00:00",
+   true
   ]
  ]
 }
