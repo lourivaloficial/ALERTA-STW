@@ -505,6 +505,50 @@
     "Hello Neighbor"
    ],
    "visto": "19/12 21:09"
+  },
+  {
+   "abas": {
+    "Carros ": [
+     2,
+     1
+    ],
+    "Duna: Parte Três": [
+     6,
+     3
+    ],
+    "Festival Invernal ": [
+     26,
+     32
+    ],
+    "Gabaritou no Visual": [
+     9,
+     7
+    ],
+    "Loja de Envelopamentos": [
+     2,
+     4
+    ],
+    "TFUE": [
+     2,
+     4
+    ],
+    "The Elf on the Shelf": [
+     1,
+     2
+    ]
+   },
+   "alterada": "2026-12-20T15:45:44.746Z",
+   "novas": {
+    "Family Guy": 5,
+    "Ford Focus RS ": 1
+   },
+   "onde": "pagina",
+   "sairam": [
+    "Bob Esponja Calça Quadrada",
+    "David Beckham",
+    "Hello Neighbor"
+   ],
+   "visto": "20/12 12:55"
   }
  ],
  "loja_data": "2026-12-20T00:00:00Z",
@@ -535,22 +579,21 @@
  ],
  "pagina": {
   "Acessórios de Veículo": 1,
-  "Bob Esponja Calça Quadrada": 8,
-  "Carros ": 2,
+  "Carros ": 1,
   "Clube Fortnite e Passes": 6,
-  "David Beckham": 2,
   "Drake": 6,
-  "Duna: Parte Três": 6,
+  "Duna: Parte Três": 3,
   "Escolhas Selecionadas": 1,
   "FNCS": 1,
-  "Festival Invernal ": 26,
-  "Gabaritou no Visual": 9,
+  "Family Guy": 5,
+  "Festival Invernal ": 32,
+  "Ford Focus RS ": 1,
+  "Gabaritou no Visual": 7,
   "Gestos Icônicos": 6,
   "Hatsune Miku": 2,
-  "Hello Neighbor": 1,
   "HoloLive": 6,
   "Kung Fu Panda": 4,
-  "Loja de Envelopamentos": 2,
+  "Loja de Envelopamentos": 4,
   "Marvel": 4,
   "MrBeast": 3,
   "Músicas": 4,
@@ -563,8 +606,8 @@
   "Post Malone": 5,
   "Reanimal": 1,
   "Ripper": 1,
-  "TFUE": 2,
-  "The Elf on the Shelf": 1,
+  "TFUE": 4,
+  "The Elf on the Shelf": 2,
   "Ônibus de Batalha": 1
  }
 }
