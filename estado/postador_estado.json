@@ -115,6 +115,10 @@
   "1r_Q6SsfVmCsY6tcnjBj-J6bFRJS4i0my": {
    "nome": "20-12-2026/16h07 - 🔸 Una nuova collaborazione con KIM KARDASHIAN usci",
    "quando": "2026-12-20T20:02:52.237176+00:00"
+  },
+  "1J7Er2uLxZlR3LbVA9FM1klM74aY7Ct9N": {
+   "nome": "20-12-2026/16h07 - 🔸 LUNEDÌ DELLA MAESTRIA DOMANI DALLE 1500",
+   "quando": "2026-12-20T20:52:17.948908+00:00"
   }
  },
  "avisados": {},
@@ -411,6 +415,17 @@
     "usci"
    ],
    "2026-12-20T20:03:18.952772+00:00",
+   false
+  ],
+  [
+   [
+    "dalle",
+    "della",
+    "domani",
+    "lunedì",
+    "maestria"
+   ],
+   "2026-12-20T20:52:42.034632+00:00",
    false
   ]
  ]
