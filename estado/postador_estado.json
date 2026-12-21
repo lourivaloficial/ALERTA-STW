@@ -143,6 +143,14 @@
   "1SYRJYFuRjC1XdQJrGvElm_9NsMDhHRKk": {
    "nome": "21-12-2026/05h47 - 🎁 Con il REGALO DI OGGI del capanno , se avete già",
    "quando": "2026-12-21T13:32:20.069944+00:00"
+  },
+  "1QHb5z-gKh0VrikycK7mpjZ3rD1lyHHSu": {
+   "nome": "21-12-2026/11h07 - ✨ ATIVO AGORA Segunda da Dominação Fortnite Infini",
+   "quando": "2026-12-21T16:22:41.609660+00:00"
+  },
+  "1-pGabU5JFy5ft_kblolzpWv6l7Ls5gPZ": {
+   "nome": "21-12-2026/11h09 - Jovens Titas de inverno teaser oficial",
+   "quando": "2026-12-21T16:22:41.609660+00:00"
   }
  },
  "avisados": {},
@@ -510,6 +518,26 @@
     "regalo"
    ],
    "2026-12-21T13:32:41.857238+00:00",
+   false
+  ],
+  [
+   [
+    "ativo",
+    "infini",
+    "mastery",
+    "monday"
+   ],
+   "2026-12-21T16:23:00.803293+00:00",
+   false
+  ],
+  [
+   [
+    "inverno",
+    "jovens",
+    "teaser",
+    "titas"
+   ],
+   "2026-12-21T16:23:02.920550+00:00",
    false
   ]
  ]
