@@ -123,6 +123,10 @@
   "1BfhnKfdLCWe5JrkR6br2kqcduqdOKPip": {
    "nome": "20-12-2026/20h30 - Kim Kardashian vermelha showcase em jogo",
    "quando": "2026-12-20T23:42:19.993449+00:00"
+  },
+  "1TXp11WYQ3ybzpqU_K146qA09rZFFC4en": {
+   "nome": "20-12-2026/21h09 - Gesto KGB ADELA Serie Icones na loja",
+   "quando": "2026-12-21T00:22:22.731263+00:00"
   }
  },
  "avisados": {},
@@ -440,6 +444,17 @@
     "vermelha"
    ],
    "2026-12-20T23:42:49.301290+00:00",
+   true
+  ],
+  [
+   [
+    "adela",
+    "gesto",
+    "icones",
+    "loja",
+    "serie"
+   ],
+   "2026-12-21T00:22:56.830095+00:00",
    true
   ]
  ]
