@@ -167,20 +167,14 @@
   "1To2DoSUCzwsV8JRcjy5MGKnUHbtykCx9": {
    "nome": "21-12-2026/15h09 - Smiling Friends pacotao composicao 22-12",
    "quando": "2026-12-21T18:22:19.686608+00:00"
+  },
+  "1KlonI0l8eQhdw9QlGKvz6r4S4_gBze4B": {
+   "nome": "21-12-2026/16h09 - Kim Festiva pacotao showcase",
+   "quando": "2026-12-21T19:42:22.258680+00:00"
   }
  },
  "avisados": {},
  "assuntos": [
-  [
-   [
-    "doomsday",
-    "fique",
-    "lado",
-    "vingadores"
-   ],
-   "2026-12-18T14:32:52.227722+00:00",
-   false
-  ],
   [
    [
     "dobro",
@@ -573,6 +567,15 @@
    ],
    "2026-12-21T18:22:42.125479+00:00",
    false
+  ],
+  [
+   [
+    "festiva",
+    "pacotao",
+    "showcase"
+   ],
+   "2026-12-21T19:42:51.051251+00:00",
+   true
   ]
  ]
 }
