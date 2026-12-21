@@ -135,6 +135,10 @@
   "1eXZuz61O-6rcTs5B8Q98ZT5VVQnf001g": {
    "nome": "20-12-2026/23h09 - Gesto Hurt Knee Family Guy na loja",
    "quando": "2026-12-21T02:22:21.978777+00:00"
+  },
+  "17rTXuttwpNWXufP_KsAnpsg8W23hua3p": {
+   "nome": "21-12-2026/09h21 - Fortnite mais jogado de 2026 PS Xbox",
+   "quando": "2026-12-21T12:26:45.265614+00:00"
   }
  },
  "avisados": {},
@@ -484,6 +488,15 @@
    ],
    "2026-12-21T02:22:50.048797+00:00",
    true
+  ],
+  [
+   [
+    "jogado",
+    "mais",
+    "xbox"
+   ],
+   "2026-12-21T12:27:04.306313+00:00",
+   false
   ]
  ]
 }
