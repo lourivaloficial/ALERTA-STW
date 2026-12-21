@@ -561,6 +561,53 @@
     "HoloLive"
    ],
    "visto": "20/12 22:49"
+  },
+  {
+   "abas": {
+    "Family Guy": [
+     5,
+     10
+    ],
+    "Festival Invernal ": [
+     32,
+     35
+    ],
+    "Loja de Envelopamentos": [
+     4,
+     2
+    ],
+    "Nem Suei": [
+     2,
+     4
+    ],
+    "O Esquadrão dos Mascotes": [
+     2,
+     4
+    ],
+    "Pegue Seus Calçados": [
+     6,
+     3
+    ],
+    "TFUE": [
+     4,
+     2
+    ],
+    "The Elf on the Shelf": [
+     2,
+     1
+    ]
+   },
+   "alterada": "2026-12-21T20:41:53.521Z",
+   "novas": {
+    "Kim Kardashian": 2,
+    "Sabrina Carpenter": 2,
+    "Vestiário da HappyHappyGal": 2
+   },
+   "onde": "pagina",
+   "sairam": [
+    "HoloLive"
+   ],
+   "visto": "21/12 17:59"
   }
  ],
  "loja_data": "2026-12-21T00:00:00Z",
@@ -598,29 +645,31 @@
   "Duna: Parte Três": 3,
   "Escolhas Selecionadas": 1,
   "FNCS": 1,
-  "Family Guy": 5,
-  "Festival Invernal ": 32,
+  "Family Guy": 10,
+  "Festival Invernal ": 35,
   "Ford Focus RS ": 1,
   "Gabaritou no Visual": 7,
   "Gestos Icônicos": 6,
   "Hatsune Miku": 2,
-  "HoloLive": 6,
+  "Kim Kardashian": 2,
   "Kung Fu Panda": 4,
-  "Loja de Envelopamentos": 4,
+  "Loja de Envelopamentos": 2,
   "Marvel": 4,
   "MrBeast": 3,
   "Músicas": 4,
-  "Nem Suei": 2,
-  "O Esquadrão dos Mascotes": 2,
+  "Nem Suei": 4,
+  "O Esquadrão dos Mascotes": 4,
   "OS MAIS VENDIDOS DE HOJE": 1,
   "Oferta de Boas-vindas": 1,
   "Ofertas e Pacotões Especiais": 7,
-  "Pegue Seus Calçados": 6,
+  "Pegue Seus Calçados": 3,
   "Post Malone": 5,
   "Reanimal": 1,
   "Ripper": 1,
-  "TFUE": 4,
-  "The Elf on the Shelf": 2,
+  "Sabrina Carpenter": 2,
+  "TFUE": 2,
+  "The Elf on the Shelf": 1,
+  "Vestiário da HappyHappyGal": 2,
   "Ônibus de Batalha": 1
  }
 }
