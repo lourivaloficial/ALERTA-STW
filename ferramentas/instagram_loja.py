@@ -361,6 +361,20 @@ def em_quadros(dados, stories=None):
         return [], []
 
 
+def em_4x5(jpg_larga):
+    """Faixa larga 1080x450 centrada num quadro 1080x1350 (4:5). Sozinha ela sai mini no Threads, com tarja preta;
+    o fundo e a propria faixa ampliada, desfocada e escurecida."""
+    import io
+    from PIL import ImageFilter, ImageEnhance
+    faixa = Image.open(io.BytesIO(jpg_larga)).convert("RGB")
+    fundo = ImageOps.fit(faixa, (1080, 1350), Image.LANCZOS, centering=(0.5, 0.5)).filter(ImageFilter.GaussianBlur(40))
+    fundo = ImageEnhance.Brightness(fundo).enhance(0.55)
+    fundo.paste(faixa, (0, (1350 - faixa.height) // 2))
+    buf = io.BytesIO()
+    fundo.save(buf, "JPEG", quality=95, subsampling=0)
+    return buf.getvalue()
+
+
 def gerar(dados, destino, so_ultima=False):
     data_loja = dados["date"][:10]
     data = loja.data_brasilia(dados)
@@ -420,6 +434,12 @@ def gerar(dados, destino, so_ultima=False):
         os.makedirs(os.path.join(pasta, "Separadas"), exist_ok=True)
         for i, (nm, jpg_) in enumerate(soltas, 1):
             gravar(os.path.join("Separadas", f"{i:02d} - {nome_arquivo(nm)}.jpg"), jpg_)
+        os.makedirs(os.path.join(pasta, "Separadas 4x5"), exist_ok=True)      # Threads/Instagram: 4:5, sem tarja
+        for i, (nm, jpg_) in enumerate(soltas, 1):
+            try:
+                gravar(os.path.join("Separadas 4x5", f"{i:02d} - {nome_arquivo(nm)}.jpg"), em_4x5(jpg_))
+            except Exception as e:
+                print("sem a Separada 4x5:", nm, repr(e))
     cartoes_ = [c for s in saindo for c in loja.montar_cartoes(s["entradas"])]
     ultimas = slides_ultima(cartoes_, data, imagens, vb) if cartoes_ else []
     for i, jpg_ in enumerate(ultimas, 1):
@@ -493,6 +513,7 @@ def conferir_pasta(pasta, data_loja):
     erros = []
     ls = lambda sub="": sorted(os.listdir(os.path.join(pasta, sub))) if os.path.isdir(os.path.join(pasta, sub)) else []
     raiz, stories, sep, tel = ls(), ls("Stories"), ls("Separadas"), ls("Telegram")
+    sep45 = ls("Separadas 4x5")
     feed = [a for a in raiz if a.lower().endswith(".jpg")]
     novas = [a for a in feed if re.match(r"\d\d - Loja\.jpg$", a)]
 
@@ -551,6 +572,10 @@ def conferir_pasta(pasta, data_loja):
                 erros.append(f"{os.path.join(sub, a)} nao abre: {e!r}")
     confere("", feed, (1080, 1350))
     confere("Stories", stories, (1080, 1920))
+    if novas and sep45 != sep:
+        erros.append("Separadas 4x5 nao bate com Separadas: sobra " + str(sorted(set(sep45) - set(sep)))
+                     + ", falta " + str(sorted(set(sep) - set(sep45))))
+    confere("Separadas 4x5", sep45, (1080, 1350))
     return erros
 
 
@@ -582,11 +607,11 @@ def para_o_drive():
         else:                                          # passou: tira o aviso de uma entrega anterior do mesmo dia
             nuvem.manter_so(destino, set(), r"^ATENCAO\.txt$")
         arquivos = sorted(os.listdir(pasta), key=lambda a: (a == "legenda.txt", a))   # a legenda vai por ultimo
-        for subpasta in ("Separadas", "Stories", "Telegram"):                                     # antes da legenda
+        for subpasta in ("Separadas", "Separadas 4x5", "Stories", "Telegram"):                                     # antes da legenda
             if subpasta in arquivos:
                 arquivos.remove(subpasta)
                 sub = nuvem.pasta("Lorivas", "Loja Fortnite", nome, subpasta)
-                if subpasta in ("Separadas", "Telegram"):                              # refazer nao deixa resíduo
+                if subpasta in ("Separadas", "Separadas 4x5", "Telegram"):                              # refazer nao deixa resíduo
                     nuvem.manter_so(sub, set(os.listdir(os.path.join(pasta, subpasta))))
                 elif subpasta == "Stories":                                            # e tira os nomes antigos
                     nuvem.manter_so(sub, set(os.listdir(os.path.join(pasta, subpasta))),

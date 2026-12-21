@@ -5,7 +5,7 @@ Tambem devolve cada colecao sozinha (1080x450), para o dono destacar uma colabor
 Teste sem enviar (trata a loja atual como a de amanha):  python robos/cartoes.py <pasta>
 """
 import os, sys
-from datetime import date
+from datetime import date, timedelta
 
 import loja, marca, loja_nova as arte, proxima_loja as px, faixas
 from PIL import Image, ImageDraw
@@ -74,14 +74,36 @@ def carro(oferta):
     return any(i.lower().startswith(("carbody_", "carskin_", "wheel_")) for i in ids)
 
 
-def sem_previa(nome, catalogo, ofertas):
-    """Sem a previa da colecao: so skin confirmada (conjunto pequeno ou skin com o nome dela)."""
+def vazados(nome, catalogo, dia):
+    """Segunda fonte da previa: o que ja vazou no catalogo (datamine da Epic) e ainda nunca foi vendido.
+    Item da colecao com `added` nos ultimos 7 dias e sem loja anterior a `dia`.
+    So devolve o que existe no catalogo com arte: nunca chuta."""
+    alvo = marca.chave(nome)
+    corte = (date.fromisoformat(dia) - timedelta(days=7)).isoformat()
+    out, nomes = {}, set()
+    for c in catalogo.get("br") or []:
+        t = TIPO_ORDEM.get(c["type"]["value"])
+        im = c.get("images") or {}
+        u = im.get("featured") or im.get("icon")
+        if (t and u and marca.chave((c.get("set") or {}).get("value") or "") == alvo
+                and (c.get("added") or "")[:10] >= corte
+                and all((h or "")[:10] >= dia for h in c.get("shopHistory") or [])
+                and c["name"] not in nomes):
+            nomes.add(c["name"])
+            out.setdefault(t, []).append(u)
+    return out        # carro nao entra: o catalogo traz imagem 'placeholder' (rosa) antes da loja; sem arte = avisa
+
+
+def sem_previa(nome, catalogo, ofertas, dia=None):
+    """Sem a previa da colecao: so skin confirmada (conjunto pequeno ou skin com o nome dela) ou vazada no catalogo."""
     tipo, urls = px.figuras(nome, catalogo, ofertas)
     if tipo == "skins" and urls:
         return {"Outfit": urls}
     pelo_nome = [c for c in catalogo.get("br") or [] if c["type"]["value"] in ("outfit", "sidekick")
                  and marca.chave(faixas.curto(c.get("name"))) == marca.chave(nome) and (c.get("images") or {}).get("featured")]
-    return {"Outfit": [pelo_nome[-1]["images"]["featured"]]} if pelo_nome else {}
+    if pelo_nome:
+        return {"Outfit": [pelo_nome[-1]["images"]["featured"]]}
+    return vazados(nome, catalogo, dia) if dia else {}
 
 
 def fundo_carro(url, alto):
@@ -208,7 +230,7 @@ def montar(dia, novas, previa, catalogo, ofertas, instagram=False, stories=None,
             itens = itens_das_ofertas(da_loja.get(nome) or [], nome)
         else:
             secao = previa.get(marca.chave(nome))
-            itens = (itens_da_secao(secao, catalogo) if secao else {}) or sem_previa(nome, catalogo, ofertas)
+            itens = (itens_da_secao(secao, catalogo) if secao else {}) or sem_previa(nome, catalogo, ofertas, dia)
         if itens:
             tiras.append((nome, url, itens))
         else:

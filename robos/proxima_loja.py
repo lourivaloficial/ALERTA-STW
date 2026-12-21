@@ -186,18 +186,29 @@ def main():
     # a previa sai entre 16h e 20h: espera ate 20:15 para nao postar pela metade
     if faltam and not teste and not forcar and not refazer and (agora.hour, agora.minute) < (20, 15):
         return
-    if faltam and not teste and not forcar and not previa:      # fonte fora do ar: nunca parcial em silencio
-        loja.avisar_dono("⚠️ Chegando na loja de " + dia + ": a previa do itemshop.gg nao veio. Coleção que continua "
-                         "com item novo pode ficar de fora. Confira a loja das 21h.")
-    if not CONTINUAM and not teste and not forcar and not refazer:   # sintoma de 19/12: so coleção nova, nenhuma com item novo
-        loja.avisar_dono("ℹ️ Chegando na loja de " + dia + ": veio so coleção nova, nenhuma coleção que continua com "
-                         "item novo. Se voce viu skin nova em coleção antiga na loja das 21h, me avise.")
     try:
         import cartoes
         imagens, _ = cartoes.montar(dia, novas, previa, ler_json(URL_ITENS)["data"], atual["entries"])
     except Exception as e:                               # a lista escrita sai mesmo sem as imagens
         print("falha nas imagens:", repr(e))
         imagens = []
+    if not teste and not forcar and not refazer:
+        avisos = []
+        if not previa:       # o site respondeu, mas sem nada de amanha: so o catalogo (vazamentos) serviu de fonte
+            avisos.append("O site de previa (itemshop.gg) nao trouxe nada de amanha (vazio ou fora do ar). Usei so o que ja vazou no "
+                          "catalogo da Fortnite-API. Colecao que continua com item novo pode ficar de fora; confira a loja das 21h.")
+        elif not CONTINUAM:
+            avisos.append("Veio so colecao nova: nenhuma colecao que continua com item novo (a previa existia). "
+                          "Se voce viu skin nova em colecao antiga na loja das 21h, me avise.")
+        try:
+            import cartoes as _c
+            sem_arte = list(_c.FALHAS)
+        except Exception:
+            sem_arte = []
+        if sem_arte:
+            avisos.append("Sem arte (nao inventei): " + ", ".join(sem_arte) + ". Entram so na lista escrita.")
+        if avisos:
+            loja.avisar_dono("ℹ️ Chegando na loja de " + dia + ":\n- " + "\n- ".join(avisos))
     texto = legenda(novas, dia)
     if imagens and any(marca.chave(n) in previa for n, _, _ in novas):
         texto += "\n" + CREDITO
