@@ -163,19 +163,14 @@
   "1ebHMDmo5nngxnUF-A55SWv1aoCOqCATf": {
    "nome": "21-12-2026/14h39 - Audi R8 vazamento 25-12",
    "quando": "2026-12-21T17:51:15.948234+00:00"
+  },
+  "1To2DoSUCzwsV8JRcjy5MGKnUHbtykCx9": {
+   "nome": "21-12-2026/15h09 - Smiling Friends pacotao composicao 22-12",
+   "quando": "2026-12-21T18:22:19.686608+00:00"
   }
  },
  "avisados": {},
  "assuntos": [
-  [
-   [
-    "aneis",
-    "senhor",
-    "vazamento"
-   ],
-   "2026-12-18T13:02:23.184623+00:00",
-   false
-  ],
   [
    [
     "doomsday",
@@ -567,6 +562,16 @@
     "vazamento"
    ],
    "2026-12-21T17:51:38.803441+00:00",
+   false
+  ],
+  [
+   [
+    "composicao",
+    "friends",
+    "pacotao",
+    "smiling"
+   ],
+   "2026-12-21T18:22:42.125479+00:00",
    false
   ]
  ]
