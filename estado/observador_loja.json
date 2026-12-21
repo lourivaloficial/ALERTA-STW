@@ -549,19 +549,32 @@
     "Hello Neighbor"
    ],
    "visto": "20/12 12:55"
+  },
+  {
+   "data": "2026-12-21",
+   "entraram": [
+    "Family Guy",
+    "Ford Focus RS "
+   ],
+   "onde": "loja",
+   "sairam": [
+    "HoloLive"
+   ],
+   "visto": "20/12 22:49"
   }
  ],
- "loja_data": "2026-12-20T00:00:00Z",
+ "loja_data": "2026-12-21T00:00:00Z",
  "loja_secoes": [
   "Carros ",
   "Drake",
   "Duna: Parte Três",
   "FNCS",
+  "Family Guy",
   "Festival Invernal ",
+  "Ford Focus RS ",
   "Gabaritou no Visual",
   "Gestos Icônicos",
   "Hatsune Miku",
-  "HoloLive",
   "Kung Fu Panda",
   "Loja de Envelopamentos",
   "Marvel",
