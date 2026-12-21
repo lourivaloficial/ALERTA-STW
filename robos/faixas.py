@@ -199,6 +199,10 @@ def desenha_faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima
         f = arte.busto(f, 0.7)
         k = min((FAIXA - 22) / f.height, {1: 430, 2: 265}.get(n, 265) * (1.25 if FAIXA > 500 else 1) / f.width)
         cortadas.append(f.resize((round(f.width * k), round(f.height * k)), Image.LANCZOS))
+    if n == 2:                                        # skin larga (corpo inteiro) ao lado de busto alto: nao fica miudinha
+        alvo = 0.85 * max(c.height for c in cortadas)
+        cortadas = [c if c.height >= alvo else c.resize((round(c.width * min(alvo / c.height, 400 / c.width)),
+                    round(c.height * min(alvo / c.height, 400 / c.width))), Image.LANCZOS) for c in cortadas]
     # esquerda: nome (no maximo duas linhas), logo da parceria e etiquetas
     ims = ([] if not (n or parceria is None) else
            nomes_da_faixa(linhas) if novo else [letras(t, 80, 300, fonte=barlow) for t in linhas])
