@@ -159,19 +159,14 @@
   "1RyTh52WK_UDMmn36OKspcL9xh5IIuHbW": {
    "nome": "21-12-2026/14h18 - Jogo gratis Epic Demonic Mahjong",
    "quando": "2026-12-21T17:22:21.861291+00:00"
+  },
+  "1ebHMDmo5nngxnUF-A55SWv1aoCOqCATf": {
+   "nome": "21-12-2026/14h39 - Audi R8 vazamento 25-12",
+   "quando": "2026-12-21T17:51:15.948234+00:00"
   }
  },
  "avisados": {},
  "assuntos": [
-  [
-   [
-    "cancelado",
-    "depresso",
-    "palworld"
-   ],
-   "2026-12-18T05:22:17.406031+00:00",
-   false
-  ],
   [
    [
     "aneis",
@@ -564,6 +559,14 @@
     "mahjong"
    ],
    "2026-12-21T17:22:49.498270+00:00",
+   false
+  ],
+  [
+   [
+    "audi",
+    "vazamento"
+   ],
+   "2026-12-21T17:51:38.803441+00:00",
    false
   ]
  ]
