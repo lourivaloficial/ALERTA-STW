@@ -151,6 +151,14 @@
   "1-pGabU5JFy5ft_kblolzpWv6l7Ls5gPZ": {
    "nome": "21-12-2026/11h09 - Jovens Titas de inverno teaser oficial",
    "quando": "2026-12-21T16:22:41.609660+00:00"
+  },
+  "1Z6K5sl2SVutENQYzhn6YI-QQ-cV6n31u": {
+   "nome": "21-12-2026/14h09 - Kim Kardashian natalina trailer oficial",
+   "quando": "2026-12-21T17:22:21.861291+00:00"
+  },
+  "1RyTh52WK_UDMmn36OKspcL9xh5IIuHbW": {
+   "nome": "21-12-2026/14h18 - Jogo gratis Epic Demonic Mahjong",
+   "quando": "2026-12-21T17:22:21.861291+00:00"
   }
  },
  "avisados": {},
@@ -538,6 +546,24 @@
     "titas"
    ],
    "2026-12-21T16:23:02.920550+00:00",
+   false
+  ],
+  [
+   [
+    "kardashian",
+    "natalina"
+   ],
+   "2026-12-21T17:22:48.028684+00:00",
+   true
+  ],
+  [
+   [
+    "demonic",
+    "gratis",
+    "jogo",
+    "mahjong"
+   ],
+   "2026-12-21T17:22:49.498270+00:00",
    false
   ]
  ]
