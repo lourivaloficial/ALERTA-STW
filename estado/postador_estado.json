@@ -131,6 +131,10 @@
   "1jG_LOa9VpF8BboBqSWay12aPdtl3L7qO": {
    "nome": "20-12-2026/22h27 - 😁 TEASER — FORTNITE SMILING FRIENDS",
    "quando": "2026-12-21T01:52:17.562089+00:00"
+  },
+  "1eXZuz61O-6rcTs5B8Q98ZT5VVQnf001g": {
+   "nome": "20-12-2026/23h09 - Gesto Hurt Knee Family Guy na loja",
+   "quando": "2026-12-21T02:22:21.978777+00:00"
   }
  },
  "avisados": {},
@@ -468,6 +472,17 @@
     "teaser"
    ],
    "2026-12-21T01:52:44.510933+00:00",
+   true
+  ],
+  [
+   [
+    "family",
+    "gesto",
+    "hurt",
+    "knee",
+    "loja"
+   ],
+   "2026-12-21T02:22:50.048797+00:00",
    true
   ]
  ]
