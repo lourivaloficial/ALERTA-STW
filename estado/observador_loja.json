@@ -621,6 +621,54 @@
     "MrBeast"
    ],
    "visto": "21/12 21:26"
+  },
+  {
+   "abas": {
+    "Family Guy": [
+     10,
+     5
+    ],
+    "Festival Invernal ": [
+     35,
+     34
+    ],
+    "Gabaritou no Visual": [
+     7,
+     9
+    ],
+    "Kim Kardashian": [
+     2,
+     7
+    ],
+    "Marvel": [
+     4,
+     7
+    ],
+    "Nem Suei": [
+     4,
+     2
+    ],
+    "O Esquadrão dos Mascotes": [
+     4,
+     2
+    ],
+    "Pegue Seus Calçados": [
+     3,
+     6
+    ]
+   },
+   "alterada": "2026-12-22T18:28:20.415Z",
+   "novas": {
+    "Angry Birds": 1,
+    "Cadillac Escalade-V": 1,
+    "Smiling Friends": 3,
+    "Zippy": 1
+   },
+   "onde": "pagina",
+   "sairam": [
+    "MrBeast"
+   ],
+   "visto": "22/12 16:35"
   }
  ],
  "loja_data": "2026-12-22T00:00:00Z",
@@ -654,37 +702,40 @@
  ],
  "pagina": {
   "Acessórios de Veículo": 1,
+  "Angry Birds": 1,
+  "Cadillac Escalade-V": 1,
   "Carros ": 1,
   "Clube Fortnite e Passes": 6,
   "Drake": 6,
   "Duna: Parte Três": 3,
   "Escolhas Selecionadas": 1,
   "FNCS": 1,
-  "Family Guy": 10,
-  "Festival Invernal ": 35,
+  "Family Guy": 5,
+  "Festival Invernal ": 34,
   "Ford Focus RS ": 1,
-  "Gabaritou no Visual": 7,
+  "Gabaritou no Visual": 9,
   "Gestos Icônicos": 6,
   "Hatsune Miku": 2,
-  "Kim Kardashian": 2,
+  "Kim Kardashian": 7,
   "Kung Fu Panda": 4,
   "Loja de Envelopamentos": 2,
-  "Marvel": 4,
-  "MrBeast": 3,
+  "Marvel": 7,
   "Músicas": 4,
-  "Nem Suei": 4,
-  "O Esquadrão dos Mascotes": 4,
+  "Nem Suei": 2,
+  "O Esquadrão dos Mascotes": 2,
   "OS MAIS VENDIDOS DE HOJE": 1,
   "Oferta de Boas-vindas": 1,
   "Ofertas e Pacotões Especiais": 7,
-  "Pegue Seus Calçados": 3,
+  "Pegue Seus Calçados": 6,
   "Post Malone": 5,
   "Reanimal": 1,
   "Ripper": 1,
   "Sabrina Carpenter": 2,
+  "Smiling Friends": 3,
   "TFUE": 2,
   "The Elf on the Shelf": 1,
   "Vestiário da HappyHappyGal": 2,
+  "Zippy": 1,
   "Ônibus de Batalha": 1
  }
 }
