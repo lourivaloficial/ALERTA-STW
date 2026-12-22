@@ -179,20 +179,14 @@
   "1J5mY-bGGYrWUTVs2WQcl7EAskLNxvgEJ": {
    "nome": "21-12-2026/20h07 - ⚔️ La skin di AOT (Attack On Titan) torneranno pre",
    "quando": "2026-12-22T00:02:20.203590+00:00"
+  },
+  "1iBg0_jtZhFw8XzVsgmOO_ZlP_RKzGlnS": {
+   "nome": "22-12-2026/09h09 - Kim Festiva selfie video oficial",
+   "quando": "2026-12-22T12:22:20.246511+00:00"
   }
  },
  "avisados": {},
  "assuntos": [
-  [
-   [
-    "campeonato",
-    "family",
-    "noel",
-    "peter"
-   ],
-   "2026-12-18T18:32:28.202778+00:00",
-   false
-  ],
   [
    [
     "duna",
@@ -586,6 +580,15 @@
    ],
    "2026-12-22T00:02:44.875753+00:00",
    false
+  ],
+  [
+   [
+    "festiva",
+    "selfie",
+    "video"
+   ],
+   "2026-12-22T12:22:40.507550+00:00",
+   true
   ]
  ]
 }
