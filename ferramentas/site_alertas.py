@@ -17,7 +17,7 @@ CAMPOS = ("nome", "poder", "missao", "mapa", "aventura", "mitico", "quantidade",
 
 RARIDADES = {"c": "comum", "uc": "incomum", "r": "raro", "vr": "épico", "sr": "lendário", "ur": "mítico"}
 # so o que a fonte (alertas e missoes da Epic) traz de verdade; o nome vem de twine160.ITENS e do cadastro de herois
-NOMES_EXTRA = {"phoenixxp_reward": "XP de Fênix", "peoplexp": "XP de sobrevivente"}   # conferir com o nome no jogo
+NOMES_EXTRA = {"phoenixxp_reward": "XP de Aventura", "peoplexp": "XP de Pessoas"}   # Venture XP e People XP; confirmar o nome em PT no jogo
 
 
 def _raridade(ident):
