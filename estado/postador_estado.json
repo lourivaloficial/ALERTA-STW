@@ -199,21 +199,14 @@
   "1e069kcAJ1jJ9QvLHUlGdosbnLiP-w7x9": {
    "nome": "22-12-2026/11h32 - Fortnite Titã do País das Maravilhas Registro de Y",
    "quando": "2026-12-22T18:32:21.299857+00:00"
+  },
+  "1FAEhTa4xZltAdfqu4BSrncKSoupDnAOt": {
+   "nome": "22-12-2026/14h32 - É hora de fazer as pessoas SORRIR! 😀Amigos Sorride",
+   "quando": "2026-12-22T18:48:32.976125+00:00"
   }
  },
  "avisados": {},
  "assuntos": [
-  [
-   [
-    "feita",
-    "homenagem",
-    "mclaren",
-    "senna",
-    "ícone"
-   ],
-   "2026-12-19T03:52:50.729656+00:00",
-   true
-  ],
   [
    [
     "aperte",
@@ -604,6 +597,18 @@
    ],
    "2026-12-22T18:32:38.702715+00:00",
    false
+  ],
+  [
+   [
+    "amigos",
+    "fazer",
+    "hora",
+    "pessoas",
+    "sorride",
+    "sorrir"
+   ],
+   "2026-12-22T18:48:50.001474+00:00",
+   true
   ]
  ]
 }
