@@ -203,21 +203,14 @@
   "1FAEhTa4xZltAdfqu4BSrncKSoupDnAOt": {
    "nome": "22-12-2026/14h32 - É hora de fazer as pessoas SORRIR! 😀Amigos Sorride",
    "quando": "2026-12-22T18:48:32.976125+00:00"
+  },
+  "1zqqNRUMp1pKLJbiTlKIgdlCbYqe9kr7-": {
+   "nome": "22-12-2026/15h27 - ⚔️ FORTNITE FINAL FANTASY 7 — Tifa Lockhart, de Fi",
+   "quando": "2026-12-22T20:02:19.390923+00:00"
   }
  },
  "avisados": {},
  "assuntos": [
-  [
-   [
-    "aperte",
-    "cinto",
-    "parta",
-    "pilota",
-    "você"
-   ],
-   "2026-12-19T03:52:53.335875+00:00",
-   true
-  ],
   [
    [
     "anima",
@@ -609,6 +602,16 @@
    ],
    "2026-12-22T18:48:50.001474+00:00",
    true
+  ],
+  [
+   [
+    "fantasy",
+    "final",
+    "lockhart",
+    "tifa"
+   ],
+   "2026-12-22T20:02:35.499623+00:00",
+   false
   ]
  ]
 }
