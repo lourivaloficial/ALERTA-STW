@@ -101,6 +101,7 @@ h2 span{color:var(--suave);font-weight:600}
     <p class="codigo">Considere usar o code <b>LORIVAS</b> para fortalecer ✨</p>
     <a class="tg" href="https://t.me/+AH3PFw7rQ3I0NTIx" target="_blank" rel="noopener">Entrar no grupo do Telegram</a>
     <br><button class="instalar" id="instalar">Instalar como aplicativo</button>
+    <p class="mini">Contamos o uso da página de forma anônima: sem cookies e sem guardar o que você busca.</p>
     <p class="mini">Página de fã, sem afiliação com a Epic Games. Fortnite e Salve o Mundo são marcas da Epic Games.</p>
   </footer>
 </div>
@@ -172,7 +173,8 @@ function desenharChips(){
   $("chips").innerHTML=h;
   $("chips").onclick=function(e){var b=e.target.closest(".chip");if(b)definirVista(b.dataset.f)};
 }
-function definirVista(v,extra){
+function definirVista(v,extra,deUsuario){
+  if(deUsuario!==false)gc("filtro/tipo/"+v);
   estado.vista=v;estado.raridade="";estado.min4=false;estado.origem="";estado.limite=PAGINA;
   if(extra){estado.raridade=extra.raridade||"";estado.min4=!!extra.min4;estado.origem=extra.origem||""}
   history.replaceState(null,"",v==="destaques"?location.pathname+location.search:"#"+v);desenhar();
@@ -193,7 +195,7 @@ function desenharSub(){
   box.onclick=function(e){var b=e.target.closest(".chip");if(!b)return;
     if(b.dataset.m)estado.min4=!estado.min4;
     else if(b.dataset.o!==undefined)estado.origem=b.dataset.o;
-    else if(b.dataset.r!==undefined)estado.raridade=b.dataset.r;
+    else if(b.dataset.r!==undefined){estado.raridade=b.dataset.r;if(b.dataset.r)gc("filtro/raridade/"+b.dataset.r)}
     estado.limite=PAGINA;desenhar()};
 }
 function sem(r){return r.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
@@ -259,12 +261,13 @@ function iniciar(d){
   var m=Math.max(maiorPoder(),1);
   $("pmax").max=m;estado.pmax=m;$("pmax").value=m;$("pout").textContent=m;
   var h=location.hash.slice(1);estado.vista=h&&vistaValida(h)&&(todas()||GRUPOS.some(function(g){return g.k===h}))?h:"destaques";
+  if(!iniciar.contou){iniciar.contou=true;if(estado.vista==="vbucks")gc("abriu/vbucks")}
   desenharTopo();desenharVB();desenharCards();desenharChips();desenhar();
 }
 $("busca").addEventListener("input",function(){estado.busca=this.value.trim().toLowerCase();estado.limite=PAGINA;desenhar()});
 $("pmax").addEventListener("input",function(){estado.pmax=Number(this.value);$("pout").textContent=this.value;estado.limite=PAGINA;desenhar()});
 $("ordem").addEventListener("change",function(){estado.ordem=this.value;estado.limite=PAGINA;desenhar()});
-window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(estado.dados)definirVista(h&&vistaValida(h)?h:"destaques")});
+window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(estado.dados)definirVista(h&&vistaValida(h)?h:"destaques",null,false)});
 
 function valido(d){return d&&typeof d.data==="string"&&GRUPOS.every(function(g){return Array.isArray(d[g.k])})&&(d.todas===undefined||Array.isArray(d.todas))}
 function carregar(){
@@ -279,9 +282,16 @@ function carregar(){
 carregar();
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&estado.dados&&estado.dados.data!==dataDeHoje())carregar()});
 
+// Contador de uso (GoatCounter, sem cookie, sem dado pessoal). Preencha CODIGO_GC com o codigo da conta; vazio = desligado.
+var CODIGO_GC="lorivas-alertas";
+function gc(caminho){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:caminho,title:caminho,event:true})}catch(e){}}
+(function(){if(!CODIGO_GC)return;try{var x=document.createElement("script");x.async=true;x.src="https://gc.zgo.at/count.js";
+  x.setAttribute("data-goatcounter","https://"+CODIGO_GC+".goatcounter.com/count");document.head.appendChild(x)}catch(e){}})();
 var pedido=null;
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();pedido=e;$("instalar").style.display="inline-block"});
-$("instalar").addEventListener("click",function(){if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
+window.addEventListener("appinstalled",function(){gc("app/instalado")});
+document.querySelector(".tg").addEventListener("click",function(){gc("clique/telegram")});
+$("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
 </body>
