@@ -195,20 +195,14 @@
   "1ly1Gt7FOCLrXnekT2eOJcv7Ot0chZ9X6": {
    "nome": "22-12-2026/13h06 - Jogo gratis Epic Dungeon Clawler",
    "quando": "2026-12-22T16:12:18.987908+00:00"
+  },
+  "1e069kcAJ1jJ9QvLHUlGdosbnLiP-w7x9": {
+   "nome": "22-12-2026/11h32 - Fortnite Titã do País das Maravilhas Registro de Y",
+   "quando": "2026-12-22T18:32:21.299857+00:00"
   }
  },
  "avisados": {},
  "assuntos": [
-  [
-   [
-    "decriptataaggiunta",
-    "emote",
-    "spend",
-    "stata"
-   ],
-   "2026-12-19T03:12:33.217839+00:00",
-   false
-  ],
   [
    [
     "feita",
@@ -599,6 +593,16 @@
     "jogo"
    ],
    "2026-12-22T16:12:41.853795+00:00",
+   false
+  ],
+  [
+   [
+    "maravilhas",
+    "país",
+    "registro",
+    "titã"
+   ],
+   "2026-12-22T18:32:38.702715+00:00",
    false
   ]
  ]
