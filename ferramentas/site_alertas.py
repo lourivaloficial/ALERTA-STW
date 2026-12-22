@@ -4,7 +4,7 @@ Falha aqui NUNCA derruba a entrega (Telegram, Drive, Instagram): quem chama so v
 Uso: python ferramentas/site_alertas.py --site        (no GitHub, em passo separado)
      python ferramentas/site_alertas.py --de <dados.json> [--saida pasta]   (teste local, sem Epic)
 """
-import json, os, sys
+import json, os, re, sys
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "robos"))
@@ -15,7 +15,113 @@ GRUPOS = ("vbucks", "sobreviventes", "herois", "defensores", "materiais")
 CAMPOS = ("nome", "poder", "missao", "mapa", "aventura", "mitico", "quantidade", "vbucks")   # nada alem disso vai ao ar
 
 
-def limpar(dados, agora=None):
+RARIDADES = {"c": "comum", "uc": "incomum", "r": "raro", "vr": "épico", "sr": "lendário", "ur": "mítico"}
+# so o que a fonte (alertas e missoes da Epic) traz de verdade; o nome vem de twine160.ITENS e do cadastro de herois
+NOMES_EXTRA = {"phoenixxp_reward": "XP de Fênix", "peoplexp": "XP de sobrevivente"}   # conferir com o nome no jogo
+
+
+def _raridade(ident):
+    m = re.search(r"_(c|uc|r|vr|sr|ur)(_t\d\d)?$", ident.lower())
+    return RARIDADES[m[1]] if m else None
+
+
+def _tipo_material(chave):
+    if chave.startswith("reagent_c_"):
+        return "materiais"
+    if chave.startswith("reagent_alteration_"):
+        return "beneficiadores"
+    if chave == "campaign_event_currency":
+        return "evento"
+    return "outros"
+
+
+def lista_completa(mundo):
+    """TODAS as missoes de alerta do dia, uma linha por recompensa, mais os materiais das missoes (qualquer quantidade).
+    So para o site: o dados.json e as artes continuam como eram."""
+    import alertas, epic, twine160
+    with open(os.path.join(epic.AQUI, "stw", "itens.json"), encoding="utf-8") as f:
+        itens = json.load(f)
+    mapas = epic.mapas_validos(mundo)
+    por_mapa = {t["theaterId"]: {m["tileIndex"]: m for m in t["availableMissions"]} for t in mundo["missions"]}
+    linhas = []
+
+    def base(missao, origem):
+        return {"poder": missao["power"], "missao": alertas.texto_missao(missao["nome"]), "mapa": missao["mapa"],
+                "aventura": missao["aventura"], "origem": origem}
+
+    for t in mundo["missionAlerts"]:
+        if t["theaterId"] not in mapas:
+            continue
+        for a in t["availableMissionAlerts"]:
+            m = por_mapa.get(t["theaterId"], {}).get(a["tileIndex"])
+            missao = m and epic.montar_missao(m, mapas[t["theaterId"]], [])
+            if not missao:
+                continue
+            juntos = {}
+            for it in a["missionAlertRewards"]["items"]:
+                ident = it["itemType"].partition(":")[2].lower()
+                qtd = it.get("quantity", 1)
+                chave = twine160.nome_interno(it)
+                if "currency_mtx" in ident:
+                    linha = {"tipo": "vbucks", "nome": "V-Bucks", "vbucks": str(qtd), "quantidade": 1}
+                elif chave:
+                    nome = twine160.ITENS[chave][0]
+                    linha = {"tipo": _tipo_material(chave), "nome": nome, "quantidade": qtd}
+                    if chave.startswith("reagent_alteration_upgrade_"):
+                        linha["raridade"] = _raridade(chave)
+                elif it["itemType"].startswith(("Hero:", "Defender:", "Worker:")):
+                    r = epic.recompensa(it, itens)
+                    if not r:
+                        continue
+                    v = r["variant"]
+                    tipo = "sobreviventes" if v.startswith(("Worker", "Manager")) else "defensores" if v.startswith("DID_") else "herois"
+                    linha = {"tipo": tipo, "nome": r["nome"], "quantidade": qtd, "raridade": _raridade(v)}
+                    if "_UR_" in v:
+                        linha["raridade"] = "mítico"
+                    chave_j = (tipo, r["nome"], v)
+                    if chave_j in juntos:                  # a mesma coisa duas vezes na missao: soma a quantidade
+                        juntos[chave_j]["quantidade"] += qtd
+                        continue
+                    linha.update(base(missao, "alerta"))
+                    juntos[chave_j] = linha
+                    linhas.append(linha)
+                    continue
+                elif ident in NOMES_EXTRA:
+                    linha = {"tipo": "xp", "nome": NOMES_EXTRA[ident], "quantidade": qtd}
+                else:
+                    print("recompensa sem nome (vai como 'outros'):", it["itemType"])
+                    linha = {"tipo": "outros", "nome": ident, "quantidade": qtd}
+                linhas.append({**linha, **base(missao, "alerta")})
+    for t in mundo["missions"]:                          # materiais que a missao ja da (com ou sem alerta), qualquer quantidade
+        if t["theaterId"] not in mapas:
+            continue
+        for m in t["availableMissions"]:
+            soma = {}
+            for i in m["missionRewards"]["items"]:
+                xp = i["itemType"].partition(":")[2].lower() if i["itemType"].startswith("AccountResource:") else ""
+                if xp in NOMES_EXTRA:                    # XP que a propria missao da (nao e pacote anonimo)
+                    missao = epic.montar_missao(m, mapas[t["theaterId"]], [])
+                    if missao:
+                        linhas.append({"tipo": "xp", "nome": NOMES_EXTRA[xp], "quantidade": i.get("quantity", 1),
+                                       **base(missao, "missao")})
+                    continue
+                achado = re.search(r"reagent_c_t0\d", i["itemType"].lower())
+                if achado and achado[0] in epic.MATERIAIS:
+                    soma[achado[0]] = soma.get(achado[0], 0) + i.get("quantity", 1)
+            if soma:
+                missao = epic.montar_missao(m, mapas[t["theaterId"]], [])
+                for k, q in soma.items():
+                    if missao:
+                        linhas.append({"tipo": "materiais", "nome": epic.MATERIAIS[k], "quantidade": q,
+                                       **base(missao, "missao")})
+    linhas.sort(key=lambda l: (-l["poder"], l["tipo"], l["nome"]))
+    for l in linhas:
+        for k in [k for k, v in l.items() if v is None]:
+            del l[k]
+    return linhas
+
+
+def limpar(dados, agora=None, todas=None):
     """dados.json do robo -> alertas.json publico: so os campos combinados, sem nada interno."""
     agora = agora or datetime.now(timezone.utc)
     saida = {"data": dados["data"], "atualizado": agora.strftime("%Y-%m-%dT%H:%M:%SZ")}
@@ -23,6 +129,8 @@ def limpar(dados, agora=None):
                        if not str(k).startswith("Projetos")}
     for g in GRUPOS:
         saida[g] = [{c: l[c] for c in CAMPOS if c in l} for l in dados.get(g, [])]
+    if todas is not None:
+        saida["todas"] = todas
     return saida
 
 
@@ -36,7 +144,7 @@ def gravar(publico, pasta=PASTA):
     except (OSError, ValueError):
         pass
     with open(caminho + ".tmp", "w", encoding="utf-8") as f:
-        json.dump(publico, f, ensure_ascii=False, indent=1)
+        json.dump(publico, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(caminho + ".tmp", caminho)               # troca inteira: nunca fica arquivo pela metade
     return caminho
 
@@ -44,7 +152,11 @@ def gravar(publico, pasta=PASTA):
 def publicar(mundo, agora):
     import instagram_alertas as ig, alertas, epic
     grupos = alertas.separar(epic.missoes(mundo))
-    publico = limpar(json.loads(ig.dados_json(grupos, agora)), agora)
+    try:                                                # a lista completa e um extra: se falhar, os destaques seguem
+        todas = lista_completa(mundo)
+    except Exception as e:
+        print("lista completa falhou (so destaques):", repr(e)); todas = None
+    publico = limpar(json.loads(ig.dados_json(grupos, agora)), agora, todas)
     total = sum(len(publico[g]) for g in GRUPOS)
     if total == 0:                                      # dia sem nada e estranho: nao troca um dia bom por vazio
         raise RuntimeError("alertas do dia vieram vazios; mantenho o ultimo dia bom no site")
