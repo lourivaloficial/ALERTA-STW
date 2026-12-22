@@ -187,33 +187,18 @@
   "1XMQ4Og9N0HKBq1_s9lCGCcnz2XJsfSs-": {
    "nome": "22-12-2026/11h07 - 🪐 FORTNITE X TEEN TITANS NATALIZI usciranno il 25 ",
    "quando": "2026-12-22T14:32:21.548657+00:00"
+  },
+  "1bsmQpaoki_X53sGtWxMy2XKxcta_j3Wa": {
+   "nome": "22-12-2026/11h15 - Dia de lançamento nesta quinta-feira",
+   "quando": "2026-12-22T16:12:18.987908+00:00"
+  },
+  "1ly1Gt7FOCLrXnekT2eOJcv7Ot0chZ9X6": {
+   "nome": "22-12-2026/13h06 - Jogo gratis Epic Dungeon Clawler",
+   "quando": "2026-12-22T16:12:18.987908+00:00"
   }
  },
  "avisados": {},
  "assuntos": [
-  [
-   [
-    "boot",
-    "calçado",
-    "loja",
-    "mschf",
-    "retorna"
-   ],
-   "2026-12-19T00:22:31.039481+00:00",
-   false
-  ],
-  [
-   [
-    "doce",
-    "fortni",
-    "loja",
-    "machado",
-    "picareta",
-    "retorna"
-   ],
-   "2026-12-19T00:22:33.345401+00:00",
-   false
-  ],
   [
    [
     "decriptataaggiunta",
@@ -595,6 +580,26 @@
    ],
    "2026-12-22T14:32:41.515277+00:00",
    true
+  ],
+  [
+   [
+    "feira",
+    "lançamento",
+    "nesta",
+    "quinta"
+   ],
+   "2026-12-22T16:12:39.754589+00:00",
+   false
+  ],
+  [
+   [
+    "clawler",
+    "dungeon",
+    "gratis",
+    "jogo"
+   ],
+   "2026-12-22T16:12:41.853795+00:00",
+   false
   ]
  ]
 }
