@@ -1,0 +1,452 @@
+{
+ "data": "2026-12-22",
+ "atualizado": "2026-12-22T21:09:36Z",
+ "resumo": {
+  "V-Bucks": 0,
+  "Sobreviventes lendários": 5,
+  "Heróis lendários": 7,
+  "Defensores lendários": 2,
+  "Missões 4x materiais": 35
+ },
+ "vbucks": [],
+ "sobreviventes": [
+  {
+   "nome": "2x Sobreviventes lendários",
+   "poder": 88,
+   "missao": "recupere os dados",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 2
+  },
+  {
+   "nome": "Sobrevivente lendário",
+   "poder": 132,
+   "missao": "cace o titã",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "Sobrevivente lendário",
+   "poder": 140,
+   "missao": "evacue o abrigo",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "Sobrevivente lendário",
+   "poder": 124,
+   "missao": "recupere os dados",
+   "mapa": "Fiordes Friorentos",
+   "aventura": true,
+   "mitico": false,
+   "quantidade": 1
+  }
+ ],
+ "herois": [
+  {
+   "nome": "Touro — Guardião",
+   "poder": 88,
+   "missao": "elimine e colete",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "Pancada — Lâmina Mortífera",
+   "poder": 94,
+   "missao": "cace o titã",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "Kyle — B.A.S.E. Pesada",
+   "poder": 116,
+   "missao": "enfrente a tempestade categoria 4",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "Mari — Dim Mak",
+   "poder": 132,
+   "missao": "cace o titã",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "Olho de Águia — Batedora de Reconhecimento",
+   "poder": 140,
+   "missao": "evacue o abrigo",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "Fogaréu — Dragão",
+   "poder": 140,
+   "missao": "enfrente a tempestade categoria 4",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "Jess — Desbravadora",
+   "poder": 140,
+   "missao": "evacue o abrigo",
+   "mapa": "Fiordes Friorentos",
+   "aventura": true,
+   "mitico": false,
+   "quantidade": 1
+  }
+ ],
+ "defensores": [
+  {
+   "nome": "Defensor Corpo a Corpo",
+   "poder": 82,
+   "missao": "repare o abrigo",
+   "mapa": "Fiordes Friorentos",
+   "aventura": true,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "Defensor Escopeta",
+   "poder": 124,
+   "missao": "recupere os dados",
+   "mapa": "Fiordes Friorentos",
+   "aventura": true,
+   "mitico": false,
+   "quantidade": 1
+  }
+ ],
+ "materiais": [
+  {
+   "nome": "4x Gota Pura de Chuva",
+   "poder": 9,
+   "missao": "domine o relâmpago",
+   "mapa": "Floresta Pétrea",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Gota Pura de Chuva",
+   "poder": 15,
+   "missao": "domine o relâmpago",
+   "mapa": "Floresta Pétrea",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Gota Pura de Chuva",
+   "poder": 19,
+   "missao": "enfrente a tempestade categoria 1",
+   "mapa": "Plankerton",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Gota Pura de Chuva",
+   "poder": 23,
+   "missao": "enfrente a tempestade categoria 2",
+   "mapa": "Plankerton",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Relâmpago Engarrafado",
+   "poder": 28,
+   "missao": "enfrente a tempestade categoria 2",
+   "mapa": "Plankerton",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Gota Pura de Chuva",
+   "poder": 34,
+   "missao": "domine o relâmpago",
+   "mapa": "Plankerton",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Relâmpago Engarrafado",
+   "poder": 46,
+   "missao": "cace o titã",
+   "mapa": "Canny Valley",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Gota Pura de Chuva",
+   "poder": 76,
+   "missao": "domine o relâmpago",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Estilha de Tempestade",
+   "poder": 82,
+   "missao": "cace o titã",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Estilha de Tempestade",
+   "poder": 88,
+   "missao": "evacue o abrigo",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Relâmpago Engarrafado",
+   "poder": 94,
+   "missao": "cace o titã",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Estilha de Tempestade",
+   "poder": 94,
+   "missao": "domine o relâmpago",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Estilha de Tempestade",
+   "poder": 100,
+   "missao": "enfrente a tempestade categoria 4",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Estilha de Tempestade",
+   "poder": 100,
+   "missao": "cace o titã",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Gota Pura de Chuva",
+   "poder": 108,
+   "missao": "recupere os dados",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Relâmpago Engarrafado",
+   "poder": 116,
+   "missao": "domine o relâmpago",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Estilha de Tempestade",
+   "poder": 116,
+   "missao": "enfrente a tempestade categoria 4",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Estilha de Tempestade",
+   "poder": 132,
+   "missao": "cace o titã",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Gota Pura de Chuva",
+   "poder": 140,
+   "missao": "cace o titã",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Estilha de Tempestade",
+   "poder": 140,
+   "missao": "evacue o abrigo",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "5x Gota Pura de Chuva",
+   "poder": 160,
+   "missao": "evacue o abrigo",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "5x Estilha de Tempestade",
+   "poder": 160,
+   "missao": "domine o relâmpago",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "5x Estilha de Tempestade",
+   "poder": 160,
+   "missao": "enfrente a tempestade categoria 4",
+   "mapa": "Twine Peaks",
+   "aventura": false,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Gota Pura de Chuva",
+   "poder": 15,
+   "missao": "domine o relâmpago",
+   "mapa": "Fiordes Friorentos",
+   "aventura": true,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Gota Pura de Chuva",
+   "poder": 23,
+   "missao": "domine o relâmpago",
+   "mapa": "Fiordes Friorentos",
+   "aventura": true,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Relâmpago Engarrafado",
+   "poder": 23,
+   "missao": "recupere os dados",
+   "mapa": "Fiordes Friorentos",
+   "aventura": true,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Gota Pura de Chuva",
+   "poder": 34,
+   "missao": "domine o relâmpago",
+   "mapa": "Fiordes Friorentos",
+   "aventura": true,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Gota Pura de Chuva",
+   "poder": 34,
+   "missao": "enfrente a tempestade categoria 2",
+   "mapa": "Fiordes Friorentos",
+   "aventura": true,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Relâmpago Engarrafado",
+   "poder": 46,
+   "missao": "domine o relâmpago",
+   "mapa": "Fiordes Friorentos",
+   "aventura": true,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Relâmpago Engarrafado",
+   "poder": 46,
+   "missao": "enfrente a tempestade categoria 3",
+   "mapa": "Fiordes Friorentos",
+   "aventura": true,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Relâmpago Engarrafado",
+   "poder": 58,
+   "missao": "domine o relâmpago",
+   "mapa": "Fiordes Friorentos",
+   "aventura": true,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Gota Pura de Chuva",
+   "poder": 82,
+   "missao": "domine o relâmpago",
+   "mapa": "Fiordes Friorentos",
+   "aventura": true,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Estilha de Tempestade",
+   "poder": 108,
+   "missao": "domine o relâmpago",
+   "mapa": "Fiordes Friorentos",
+   "aventura": true,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Relâmpago Engarrafado",
+   "poder": 124,
+   "missao": "recupere os dados",
+   "mapa": "Fiordes Friorentos",
+   "aventura": true,
+   "mitico": false,
+   "quantidade": 1
+  },
+  {
+   "nome": "4x Estilha de Tempestade",
+   "poder": 140,
+   "missao": "evacue o abrigo",
+   "mapa": "Fiordes Friorentos",
+   "aventura": true,
+   "mitico": false,
+   "quantidade": 1
+  }
+ ]
+}

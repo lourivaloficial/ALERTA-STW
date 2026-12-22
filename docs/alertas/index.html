@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lorivas Alertas STW</title>
+<meta name="description" content="Alertas do Salve o Mundo do dia: V-Bucks, sobreviventes, heróis, defensores e materiais 4x.">
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--fundo:#0b1020;--quadro:#141b32;--quadro2:#1b2444;--linha:#27325a;--texto:#eef1fb;--suave:#9aa6cf;--amarelo:#ffc828;--ciano:#27c4ff;--laranja:#ff8a1f;--roxo:#c07bff;--vermelho:#ff5d5d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--fundo)}
+body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:var(--fundo);padding-bottom:env(safe-area-inset-bottom)}
+.cx{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:22px;margin:0;letter-spacing:.2px}
+h1 b{color:var(--amarelo)}
+.topo{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.data{color:var(--suave);font-size:14px;margin-top:2px}
+.selo{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:#12361f;color:#5ff09a;border:1px solid #1f6b3a;white-space:nowrap}
+.selo.velho{background:#3a1717;color:#ff9b9b;border-color:#7a2a2a}
+.aviso{background:#3a2a0c;border:1px solid #7a5a14;color:#ffd987;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.aviso.erro{background:#3a1717;border-color:#7a2a2a;color:#ffb3b3}
+.vb{background:linear-gradient(135deg,#0d3a5c,#0f2a4d);border:1px solid #1f5f95;border-radius:16px;padding:14px;margin-bottom:12px}
+.vb .tt{font-size:13px;color:#9fd8ff;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.vb .num{font-size:38px;font-weight:800;color:#fff;line-height:1.1}
+.vb .num small{font-size:16px;color:#9fd8ff;font-weight:600}
+.vb .sub{color:#b9dcf5;font-size:14px}
+.vb ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.vb li{background:#0a2540;border-radius:10px;padding:8px 10px;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.card{background:var(--quadro);border:1px solid var(--linha);border-radius:14px;padding:10px 12px;text-align:left;color:var(--texto);font:inherit;cursor:pointer}
+.card .n{font-size:26px;font-weight:800;line-height:1.1}
+.card .r{font-size:13px;color:var(--suave)}
+.card.l .n{color:var(--laranja)}.card.m .n{color:var(--ciano)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--linha);background:var(--quadro);color:var(--texto);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--amarelo);color:#1a1400;border-color:var(--amarelo);font-weight:700}
+.ctl{display:grid;gap:10px;background:var(--quadro);border:1px solid var(--linha);border-radius:14px;padding:12px;margin-bottom:14px}
+input[type=search],select{width:100%;background:var(--fundo);color:var(--texto);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;font:inherit}
+.lin{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--suave)}
+.lin label{white-space:nowrap}
+input[type=range]{flex:1;accent-color:var(--amarelo)}
+.lin output{min-width:34px;text-align:right;color:var(--texto);font-weight:700}
+h2{font-size:15px;margin:18px 0 8px;color:var(--amarelo);text-transform:uppercase;letter-spacing:.6px;display:flex;justify-content:space-between}
+h2 span{color:var(--suave);font-weight:600}
+.item{display:grid;grid-template-columns:54px 1fr;gap:10px;background:var(--quadro);border:1px solid var(--linha);border-left:4px solid var(--laranja);border-radius:12px;padding:10px;margin-bottom:8px}
+.item.vbucks,.item.materiais{border-left-color:var(--ciano)}
+.item.mitico{border-left-color:var(--amarelo)}
+.pw{background:var(--quadro2);border-radius:10px;text-align:center;padding:6px 0}
+.pw b{display:block;font-size:20px;line-height:1.1}
+.pw i{font-style:normal;font-size:10px;color:var(--suave);letter-spacing:.5px}
+.rec{font-weight:700}
+.rec em{font-style:normal;color:var(--amarelo)}
+.det{font-size:13px;color:var(--suave);margin-top:2px}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;background:#2a3568;color:#c9d3ff;vertical-align:1px}
+.tag.am{background:#4a3a05;color:var(--amarelo)}
+.vazio{text-align:center;color:var(--suave);padding:26px 10px;background:var(--quadro);border:1px dashed var(--linha);border-radius:12px}
+.rodape{margin-top:26px;padding-top:16px;border-top:1px solid var(--linha);text-align:center;font-size:14px}
+.rodape p{margin:8px 0}
+.codigo b{color:var(--amarelo)}
+.tg{display:inline-block;background:#229ed9;color:#fff;text-decoration:none;font-weight:700;border-radius:99px;padding:11px 22px;margin:6px 0}
+.mini{font-size:12px;color:var(--suave)}
+.instalar{display:none;margin:10px 0 0;background:var(--quadro2);color:var(--texto);border:1px solid var(--linha);border-radius:99px;padding:8px 16px;font:inherit;font-size:14px}
+</style>
+</head>
+<body>
+<div class="cx">
+  <div class="topo">
+    <div>
+      <h1><b>Lorivas</b> Alertas STW</h1>
+      <div class="data" id="data">Carregando…</div>
+    </div>
+    <div class="selo" id="selo" hidden>Dados do dia</div>
+  </div>
+  <div id="avisos"></div>
+  <section class="vb" id="vb" hidden></section>
+  <section class="cards" id="cards"></section>
+  <div class="chips" id="chips" role="group" aria-label="Filtros"></div>
+  <section class="ctl">
+    <input type="search" id="busca" placeholder="Buscar recompensa, missão ou mapa" aria-label="Buscar">
+    <div class="lin"><label for="pmax">Poder máx.</label><input type="range" id="pmax" min="0" max="140" step="1" value="140"><output id="pout">140</output></div>
+    <select id="ordem" aria-label="Ordenar"><option value="ini">Ordem original</option><option value="menor">Menor poder primeiro</option><option value="maior">Maior poder primeiro</option></select>
+  </section>
+  <main id="lista"></main>
+  <footer class="rodape">
+    <p class="codigo">Considere usar o code <b>LORIVAS</b> para fortalecer ✨</p>
+    <a class="tg" href="https://t.me/+AH3PFw7rQ3I0NTIx" target="_blank" rel="noopener">Entrar no grupo do Telegram</a>
+    <br><button class="instalar" id="instalar">Instalar como aplicativo</button>
+    <p class="mini">Página de fã, sem afiliação com a Epic Games. Fortnite e Salve o Mundo são marcas da Epic Games.</p>
+  </footer>
+</div>
+<script>
+"use strict";
+var GRUPOS=[
+ {k:"vbucks",nome:"V-Bucks",chip:"V-Bucks"},
+ {k:"sobreviventes",nome:"Sobreviventes lendários",chip:"Sobreviventes"},
+ {k:"herois",nome:"Heróis lendários",chip:"Heróis"},
+ {k:"defensores",nome:"Defensores lendários",chip:"Defensores"},
+ {k:"materiais",nome:"Materiais 4x ou mais",chip:"Materiais 4x"}];
+var estado={dados:null,filtro:"todos",busca:"",pmax:140,ordem:"ini"};
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function dataBR(iso){var p=String(iso||"").split("-");return p.length==3?p[2]+"/"+p[1]+"/"+p[0]:"—"}
+// O dia dos alertas vira as 21h de Brasilia (00:00 UTC): a data "de hoje" e a data UTC de agora.
+function dataDeHoje(){return new Date().toISOString().slice(0,10)}
+function itens(g){return (estado.dados&&estado.dados[g])||[]}
+function maiorPoder(){var m=0;GRUPOS.forEach(function(g){itens(g.k).forEach(function(l){if(l.poder>m)m=l.poder})});return m}
+// sobreviventes/herois/defensores: uma linha pode valer 2x ou mais (mesmo numero do resumo do robo); materiais e V-Bucks: missoes
+function contar(g,lista){if(g==="materiais"||g==="vbucks")return lista.length;return lista.reduce(function(s,l){return s+(Number(l.quantidade)||1)},0)}
+function totalGrupo(g){return contar(g,itens(g))}
+
+function desenharTopo(){
+  var d=estado.dados,av=$("avisos");av.innerHTML="";
+  $("data").textContent="Alertas de "+dataBR(d.data);
+  var velho=d.data!==dataDeHoje();
+  var s=$("selo");s.hidden=false;s.className="selo"+(velho?" velho":"");s.textContent=velho?"Dia desatualizado":"Dados do dia";
+  if(velho)av.innerHTML='<div class="aviso">Os alertas de hoje ainda não atualizaram. Você está vendo os de <b>'+dataBR(d.data)+'</b>. Eles saem por volta das 21h (Brasília).</div>';
+  if(window.__offline)av.innerHTML+='<div class="aviso">Sem internet: mostrando o último dia salvo neste aparelho.</div>';
+}
+function desenharVB(){
+  var v=itens("vbucks"),box=$("vb"),soma=0;
+  v.forEach(function(l){soma+=Number(l.vbucks)||0});
+  box.hidden=false;
+  var h='<div class="tt">V-Bucks do dia</div><div class="num">'+soma.toLocaleString("pt-BR")+' <small>V-Bucks</small></div>';
+  if(!v.length){h+='<div class="sub">Hoje não tem missão com V-Bucks nos alertas.</div>'}
+  else{h+='<div class="sub">'+v.length+(v.length==1?" missão":" missões")+' com V-Bucks</div><ul>';
+    v.slice().sort(function(a,b){return b.poder-a.poder}).forEach(function(l){h+="<li><b>"+esc(l.vbucks)+" V-Bucks</b> · poder "+esc(l.poder)+" · "+esc(l.missao)+(l.mapa?" · "+esc(l.mapa):"")+(l.aventura?" (Aventura)":"")+"</li>"});
+    h+="</ul>"}
+  box.innerHTML=h;
+}
+function lendarios(g){return itens(g).filter(function(l){return !l.mitico}).length}
+function desenharCards(){
+  var h="";
+  [["sobreviventes","Sobreviventes lendários","l"],["herois","Heróis lendários","l"],["defensores","Defensores lendários","l"],["materiais","Missões 4x de materiais","m"]].forEach(function(c){
+    h+='<button class="card '+c[2]+'" data-f="'+c[0]+'"><div class="n">'+totalGrupo(c[0])+'</div><div class="r">'+c[1]+'</div></button>'});
+  $("cards").innerHTML=h;
+  $("cards").onclick=function(e){var b=e.target.closest(".card");if(b){definirFiltro(b.dataset.f);window.scrollTo({top:$("chips").offsetTop-8,behavior:"smooth"})}};
+}
+function desenharChips(){
+  var h='<button class="chip" data-f="todos">Todos</button>';
+  GRUPOS.forEach(function(g){h+='<button class="chip" data-f="'+g.k+'">'+g.chip+'</button>'});
+  $("chips").innerHTML=h;
+  $("chips").onclick=function(e){var b=e.target.closest(".chip");if(b)definirFiltro(b.dataset.f)};
+}
+function definirFiltro(f){estado.filtro=f;history.replaceState(null,"",f==="todos"?location.pathname+location.search:"#"+f);desenhar()}
+function passa(l){
+  if(Number(l.poder)>estado.pmax)return false;
+  if(estado.busca){var alvo=(l.nome+" "+l.missao+" "+(l.mapa||"")+(l.vbucks?" "+l.vbucks+" v-bucks":"")+(l.aventura?" aventura":"")+(l.mitico?" mítico":"")).toLowerCase();
+    return estado.busca.split(/\s+/).every(function(t){return alvo.indexOf(t)>=0})}
+  return true;
+}
+function ordenar(a){
+  var c=a.map(function(l,i){return{l:l,i:i}});
+  if(estado.ordem==="menor")c.sort(function(x,y){return x.l.poder-y.l.poder||x.i-y.i});
+  if(estado.ordem==="maior")c.sort(function(x,y){return y.l.poder-x.l.poder||x.i-y.i});
+  return c.map(function(x){return x.l});
+}
+function cartao(g,l){
+  var rec=g==="vbucks"?"<em>"+esc(l.vbucks)+" V-Bucks</em>":esc(l.nome)+(l.quantidade>1&&!/^\d+x\b/i.test(l.nome)?' <em>'+esc(l.quantidade)+'x</em>':"");
+  var tags=(l.mitico?'<span class="tag am">MÍTICO</span>':"")+(l.aventura?'<span class="tag">AVENTURA</span>':"");
+  return '<div class="item '+g+(l.mitico?" mitico":"")+'"><div class="pw"><b>'+esc(l.poder)+'</b><i>PODER</i></div><div><div class="rec">'+rec+tags+'</div><div class="det">'+esc(l.missao)+(l.mapa?" · "+esc(l.mapa):"")+'</div></div></div>';
+}
+function desenhar(){
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"),function(b){b.setAttribute("aria-pressed",String(b.dataset.f===estado.filtro))});
+  var h="",tem=false;
+  GRUPOS.forEach(function(g){
+    if(estado.filtro!=="todos"&&estado.filtro!==g.k)return;
+    var todos=itens(g.k);
+    if(g.k==="vbucks"&&estado.filtro==="todos")return;       // em "Todos" o V-Bucks ja esta em destaque no topo
+    var lista=ordenar(todos.filter(passa));
+    if(!lista.length&&estado.filtro==="todos")return;
+    tem=true;
+    h+="<h2>"+g.nome+"<span>"+contar(g.k,lista)+(lista.length!==todos.length?" de "+contar(g.k,todos):"")+"</span></h2>";
+    if(!lista.length)h+='<div class="vazio">'+(g.k==="vbucks"&&!todos.length?"Hoje não tem missão com V-Bucks.":"Nada encontrado com esses filtros.")+"</div>";
+    lista.forEach(function(l){h+=cartao(g.k,l)});
+  });
+  if(!tem)h='<div class="vazio">Nada encontrado com esses filtros.</div>';
+  $("lista").innerHTML=h;
+}
+function iniciar(d){
+  estado.dados=d;
+  var m=Math.max(maiorPoder(),1);
+  $("pmax").max=m;estado.pmax=m;$("pmax").value=m;$("pout").textContent=m;
+  var h=location.hash.slice(1);if(h&&GRUPOS.some(function(g){return g.k===h}))estado.filtro=h;
+  desenharTopo();desenharVB();desenharCards();desenharChips();desenhar();
+}
+$("busca").addEventListener("input",function(){estado.busca=this.value.trim().toLowerCase();desenhar()});
+$("pmax").addEventListener("input",function(){estado.pmax=Number(this.value);$("pout").textContent=this.value;desenhar()});
+$("ordem").addEventListener("change",function(){estado.ordem=this.value;desenhar()});
+window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(estado.dados)definirFiltro(h&&GRUPOS.some(function(g){return g.k===h})?h:"todos")});
+
+function valido(d){return d&&typeof d.data==="string"&&GRUPOS.every(function(g){return Array.isArray(d[g.k])})}
+function carregar(){
+  fetch("alertas.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(d){if(!valido(d))throw new Error("formato");try{localStorage.setItem("alertas",JSON.stringify(d))}catch(e){}iniciar(d)})
+  .catch(function(){
+    var salvo=null;try{salvo=JSON.parse(localStorage.getItem("alertas"))}catch(e){}
+    if(valido(salvo)){window.__offline=true;iniciar(salvo)}
+    else{$("data").textContent="";$("avisos").innerHTML='<div class="aviso erro">Não consegui carregar os alertas agora. Tente de novo em alguns minutos.</div>'}
+  });
+}
+carregar();
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&estado.dados&&estado.dados.data!==dataDeHoje())carregar()});
+
+var pedido=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();pedido=e;$("instalar").style.display="inline-block"});
+$("instalar").addEventListener("click",function(){if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+</script>
+</body>
+</html>

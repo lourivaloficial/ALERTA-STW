@@ -43,9 +43,19 @@ jobs:
           GDRIVE_LOGIN: ${{ secrets.GDRIVE_LOGIN }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - name: Atualizar o site de alertas
+        # falha aqui so avisa no privado: Telegram, Drive e Instagram ja sairam e nao dependem disto
+        if: always()
+        continue-on-error: true
+        run: python ferramentas/site_alertas.py
+        env:
+          EPIC_LOGIN: ${{ secrets.EPIC_LOGIN }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       - name: Salvar estado
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add estado/ultimo_instagram.txt || true
-          git diff --staged --quiet || (git commit -m "atualiza estado do instagram" && git pull --rebase && git push)
+          git add docs/alertas/alertas.json || true
+          git diff --staged --quiet || (git commit -m "atualiza estado do instagram e site de alertas" && git pull --rebase && git push)
