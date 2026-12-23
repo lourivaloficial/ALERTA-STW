@@ -231,30 +231,18 @@
   "1X5HPSWyn-QdUMyuCl4yBaLKQ_BoToWeK": {
    "nome": "23-12-2026/11h01 - Murder Drones confirmacao oficial trailer",
    "quando": "2026-12-23T14:22:20.738248+00:00"
+  },
+  "1qGhzKxJaJFEOH-QkKuH1L4RS2sAwoW10": {
+   "nome": "23-12-2026/11h27 - 🎄 FORTNITE OS JOVENS TITÃS — Os novos cosméticos d",
+   "quando": "2026-12-23T14:51:43.749499+00:00"
+  },
+  "1vVZapHD4q0YPvmvgIPU7IF3jDEdB4ntI": {
+   "nome": "23-12-2026/11h39 - Murder Drones showcase em jogo",
+   "quando": "2026-12-23T14:51:43.749499+00:00"
   }
  },
  "avisados": {},
  "assuntos": [
-  [
-   [
-    "teen",
-    "titans"
-   ],
-   "2026-12-19T22:02:56.752521+00:00",
-   false
-  ],
-  [
-   [
-    "drops",
-    "emoticon",
-    "gratis",
-    "spray",
-    "tfue",
-    "twitch"
-   ],
-   "2026-12-19T22:51:35.660151+00:00",
-   false
-  ],
   [
    [
     "congelado",
@@ -631,6 +619,25 @@
     "murder"
    ],
    "2026-12-23T14:22:38.522815+00:00",
+   true
+  ],
+  [
+   [
+    "cosméticos",
+    "jovens",
+    "titãs"
+   ],
+   "2026-12-23T14:52:00.826130+00:00",
+   false
+  ],
+  [
+   [
+    "drones",
+    "jogo",
+    "murder",
+    "showcase"
+   ],
+   "2026-12-23T14:52:06.022769+00:00",
    true
   ]
  ]
