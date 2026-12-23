@@ -62,6 +62,42 @@
     var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     return [cy, sy * sp, sy * cp, 0, cp, -sp, -sy, cy * sp, cy * cp];
   }
+  // orientacao livre (sem eixos fixos): matriz 3x3 linha a linha; a volta usa quaternios (giro liso, sem tranco)
+  function mmul(A, B) {
+    var C = [];
+    for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) C[i * 3 + j] = A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j];
+    return C;
+  }
+  function eixo(ax, ay, az, th) {   // Rodrigues: giro de th em torno do eixo (ax,ay,az) de tela
+    var n = Math.hypot(ax, ay, az); if (n < 1e-9) return [1, 0, 0, 0, 1, 0, 0, 0, 1];
+    ax /= n; ay /= n; az /= n;
+    var c = Math.cos(th), sn = Math.sin(th), t = 1 - c;
+    return [t * ax * ax + c, t * ax * ay - sn * az, t * ax * az + sn * ay,
+      t * ax * ay + sn * az, t * ay * ay + c, t * ay * az - sn * ax,
+      t * ax * az - sn * ay, t * ay * az + sn * ax, t * az * az + c];
+  }
+  function m2q(m) {
+    var tr = m[0] + m[4] + m[8], w, x, y, z, S;
+    if (tr > 0) { S = Math.sqrt(tr + 1) * 2; w = S / 4; x = (m[7] - m[5]) / S; y = (m[2] - m[6]) / S; z = (m[3] - m[1]) / S; }
+    else if (m[0] > m[4] && m[0] > m[8]) { S = Math.sqrt(1 + m[0] - m[4] - m[8]) * 2; w = (m[7] - m[5]) / S; x = S / 4; y = (m[1] + m[3]) / S; z = (m[2] + m[6]) / S; }
+    else if (m[4] > m[8]) { S = Math.sqrt(1 + m[4] - m[0] - m[8]) * 2; w = (m[2] - m[6]) / S; x = (m[1] + m[3]) / S; y = S / 4; z = (m[5] + m[7]) / S; }
+    else { S = Math.sqrt(1 + m[8] - m[0] - m[4]) * 2; w = (m[3] - m[1]) / S; x = (m[2] + m[6]) / S; y = (m[5] + m[7]) / S; z = S / 4; }
+    var l = Math.hypot(w, x, y, z); return [w / l, x / l, y / l, z / l];
+  }
+  function q2m(q) {
+    var w = q[0], x = q[1], y = q[2], z = q[3];
+    return [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w),
+      2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w),
+      2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)];
+  }
+  function slerp(a, b, t) {
+    var d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+    if (d < 0) { b = [-b[0], -b[1], -b[2], -b[3]]; d = -d; }
+    if (d > 0.9995) { var r = [0, 1, 2, 3].map(function (i) { return a[i] + (b[i] - a[i]) * t; }), l = Math.hypot(r[0], r[1], r[2], r[3]); return r.map(function (v) { return v / l; }); }
+    var th = Math.acos(d), s0 = Math.sin((1 - t) * th) / Math.sin(th), s1 = Math.sin(t * th) / Math.sin(th);
+    return [0, 1, 2, 3].map(function (i) { return a[i] * s0 + b[i] * s1; });
+  }
+  function suave(p) { return p * p * p * (p * (p * 6 - 15) + 10); }      // comeca e termina parado (sem tranco)
   function mk(gl, tipo, src) {
     var s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s);
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
@@ -86,9 +122,9 @@
       camada.appendChild(b); return b;
     });
     // estado do movimento: posicao e velocidade (yaw, pitch, zoom) e para onde a mola puxa
-    var yaw = 0, pit = 0, vy = 0, vp = 0, zm = 1, vz = 0, sel = -1;
+    var Q = rot(0, 0), ret = null, zm = 1, vz = 0, sel = -1;
     var tilt = { y: 0, p: 0 }, ponteiro = null, luz = [0.35, 0.45], off = [0, 0], M = rot(0, 0), sway = { y: 0, p: 0 };
-    var arrasto = null, fim = -1e9, soltou = -1e9, forte = 0, ultimo = 0, escala = 1, lentos = 0;   // escala: resolucao do desenho (cai sozinha em aparelho lento)
+    var arrasto = null, fim = -1e9, soltou = -1e9, ultimo = 0, escala = 1, lentos = 0;   // escala: resolucao do desenho (cai sozinha em aparelho lento)
     var gl = null, prog, U = {}, ok = false, vivo = true, visivel = true, t0 = performance.now(), quadros = 0, ms = 0, img = null, temLogo = false;
 
     function normalDe(i) {
@@ -96,10 +132,10 @@
       return [dx, dy, Math.sqrt(Math.max(0, 1 - dx * dx - dy * dy))];
     }
     function casa() {   // para onde o globo quer ficar: de frente, ou com a caveira escolhida no centro
-      if (sel < 0) return { y: Math.round(yaw / PI2) * PI2, p: 0, z: 1 };
+      if (sel < 0) return { y: 0, p: 0, z: 1 };
       var n = normalDe(sel), h = Math.sqrt(n[1] * n[1] + n[2] * n[2]);
       var p = Math.atan2(n[1], n[2]), y = Math.atan2(-n[0], h);
-      return { y: y + PI2 * Math.round((yaw - y) / PI2), p: p, z: ZOOM_SEL };
+      return { y: y, p: p, z: ZOOM_SEL };
     }
 
     function posicionar() {
@@ -135,27 +171,30 @@
       vel += (k * (alvo - pos) - c * vel) * dt; return [pos + vel * dt, vel];
     }
     function atualizar(dt, t) {                      // so a fisica (mola, inercia, balanco); o desenho vem depois
-      var h = casa(), r;
-      if (reduz) {                                   // sem animacao: troca direta
-        zm = h.z; if (!arrasto) { yaw = h.y; pit = h.p; }
-      } else {
-        r = mola(zm, vz, h.z, 9, dt); zm = r[0]; vz = r[1];
-        if (!arrasto) {                              // com o dedo no globo, o dedo manda; solto: inercia + mola devagar
-          yaw += vy * dt; pit += vp * dt;
-          // volta bem suave: espera ~3 s depois de soltar, entao a mola cresce devagar (a inercia gira livre ate la)
-          var agora = performance.now(), espera = (agora - soltou) / 1000 - 3, f = Math.max(0, Math.min(1, espera / 1.5)), kv = agora < forte ? 3.2 : 0.9 * f * f;
-          var ty = h.y + PI2 * Math.round((yaw - h.y) / PI2);         // volta pelo caminho mais curto (nunca gira voltas a mais)
-          if (kv > 0) { r = mola(yaw, vy, ty, kv, dt); yaw = r[0]; vy = r[1]; r = mola(pit, vp, h.p, kv, dt); pit = r[0]; vp = r[1]; }
-          var at = Math.pow(0.5, dt / 0.9); vy *= at; vp *= at;      // atrito: a inercia some em ~2 s, sem depender do quadro
+      var h = casa(), r, agora = performance.now();
+      r = mola(zm, vz, h.z, reduz ? 60 : 9, dt); zm = r[0]; vz = r[1];
+      if (!arrasto) {                              // com o dedo no globo, o dedo manda; solto: fica parado 3 s e volta numa animacao lisa
+        var alvo = rot(h.y, h.p);
+        if (reduz) Q = alvo;
+        else if (agora - soltou >= 3000) {
+          var qt = m2q(alvo);
+          if (!ret) {
+            var q0 = m2q(Q), d = Math.min(1, Math.abs(q0[0] * qt[0] + q0[1] * qt[1] + q0[2] * qt[2] + q0[3] * qt[3])), ang = 2 * Math.acos(d);
+            ret = { q0: q0, t0: agora, dur: (soltou < 0 ? 0.9 + 0.5 * ang : 1.4 + 0.7 * ang) * 1000, fim: false };
+            if (ret.dur > 3400) ret.dur = 3400;
+          }
+          if (!ret.fim) {
+            var pr = (agora - ret.t0) / ret.dur;
+            if (pr >= 1) { ret.fim = true; Q = alvo; } else Q = q2m(slerp(ret.q0, qt, suave(pr)));
+          } else Q = alvo;
         }
       }
-      pit = Math.max(-0.95, Math.min(0.95, pit));
       // balanco leve em repouso; o ponteiro (mouse) inclina um pouco
       var amp = 1 / Math.max(1, zm * 0.8);
       sway.y = reduz ? 0 : Math.sin(t * 0.42) * 0.008 * amp; sway.p = reduz ? 0 : Math.sin(t * 0.57 + 1.3) * 0.006 * amp;
       var ay = ponteiro && !arrasto ? ponteiro.x * 0.0 : 0, ap = ponteiro && !arrasto ? -ponteiro.y * 0.0 : 0;
       tilt.y += (ay - tilt.y) * 0.08; tilt.p += (ap - tilt.p) * 0.08;
-      M = rot(yaw + sway.y + tilt.y, pit + sway.p + tilt.p);
+      M = mmul(rot(sway.y + tilt.y, sway.p + tilt.p), Q);
       off = reduz ? [0, 0] : [0, Math.sin(t * 0.5) * 0.004];
       luz = [0.35 + Math.sin(t * 0.3) * 0.25, 0.45 + Math.cos(t * 0.23) * 0.2];
     }
@@ -251,26 +290,22 @@
         try { box.setPointerCapture(ev.pointerId); } catch (e) {}
       }
       var dx = ev.clientX - a.x, dy = ev.clientY - a.y, kx = 2 / (F * p.r.width) / Math.max(1, zm);       // 1:1: a superficie acompanha o dedo, sem correr nem ficar para tras
-      var ddy = dx * kx, ddp = dy * kx * 0.8;
-      yaw += ddy; pit += ddp;
-      var agora = performance.now(), dts = Math.max(0.008, (agora - a.t) / 1000);
-      vy = vy * 0.6 + (ddy / dts) * 0.4; vp = vp * 0.6 + (ddp / dts) * 0.4;      // velocidade do dedo, suavizada
+      var ddy = dx * kx, ddp = dy * kx;
+      ret = null;
+      Q = q2m(m2q(mmul(eixo(ddp, ddy, 0, Math.hypot(ddy, ddp)), Q)));      // giro livre em torno de qualquer eixo, como um globo de verdade
+      var agora = performance.now();
       a.x = ev.clientX; a.y = ev.clientY; a.t = agora;
     });
     box.addEventListener("pointerdown", function (ev) {
       var p = rel(ev); if (!noGlobo(p)) return;
       if (ev.pointerType === "mouse" && ev.button !== 0) return;
       arrasto = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, t: performance.now(), ativo: false };
-      vy = vp = 0;
+      ret = null;
     });
     function solta(ev) {
       var a = arrasto; if (!a || (ev && a.id !== ev.pointerId)) return;
       arrasto = null; box.classList.remove("g3d-arrasta"); soltou = performance.now();
-      if (a.ativo) {
-        fim = soltou;
-        if (reduz || fim - a.t > 90) vy = vp = 0;                               // parou antes de soltar: sem arremesso
-        vy = vp = 0;                                                               // solto, ele para onde ficou (sem arremesso)
-      }
+      if (a.ativo) fim = soltou;
     }
     box.addEventListener("pointerup", solta);
     box.addEventListener("pointercancel", solta);
@@ -287,16 +322,16 @@
 
     return {
       marcar: function (i) {
-        forte = performance.now() + 1800;
+        ret = null; soltou = -1e9;
         sel = (i >= 0 && i < pins.length && !pins[i].fixo) ? i : -1;
         bts.forEach(function (b, k) { b.classList.toggle("sel", k === sel); });
         box.classList.toggle("g3d-zoom", sel >= 0);
       },
-      ir: function (y, p) { yaw = y; pit = p || 0; vy = vp = 0; soltou = performance.now(); },   // so para teste
+      ir: function (y, p) { Q = rot(y, p || 0); ret = null; soltou = performance.now(); },   // so para teste
       modo: function () { return ok ? "3d" : "parado"; },
       escala: function () { return escala; },
       custo: function () { return quadros ? ms / Math.min(quadros, 120) : 0; },
-      estado: function () { return { yaw: yaw, pitch: pit, zoom: zm, logo: temLogo, quadros: quadros, visivel: visivel, oculto: document.hidden }; },
+      estado: function () { return { yaw: Math.atan2(M[2], M[8]), pitch: Math.asin(Math.max(-1, Math.min(1, -M[5]))), zoom: zm, logo: temLogo, quadros: quadros, visivel: visivel, oculto: document.hidden }; },
       simular: function (seg) { for (var i = 0; i < seg * 60; i++) atualizar(1 / 60, i / 60); },    // so para teste
       parar: function () { vivo = false; }
     };

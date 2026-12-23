@@ -61,7 +61,7 @@ h1{margin:0;font-style:italic;letter-spacing:.5px;font-size:30px;font-weight:900
 .tut button.pular{background:transparent;color:#13204a;border:2px solid #13204a;padding:7px 14px}
 .pulsa{animation:pulsa 1.2s ease-in-out 3;border-radius:14px}
 @keyframes pulsa{50%{box-shadow:0 0 0 4px #ffd21f,0 0 24px #ffd21f}}
-.palco{margin:0 -16px;padding:0 16px;overflow-x:clip;overflow-y:visible}
+.palco{margin:0 -16px;padding:0 16px;overflow-x:clip;overflow-y:visible;contain:paint}
 .globo{position:relative;width:min(100%,640px);aspect-ratio:1;margin:6px auto 0}
 .pin3d{position:absolute;width:9.5%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;cursor:pointer;z-index:2;border-radius:50%}
 .pin3d.fixo{cursor:default}
@@ -156,7 +156,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #35579f;color:#fff;border-r
  .cols{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);column-gap:44px;align-items:start}
  .col-a,.col-b{display:contents}
  .cols>.col-a>*,.cols>.col-b>*{grid-column:2}
- .cols>.col-a>.palco{margin:0;padding:6px 0 0;overflow:visible;grid-column:1;grid-row:1/span 40;position:sticky;top:14px;align-self:start;padding-top:6px}
+ .cols>.col-a>.palco{margin:0;padding:6px 0 0;overflow:visible;contain:none;grid-column:1;grid-row:1/span 40;position:sticky;top:14px;align-self:start;padding-top:6px}
  .globo{width:min(100%,720px)}
  .mapa-nome{font-size:24px}.mapa-ic{width:54px;height:54px}
  .cards{grid-template-columns:repeat(3,1fr)}
