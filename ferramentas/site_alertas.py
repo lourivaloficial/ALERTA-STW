@@ -4,13 +4,14 @@ Falha aqui NUNCA derruba a entrega (Telegram, Drive, Instagram): quem chama so v
 Uso: python ferramentas/site_alertas.py --site        (no GitHub, em passo separado)
      python ferramentas/site_alertas.py --de <dados.json> [--saida pasta]   (teste local, sem Epic)
 """
-import json, os, re, sys
+import json, os, re, shutil, sys
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "robos"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 PASTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "alertas")
+ARTE_FOTOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "arte", "stw", "fotos")
 GRUPOS = ("vbucks", "sobreviventes", "herois", "defensores", "materiais")
 CAMPOS = ("nome", "poder", "missao", "mapa", "aventura", "mitico", "quantidade", "vbucks")   # nada alem disso vai ao ar
 
@@ -23,6 +24,26 @@ NOMES_EXTRA = {"phoenixxp_reward": "XP de Aventura", "peoplexp": "XP de Pessoas"
 def _raridade(ident):
     m = re.search(r"_(c|uc|r|vr|sr|ur)(_t\d\d)?$", ident.lower())
     return RARIDADES[m[1]] if m else None
+
+
+def _mid(theater, tile):
+    return f"{str(theater)[:8]}-{tile}"
+
+
+def _foto(r):
+    """Nome do arquivo do retrato (heroi, sobrevivente, defensor); vazio se nao ha (o site mostra a inicial)."""
+    f = os.path.basename(r.get("icone") or "")
+    return f if f.endswith(".webp") and os.path.exists(os.path.join(ARTE_FOTOS, f)) else None
+
+
+def copiar_fotos(publico, pasta=PASTA):
+    """Leva para o site (docs/alertas/img/fotos) so os retratos que o dia usa."""
+    destino = os.path.join(pasta, "img", "fotos")
+    os.makedirs(destino, exist_ok=True)
+    for l in publico.get("todas") or []:
+        f = l.get("foto")
+        if f and not os.path.exists(os.path.join(destino, f)) and os.path.exists(os.path.join(ARTE_FOTOS, f)):
+            shutil.copyfile(os.path.join(ARTE_FOTOS, f), os.path.join(destino, f))
 
 
 def _tipo_material(chave):
@@ -45,9 +66,10 @@ def lista_completa(mundo):
     por_mapa = {t["theaterId"]: {m["tileIndex"]: m for m in t["availableMissions"]} for t in mundo["missions"]}
     linhas = []
 
-    def base(missao, origem):
+    def base(missao, origem, mid=""):
+        # mid = id da missao (mapa + casa): o site junta por ele tudo que a missao da
         return {"poder": missao["power"], "missao": alertas.texto_missao(missao["nome"]), "mapa": missao["mapa"],
-                "aventura": missao["aventura"], "origem": origem}
+                "aventura": missao["aventura"], "origem": origem, "mid": mid}
 
     for t in mundo["missionAlerts"]:
         if t["theaterId"] not in mapas:
@@ -57,6 +79,7 @@ def lista_completa(mundo):
             missao = m and epic.montar_missao(m, mapas[t["theaterId"]], [])
             if not missao:
                 continue
+            mid = _mid(t["theaterId"], a["tileIndex"])
             juntos = {}
             for it in a["missionAlertRewards"]["items"]:
                 ident = it["itemType"].partition(":")[2].lower()
@@ -75,14 +98,15 @@ def lista_completa(mundo):
                         continue
                     v = r["variant"]
                     tipo = "sobreviventes" if v.startswith(("Worker", "Manager")) else "defensores" if v.startswith("DID_") else "herois"
-                    linha = {"tipo": tipo, "nome": r["nome"], "quantidade": qtd, "raridade": _raridade(v)}
+                    linha = {"tipo": tipo, "nome": r["nome"], "quantidade": qtd, "raridade": _raridade(v),
+                             "foto": _foto(r)}
                     if "_UR_" in v:
                         linha["raridade"] = "mítico"
                     chave_j = (tipo, r["nome"], v)
                     if chave_j in juntos:                  # a mesma coisa duas vezes na missao: soma a quantidade
                         juntos[chave_j]["quantidade"] += qtd
                         continue
-                    linha.update(base(missao, "alerta"))
+                    linha.update(base(missao, "alerta", mid))
                     juntos[chave_j] = linha
                     linhas.append(linha)
                     continue
@@ -91,7 +115,7 @@ def lista_completa(mundo):
                 else:
                     print("recompensa sem nome (vai como 'outros'):", it["itemType"])
                     linha = {"tipo": "outros", "nome": ident, "quantidade": qtd}
-                linhas.append({**linha, **base(missao, "alerta")})
+                linhas.append({**linha, **base(missao, "alerta", mid)})
     for t in mundo["missions"]:                          # materiais que a missao ja da (com ou sem alerta), qualquer quantidade
         if t["theaterId"] not in mapas:
             continue
@@ -103,7 +127,7 @@ def lista_completa(mundo):
                     missao = epic.montar_missao(m, mapas[t["theaterId"]], [])
                     if missao:
                         linhas.append({"tipo": "xp", "nome": NOMES_EXTRA[xp], "quantidade": i.get("quantity", 1),
-                                       **base(missao, "missao")})
+                                       **base(missao, "missao", _mid(t["theaterId"], m["tileIndex"]))})
                     continue
                 achado = re.search(r"reagent_c_t0\d", i["itemType"].lower())
                 if achado and achado[0] in epic.MATERIAIS:
@@ -113,7 +137,7 @@ def lista_completa(mundo):
                 for k, q in soma.items():
                     if missao:
                         linhas.append({"tipo": "materiais", "nome": epic.MATERIAIS[k], "quantidade": q,
-                                       **base(missao, "missao")})
+                                       **base(missao, "missao", _mid(t["theaterId"], m["tileIndex"]))})
     linhas.sort(key=lambda l: (-l["poder"], l["tipo"], l["nome"]))
     for l in linhas:
         for k in [k for k, v in l.items() if v is None]:
@@ -193,6 +217,10 @@ def publicar(mundo, agora):
     total = sum(len(publico[g]) for g in GRUPOS)
     if total == 0:                                      # dia sem nada e estranho: nao troca um dia bom por vazio
         raise RuntimeError("alertas do dia vieram vazios; mantenho o ultimo dia bom no site")
+    try:
+        copiar_fotos(publico)
+    except Exception as e:
+        print("retratos nao copiados (site mostra a inicial):", repr(e))
     print("site:", gravar(publico), {g: len(publico[g]) for g in GRUPOS})
     try:                                                 # o historico e um extra: nunca derruba o dia de hoje
         guardar_historico(publico)
