@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
-<title>Radar STW</title>
-<meta name="description" content="Radar STW: alertas do Salve o Mundo do dia, com mapa, missões, heróis, sobreviventes, defensores e materiais.">
+<title>Radar STW – Alertas do Salve o Mundo de hoje</title>
+<meta name="description" content="Alertas de missão do Salve o Mundo (Fortnite) de hoje, atualizados todo dia às 21h: heróis, sobreviventes, defensores, V-Bucks e materiais, com mapa e filtros.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Radar STW"><meta property="og:title" content="Radar STW – Alertas do Salve o Mundo de hoje"><meta property="og:description" content="Missões com heróis, sobreviventes e defensores lendários, V-Bucks e materiais. Atualizado todo dia às 21h."><meta property="og:image" content="https://lourivaloficial.github.io/ALERTA-STW/alertas/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lourivaloficial.github.io/ALERTA-STW/alertas/">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Radar STW – Alertas do Salve o Mundo de hoje"><meta name="twitter:image" content="https://lourivaloficial.github.io/ALERTA-STW/alertas/img/og.jpg">
 <meta name="theme-color" content="#0b1e4d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -200,7 +202,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 </style>
 </head>
 <body>
-<script src="espaco.js?v=47"></script>
+<script src="espaco.js?v=48"></script>
 <div id="fundo"></div>
 <div class="app">
   <div id="tut" class="tut" hidden><b id="tuttit" data-t="tut_t"></b><p id="tuttxt" data-t="tut_x"></p><button id="tutok" data-t="tut_ok"></button><button class="pular" id="tutpula" data-t="tut_pula"></button></div>
@@ -228,7 +230,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
       <div class="l1"><label for="pn" data-t="poder_l"></label><input id="pn" type="number" inputmode="numeric" min="1" max="160" value="160" data-ta="poder_a"></div>
       <input type="range" id="pr" min="1" max="160" step="1" value="160" data-ta="poder_a">
           </div>
-    <div class="fbar" id="fbar"><b data-t="f_tit"></b><div class="l1"><button id="fsalvar" type="button" data-t="f_salvar"></button><button id="flimpar" type="button" data-t="f_limpar"></button></div><span id="fmsg"></span></div>
+    <div class="fbar" id="fbar"><b data-t="f_tit"></b><div class="l1"><button id="fsalvar" type="button" data-t="f_salvar"></button><button id="flimpar" type="button" data-t="f_limpar"></button><button id="fcomp" type="button" data-t="sh_b"></button></div><span id="fmsg"></span></div>
 
     </div><div class="col-b">
     <div class="catdica" id="catdica"></div>
@@ -251,7 +253,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
   </footer>
 </div>
 <div id="folha" hidden><div class="f" id="folhac"></div></div>
-<script src="globo3d.js?v=47"></script>
+<script src="globo3d.js?v=48"></script>
 <script>
 "use strict";
 var CATS=[
@@ -266,7 +268,7 @@ var FOTO_PADRAO={vbucks:"icones/vbucks.webp",herois:"fotos/T-Soldier-HID-Command
 // ---- idioma (PT/EN): a escolha fica so no aparelho ----
 var LANG="pt";try{var _l=localStorage.getItem("lang");LANG=_l==="en"||_l==="pt"?_l:((navigator.language||"pt").toLowerCase().indexOf("pt")===0?"pt":"en")}catch(x){}
 var I={
- sub:["Alertas do Salve o Mundo, direto do globo","Save the World alerts, straight from the globe"],
+ sub:["Alertas de missão do Salve o Mundo, atualizados todo dia às 21h","Save the World mission alerts, updated daily at 9 PM (Brasília)"],sh_b:["Compartilhar","Share"],sh_txt:["Alertas do Salve o Mundo de ","Save the World alerts of "],sh_ok:["Link copiado ✓","Link copied ✓"],
  aba_alertas:["Alertas","Alerts"],aba_diarias:["Diárias","Dailies"],aba_loja:["Loja STW","STW Shop"],obra:["em construção","coming soon"],
  obra_dia_t:["Diárias — em construção","Dailies — coming soon"],obra_dia_x:["Em breve: diga a missão diária (ex.: destruir 300 ursos) e o Radar mostra os melhores mapas para ela.","Soon: tell the daily quest (e.g. destroy 300 husks) and the Radar shows the best maps for it."],
  obra_loja_t:["Loja Salve o Mundo — em construção","Save the World Shop — coming soon"],obra_loja_x:["Em breve aqui.","Coming soon."],
@@ -390,6 +392,7 @@ function dataTopo(){
   var d=e.dia,b=$("data"),eh=d.data===hoje();
   var ultimo=!e.indice||!e.indice.dias.length||e.indice.dias[0].data===d.data;
   b.className="date"+(eh?"":" velho");
+  document.title="Radar STW – "+t("sh_txt")+ddmm(d.data);
   $("datatxt").innerHTML=eh?t("hoje")+ddmm(d.data)+' <small>· '+t("valem")+'</small>'
         :t("de")+ddmm(d.data)+' <small>· '+(ultimo?t("naoatual"):t("passaram"))+'</small>';
   var av=$("avisos");av.innerHTML="";
@@ -522,6 +525,13 @@ function fmsg(m){var f=filtroSalvo();$("fmsg").textContent=m||(f?t("f_salvo")+te
 $("fsalvar").onclick=function(){
   var f={modo:e.modo,mapa:e.mapa,missao:e.missao,cats:e.cats.slice(),pmax:e.pmax};
   try{localStorage.setItem("meuFiltro",JSON.stringify(f));gc("filtro/salvar");fmsg(t("f_ok")+textoFiltro(f))}catch(x){fmsg(t("f_erro"))}
+};
+function linkDia(){var u=location.origin+location.pathname;if(e.dia&&e.ultimoDia&&e.dia.data!==e.ultimoDia.data)u+="?dia="+e.dia.data;return u}
+$("fcomp").onclick=function(){
+  if(!e.dia)return;gc("compartilhar");
+  var url=linkDia(),txt=t("sh_txt")+ddmm(e.dia.data)+" · Radar STW";
+  if(navigator.share){navigator.share({title:"Radar STW",text:txt,url:url}).catch(function(){});return}
+  try{navigator.clipboard.writeText(txt+" "+url).then(function(){fmsg(t("sh_ok"))},function(){fmsg(url)})}catch(x){fmsg(url)}
 };
 $("flimpar").onclick=function(){try{localStorage.removeItem("meuFiltro")}catch(x){}fmsg()};
 var aplicouSalvo=false;
@@ -721,6 +731,7 @@ function valido(d){return d&&typeof d.data==="string"&&(d.todas===undefined||Arr
 function iniciar(d){
   e.ultimoDia=d;e.dia=d;e.mes=d.data.slice(0,7);aplicarSalvo();montarGlobo();ajustaPoder();fmsg();dataTopo();desenharTudo();
   ofereceTutorial();carregarIndice();
+  var mp=/[?&]dia=(\d{4}-\d\d-\d\d)/.exec(location.search);if(mp&&mp[1]!==d.data&&!window.__abriuDia){window.__abriuDia=1;abrirDia(mp[1])}   // link compartilhado de um dia
 }
 function carregar(){
   fetch("alertas.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
@@ -745,7 +756,7 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v47";
+var VERSAO="alertas-v48";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>
@@ -756,7 +767,7 @@ if(/[?&]diag=1/.test(location.search))setTimeout(function(){
  document.querySelectorAll("body *").forEach(function(e){if(e.closest&&e.closest("#espaco,.chips,#tipos,.tipos"))return;var b=e.getBoundingClientRect();if(b.right>mx){mx=b.right;nome=e.tagName+"."+String(e.className&&e.className.baseVal===undefined?e.className:"").slice(0,25)}});
  var c=document.querySelector(".g3d-cv"),g=document.querySelector(".globo"),cr=c&&c.getBoundingClientRect(),gr=g&&g.getBoundingClientRect();
  var x=document.createElement("pre");x.style.cssText="position:fixed;left:0;bottom:0;z-index:99999;margin:0;background:#000d;color:#0f0;font:11px/1.3 monospace;padding:6px;max-width:100%;white-space:pre-wrap";
- x.textContent="v47 inner="+innerWidth+" client="+W+" scrollW="+d.scrollWidth+" dpr="+devicePixelRatio+" vv="+(window.visualViewport?Math.round(visualViewport.width)+"@"+visualViewport.scale.toFixed(2):"-")+"\nmaisLargo="+nome+" "+Math.round(mx)+"\nglobo="+(gr?Math.round(gr.left)+".."+Math.round(gr.right):"-")+" cv="+(cr?Math.round(cr.left)+".."+Math.round(cr.right)+" px="+c.width:"-")+" modo="+(window.__g&&__g.modo?__g.modo():"-");
+ x.textContent="v48 inner="+innerWidth+" client="+W+" scrollW="+d.scrollWidth+" dpr="+devicePixelRatio+" vv="+(window.visualViewport?Math.round(visualViewport.width)+"@"+visualViewport.scale.toFixed(2):"-")+"\nmaisLargo="+nome+" "+Math.round(mx)+"\nglobo="+(gr?Math.round(gr.left)+".."+Math.round(gr.right):"-")+" cv="+(cr?Math.round(cr.left)+".."+Math.round(cr.right)+" px="+c.width:"-")+" modo="+(window.__g&&__g.modo?__g.modo():"-");
  document.body.appendChild(x);var base=x.textContent;setInterval(function(){var q=window.__gcont||{};x.textContent=base+"\nqualidade: nivel="+(window.G&&G.nivel?G.nivel():"-")+" esc="+(window.G&&G.escala?G.escala().toFixed(2):"-")+"\ntoque: dn="+q.dn+" mv="+q.mv+" up="+q.up+" cancel="+q.cx+" px="+Math.round(q.px||0)+" alvo="+q.alvo},300)},4000);
 </script>
 </body>
