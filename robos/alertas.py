@@ -1039,6 +1039,10 @@ def texto_missao(nome):
     return f"enfrente a tempestade categoria {m[1]}" if m else MISSOES.get(nome, nome).lower()
 
 
+SITE_URL = "https://lourivaloficial.github.io/ALERTA-STW/alertas/"
+DICA_APP = f'📱 Filtre as missões no <a href="{SITE_URL}">Radar STW</a> e instale o app no celular'
+
+
 def legenda(titulo, data, linhas):
     """Texto embaixo da imagem. O Telegram aceita ate 1024 caracteres: corta por linha inteira."""
     saida = [f"<b>{titulo} {data[:5]}</b>", ""]
@@ -1429,9 +1433,9 @@ def enviar_lote(uni, marcar, mundo=None):
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ferramentas"))
         import instagram_alertas as ig
         jpgs.insert(0, ig.capa(data, grupos=grupos))
-        textos.insert(0, f"Alertas do Salve o Mundo {data[:5]}")
+        textos.insert(0, f"Alertas do Salve o Mundo {data[:5]}\n\n{DICA_APP}")
         jpgs.append(ig.saida(data, rodape="Usou o código? Manda o print aqui no grupo   •   #EpicPartner"))
-        textos.append("Código de criador: lorivas")
+        textos.append("Código de criador: lorivas\n\n" + DICA_APP)
     except Exception as e:
         print("sem capa e banner do codigo (segue sem eles):", repr(e))
     ENVIADOS.clear()

@@ -19,6 +19,14 @@ alertas.QUADRO = alertas.ALTURA_MAX = 1350
 alertas.MAT_POR_PAGINA = 13
 
 
+LINHA_APP_INSTA = "App Radar STW no link da bio"
+
+
+def legenda_instagram(texto):
+    """Mesma legenda, mas sem o endereco (no Instagram a legenda nao clica): manda olhar o link da bio."""
+    return texto.replace(f"App Radar STW, filtre as missões: {alertas.SITE_URL}", LINHA_APP_INSTA)
+
+
 def legenda(grupos, data):
     """Curta (cabe no Threads, limite de 500 letras) e sem falar em venda."""
     itens = "\n".join(f"• {rotulo}: {total}" for rotulo, total, *_ in alertas.contagem(grupos)
@@ -28,6 +36,7 @@ def legenda(grupos, data):
         nomes = "; ".join(f"{l['nome']} ({l['mapa'] or 'mapa'}, poder {l['power']})" for l in proj[:4])
         itens += f"\n• Projetos lendários: {nomes}" + (f" e mais {len(proj) - 4}" if len(proj) > 4 else "")
     return (f"Alertas do Salve o Mundo - {data[:5]}\n\n{itens}\n\n"
+            "App Radar STW, filtre as missões: " + alertas.SITE_URL + "\n\n"
             "Use o código de criador: lorivas\n\n#fortnite #fortnitebr #salveomundo")
 
 
@@ -375,7 +384,12 @@ def mandar(paginas, texto, agora):
     admins = telegram("getChatAdministrators", {"chat_id": alertas.TELEGRAM_CHAT_ID})
     dono = next(a["user"]["id"] for a in admins if a["status"] == "creator")      # nao imprimir: repositorio publico
     nomes = [f"{agora:%d-%m}_{n:02d}.jpg" for n in range(1, len(paginas) + 1)]
-    telegram("sendMessage", {"chat_id": dono, "text": texto})
+    insta = legenda_instagram(texto)
+    if insta != texto:                                       # o app vai por link no Threads e pela bio no Instagram
+        telegram("sendMessage", {"chat_id": dono, "text": "Legenda do THREADS (com link):\n\n" + texto})
+        telegram("sendMessage", {"chat_id": dono, "text": "Legenda do INSTAGRAM (link na bio):\n\n" + insta})
+    else:
+        telegram("sendMessage", {"chat_id": dono, "text": texto})
     if len(paginas) == 1:
         telegram("sendDocument", {"chat_id": dono}, [("document", nomes[0], paginas[0])])
     else:
