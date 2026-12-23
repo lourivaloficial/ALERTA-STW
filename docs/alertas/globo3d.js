@@ -1,6 +1,8 @@
 /* Globo 3D do Radar STW: WebGL puro, sem biblioteca.
    A arte do jogo (img/globo/globo2k.webp, 2048 px) vira a textura de uma esfera de verdade que flutua sobre o fundo da
-   pagina, sem caixa e sem borda. O shader acha o ponto da esfera em cada pixel, gira de leve e busca a cor na arte.
+   pagina, sem caixa e sem borda. O shader acha o ponto da esfera em cada pixel, gira e busca a cor na arte.
+   - zoom suave na caveira selecionada (a esfera gira ate a caveira ficar no centro e aproxima)
+   - arrastar mexe o globo, com inercia, e ele volta devagar; do outro lado do planeta fica a logo
    Sem WebGL, a mesma esfera aparece parada (canvas 2D) e as caveiras clicam igual. */
 (function (global) {
   "use strict";
@@ -8,29 +10,46 @@
   var CX = 1034.2, CY = 1205.5, R = 1037.9;   // esfera do jogo dentro da arte (medida na arte)
   var F = 0.84;                         // a esfera ocupa 84% da largura do canvas: sobra margem para brilho, balanco e flutuacao
   var K = 2 * R / F;                    // largura do canvas, em pixels da arte
+  var ZOOM_SEL = 2.1;                   // aproximacao ao selecionar um mapa
+  var LOGO_LARGURA = 1.1;               // largura da textura da logo, em raios da esfera
   var VERT = "attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}";
   var FRAG = [
-    "precision highp float;varying vec2 v;uniform sampler2D t;uniform mat3 A;uniform vec2 L;uniform vec2 O;uniform float k;uniform float P;",
-    "const float S=" + T.toFixed(1) + ";const vec2 C=vec2(" + CX.toFixed(2) + "," + CY.toFixed(2) + ");const float R=" + R.toFixed(2) + ";const float F=" + F.toFixed(3) + ";",
+    "precision highp float;varying vec2 v;uniform sampler2D t;uniform sampler2D g;uniform mat3 A;uniform vec2 L;uniform vec2 O;",
+    "uniform float k;uniform float P;uniform float Z;uniform float LG;",
+    "const float S=" + T.toFixed(1) + ";const vec2 C=vec2(" + CX.toFixed(2) + "," + CY.toFixed(2) + ");const float R=" + R.toFixed(2) + ";const float F=" + F.toFixed(3) + ";const float LW=" + LOGO_LARGURA.toFixed(3) + ";",
     "vec3 amostra(vec2 q){vec2 u=q/S;u=abs(mod(u+1.,2.)-1.);return texture2D(t,u).rgb;}",
     "void main(){",
-    " vec2 d=(v-.5-O)/F*2.;float r=length(d);float r2=r*r;",
-    " float aa=1.5/(P*F*.5);float lado=clamp((1.-r)/aa+.5,0.,1.);",
-    " vec3 c=vec3(0.);float al=0.;",
+    " vec2 d=(v-.5-O)/(F*Z)*2.;float r=length(d);float r2=r*r;",
+    " float aa=1.5/(P*F*Z*.5);float lado=clamp((1.-r)/aa+.5,0.,1.);",
+    " float zr=clamp(Z-1.,0.,1.);float fade=smoothstep(mix(.72,.5,zr),mix(.6,.34,zr),length(v-.5));",
+    " vec3 n=vec3(d.x,-d.y,sqrt(max(0.,1.-r2)));vec3 s=A*n;",
+    // as leituras de textura ficam fora de "if" (derivadas do mipmap ficam corretas)
+    " vec3 fr=amostra(vec2(C.x+R*s.x,C.y-R*s.y));",
+    " vec3 bk=amostra(vec2(1560.,1330.)+300.*vec2(s.x,-s.y));",      // o outro lado: trecho do planeta sem caveiras
+    " vec2 uv=vec2(.5-s.x/LW,.5-s.y/LW);vec4 lg=texture2D(g,uv);float sh0=texture2D(g,uv+vec2(-.014,.014)).a;",
+    " vec3 c=fr;float al=0.;",
     " if(r<1.002){",
-    "  vec3 n=vec3(d.x,-d.y,sqrt(max(0.,1.-r2)));vec3 s=A*n;",
-    "  if(s.z<0.){s.xy=normalize(s.xy+1e-5)*.9995;}",
-    "  c=amostra(vec2(C.x+R*s.x,C.y-R*s.y));",
+    "  float bz=smoothstep(.12,-.12,s.z);",
+    "  if(bz>0.){",
+    "   float fz=smoothstep(-.1,-.4,s.z)*LG;float la=lg.a*fz;float sh=sh0*fz;",
+    "   bk*=vec3(.80,.82,.97);bk*=1.-.5*sh*(1.-la);bk=mix(bk,vec3(.97,.96,1.),la);",
+    "   c=mix(fr,bk,bz);",
+    "  }",
     "  vec3 l=normalize(vec3(L,.8));float lit=dot(n,l);c*=.92+.16*lit;",
-    "  float fr=pow(1.-n.z,3.);c+=vec3(.42,.32,1.)*fr*(.14+.05*sin(k*.9));",
+    "  float fq=pow(1.-n.z,3.);c+=vec3(.42,.32,1.)*fq*(.14+.05*sin(k*.9));",
     "  c+=vec3(1.,.95,.8)*pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),48.)*.04;",
     "  al=lado;",
     " }",
     // brilho de atmosfera fora da esfera (some em ~10% do raio)
-    " float h=clamp(1.-(r-1.)*9.,0.,1.);float g=h*h*(.55+.08*sin(k*.9));",
+    " float h=clamp(1.-(r-1.)*9.,0.,1.);float gw=h*h*(.55+.08*sin(k*.9));",
     " vec3 gc=vec3(.45,.30,1.);",
-    " float ao=al+g*(1.-al);vec3 co=c*al+gc*g*(1.-al);",
-    " gl_FragColor=vec4(co,ao);}"].join("\n");
+    " float ao=al+gw*(1.-al);vec3 co=c*al+gc*gw*(1.-al);",
+    " gl_FragColor=vec4(co*fade,ao*fade);}"].join("\n");
+
+  var CSS = ".g3d-hit{position:absolute;inset:8%;border-radius:50%;touch-action:none;cursor:grab}" +
+    ".g3d-zoom .g3d-hit{inset:0;border-radius:0}" +
+    ".g3d-arrasta .g3d-hit{cursor:grabbing}.pin3d{touch-action:none}";
+  var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
 
   function rot(yaw, pitch) {   // M = Ry(yaw) * Rx(pitch), linha por linha
     var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
@@ -41,12 +60,15 @@
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
     return s;
   }
+  var PI2 = Math.PI * 2;
 
-  // box: elemento quadrado (position:relative). opts: {src, pins:[{x,y,cor,nome,fixo}] (x,y em pixels da arte 2048), onPick}
+  // box: elemento quadrado (position:relative).
+  // opts: {src, logo, pins:[{x,y,cor,nome,fixo}] (x,y em pixels da arte 2048), onPick}
   function montar(box, opts) {
     var pins = opts.pins, reduz = global.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     var cv = document.createElement("canvas"); cv.className = "g3d-cv"; cv.setAttribute("aria-hidden", "true");
     box.appendChild(cv);
+    var hit = document.createElement("div"); hit.className = "g3d-hit"; box.appendChild(hit);
     var camada = document.createElement("div"); camada.className = "g3d-pins"; box.appendChild(camada);
     var bts = pins.map(function (p, i) {
       var b = document.createElement("button");
@@ -56,42 +78,84 @@
       if (p.fixo) { b.tabIndex = -1; b.setAttribute("aria-hidden", "true"); }
       camada.appendChild(b); return b;
     });
-    var M = rot(0, 0), atual = { y: 0, p: 0 }, ponteiro = null, luz = [0.35, 0.45], off = [0, 0];
-    var gl = null, prog, uA, uL, uK, uO, uP, ok = false, vivo = true, visivel = true, t0 = performance.now(), quadros = 0, ms = 0, img = null;
+    // estado do movimento: posicao e velocidade (yaw, pitch, zoom) e para onde a mola puxa
+    var yaw = 0, pit = 0, vy = 0, vp = 0, zm = 1, vz = 0, sel = -1;
+    var tilt = { y: 0, p: 0 }, ponteiro = null, luz = [0.35, 0.45], off = [0, 0], M = rot(0, 0), sway = { y: 0, p: 0 };
+    var arrasto = null, fim = -1e9, ultimo = 0;
+    var gl = null, prog, U = {}, ok = false, vivo = true, visivel = true, t0 = performance.now(), quadros = 0, ms = 0, img = null, temLogo = false;
+
+    function normalDe(i) {
+      var dx = (pins[i].x - CX) / R, dy = -(pins[i].y - CY) / R;
+      return [dx, dy, Math.sqrt(Math.max(0, 1 - dx * dx - dy * dy))];
+    }
+    function casa() {   // para onde o globo quer ficar: de frente, ou com a caveira escolhida no centro
+      if (sel < 0) return { y: Math.round(yaw / PI2) * PI2, p: 0, z: 1 };
+      var n = normalDe(sel), h = Math.sqrt(n[1] * n[1] + n[2] * n[2]);
+      var p = Math.atan2(n[1], n[2]), y = Math.atan2(-n[0], h);
+      return { y: y + PI2 * Math.round((yaw - y) / PI2), p: p, z: ZOOM_SEL };
+    }
 
     function posicionar() {
       for (var i = 0; i < pins.length; i++) {
-        var dx = (pins[i].x - CX) / R, dy = -(pins[i].y - CY) / R, z = Math.sqrt(Math.max(0, 1 - dx * dx - dy * dy));
+        var n = normalDe(i), dx = n[0], dy = n[1], z = n[2];
         var sx = M[0] * dx + M[1] * dy + M[2] * z, sy = M[3] * dx + M[4] * dy + M[5] * z, sz = M[6] * dx + M[7] * dy + M[8] * z;
         var b = bts[i];
-        b.style.left = ((0.5 + off[0] + sx * F / 2) * 100).toFixed(2) + "%";
-        b.style.top = ((0.5 + off[1] - sy * F / 2) * 100).toFixed(2) + "%";
-        b.style.opacity = sz > 0.2 ? "1" : "0"; b.style.pointerEvents = sz > 0.2 && !pins[i].fixo ? "auto" : "none";
+        b.style.left = ((0.5 + off[0] + sx * F * zm / 2) * 100).toFixed(2) + "%";
+        b.style.top = ((0.5 + off[1] - sy * F * zm / 2) * 100).toFixed(2) + "%";
+        b.style.transform = "translate(-50%,-50%) scale(" + Math.min(1.6, 1 + (zm - 1) * 0.55).toFixed(3) + ")";
+        var px = 0.5 + off[0] + sx * F * zm / 2, py = 0.5 + off[1] - sy * F * zm / 2;
+        var zr = Math.max(0, Math.min(1, zm - 1)), e0 = 0.72 - 0.22 * zr, e1 = 0.6 - 0.26 * zr;       // mesma vinheta do shader
+        var dist = Math.hypot(px - 0.5, py - 0.5), vig = Math.max(0, Math.min(1, (dist - e0) / (e1 - e0)));
+        var op = Math.max(0, Math.min(1, (sz - 0.12) / 0.25)) * vig;
+        b.style.opacity = op.toFixed(2); b.style.pointerEvents = op > 0.5 && !pins[i].fixo ? "auto" : "none";
       }
     }
     function tamanho() {
       var r = box.getBoundingClientRect(), dpr = Math.min(global.devicePixelRatio || 1, 2);
       var w = Math.max(64, Math.min(Math.round(r.width * dpr), 1700));
-      if (cv.width !== w) { cv.width = w; cv.height = w; if (gl) gl.viewport(0, 0, w, w); if (!ok) pinta2d(); }
+      if (cv.width !== w) { cv.width = w; cv.height = w; if (gl) gl.viewport(0, 0, w, w); if (!ok && !gl) pinta2d(); }
     }
     function desenhar(t) {
       if (!ok) return;
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniformMatrix3fv(uA, false, new Float32Array(M));      // M linha a linha = M^T em coluna: n_arte = M^T * n_tela
-      gl.uniform2f(uL, luz[0], luz[1]); gl.uniform2f(uO, off[0], off[1]); gl.uniform1f(uK, t); gl.uniform1f(uP, cv.width);
+      gl.uniformMatrix3fv(U.A, false, new Float32Array(M));      // M linha a linha = M^T em coluna: n_arte = M^T * n_tela
+      gl.uniform2f(U.L, luz[0], luz[1]); gl.uniform2f(U.O, off[0], off[1]); gl.uniform1f(U.k, t);
+      gl.uniform1f(U.P, cv.width); gl.uniform1f(U.Z, zm); gl.uniform1f(U.LG, temLogo ? 1 : 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    function mola(pos, vel, alvo, k, dt) {   // mola amortecida (sem balancar demais)
+      var c = 2 * Math.sqrt(k) * 0.95;
+      vel += (k * (alvo - pos) - c * vel) * dt; return [pos + vel * dt, vel];
+    }
+    function atualizar(dt, t) {                      // so a fisica (mola, inercia, balanco); o desenho vem depois
+      var h = casa(), r;
+      if (reduz) {                                   // sem animacao: troca direta
+        zm = h.z; if (!arrasto) { yaw = h.y; pit = h.p; }
+      } else {
+        r = mola(zm, vz, h.z, 9, dt); zm = r[0]; vz = r[1];
+        if (!arrasto) {                              // com o dedo no globo, o dedo manda; solto: inercia + mola devagar
+          yaw += vy * dt; pit += vp * dt;
+          r = mola(yaw, vy, h.y, 3.2, dt); yaw = r[0]; vy = r[1];
+          r = mola(pit, vp, h.p, 3.2, dt); pit = r[0]; vp = r[1];
+          vy *= 0.985; vp *= 0.985;
+        }
+      }
+      pit = Math.max(-1.25, Math.min(1.25, pit));
+      // balanco leve em repouso; o ponteiro (mouse) inclina um pouco
+      var amp = 1 / Math.max(1, zm * 0.8);
+      sway.y = reduz ? 0 : Math.sin(t * 0.42) * 0.030 * amp; sway.p = reduz ? 0 : Math.sin(t * 0.57 + 1.3) * 0.022 * amp;
+      var ay = ponteiro && !arrasto ? ponteiro.x * 0.07 : 0, ap = ponteiro && !arrasto ? -ponteiro.y * 0.05 : 0;
+      tilt.y += (ay - tilt.y) * 0.08; tilt.p += (ap - tilt.p) * 0.08;
+      M = rot(yaw + sway.y + tilt.y, pit + sway.p + tilt.p);
+      off = reduz ? [0, 0] : [Math.sin(t * 0.31) * 0.004, Math.sin(t * 0.5) * 0.011];
+      luz = [0.35 + Math.sin(t * 0.3) * 0.25 + (ponteiro ? ponteiro.x * 0.4 : 0), 0.45 + Math.cos(t * 0.23) * 0.2 - (ponteiro ? ponteiro.y * 0.3 : 0)];
     }
     function passo(agora) {
       if (!vivo) return;
-      if (!visivel || document.hidden) { requestAnimationFrame(passo); return; }
+      if (!visivel || document.hidden) { ultimo = 0; requestAnimationFrame(passo); return; }
       var t = (agora - t0) / 1000, ini = performance.now();
-      // repouso: balanco e flutuacao leves; com ponteiro, inclina para onde o dedo/mouse esta
-      var iy = reduz ? 0 : Math.sin(t * 0.42) * 0.030, ip = reduz ? 0 : Math.sin(t * 0.57 + 1.3) * 0.022;
-      var ay = ponteiro ? ponteiro.x * 0.085 : 0, ap = ponteiro ? -ponteiro.y * 0.060 : 0;
-      atual.y += (iy + ay - atual.y) * 0.06; atual.p += (ip + ap - atual.p) * 0.06;
-      M = rot(atual.y, atual.p);
-      off = reduz ? [0, 0] : [Math.sin(t * 0.31) * 0.004, Math.sin(t * 0.5) * 0.011];
-      luz = [0.35 + Math.sin(t * 0.3) * 0.25 + (ponteiro ? ponteiro.x * 0.4 : 0), 0.45 + Math.cos(t * 0.23) * 0.2 - (ponteiro ? ponteiro.y * 0.3 : 0)];
+      var dt = ultimo ? Math.min(0.05, (agora - ultimo) / 1000) : 0.016; ultimo = agora;
+      atualizar(dt, t);
       desenhar(t); posicionar();
       if (++quadros <= 120) ms += performance.now() - ini;
       requestAnimationFrame(passo);
@@ -121,22 +185,26 @@
       var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
       var la = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
-      uA = gl.getUniformLocation(prog, "A"); uL = gl.getUniformLocation(prog, "L"); uK = gl.getUniformLocation(prog, "k");
-      uO = gl.getUniformLocation(prog, "O"); uP = gl.getUniformLocation(prog, "P");
+      ["A", "L", "O", "k", "P", "Z", "LG"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
     } catch (e) { gl = null; }
 
+    function textura(unidade, imagem, mip) {
+      var tx = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unidade); gl.bindTexture(gl.TEXTURE_2D, tx);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imagem);     // 1024 e 2048: potencia de 2
+      if (mip) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); }
+      else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    }
     img = new Image();
     img.onload = function () {
       if (gl) {
         try {
-          var tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);     // 2048x2048: potencia de 2, aceita mipmap
-          gl.generateMipmap(gl.TEXTURE_2D);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-          gl.uniform1i(gl.getUniformLocation(prog, "t"), 0);
+          var vazio = document.createElement("canvas"); vazio.width = vazio.height = 2;   // logo: transparente ate chegar
+          textura(1, vazio, false);
+          textura(0, img, true);
+          gl.uniform1i(gl.getUniformLocation(prog, "t"), 0); gl.uniform1i(gl.getUniformLocation(prog, "g"), 1);
           gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
           ok = true; box.classList.add("g3d-ok");
         } catch (e) { ok = false; }
@@ -144,6 +212,13 @@
       if (!ok) { gl = null; recriar2d(); box.classList.add("g3d-parado"); }
       tamanho(); posicionar(); box.classList.add("g3d-pronto");
       requestAnimationFrame(passo);
+      if (ok && opts.logo) {
+        var lg = new Image();
+        lg.onload = function () {
+          try { textura(1, lg, false); gl.activeTexture(gl.TEXTURE0); temLogo = true; } catch (e) { temLogo = false; }
+        };
+        lg.src = opts.logo;
+      }
     };
     img.onerror = function () { posicionar(); };
     img.src = opts.src;
@@ -152,15 +227,46 @@
       var novo = cv.cloneNode(false); box.replaceChild(novo, cv); cv = novo; tamanho(); pinta2d();
     }
 
-    function aponta(ev) {
-      var r = box.getBoundingClientRect();
-      ponteiro = { x: Math.max(-1, Math.min(1, (ev.clientX - r.left) / r.width * 2 - 1)), y: Math.max(-1, Math.min(1, (ev.clientY - r.top) / r.height * 2 - 1)) };
+    // ---- ponteiro: passar o mouse inclina; arrastar gira (com inercia); toque curto numa caveira seleciona ----
+    function rel(ev) { var r = box.getBoundingClientRect(); return { r: r, x: (ev.clientX - r.left) / r.width * 2 - 1, y: (ev.clientY - r.top) / r.height * 2 - 1 }; }
+    function noGlobo(p) { return Math.hypot(p.x, p.y) <= F * Math.max(1, zm) * 1.02 || zm > 1.3; }
+    box.addEventListener("pointermove", function (ev) {
+      var p = rel(ev);
+      if (ev.pointerType === "mouse") ponteiro = { x: Math.max(-1, Math.min(1, p.x)), y: Math.max(-1, Math.min(1, p.y)) };
+      var a = arrasto; if (!a || a.id !== ev.pointerId) return;
+      if (!a.ativo) {
+        if (Math.hypot(ev.clientX - a.x0, ev.clientY - a.y0) < 7) return;     // ainda e um toque
+        a.ativo = true; box.classList.add("g3d-arrasta");
+        try { box.setPointerCapture(ev.pointerId); } catch (e) {}
+      }
+      var dx = ev.clientX - a.x, dy = ev.clientY - a.y, kx = 2.9 / p.r.width / Math.max(1, zm * 0.7);
+      var ddy = dx * kx, ddp = dy * kx;
+      yaw += ddy; pit += ddp;
+      var agora = performance.now(), dts = Math.max(0.008, (agora - a.t) / 1000);
+      vy = vy * 0.6 + (ddy / dts) * 0.4; vp = vp * 0.6 + (ddp / dts) * 0.4;      // velocidade do dedo, suavizada
+      a.x = ev.clientX; a.y = ev.clientY; a.t = agora;
+    });
+    box.addEventListener("pointerdown", function (ev) {
+      var p = rel(ev); if (!noGlobo(p)) return;
+      if (ev.pointerType === "mouse" && ev.button !== 0) return;
+      arrasto = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, t: performance.now(), ativo: false };
+      vy = vp = 0;
+    });
+    function solta(ev) {
+      var a = arrasto; if (!a || (ev && a.id !== ev.pointerId)) return;
+      arrasto = null; box.classList.remove("g3d-arrasta");
+      if (a.ativo) {
+        fim = performance.now();
+        if (reduz || fim - a.t > 90) vy = vp = 0;                               // parou antes de soltar: sem arremesso
+        vy = Math.max(-6, Math.min(6, vy)); vp = Math.max(-4, Math.min(4, vp));
+      }
     }
-    box.addEventListener("pointermove", aponta);
-    box.addEventListener("pointerleave", function () { ponteiro = null; });
-    box.addEventListener("pointerdown", aponta);
+    box.addEventListener("pointerup", solta);
+    box.addEventListener("pointercancel", solta);
+    box.addEventListener("pointerleave", function (ev) { if (ev.pointerType === "mouse") ponteiro = null; });
     camada.addEventListener("click", function (ev) {
       var b = ev.target.closest(".pin3d"); if (!b || b.classList.contains("fixo")) return;
+      if (performance.now() - fim < 300) return;                              // soltou um arrasto: nao e clique
       b.classList.remove("ping"); void b.offsetWidth; b.classList.add("ping");     // onda de selecao, como no jogo
       if (opts.onPick) opts.onPick(+b.dataset.i);
     });
@@ -169,9 +275,15 @@
     cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); ok = false; gl = null; recriar2d(); box.classList.add("g3d-parado"); });
 
     return {
-      marcar: function (i) { bts.forEach(function (b, k) { b.classList.toggle("sel", k === i); }); },
+      marcar: function (i) {
+        sel = (i >= 0 && i < pins.length && !pins[i].fixo) ? i : -1;
+        bts.forEach(function (b, k) { b.classList.toggle("sel", k === sel); });
+        box.classList.toggle("g3d-zoom", sel >= 0);
+      },
       modo: function () { return ok ? "3d" : "parado"; },
       custo: function () { return quadros ? ms / Math.min(quadros, 120) : 0; },
+      estado: function () { return { yaw: yaw, pitch: pit, zoom: zm, logo: temLogo, quadros: quadros, visivel: visivel, oculto: document.hidden }; },
+      simular: function (seg) { for (var i = 0; i < seg * 60; i++) atualizar(1 / 60, i / 60); },    // so para teste
       parar: function () { vivo = false; }
     };
   }

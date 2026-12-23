@@ -18,7 +18,7 @@ h1{margin:0;font-style:italic;font-size:28px}
 .globo{position:relative;width:min(100%,700px);aspect-ratio:1;margin:0 auto}
 .g3d-cv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .g3d-pins{position:absolute;inset:0}
-.pin3d{position:absolute;width:9.5%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;cursor:pointer;z-index:2;border-radius:50%;transition:opacity .25s}
+.pin3d{position:absolute;width:9.5%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;cursor:pointer;z-index:2;border-radius:50%}
 .pin3d.fixo{cursor:default}
 .pin3d i{position:absolute;inset:-6%;border-radius:50%;border:2px solid var(--c);opacity:0;animation:onda 2.8s ease-out infinite;animation-delay:var(--d)}
 .pin3d i.b{animation-delay:calc(var(--d) - 1.4s)}
@@ -35,6 +35,7 @@ h1{margin:0;font-style:italic;font-size:28px}
 .info img{width:46px;height:46px;border-radius:50%;box-shadow:0 0 0 2px #ffd21f}
 .info b{display:block;font-size:19px}
 .info small{color:#ffd21f;font-weight:700}
+.troca{display:flex;justify-content:center;margin:8px 0}.troca button{border:1px solid #35579f;background:rgba(10,18,64,.72);color:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
 .nota{background:rgba(14,33,80,.8);border:1px solid #35579f;border-radius:14px;padding:12px;font-size:13.5px;color:#bcd2ff;margin-top:12px}
 .nota b{color:#fff}
 </style>
@@ -45,7 +46,8 @@ h1{margin:0;font-style:italic;font-size:28px}
   <h1>Prévia: globo 3D</h1>
   <div class="sub">Globo e espaço numa cena só. O site no ar ainda não mudou.</div>
     <div class="globo" id="globo"></div>
-  <div class="info"><img id="ic" alt="" hidden><div><b id="nome">Todos os mapas</b><small id="poder">Passe o mouse ou toque numa caveira</small></div></div>
+  <div class="info" id="infobox"><img id="ic" alt="" hidden><div><b id="nome">Todos os mapas</b><small id="poder">Toque numa caveira ou arraste o globo</small></div></div>
+  <div class="troca"><button id="todos" type="button">Todos os mapas (voltar o globo)</button></div>
   <div class="nota" id="nota">Carregando…</div>
 </div>
 <script src="globo3d.js"></script>
@@ -61,11 +63,12 @@ var P=[
  {nome:"Fiordes Friorentos",poder:"Área de Aventura",ic:"fiordes",cor:"#58d8ff",x:943,y:949}];
 var EVENTO={nome:"Caveira de evento",cor:"#ffffff",x:996,y:625,fixo:true};   // a do gorro: só desenhada
 var sel=-1;
-var g=Globo3D.montar($("globo"),{src:"img/globo/globo2k.webp",pins:P.concat([EVENTO]),onPick:function(i){
+var g=Globo3D.montar($("globo"),{src:"img/globo/globo2k.webp",logo:"img/logo-globo.webp",pins:P.concat([EVENTO]),onPick:function(i){
   sel=(sel===i)?-1:i;g.marcar(sel);mostra()}});
+$("todos").onclick=function(){sel=-1;g.marcar(-1);mostra()};
 function mostra(){
   var p=P[sel];$("ic").hidden=!p;if(p)$("ic").src="img/globo/caveira_"+p.ic+".webp";
-  $("nome").textContent=p?p.nome:"Todos os mapas";$("poder").textContent=p?p.poder:"Passe o mouse ou toque numa caveira";}
+  $("nome").textContent=p?p.nome:"Todos os mapas";$("poder").textContent=p?p.poder:"Toque numa caveira ou arraste o globo";}
 setTimeout(function(){$("nota").innerHTML="Modo: <b>"+g.modo()+"</b>"+(g.modo()==="3d"?" · custo medido neste aparelho: <b>"+g.custo().toFixed(2)+" ms</b> por quadro (só o envio do desenho)":" (sem WebGL: esfera parada)");},2500);
 window.__g=g;
 </script>

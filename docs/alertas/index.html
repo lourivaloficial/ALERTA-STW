@@ -63,7 +63,7 @@ h1{margin:0;font-style:italic;letter-spacing:.5px;font-size:30px;font-weight:900
 .globo{position:relative;width:min(100%,640px);aspect-ratio:1;margin:6px auto 0}
 .g3d-cv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .g3d-pins{position:absolute;inset:0}
-.pin3d{position:absolute;width:9.5%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;cursor:pointer;z-index:2;border-radius:50%;transition:opacity .25s}
+.pin3d{position:absolute;width:9.5%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;cursor:pointer;z-index:2;border-radius:50%}
 .pin3d.fixo{cursor:default}
 .pin3d i{position:absolute;inset:-6%;border-radius:50%;border:2px solid var(--c);opacity:0;animation:onda 2.8s ease-out infinite;animation-delay:var(--d)}
 .pin3d i.b{animation-delay:calc(var(--d) - 1.4s)}
@@ -335,7 +335,7 @@ function trocarDia(d){e.dia=d;e.mes=d.data.slice(0,7);e.limite=PAGINA;e.raridade
 var G=null;
 function montarGlobo(){
   if(G||!window.Globo3D)return;
-  G=Globo3D.montar($("globo"),{src:"img/globo/globo2k.webp",
+  G=Globo3D.montar($("globo"),{src:"img/globo/globo2k.webp",logo:"img/logo-globo.webp",
     pins:PINS.map(function(p){return{x:p.x,y:p.y,cor:p.cor,nome:p.m}}).concat([EVENTO]),
     onPick:function(i){
       var p=PINS[i],ja=p.av?(e.modo==="aventura"):(e.mapa===p.m);
