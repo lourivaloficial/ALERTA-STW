@@ -237,7 +237,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 </style>
 </head>
 <body>
-<script src="espaco.js?v=53"></script>
+<script src="espaco.js?v=54"></script>
 <div id="fundo"></div>
 <div class="app">
   <div id="tut" class="tut" hidden><b id="tuttit" data-t="tut_t"></b><p id="tuttxt" data-t="tut_x"></p><button id="tutok" data-t="tut_ok"></button><button class="pular" id="tutpula" data-t="tut_pula"></button></div>
@@ -292,7 +292,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
   </footer>
 </div>
 <div id="folha" hidden><div class="f" id="folhac"></div></div>
-<script src="globo3d.js?v=53"></script>
+<script src="globo3d.js?v=54"></script>
 <script>
 "use strict";
 var CATS=[
@@ -334,7 +334,7 @@ var I={
  t_todas:["Todas as missões","All missions"],
  c_tudo:["Tudo","All"],c_vbucks:["V-Bucks","V-Bucks"],c_herois:["Heróis","Heroes"],c_sobreviventes:["Sobreviventes","Survivors"],c_defensores:["Defensores","Defenders"],c_materiais:["Materiais","Materials"],c_beneficiadores:["Beneficiadores","Perk-UPs"],
  rec1:["missão","mission"],recN:["missões","missions"],
- escolha_cat:["Escolha uma categoria na grade abaixo pra ver as missões.","Pick a category in the grid below to see the missions."],dica_tudo:["Toque numa categoria pra filtrar · toque de novo pra tirar","Tap a category to filter · tap again to remove"],dica_sel:["Mostrando só: <b>{c}</b> · toque de novo pra tirar","Showing only: <b>{c}</b> · tap again to remove"],
+ ver_rec:["Ver missões recomendadas de hoje","Show today's recommended missions"],fechar_rec:["Fechar recomendadas","Close recommended"],escolha_cat:["Escolha uma categoria na grade abaixo pra ver as missões.","Pick a category in the grid below to see the missions."],dica_tudo:["Toque numa categoria pra filtrar · toque de novo pra tirar","Tap a category to filter · tap again to remove"],dica_sel:["Mostrando só: <b>{c}</b> · toque de novo pra tirar","Showing only: <b>{c}</b> · tap again to remove"],
  ti_rec:["Missões recomendadas","Recommended missions"],ti_recde:["Recomendadas de ","Recommended: "],ti_em:[" em "," in "],ti_hoje:[" de hoje"," today"],ti_dia:[" de "," of "],
  todas:["Todas","All"],
  r_um:[" recompensa"," reward"],r_n:[" recompensas"," rewards"],r_de:[" de "," of "],mais:["Mostrar mais ({n} restantes)","Show more ({n} left)"],
@@ -733,6 +733,10 @@ function cartao(l,i,det,limpo){
 }
 var VISIVEIS=[];
 function desenharLista(){
+  var mostrar=e.cats.length>0||e.rec;
+  ["rtit","raridades","mults","res"].forEach(function(i){$(i).style.display=mostrar?"":"none"});
+  document.querySelector(".filtros").style.display=mostrar?"":"none";
+  if(!mostrar){VISIVEIS=[];$("res").textContent="";$("lista").innerHTML='<div class="vazio">'+t("escolha_cat")+'<br><button class="mais" id="verrec" type="button">'+t("ver_rec")+'</button></div>';$("verrec").onclick=function(){e.rec=true;e.limite=PAGINA;desenharLista()};return}
   var cand=candidatas();
   $("rtit").textContent=tituloLista();
   chipsRaridade(cand);chipsMult(cand);
@@ -741,7 +745,6 @@ function desenharLista(){
     if(e.mult&&e.cats.indexOf("materiais")>=0&&l.tipo==="materiais"&&!(ehMult(l)&&(Number(l.quantidade)||1)===e.mult))return false;   // raridade so vale pra heroi, sobrevivente e defensor
     if(e.busca){var a=alvo(l);if(!e.busca.split(/\s+/).every(function(w){return a.indexOf(w)>=0}))return false}
     return true}));
-  if(!e.cats.length){VISIVEIS=[];$("res").textContent="";$("lista").innerHTML='<div class="vazio">'+t("escolha_cat")+'</div>';return}
   VISIVEIS=lista;
   $("res").textContent=lista.length?lista.length+(lista.length==1?t("r_um"):t("r_n"))+(lista.length!==cand.length?t("r_de")+cand.length:""):"";
   var h="";
@@ -752,7 +755,9 @@ function desenharLista(){
     h='<div class="vazio">'+(qual.length?fmt(t("v_nenhuma"),{q:esc(qual.join(" · "))}):t("v_nada"))+'<br><small>'+t("v_dica")+'</small></div>'}
   lista.slice(0,e.limite).forEach(function(l,i){h+=cartao(l,i,true)});
   if(lista.length>e.limite)h+='<button class="mais" id="mais">'+fmt(t("mais"),{n:lista.length-e.limite})+'</button>';
+  if(!e.cats.length&&e.rec)h='<button class="mais" id="fecrec" type="button">'+t("fechar_rec")+'</button>'+h;
   $("lista").innerHTML=h;
+  var fr=$("fecrec");if(fr)fr.onclick=function(){e.rec=false;desenharLista()};
   var m=$("mais");if(m)m.onclick=function(){e.limite+=PAGINA;desenharLista()};
 }
 $("lista").onclick=function(ev){var b=ev.target.closest(".card[data-i]");if(!b)return;var l=VISIVEIS[+b.dataset.i];if(l&&(l.raridade==="lendário"||l.raridade==="mítico")&&navigator.vibrate)try{navigator.vibrate(15)}catch(x){}detalhe(l)};
@@ -862,7 +867,7 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v53";
+var VERSAO="alertas-v54";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>
@@ -873,7 +878,7 @@ if(/[?&]diag=1/.test(location.search))setTimeout(function(){
  document.querySelectorAll("body *").forEach(function(e){if(e.closest&&e.closest("#espaco,.chips,#tipos,.tipos"))return;var b=e.getBoundingClientRect();if(b.right>mx){mx=b.right;nome=e.tagName+"."+String(e.className&&e.className.baseVal===undefined?e.className:"").slice(0,25)}});
  var c=document.querySelector(".g3d-cv"),g=document.querySelector(".globo"),cr=c&&c.getBoundingClientRect(),gr=g&&g.getBoundingClientRect();
  var x=document.createElement("pre");x.style.cssText="position:fixed;left:0;bottom:0;z-index:99999;margin:0;background:#000d;color:#0f0;font:11px/1.3 monospace;padding:6px;max-width:100%;white-space:pre-wrap";
- x.textContent="v53 inner="+innerWidth+" client="+W+" scrollW="+d.scrollWidth+" dpr="+devicePixelRatio+" vv="+(window.visualViewport?Math.round(visualViewport.width)+"@"+visualViewport.scale.toFixed(2):"-")+"\nmaisLargo="+nome+" "+Math.round(mx)+"\nglobo="+(gr?Math.round(gr.left)+".."+Math.round(gr.right):"-")+" cv="+(cr?Math.round(cr.left)+".."+Math.round(cr.right)+" px="+c.width:"-")+" modo="+(window.__g&&__g.modo?__g.modo():"-");
+ x.textContent="v54 inner="+innerWidth+" client="+W+" scrollW="+d.scrollWidth+" dpr="+devicePixelRatio+" vv="+(window.visualViewport?Math.round(visualViewport.width)+"@"+visualViewport.scale.toFixed(2):"-")+"\nmaisLargo="+nome+" "+Math.round(mx)+"\nglobo="+(gr?Math.round(gr.left)+".."+Math.round(gr.right):"-")+" cv="+(cr?Math.round(cr.left)+".."+Math.round(cr.right)+" px="+c.width:"-")+" modo="+(window.__g&&__g.modo?__g.modo():"-");
  document.body.appendChild(x);var base=x.textContent;setInterval(function(){var q=window.__gcont||{};x.textContent=base+"\nqualidade: nivel="+(window.G&&G.nivel?G.nivel():"-")+" esc="+(window.G&&G.escala?G.escala().toFixed(2):"-")+"\ntoque: dn="+q.dn+" mv="+q.mv+" up="+q.up+" cancel="+q.cx+" px="+Math.round(q.px||0)+" alvo="+q.alvo},300)},4000);
 </script>
 </body>
