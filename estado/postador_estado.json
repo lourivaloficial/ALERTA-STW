@@ -251,23 +251,16 @@
   "1C8I9RlxTdtNE3jb9sBmqKDidzoWAH6WG": {
    "nome": "23-12-2026/14h09 - Attack on Titan e Ferrari confirmacao oficial",
    "quando": "2026-12-23T17:22:27.447474+00:00"
+  },
+  "1xY7Sx91fBJ2rkZWiU_sGvFvbEZjdCu3t": {
+   "nome": "23-12-2026/13h27 - 🦸‍♂ La skin di ABSOLUTE DOOM (Pass Battaglia C5 S4",
+   "quando": "2026-12-23T17:52:22.790733+00:00"
   }
  },
  "avisados": {
   "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": "23-12-2026/12h39 - Jovens Titas showcase em jogo"
  },
  "assuntos": [
-  [
-   [
-    "brian",
-    "family",
-    "mascotes",
-    "showcase",
-    "stewie"
-   ],
-   "2026-12-20T15:12:44.569201+00:00",
-   true
-  ],
   [
    [
     "beldades",
@@ -653,6 +646,17 @@
    ],
    "2026-12-23T17:22:51.532802+00:00",
    true
+  ],
+  [
+   [
+    "absolute",
+    "battaglia",
+    "doom",
+    "pass",
+    "skin"
+   ],
+   "2026-12-23T17:52:43.104403+00:00",
+   false
   ]
  ]
 }
