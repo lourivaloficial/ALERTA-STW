@@ -83,7 +83,7 @@
     // estado do movimento: posicao e velocidade (yaw, pitch, zoom) e para onde a mola puxa
     var yaw = 0, pit = 0, vy = 0, vp = 0, zm = 1, vz = 0, sel = -1;
     var tilt = { y: 0, p: 0 }, ponteiro = null, luz = [0.35, 0.45], off = [0, 0], M = rot(0, 0), sway = { y: 0, p: 0 };
-    var arrasto = null, fim = -1e9, ultimo = 0, escala = 1, lentos = 0;   // escala: resolucao do desenho (cai sozinha em aparelho lento)
+    var arrasto = null, fim = -1e9, soltou = -1e9, forte = 0, ultimo = 0, escala = 1, lentos = 0;   // escala: resolucao do desenho (cai sozinha em aparelho lento)
     var gl = null, prog, U = {}, ok = false, vivo = true, visivel = true, t0 = performance.now(), quadros = 0, ms = 0, img = null, temLogo = false;
 
     function normalDe(i) {
@@ -137,9 +137,10 @@
         r = mola(zm, vz, h.z, 9, dt); zm = r[0]; vz = r[1];
         if (!arrasto) {                              // com o dedo no globo, o dedo manda; solto: inercia + mola devagar
           yaw += vy * dt; pit += vp * dt;
-          r = mola(yaw, vy, h.y, 3.2, dt); yaw = r[0]; vy = r[1];
-          r = mola(pit, vp, h.p, 3.2, dt); pit = r[0]; vp = r[1];
-          vy *= 0.985; vp *= 0.985;
+          // volta bem suave: espera ~3 s depois de soltar, entao a mola cresce devagar (a inercia gira livre ate la)
+          var agora = performance.now(), espera = (agora - soltou) / 1000 - 3, f = Math.max(0, Math.min(1, espera / 3)), kv = agora < forte ? 3.2 : 0.55 * f * f;
+          if (kv > 0) { r = mola(yaw, vy, h.y, kv, dt); yaw = r[0]; vy = r[1]; r = mola(pit, vp, h.p, kv, dt); pit = r[0]; vp = r[1]; }
+          var at = Math.pow(0.5, dt / 0.9); vy *= at; vp *= at;      // atrito: a inercia some em ~2 s, sem depender do quadro
         }
       }
       pit = Math.max(-1.25, Math.min(1.25, pit));
@@ -258,9 +259,9 @@
     });
     function solta(ev) {
       var a = arrasto; if (!a || (ev && a.id !== ev.pointerId)) return;
-      arrasto = null; box.classList.remove("g3d-arrasta");
+      arrasto = null; box.classList.remove("g3d-arrasta"); soltou = performance.now();
       if (a.ativo) {
-        fim = performance.now();
+        fim = soltou;
         if (reduz || fim - a.t > 90) vy = vp = 0;                               // parou antes de soltar: sem arremesso
         vy = Math.max(-6, Math.min(6, vy)); vp = Math.max(-4, Math.min(4, vp));
       }
@@ -280,6 +281,7 @@
 
     return {
       marcar: function (i) {
+        forte = performance.now() + 1800;
         sel = (i >= 0 && i < pins.length && !pins[i].fixo) ? i : -1;
         bts.forEach(function (b, k) { b.classList.toggle("sel", k === sel); });
         box.classList.toggle("g3d-zoom", sel >= 0);
