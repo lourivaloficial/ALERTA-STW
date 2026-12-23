@@ -108,6 +108,19 @@ h1{margin:0;font-style:italic;letter-spacing:.5px;font-size:30px;font-weight:900
 .dest{background:rgba(7,12,46,.72);border:1px solid #4f78cc;border-radius:12px;padding:9px 12px;margin:8px 0;font-size:14px;line-height:1.5}
 .dest b{color:#ffd21f}
 .dest .mit{display:block;margin-top:2px;color:#13204a;background:#ffd21f;border-radius:8px;padding:3px 8px;font-weight:800}
+.vb{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 0;padding:12px 14px;border-radius:16px;text-align:left;cursor:pointer;position:relative;overflow:hidden;min-height:84px;line-height:1.25}
+.vb img{flex:none;width:48px;height:48px;object-fit:contain}
+.vb .vt{flex:1;min-width:0}
+.vb .vt b{display:block;font-size:20px;font-weight:900;letter-spacing:.2px}
+.vb .vt small{display:block;font-size:13px;margin-top:3px}
+.vb .vs{flex:none;font-size:26px;font-weight:900}
+.vb.sim{background:linear-gradient(100deg,#ffd21f,#ffb300);color:#1a1030;border:2px solid #fff3b0;box-shadow:0 0 22px rgba(255,210,31,.45)}
+.vb.sim:after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:vbbrilho 4s ease-in-out infinite}
+@keyframes vbbrilho{0%,70%{left:-80px}100%{left:110%}}
+.vb.nao{background:#1b2a55;color:#bcd2ff;border:1px solid rgba(188,210,255,.4)}
+.vb.nao img{filter:grayscale(1);opacity:.5}
+.vb.nao .vt b{color:#dbe7ff}
+@media (prefers-reduced-motion:reduce){.vb.sim:after{animation:none;display:none}}
 .cont{text-align:center;font-size:13px;color:#bcd2ff;margin:6px 0 0;font-variant-numeric:tabular-nums}
 .cont.urg{color:#ff8a9c;font-weight:800}
 .melhor{display:block;width:100%;margin-top:8px;text-align:left;background:rgba(255,210,31,.12);border:1px solid #ffd21f;color:#fff;border-radius:10px;padding:10px 12px;cursor:pointer;line-height:1.35;font-size:14px}
@@ -221,7 +234,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 </style>
 </head>
 <body>
-<script src="espaco.js?v=49"></script>
+<script src="espaco.js?v=50"></script>
 <div id="fundo"></div>
 <div class="app">
   <div id="tut" class="tut" hidden><b id="tuttit" data-t="tut_t"></b><p id="tuttxt" data-t="tut_x"></p><button id="tutok" data-t="tut_ok"></button><button class="pular" id="tutpula" data-t="tut_pula"></button></div>
@@ -234,6 +247,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
     <button class="date" id="data" aria-expanded="false" aria-controls="cal"><span class="dot"></span><span id="datatxt">Carregando…</span><span class="seta">▾</span></button>
     <div class="cal" id="cal" hidden></div>
     <div id="avisos"></div>
+    <button class="vb" id="vb" type="button" hidden></button>
     <div class="cont" id="cont"></div>
     <div class="dest" id="dest" hidden></div>
 
@@ -274,7 +288,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
   </footer>
 </div>
 <div id="folha" hidden><div class="f" id="folhac"></div></div>
-<script src="globo3d.js?v=49"></script>
+<script src="globo3d.js?v=50"></script>
 <script>
 "use strict";
 var CATS=[
@@ -321,7 +335,7 @@ var I={
  todas:["Todas","All"],
  r_um:[" recompensa"," reward"],r_n:[" recompensas"," rewards"],r_de:[" de "," of "],mais:["Mostrar mais ({n} restantes)","Show more ({n} left)"],
  v_nenhuma:["Nenhuma {q} nas recomendadas dessa seleção.","No {q} in the recommended list for this selection."],v_nada:["Nada aqui nessa seleção.","Nothing here for this selection."],v_dica:["Mexa no mapa, no símbolo ou no poder.","Try the map, the symbol or the power."],v_missao:["missão de ","mission: "],
- poder:["PODER","POWER"],poderm:["poder","power"],aventura:["AVENTURA","ADVENTURE"],aventura_m:[" · Aventura"," · Adventure"],selo:["{q}x DA MISSÃO","{q}x FROM MISSION"],selo1:["DA MISSÃO","FROM MISSION"],d_hoje:["Hoje: ","Today: "],cont:["Próxima virada dos alertas em","Next alerts update in"],melhor:["Melhor de hoje","Best today"],inst_s:["Instalar app","Install app"],ios_dica:["No iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início.","On iPhone: tap Share, then Add to Home Screen."],d_heroi:["herói","hero"],d_herois:["heróis","heroes"],d_sobrev:["sobrevivente","survivor"],d_sobrevs:["sobreviventes","survivors"],d_def:["defensor","defender"],d_defs:["defensores","defenders"],d_leg:["lendários","legendary"],d_nada:["Sem heróis, sobreviventes ou defensores lendários hoje","No legendary heroes, survivors or defenders today"],d_mit:["⭐ MÍTICO:","⭐ MYTHIC:"],todos_mult:["Todos","All"],det_alerta:["Bônus do alerta","Alert bonus"],det_missao:["Recompensas da missão","Mission rewards"],det_nota:["A quantidade dos materiais só aparece no fim da partida.","Material amounts are only shown at the end of the match."],
+ poder:["PODER","POWER"],poderm:["poder","power"],aventura:["AVENTURA","ADVENTURE"],aventura_m:[" · Aventura"," · Adventure"],selo:["{q}x DA MISSÃO","{q}x FROM MISSION"],selo1:["DA MISSÃO","FROM MISSION"],d_hoje:["Hoje: ","Today: "],cont:["Próxima virada dos alertas em","Next alerts update in"],vb_tem:["TEM V-BUCKS HOJE!","V-BUCKS ALERT TODAY!"],vb_teve:["Teve V-Bucks em {d}!","V-Bucks alert on {d}!"],vb_nao:["Hoje não tem V-Bucks","No V-Bucks today"],vb_nao_d:["Não teve V-Bucks em {d}","No V-Bucks on {d}"],vb_det:["{n} · {q} V-Bucks · melhor: poder {p} em {m}","{n} · {q} V-Bucks · best: power {p} in {m}"],vb_vale:["Vale até as 21h · nova checagem às 21h (Brasília)","Valid until 9 PM · next check at 9 PM (Brasília)"],vb_falta:["faltam","in"],vb_outros:["Veja os outros alertas ›","See the other alerts ›"],melhor:["Melhor de hoje","Best today"],inst_s:["Instalar app","Install app"],ios_dica:["No iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início.","On iPhone: tap Share, then Add to Home Screen."],d_heroi:["herói","hero"],d_herois:["heróis","heroes"],d_sobrev:["sobrevivente","survivor"],d_sobrevs:["sobreviventes","survivors"],d_def:["defensor","defender"],d_defs:["defensores","defenders"],d_leg:["lendários","legendary"],d_nada:["Sem heróis, sobreviventes ou defensores lendários hoje","No legendary heroes, survivors or defenders today"],d_mit:["⭐ MÍTICO:","⭐ MYTHIC:"],todos_mult:["Todos","All"],det_alerta:["Bônus do alerta","Alert bonus"],det_missao:["Recompensas da missão","Mission rewards"],det_nota:["A quantidade dos materiais só aparece no fim da partida.","Material amounts are only shown at the end of the match."],
  det_tudo:["Tudo que essa missão dá:","Everything this mission gives:"],fechar:["Fechar","Close"],
  p1t:["1. Escolha o mapa","1. Pick a map"],p1x:["Toque numa caveira do globo pra ver as missões daquele mapa.","Tap a skull on the globe to see that map's missions."],
  p2t:["2. Escolha a categoria","2. Pick categories"],p2x:["Toque nos cartões (Heróis, V-Bucks...): cada um fica amarelo quando marcado, e dá pra marcar vários. O padrão é Tudo.","Tap the cards (Heroes, V-Bucks...): each turns yellow when selected, and you can pick several. The default is All."],
@@ -578,6 +592,30 @@ function irPara(l){   // gira o globo ate o mapa da missao e abre o detalhe
   setPoder(Math.max(e.pmax,Number(l.poder)||0),true);e.limite=PAGINA;desenharTudo();detalhe(l);
 }
 $("dest").onclick=function(ev){if(ev.target.closest("#melhor"))irPara(MELHOR)};
+function desenharVB(){
+  var b=$("vb");if(!e.dia){b.hidden=true;return}
+  var L=linhas().filter(function(x){return x.tipo==="vbucks"}),eh=e.dia.data===hoje(),d=ddmm(e.dia.data);
+  var moeda='<img src="img/icones/vbucks.webp" alt="">';
+  if(L.length){
+    var ms={},q=0,mel=L[0];L.forEach(function(x){ms[chaveM(x)]=1;q+=Number(x.vbucks)||0;if(Number(x.poder)>Number(mel.poder))mel=x});
+    var n=Object.keys(ms).length;
+    b.className="vb sim";
+    b.innerHTML=moeda+'<span class="vt"><b>'+(eh?t("vb_tem"):fmt(t("vb_teve"),{d:d}))+'</b><small>'+fmt(t("vb_det"),{n:n+" "+(n==1?t("rec1"):t("recN")),q:num(q),p:esc(mel.poder),m:esc(nMapa(mel.mapa||""))})+'</small></span><span class="vs">›</span>';
+    $("cont").hidden=false;
+  }else{
+    b.className="vb nao";
+    b.innerHTML=moeda+'<span class="vt"><b>'+(eh?t("vb_nao"):fmt(t("vb_nao_d"),{d:d}))+'</b><small>'+(eh?t("vb_vale")+' · <span id="vbc"></span>':t("vb_outros"))+'</small></span>';
+    $("cont").hidden=eh;   // o contador ja vai dentro do aviso
+  }
+  b.hidden=false;contagem();
+}
+$("vb").onclick=function(){
+  var tem=linhas().some(function(x){return x.tipo==="vbucks"});gc("vbucks/destaque");
+  e.cats=tem?["vbucks"]:[];e.mapa="todos";e.modo="todos";e.missao="todas";e.raridade="";e.limite=PAGINA;
+  setPoder(Number($("pr").max),true);desenharTudo();
+  var r=$("rtit");if(r&&r.scrollIntoView)r.scrollIntoView({behavior:"smooth",block:"start"});
+  if(tem)Array.prototype.forEach.call($("lista").children,function(c){c.classList.remove("pulsa");void c.offsetWidth;c.classList.add("pulsa")});
+};
 function desenharDestaque(){
   var box=$("dest");if(!e.dia){box.hidden=true;return}
   var L=linhas(),conta=function(tp){return soma(L.filter(function(x){return x.tipo===tp&&(x.raridade==="lendário"||x.raridade==="mítico")}))};
@@ -738,7 +776,7 @@ document.addEventListener("keydown",function(ev){
 })();
 
 function desenharTudo(leve){
-  desenharGlobo();fundo();if(!leve){montarTipos()}desenharDestaque();desenharCats();desenharLista();
+  desenharGlobo();fundo();if(!leve){montarTipos()}desenharVB();desenharDestaque();desenharCats();desenharLista();
   Array.prototype.forEach.call($("seg").children,function(x){x.classList.toggle("on",x.dataset.modo===e.modo)});
 }
 
@@ -766,6 +804,7 @@ function contagem(){
   var n=new Date(),a=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1));   // 00:00 UTC = 21h de Brasilia
   var sg=Math.max(0,Math.floor((a-n)/1000)),p=function(v){return(v<10?"0":"")+v};
   var el=$("cont");el.textContent=t("cont")+" "+p(Math.floor(sg/3600))+":"+p(Math.floor(sg%3600/60))+":"+p(sg%60);el.classList.toggle("urg",sg<3600);
+  var vc=$("vbc");if(vc)vc.textContent=t("vb_falta")+" "+p(Math.floor(sg/3600))+":"+p(Math.floor(sg%3600/60))+":"+p(sg%60);
 }
 setInterval(function(){if(!document.hidden)contagem()},1000);contagem();
 function aplicaIdioma(){
@@ -812,7 +851,7 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v49";
+var VERSAO="alertas-v50";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>
@@ -823,7 +862,7 @@ if(/[?&]diag=1/.test(location.search))setTimeout(function(){
  document.querySelectorAll("body *").forEach(function(e){if(e.closest&&e.closest("#espaco,.chips,#tipos,.tipos"))return;var b=e.getBoundingClientRect();if(b.right>mx){mx=b.right;nome=e.tagName+"."+String(e.className&&e.className.baseVal===undefined?e.className:"").slice(0,25)}});
  var c=document.querySelector(".g3d-cv"),g=document.querySelector(".globo"),cr=c&&c.getBoundingClientRect(),gr=g&&g.getBoundingClientRect();
  var x=document.createElement("pre");x.style.cssText="position:fixed;left:0;bottom:0;z-index:99999;margin:0;background:#000d;color:#0f0;font:11px/1.3 monospace;padding:6px;max-width:100%;white-space:pre-wrap";
- x.textContent="v49 inner="+innerWidth+" client="+W+" scrollW="+d.scrollWidth+" dpr="+devicePixelRatio+" vv="+(window.visualViewport?Math.round(visualViewport.width)+"@"+visualViewport.scale.toFixed(2):"-")+"\nmaisLargo="+nome+" "+Math.round(mx)+"\nglobo="+(gr?Math.round(gr.left)+".."+Math.round(gr.right):"-")+" cv="+(cr?Math.round(cr.left)+".."+Math.round(cr.right)+" px="+c.width:"-")+" modo="+(window.__g&&__g.modo?__g.modo():"-");
+ x.textContent="v50 inner="+innerWidth+" client="+W+" scrollW="+d.scrollWidth+" dpr="+devicePixelRatio+" vv="+(window.visualViewport?Math.round(visualViewport.width)+"@"+visualViewport.scale.toFixed(2):"-")+"\nmaisLargo="+nome+" "+Math.round(mx)+"\nglobo="+(gr?Math.round(gr.left)+".."+Math.round(gr.right):"-")+" cv="+(cr?Math.round(cr.left)+".."+Math.round(cr.right)+" px="+c.width:"-")+" modo="+(window.__g&&__g.modo?__g.modo():"-");
  document.body.appendChild(x);var base=x.textContent;setInterval(function(){var q=window.__gcont||{};x.textContent=base+"\nqualidade: nivel="+(window.G&&G.nivel?G.nivel():"-")+" esc="+(window.G&&G.escala?G.escala().toFixed(2):"-")+"\ntoque: dn="+q.dn+" mv="+q.mv+" up="+q.up+" cancel="+q.cx+" px="+Math.round(q.px||0)+" alvo="+q.alvo},300)},4000);
 </script>
 </body>
