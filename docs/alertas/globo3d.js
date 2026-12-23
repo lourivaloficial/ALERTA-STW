@@ -53,8 +53,8 @@
     " float ao=al+gw*(1.-al);vec3 co=c*al+gc*gw*(1.-al);",
     " gl_FragColor=vec4(co*fade,ao*fade);}"].join("\n");
 
-  var CSS = ".g3d-cv{position:absolute;left:-15%;top:-15%;width:130%;height:130%;display:block;pointer-events:none;z-index:-1}.g3d-pins{position:absolute;inset:0}" +
-    ".g3d-hit{position:absolute;inset:4%;border-radius:50%;touch-action:none;cursor:grab}" +
+  var CSS = ".g3d-cv{position:absolute;left:-15%;top:-15%;width:130%;height:130%;display:block;pointer-events:none;z-index:-1}.g3d-pins{position:absolute;inset:0;pointer-events:none}" +
+    ".g3d-hit{position:absolute;inset:4%;border-radius:50%;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}" +
     ".g3d-zoom .g3d-hit{inset:0;border-radius:0}" +
     ".g3d-arrasta .g3d-hit{cursor:grabbing}.pin3d{touch-action:none}";
   var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
