@@ -13,6 +13,7 @@
   var CS = 1.3;                         // o canvas e 1,3x maior que a caixa (sobra espaco em volta: nada de borda reta)
   var GANHO = 2.6;                      // sensibilidade do arrasto: 1 = superficie acompanha o dedo; maior = gira mais por arrasto
   var PMX = 1000, PMY = 1040;           // centro do mapa do Salve o Mundo na arte (px)
+  var WA = 0.7, WB = 1.5;               // do centro (mapa ampliado) ate a borda, a arte vai se fundindo sem emenda na esfera original
   var MG = 1.25;                        // o mapa aparece 1,25x maior na esfera e fica no meio
   var ZOOM_SEL = 2.1;                   // aproximacao ao selecionar um mapa
   var LOGO_LARGURA = 1.45;               // largura da textura da logo, em raios da esfera
@@ -20,9 +21,9 @@
   var FRAG = [
     "precision highp float;varying vec2 v;uniform sampler2D t;uniform sampler2D g;uniform mat3 A;uniform vec2 L;uniform vec2 O;",
     "uniform float k;uniform float P;uniform float Z;uniform float LG;uniform float QN;uniform float QC;uniform float QS;uniform float CT;",
-    "const vec2 PM=vec2(" + PMX.toFixed(1) + "," + PMY.toFixed(1) + ");const float MG=" + MG.toFixed(3) + ";const float S=" + T.toFixed(1) + ";const vec2 C=vec2(" + CX.toFixed(2) + "," + CY.toFixed(2) + ");const float R=" + R.toFixed(2) + ";const float F=" + F.toFixed(3) + ";const float LW=" + LOGO_LARGURA.toFixed(3) + ";const float CS=" + CS.toFixed(2) + ";",
+    "const float WA=" + WA.toFixed(2) + ",WB=" + WB.toFixed(2) + ";const vec2 PM=vec2(" + PMX.toFixed(1) + "," + PMY.toFixed(1) + ");const float MG=" + MG.toFixed(3) + ";const float S=" + T.toFixed(1) + ";const vec2 C=vec2(" + CX.toFixed(2) + "," + CY.toFixed(2) + ");const float R=" + R.toFixed(2) + ";const float F=" + F.toFixed(3) + ";const float LW=" + LOGO_LARGURA.toFixed(3) + ";const float CS=" + CS.toFixed(2) + ";",
     // mapeamento equidistante: a distancia ao centro do mapa na arte e proporcional ao ANGULO (nao ao seno), entao perto da borda a arte nao estica em riscos
-    "vec2 artXY(vec3 s){float sn=length(s.xy);float th=acos(clamp(s.z,-1.,1.));float f=sn<.001?1.:th/sn;return vec2(PM.x+R/MG*s.x*f,PM.y-R/MG*s.y*f);}",
+    "vec2 artXY(vec3 s){float sn=length(s.xy);float th=acos(clamp(s.z,-1.,1.));vec2 d=sn<.001?vec2(0.):s.xy/sn;float w=smoothstep(WA,WB,th);vec2 A=mix(PM,C,w);float B=mix(R/MG*th,R*sin(th),w);return vec2(A.x+B*d.x,A.y-B*d.y);}",
     "vec3 amostra(vec2 q){vec2 u=q/S;u=abs(mod(u+1.,2.)-1.);return texture2D(t,u).rgb;}",
     "float lumA(vec3 s){vec3 c=amostra(vec2(C.x+R*s.x,C.y-R*s.y));return dot(c,vec3(.30,.59,.11));}",
     // ruido 3D com derivada (relevo sem emenda e sem polo: tudo calculado na propria esfera)
@@ -43,7 +44,7 @@
     " vec3 fr=amostra(artXY(s));",
     " vec3 gA=vec3(0.);",                                   // a frente e a arte do jogo, sem relevo inventado (fica nitida)
     " vec2 uv=vec2(.5-s.x/LW,.5-s.y/LW);vec4 lg=texture2D(g,uv);float sh0=texture2D(g,uv+vec2(-.014,.014)).a;float hl0=texture2D(g,uv+vec2(.012,-.012)).a;",
-    " float wf=1.-smoothstep(.75,1.22,acos(clamp(s.z,-1.,1.)));vec3 c=fr;float mar=0.;",
+    " float wf=1.-smoothstep(1.3,1.8,acos(clamp(s.z,-1.,1.)));vec3 c=fr;float mar=0.;",
     // verso: planeta proprio (mar liso e brilhante, terra com montanhas), no mesmo roxo da arte
     " if(wf<.999){",
     "  vec3 ps=s*1.6+vec3(4.3,1.1,7.7);if(QS>.5)ps+=.6*(vec3(nz(ps*.9).x,nz(ps*.9+vec3(5.,2.,8.)).x,nz(ps*.9+vec3(9.,6.,1.)).x)-.5);vec4 tr=terra(ps);float h=tr.x;",
@@ -97,8 +98,8 @@
     ".g3d-zoom .g3d-hit{inset:0;border-radius:0}" +
     ".g3d-arrasta .g3d-hit{cursor:grabbing}.pin3d{touch-action:none}" +
     // nuvens: camada propria, so em volta da borda do planeta (o miolo do mapa fica limpo), leve e devagar
-    ".g3d-nuv{position:absolute;inset:-9%;pointer-events:none;overflow:hidden;border-radius:50%;opacity:.9;transition:opacity .6s;" +
-    "-webkit-mask-image:radial-gradient(circle,transparent 0,transparent 41%,#000 49%,#000 54%,transparent 64%);mask-image:radial-gradient(circle,transparent 0,transparent 41%,#000 49%,#000 54%,transparent 64%)}" +
+    ".g3d-nuv{position:absolute;inset:-9%;pointer-events:none;overflow:hidden;border-radius:50%;opacity:.5;transition:opacity .6s;" +
+    "-webkit-mask-image:radial-gradient(circle,transparent 0,transparent 40%,#000 45%,#000 48%,transparent 52%);mask-image:radial-gradient(circle,transparent 0,transparent 40%,#000 45%,#000 48%,transparent 52%)}" +
     ".g3d-nuv i{position:absolute;left:0;width:200%;height:30%;background-repeat:repeat-x;background-size:50% 100%;will-change:transform;animation:g3dn 150s linear infinite;" +
     "background-image:radial-gradient(ellipse 9% 34% at 12% 55%,rgba(255,255,255,.55),transparent 72%),radial-gradient(ellipse 7% 26% at 17% 42%,rgba(235,230,255,.5),transparent 72%),radial-gradient(ellipse 10% 30% at 40% 60%,rgba(255,255,255,.5),transparent 72%),radial-gradient(ellipse 8% 28% at 46% 46%,rgba(235,230,255,.45),transparent 72%),radial-gradient(ellipse 9% 32% at 72% 52%,rgba(255,255,255,.55),transparent 72%),radial-gradient(ellipse 7% 24% at 78% 62%,rgba(235,230,255,.45),transparent 72%),radial-gradient(ellipse 8% 28% at 93% 48%,rgba(255,255,255,.5),transparent 72%)}" +
     ".g3d-nuv i:nth-child(1){top:6%}.g3d-nuv i:nth-child(2){top:34%;animation-duration:210s;animation-direction:reverse;opacity:.7;background-position:20% 0}.g3d-nuv i:nth-child(3){top:62%;animation-duration:180s;background-position:55% 0}" +
@@ -178,10 +179,15 @@
       // escala: resolucao do desenho (cai sozinha em aparelho lento)
     var gl = null, prog, U = {}, ok = false, vivo = true, visivel = true, t0 = performance.now(), quadros = 0, ms = 0, img = null, temLogo = false;
 
-    function normalDe(i) {
-      var ux = (pins[i].x - PMX) / R * MG, uy = -(pins[i].y - PMY) / R * MG, th = Math.hypot(ux, uy);   // mesmo mapeamento do shader
-      if (th < 1e-6) return [0, 0, 1];
-      return [Math.sin(th) * ux / th, Math.sin(th) * uy / th, Math.cos(th)];
+    function sm(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+    function normalDe(i) {   // inverso do shader: acha o ponto da esfera onde a arte mostra a caveira
+      var px = pins[i].x, py = pins[i].y, lo = 0, hi = 1.5;
+      function f(th) { var w = sm(WA, WB, th), ax = PMX + (CX - PMX) * w, ay = PMY + (CY - PMY) * w, B = (1 - w) * R / MG * th + w * R * Math.sin(th); return B - Math.hypot(px - ax, py - ay); }
+      for (var k = 0; k < 40; k++) { var m = (lo + hi) / 2; if (f(m) < 0) lo = m; else hi = m; }
+      var th = (lo + hi) / 2, w = sm(WA, WB, th), ax = PMX + (CX - PMX) * w, ay = PMY + (CY - PMY) * w, B = (1 - w) * R / MG * th + w * R * Math.sin(th);
+      if (th < 1e-5 || B < 1e-6) return [0, 0, 1];
+      var dx = (px - ax) / B, dy = (ay - py) / B;
+      return [Math.sin(th) * dx, Math.sin(th) * dy, Math.cos(th)];
     }
     function casa() {   // para onde o globo quer ficar: de frente, ou com a caveira escolhida no centro
       if (sel < 0) return { y: 0, p: 0, z: 1 };
