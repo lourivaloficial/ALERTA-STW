@@ -12,13 +12,16 @@
   var K = 2 * R / F;                    // largura da CAIXA do globo, em pixels da arte
   var CS = 1.3;                         // o canvas e 1,3x maior que a caixa (sobra espaco em volta: nada de borda reta)
   var GANHO = 2.6;                      // sensibilidade do arrasto: 1 = superficie acompanha o dedo; maior = gira mais por arrasto
+  var PMX = 1000, PMY = 930;            // centro do mapa do Salve o Mundo na arte (px)
+  var MG = 1.4;                         // o mapa aparece 1,4x maior na esfera e fica no meio
   var ZOOM_SEL = 2.1;                   // aproximacao ao selecionar um mapa
   var LOGO_LARGURA = 1.1;               // largura da textura da logo, em raios da esfera
   var VERT = "attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}";
   var FRAG = [
     "precision highp float;varying vec2 v;uniform sampler2D t;uniform sampler2D g;uniform mat3 A;uniform vec2 L;uniform vec2 O;",
     "uniform float k;uniform float P;uniform float Z;uniform float LG;uniform float QN;uniform float QC;uniform float QS;uniform float CT;",
-    "const float S=" + T.toFixed(1) + ";const vec2 C=vec2(" + CX.toFixed(2) + "," + CY.toFixed(2) + ");const float R=" + R.toFixed(2) + ";const float F=" + F.toFixed(3) + ";const float LW=" + LOGO_LARGURA.toFixed(3) + ";const float CS=" + CS.toFixed(2) + ";",
+    "const vec2 PM=vec2(" + PMX.toFixed(1) + "," + PMY.toFixed(1) + ");const float MG=" + MG.toFixed(3) + ";const float S=" + T.toFixed(1) + ";const vec2 C=vec2(" + CX.toFixed(2) + "," + CY.toFixed(2) + ");const float R=" + R.toFixed(2) + ";const float F=" + F.toFixed(3) + ";const float LW=" + LOGO_LARGURA.toFixed(3) + ";const float CS=" + CS.toFixed(2) + ";",
+    "vec2 artXY(vec3 s){return vec2(PM.x+R*s.x/MG,PM.y-R*s.y/MG);}",
     "vec3 amostra(vec2 q){vec2 u=q/S;u=abs(mod(u+1.,2.)-1.);return texture2D(t,u).rgb;}",
     "float lumA(vec3 s){vec3 c=amostra(vec2(C.x+R*s.x,C.y-R*s.y));return dot(c,vec3(.30,.59,.11));}",
     // ruido 3D com derivada (relevo sem emenda e sem polo: tudo calculado na propria esfera)
@@ -35,7 +38,7 @@
     " float zr=clamp(Z-1.,0.,1.);float e0=mix(.72,.5,zr),e1=mix(.6,.34,zr);float ft=clamp((length(vb-.5)-e0)/(e1-e0),0.,1.);float fade=ft*ft*(3.-2.*ft);",
     " vec3 n=vec3(d.x,-d.y,sqrt(max(0.,1.-r2)));vec3 s=A*n;",
     // as leituras de textura ficam fora de "if" (derivadas do mipmap ficam corretas)
-    " vec3 fr=amostra(vec2(C.x+R*s.x,C.y-R*s.y));",
+    " vec3 fr=amostra(artXY(s));",
     " vec3 gA=vec3(0.);",                                   // a frente e a arte do jogo, sem relevo inventado (fica nitida)
     " vec2 uv=vec2(.5-s.x/LW,.5-s.y/LW);vec4 lg=texture2D(g,uv);float sh0=texture2D(g,uv+vec2(-.014,.014)).a;float hl0=texture2D(g,uv+vec2(.012,-.012)).a;",
     " float wf=smoothstep(-.20,.50,s.z);vec3 c=fr;float mar=0.;",
@@ -163,7 +166,7 @@
     var gl = null, prog, U = {}, ok = false, vivo = true, visivel = true, t0 = performance.now(), quadros = 0, ms = 0, img = null, temLogo = false;
 
     function normalDe(i) {
-      var dx = (pins[i].x - CX) / R, dy = -(pins[i].y - CY) / R;
+      var dx = (pins[i].x - PMX) / R * MG, dy = -(pins[i].y - PMY) / R * MG;
       return [dx, dy, Math.sqrt(Math.max(0, 1 - dx * dx - dy * dy))];
     }
     function casa() {   // para onde o globo quer ficar: de frente, ou com a caveira escolhida no centro

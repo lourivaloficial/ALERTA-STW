@@ -63,7 +63,7 @@ h1{margin:0;font-style:italic;letter-spacing:.5px;font-size:30px;font-weight:900
 @keyframes pulsa{50%{box-shadow:0 0 0 4px #ffd21f,0 0 24px #ffd21f}}
 .palco{margin:0 -16px;padding:0 16px;overflow-x:clip;overflow-y:visible;contain:paint}
 .globo{position:relative;width:min(100%,640px);aspect-ratio:1;margin:6px auto 0}
-.pin3d{position:absolute;width:9.5%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;cursor:pointer;z-index:2;border-radius:50%}
+.pin3d{position:absolute;width:12%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;cursor:pointer;z-index:2;border-radius:50%}
 .pin3d.fixo{cursor:default}
 .pin3d i{position:absolute;inset:-6%;border-radius:50%;border:2px solid var(--c);opacity:0;animation:onda 2.8s ease-out infinite;animation-delay:var(--d)}
 .pin3d i.b{animation-delay:calc(var(--d) - 1.4s)}
@@ -167,7 +167,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #35579f;color:#fff;border-r
 </style>
 </head>
 <body>
-<script src="espaco.js?v=22"></script>
+<script src="espaco.js?v=23"></script>
 <div id="fundo"></div>
 <div class="app">
   <div id="tut" class="tut" hidden><b id="tuttit">Bem-vindo ao Radar STW</b><p id="tuttxt">Quer um tour rápido de 30 segundos pra aprender a usar, igual tutorial de jogo?</p><button id="tutok">Fazer o tutorial</button><button class="pular" id="tutpula">Pular</button></div>
@@ -215,7 +215,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #35579f;color:#fff;border-r
   </footer>
 </div>
 <div id="folha" hidden><div class="f" id="folhac"></div></div>
-<script src="globo3d.js?v=22"></script>
+<script src="globo3d.js?v=23"></script>
 <script>
 "use strict";
 var CATS=[
