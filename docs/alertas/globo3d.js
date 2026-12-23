@@ -13,7 +13,7 @@
   var CS = 1.3;                         // o canvas e 1,3x maior que a caixa (sobra espaco em volta: nada de borda reta)
   var GANHO = 2.6;                      // sensibilidade do arrasto: 1 = superficie acompanha o dedo; maior = gira mais por arrasto
   var PMX = 1000, PMY = 1040;           // centro do mapa do Salve o Mundo na arte (px)
-  var MG = 1.45;                        // o mapa aparece 1,45x maior na esfera e fica no meio
+  var MG = 1.25;                        // o mapa aparece 1,25x maior na esfera e fica no meio
   var ZOOM_SEL = 2.1;                   // aproximacao ao selecionar um mapa
   var LOGO_LARGURA = 1.1;               // largura da textura da logo, em raios da esfera
   var VERT = "attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}";
