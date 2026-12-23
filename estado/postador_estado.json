@@ -243,22 +243,16 @@
   "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": {
    "nome": "23-12-2026/12h39 - Jovens Titas showcase em jogo",
    "quando": "2026-12-23T16:02:21.983505+00:00"
+  },
+  "1rJzymFVLdxePL6phPpNby2re6f9HFJHh": {
+   "nome": "23-12-2026/13h07 - Jogo gratis Epic Fortune Seller",
+   "quando": "2026-12-23T16:12:23.293168+00:00"
   }
  },
  "avisados": {
   "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": "23-12-2026/12h39 - Jovens Titas showcase em jogo"
  },
  "assuntos": [
-  [
-   [
-    "reativo",
-    "seafue",
-    "tfue",
-    "video"
-   ],
-   "2026-12-20T01:42:51.044582+00:00",
-   true
-  ],
   [
    [
     "family",
@@ -645,6 +639,16 @@
    ],
    "2026-12-23T16:02:39.216607+00:00",
    true
+  ],
+  [
+   [
+    "fortune",
+    "gratis",
+    "jogo",
+    "seller"
+   ],
+   "2026-12-23T16:12:42.723488+00:00",
+   false
   ]
  ]
 }
