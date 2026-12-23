@@ -38,7 +38,7 @@
     " vec3 fr=amostra(vec2(C.x+R*s.x,C.y-R*s.y));",
     " vec3 gA=vec3(0.);",                                   // a frente e a arte do jogo, sem relevo inventado (fica nitida)
     " vec2 uv=vec2(.5-s.x/LW,.5-s.y/LW);vec4 lg=texture2D(g,uv);float sh0=texture2D(g,uv+vec2(-.014,.014)).a;float hl0=texture2D(g,uv+vec2(.012,-.012)).a;",
-    " float wf=smoothstep(.0,.78,s.z);vec3 c=fr;float mar=0.;",
+    " float wf=smoothstep(-.20,.50,s.z);vec3 c=fr;float mar=0.;",
     // verso: planeta proprio (mar liso e brilhante, terra com montanhas), no mesmo roxo da arte
     " if(wf<.999){",
     "  vec3 ps=s*1.6+vec3(4.3,1.1,7.7);if(QS>.5)ps+=.6*(vec3(nz(ps*.9).x,nz(ps*.9+vec3(5.,2.,8.)).x,nz(ps*.9+vec3(9.,6.,1.)).x)-.5);vec4 tr=terra(ps);float h=tr.x;",
@@ -63,17 +63,17 @@
     "   vec3 lc=mix(c,vec3(.90,.88,1.)*(.50+1.0*lum),.80);lc+=(lg.a-hl0)*.30*fz;",
     "   c=mix(c,lc,la);",
     "  }",
-    "  c*=mix(vec3(1.),mix(vec3(.26,.17,.52),vec3(1.14,1.12,1.16),dia),mix(1.,.22,wf));",
+    "  c*=mix(vec3(1.),mix(vec3(.26,.17,.52),vec3(1.14,1.12,1.16),dia),mix(1.,.10,wf));",
     "  vec3 hv=normalize(l+vec3(0.,0.,1.));c+=vec3(1.,.95,.9)*pow(max(dot(nn,hv),0.),36.)*.42*mar*(1.-wf)*dia;",
     // nuvens: camada propria, mais alta que o chao (casca de raio 1,035): giram com o planeta mas tambem derivam sozinhas, e na borda aparecem deslocadas
     "  if(QC>.5){",
     "   float zc=sqrt(max(0.,1.071-r2));vec3 ncl=vec3(d.x,-d.y,zc)/1.035;vec3 sc=A*ncl;",
     "   float an=CT*.03;float ca=cos(an),sa=sin(an);sc=vec3(ca*sc.x+sa*sc.z,sc.y,-sa*sc.x+ca*sc.z);",
-    "   vec3 pc=sc*2.7+vec3(0.,CT*.01,0.);",
+    "   vec3 pc=sc*vec3(3.4,5.2,3.4)+vec3(0.,CT*.01,0.);",
     "   if(QS>.5){vec3 wv=vec3(nz(pc*.8).x,nz(pc*.8+vec3(7.,3.,1.)).x,nz(pc*.8+vec3(2.,9.,5.)).x)-.5;pc+=wv*.8;}",
-    "   float cd=smoothstep(.58,.82,nuvem(pc));",
+    "   float cd=smoothstep(.62,.86,nuvem(pc));",
     "   float cl=dot(ncl,l);vec3 cc=mix(vec3(.60,.54,.96),vec3(.98,.97,1.),smoothstep(-.2,.7,cl))*mix(.5,1.,smoothstep(-.5,.4,cl));",
-    "   c=mix(c,cc,cd*.38*smoothstep(.0,.2,zc));",
+    "   c=mix(c,cc,cd*.30*smoothstep(.0,.2,zc));",
     "  }",
     // atmosfera: bordinha que brilha mais do lado da luz
     "  float fq=pow(1.-n.z,3.);c+=vec3(.42,.32,1.)*fq*(.12+.05*sin(k*.9))*(.45+.9*smoothstep(-.3,.7,lit0));",
