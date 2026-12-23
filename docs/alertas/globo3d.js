@@ -143,8 +143,9 @@
         if (!arrasto) {                              // com o dedo no globo, o dedo manda; solto: inercia + mola devagar
           yaw += vy * dt; pit += vp * dt;
           // volta bem suave: espera ~3 s depois de soltar, entao a mola cresce devagar (a inercia gira livre ate la)
-          var agora = performance.now(), espera = (agora - soltou) / 1000 - 3, f = Math.max(0, Math.min(1, espera / 3)), kv = agora < forte ? 3.2 : 0.55 * f * f;
-          if (kv > 0) { r = mola(yaw, vy, h.y, kv, dt); yaw = r[0]; vy = r[1]; r = mola(pit, vp, h.p, kv, dt); pit = r[0]; vp = r[1]; }
+          var agora = performance.now(), espera = (agora - soltou) / 1000 - 3, f = Math.max(0, Math.min(1, espera / 1.5)), kv = agora < forte ? 3.2 : 0.9 * f * f;
+          var ty = h.y + PI2 * Math.round((yaw - h.y) / PI2);         // volta pelo caminho mais curto (nunca gira voltas a mais)
+          if (kv > 0) { r = mola(yaw, vy, ty, kv, dt); yaw = r[0]; vy = r[1]; r = mola(pit, vp, h.p, kv, dt); pit = r[0]; vp = r[1]; }
           var at = Math.pow(0.5, dt / 0.9); vy *= at; vp *= at;      // atrito: a inercia some em ~2 s, sem depender do quadro
         }
       }
@@ -268,7 +269,7 @@
       if (a.ativo) {
         fim = soltou;
         if (reduz || fim - a.t > 90) vy = vp = 0;                               // parou antes de soltar: sem arremesso
-        vy = Math.max(-3.5, Math.min(3.5, vy)); vp = Math.max(-1.5, Math.min(1.5, vp));
+        vy = vp = 0;                                                               // solto, ele para onde ficou (sem arremesso)
       }
     }
     box.addEventListener("pointerup", solta);
