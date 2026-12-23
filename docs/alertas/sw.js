@@ -1,5 +1,5 @@
 // Service worker: a pagina e os icones abrem mesmo sem internet; o alertas.json sempre vai buscar o novo primeiro.
-const CACHE = "alertas-v34";
+const CACHE = "alertas-v35";
 const BASE = ["./", "index.html", "manifest.webmanifest", "icon-192.png"];
 
 self.addEventListener("install", e => {
