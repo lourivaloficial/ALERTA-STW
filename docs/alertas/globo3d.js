@@ -11,6 +11,7 @@
   var F = 0.84;                         // a esfera ocupa 84% da largura do canvas: sobra margem para brilho, balanco e flutuacao
   var K = 2 * R / F;                    // largura da CAIXA do globo, em pixels da arte
   var CS = 1.3;                         // o canvas e 1,3x maior que a caixa (sobra espaco em volta: nada de borda reta)
+  var GANHO = 2.6;                      // sensibilidade do arrasto: 1 = superficie acompanha o dedo; maior = gira mais por arrasto
   var ZOOM_SEL = 2.1;                   // aproximacao ao selecionar um mapa
   var LOGO_LARGURA = 1.1;               // largura da textura da logo, em raios da esfera
   var VERT = "attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}";
@@ -289,7 +290,7 @@
         a.ativo = true; box.classList.add("g3d-arrasta");
         try { box.setPointerCapture(ev.pointerId); } catch (e) {}
       }
-      var dx = ev.clientX - a.x, dy = ev.clientY - a.y, kx = 2 / (F * p.r.width) / Math.max(1, zm);       // 1:1: a superficie acompanha o dedo, sem correr nem ficar para tras
+      var dx = ev.clientX - a.x, dy = ev.clientY - a.y, kx = GANHO * 2 / (F * p.r.width) / Math.max(1, zm);       // 1:1: a superficie acompanha o dedo, sem correr nem ficar para tras
       var ddy = dx * kx, ddp = dy * kx;
       ret = null;
       Q = q2m(m2q(mmul(eixo(ddp, ddy, 0, Math.hypot(ddy, ddp)), Q)));      // giro livre em torno de qualquer eixo, como um globo de verdade
