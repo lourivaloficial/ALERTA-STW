@@ -4,102 +4,114 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lorivas Alertas STW</title>
-<meta name="description" content="Alertas do Salve o Mundo do dia: V-Bucks, sobreviventes, heróis, defensores e materiais 4x.">
+<meta name="description" content="Alertas do Salve o Mundo do dia: heróis, sobreviventes, defensores, materiais, V-Bucks e mais.">
 <meta name="theme-color" content="#0b1020">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--fundo:#0b1020;--quadro:#141b32;--quadro2:#1b2444;--linha:#27325a;--texto:#eef1fb;--suave:#9aa6cf;--amarelo:#ffc828;--ciano:#27c4ff;--laranja:#ff8a1f;--roxo:#c07bff;--vermelho:#ff5d5d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--fundo)}
-body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:var(--fundo);padding-bottom:env(safe-area-inset-bottom)}
-.cx{max-width:640px;margin:0 auto;padding:16px 14px 40px}
-h1{font-size:22px;margin:0;letter-spacing:.2px}
-h1 b{color:var(--amarelo)}
-.topo{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
-.data{color:var(--suave);font-size:14px;margin-top:2px}
-.selo{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:#12361f;color:#5ff09a;border:1px solid #1f6b3a;white-space:nowrap}
-.selo.velho{background:#3a1717;color:#ff9b9b;border-color:#7a2a2a}
-.aviso{background:#3a2a0c;border:1px solid #7a5a14;color:#ffd987;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
-.aviso.erro{background:#3a1717;border-color:#7a2a2a;color:#ffb3b3}
-.vb{background:linear-gradient(135deg,#0d3a5c,#0f2a4d);border:1px solid #1f5f95;border-radius:16px;padding:14px;margin-bottom:12px}
-.vb .tt{font-size:13px;color:#9fd8ff;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
-.vb .num{font-size:38px;font-weight:800;color:#fff;line-height:1.1}
-.vb .num small{font-size:16px;color:#9fd8ff;font-weight:600}
-.vb .sub{color:#b9dcf5;font-size:14px}
-.vb ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
-.vb li{background:#0a2540;border-radius:10px;padding:8px 10px;font-size:14px}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
-.card{background:var(--quadro);border:1px solid var(--linha);border-radius:14px;padding:10px 12px;text-align:left;color:var(--texto);font:inherit;cursor:pointer}
-.card .n{font-size:26px;font-weight:800;line-height:1.1}
-.card .r{font-size:13px;color:var(--suave)}
-.card.l .n{color:var(--laranja)}.card.m .n{color:var(--ciano)}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+html{background:#0b1020}
+body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:linear-gradient(180deg,#1e3a8a,#0b1020 55%) no-repeat;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+.app{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+button{font:inherit;color:inherit}
+.hidden,[hidden]{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;font-style:italic;font-size:22px}
+.code{background:#facc15;color:#111827;border-radius:999px;padding:6px 12px;font-weight:900;font-size:12px}
+.date{display:flex;align-items:center;gap:8px;width:100%;margin:16px 0 4px;background:none;border:0;padding:6px 0;color:#bfdbfe;font-weight:800;text-align:left;cursor:pointer}
+.date .dot{flex:none;width:11px;height:11px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.2)}
+.date.velho .dot{background:#f87171;box-shadow:0 0 0 3px rgba(248,113,113,.2)}
+.date small{color:#93c5fd;font-weight:600}
+.date .seta{margin-left:auto;color:#93c5fd;transition:transform .2s}
+.date[aria-expanded=true] .seta{transform:rotate(180deg)}
+.dias{background:rgba(15,23,42,.85);border:1px solid rgba(147,197,253,.35);border-radius:16px;padding:6px;margin:4px 0 8px}
+.dia{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:12px;padding:11px 10px;text-align:left;cursor:pointer;color:#dbeafe}
+.dia.on{background:rgba(250,204,21,.14)}
+.dia .dot{width:10px;height:10px;border-radius:50%;background:#f87171;flex:none}
+.dia.hoje .dot{background:#4ade80}
+.dia small{margin-left:auto;color:#93c5fd}
+.aviso{background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.45);color:#fde68a;border-radius:14px;padding:10px 12px;font-size:14px;margin:8px 0}
+.aviso.erro{background:rgba(248,113,113,.14);border-color:rgba(248,113,113,.5);color:#fecaca}
+.aviso button{background:#facc15;color:#111827;border:0;border-radius:999px;padding:6px 12px;font-weight:800;margin-top:6px;cursor:pointer;display:block}
+.seg{display:flex;background:rgba(15,23,42,.8);border:1px solid rgba(147,197,253,.35);border-radius:999px;padding:4px;margin:8px 0 2px}
+.seg button{flex:1;background:none;border:0;color:#bfdbfe;border-radius:999px;padding:10px;font-weight:800;cursor:pointer}
+.seg button.on{background:#facc15;color:#111827}
+.chips{display:flex;gap:8px;overflow:auto;padding:10px 0;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--linha);background:var(--quadro);color:var(--texto);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--amarelo);color:#1a1400;border-color:var(--amarelo);font-weight:700}
-.ctl{display:grid;gap:10px;background:var(--quadro);border:1px solid var(--linha);border-radius:14px;padding:12px;margin-bottom:14px}
-input[type=search],select{width:100%;background:var(--fundo);color:var(--texto);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;font:inherit}
-.lin{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--suave)}
-.lin label{white-space:nowrap}
-input[type=range]{flex:1;accent-color:var(--amarelo)}
-.lin output{min-width:34px;text-align:right;color:var(--texto);font-weight:700}
-h2{font-size:15px;margin:18px 0 8px;color:var(--amarelo);text-transform:uppercase;letter-spacing:.6px;display:flex;justify-content:space-between}
-h2 span{color:var(--suave);font-weight:600}
-.item{display:grid;grid-template-columns:54px 1fr;gap:10px;background:var(--quadro);border:1px solid var(--linha);border-left:4px solid var(--laranja);border-radius:12px;padding:10px;margin-bottom:8px}
-.item.vbucks,.item.materiais{border-left-color:var(--ciano)}
-.item.mitico{border-left-color:var(--amarelo)}
-.pw{background:var(--quadro2);border-radius:10px;text-align:center;padding:6px 0}
-.pw b{display:block;font-size:20px;line-height:1.1}
-.pw i{font-style:normal;font-size:10px;color:var(--suave);letter-spacing:.5px}
-.rec{font-weight:700}
-.rec em{font-style:normal;color:var(--amarelo)}
-.det{font-size:13px;color:var(--suave);margin-top:2px}
-.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;background:#2a3568;color:#c9d3ff;vertical-align:1px}
-.tag.am{background:#4a3a05;color:var(--amarelo)}
-.vazio{text-align:center;color:var(--suave);padding:26px 10px;background:var(--quadro);border:1px dashed var(--linha);border-radius:12px}
-.rodape{margin-top:26px;padding-top:16px;border-top:1px solid var(--linha);text-align:center;font-size:14px}
-.rodape p{margin:8px 0}
-.codigo b{color:var(--amarelo)}
-.tg{display:inline-block;background:#229ed9;color:#fff;text-decoration:none;font-weight:700;border-radius:99px;padding:11px 22px;margin:6px 0}
-.mini{font-size:12px;color:var(--suave)}
-.instalar{display:none;margin:10px 0 0;background:var(--quadro2);color:var(--texto);border:1px solid var(--linha);border-radius:99px;padding:8px 16px;font:inherit;font-size:14px}
+.chip{flex:none;border:1px solid rgba(147,197,253,.4);background:rgba(15,23,42,.7);color:#dbeafe;border-radius:999px;padding:7px 12px;white-space:nowrap;cursor:pointer}
+.chip.on{background:#facc15;color:#111827;font-weight:900;border-color:#facc15}
 .chip i{font-style:normal;opacity:.7;font-size:12px;margin-left:2px}
-.chips.pq{padding-bottom:6px}.chips.pq .chip{padding:6px 12px;font-size:13px}
-.mais{display:block;width:100%;margin:6px 0;background:var(--quadro2);color:var(--texto);border:1px solid var(--linha);border-radius:12px;padding:12px;font:inherit;cursor:pointer}
-.item.evento,.item.xp,.item.beneficiadores,.item.outros{border-left-color:#5b6aa8}
-.item.rr-mitico{border-left-color:var(--amarelo)}.item.rr-lendario{border-left-color:var(--laranja)}.item.rr-epico{border-left-color:var(--roxo)}
-.item.rr-raro{border-left-color:#4a9dff}.item.rr-incomum{border-left-color:#5fd36b}.item.rr-comum{border-left-color:#8b93ab}
-.tag.r-mitico{background:#4a3a05;color:var(--amarelo)}.tag.r-lendario{background:#4a2a08;color:var(--laranja)}.tag.r-epico{background:#3a2358;color:var(--roxo)}
-.tag.r-raro{background:#12335c;color:#7db8ff}.tag.r-incomum{background:#163b1c;color:#7fe08a}.tag.r-comum{background:#2a2f40;color:#b4bbd0}
-.chip.r-mitico[aria-pressed=false]{color:var(--amarelo)}.chip.r-lendario[aria-pressed=false]{color:var(--laranja)}.chip.r-epico[aria-pressed=false]{color:var(--roxo)}
-.chip.r-raro[aria-pressed=false]{color:#7db8ff}.chip.r-incomum[aria-pressed=false]{color:#7fe08a}
+.iconchip{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:52px;padding:0 10px;border-radius:16px}
+.iconchip.txt{font-size:12px;font-weight:800;white-space:normal;max-width:96px;line-height:1.15;text-align:center}
+.flabel{color:#bfdbfe;font-weight:800;font-size:13px;letter-spacing:1px;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.tile{position:relative;text-align:left;background:rgba(15,23,42,.72);border:1px solid rgba(147,197,253,.35);color:#fff;border-radius:18px;padding:16px;min-height:108px;cursor:pointer}
+.tile b{display:block;font-size:18px;margin:10px 0 4px}
+.tile small{color:#bfdbfe}
+.bar2{width:26px;height:5px;border-radius:99px;display:block}
+.count{position:absolute;top:14px;right:14px;background:rgba(11,16,32,.85);border:1px solid rgba(147,197,253,.4);border-radius:999px;padding:3px 10px;font-weight:900;color:#facc15}
+.back{background:none;border:0;color:#facc15;font-weight:900;padding:6px 0;cursor:pointer;font-size:16px}
+h2{font-size:28px;margin:8px 0 12px}
+.search{width:100%;background:rgba(15,23,42,.8);border:1px solid rgba(147,197,253,.35);color:#fff;border-radius:14px;padding:12px;font:inherit}
+.search::placeholder{color:#93c5fd}
+.lin{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#bfdbfe;font-size:14px;margin:2px 0 6px}
+.lin select,.lin input{background:rgba(15,23,42,.8);border:1px solid rgba(147,197,253,.35);color:#fff;border-radius:10px;padding:8px;font:inherit}
+.lin input{width:96px}
+.card{display:flex;align-items:center;gap:13px;background:rgba(15,23,42,.72);border:1px solid rgba(147,197,253,.35);border-left:5px solid #fb923c;border-radius:16px;padding:13px;margin:9px 0}
+.avatar{width:52px;height:52px;border-radius:50%;border:3px solid #fb923c;background:#334155;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;flex:none}
+.qty{font-size:22px;font-weight:900;min-width:34px;text-align:center}
+.info{flex:1;min-width:0}
+.info b{display:block;font-size:17px;overflow-wrap:anywhere}
+.info small{color:#bfdbfe}
+.info small i{color:#facc15;font-style:normal}
+.info .rar{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.5px;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;background:rgba(251,146,60,.2);color:#fb923c}
+.pow{text-align:right;color:#facc15;font-size:26px;font-weight:900;line-height:1}
+.pow small{display:block;color:#fff;font-size:11px;letter-spacing:1px}
+.r-mitico{border-left-color:#facc15}.r-mitico .avatar{border-color:#facc15}.r-mitico .rar{background:rgba(250,204,21,.2);color:#facc15}
+.r-lendario{border-left-color:#fb923c}
+.r-epico{border-left-color:#c084fc}.r-epico .avatar{border-color:#c084fc}.r-epico .rar{background:rgba(192,132,252,.2);color:#c084fc}
+.r-raro{border-left-color:#60a5fa}.r-raro .avatar{border-color:#60a5fa}.r-raro .rar{background:rgba(96,165,250,.2);color:#60a5fa}
+.r-incomum{border-left-color:#4ade80}.r-incomum .avatar{border-color:#4ade80}.r-incomum .rar{background:rgba(74,222,128,.2);color:#4ade80}
+.r-comum{border-left-color:#94a3b8}.r-comum .avatar{border-color:#94a3b8}.r-comum .rar{background:rgba(148,163,184,.2);color:#cbd5e1}
+.t-sem{border-left-color:#38bdf8}.t-sem .avatar{border-color:#38bdf8}
+.mais{display:block;width:100%;margin:8px 0;background:rgba(15,23,42,.8);border:1px solid rgba(147,197,253,.35);border-radius:14px;padding:13px;cursor:pointer;color:#dbeafe}
+.rodape{margin-top:26px;padding-top:16px;border-top:1px solid rgba(147,197,253,.25);text-align:center;font-size:14px;color:#bfdbfe}
+.rodape p{margin:8px 0}
+.rodape b{color:#facc15}
+.tg{display:inline-block;background:#229ed9;color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:11px 22px;margin:6px 0}
+.mini{font-size:12px;color:#93c5fd}
+.instalar{display:none;margin:8px 0 0;background:rgba(15,23,42,.8);border:1px solid rgba(147,197,253,.35);border-radius:999px;padding:8px 16px;cursor:pointer;color:#fff}
+.vazio{text-align:center;color:#bfdbfe;padding:22px 10px;background:rgba(15,23,42,.6);border:1px dashed rgba(147,197,253,.35);border-radius:14px;margin-top:8px}
 </style>
 </head>
 <body>
-<div class="cx">
-  <div class="topo">
-    <div>
-      <h1><b>Lorivas</b> Alertas STW</h1>
-      <div class="data" id="data">Carregando…</div>
-    </div>
-    <div class="selo" id="selo" hidden>Dados do dia</div>
-  </div>
+<div class="app">
+  <div class="top"><div class="brand">LORIVAS</div><div class="code">USE O CÓDIGO LORIVAS</div></div>
+  <button class="date" id="data" aria-expanded="false" aria-controls="dias"><span class="dot"></span><span id="datatxt">Carregando…</span><span class="seta">▾</span></button>
+  <div class="dias" id="dias" hidden></div>
   <div id="avisos"></div>
-  <section class="vb" id="vb" hidden></section>
-  <section class="cards" id="cards"></section>
-  <div class="chips" id="chips" role="group" aria-label="Filtros"></div>
-  <div id="sub" hidden></div>
-  <section class="ctl">
-    <input type="search" id="busca" placeholder="Buscar recompensa, missão ou mapa" aria-label="Buscar">
-    <div class="lin"><label for="pmax">Poder máx.</label><input type="range" id="pmax" min="0" max="140" step="1" value="140"><output id="pout">140</output></div>
-    <select id="ordem" aria-label="Ordenar"><option value="ini">Ordem original</option><option value="menor">Menor poder primeiro</option><option value="maior">Maior poder primeiro</option></select>
-  </section>
-  <main id="lista"></main>
+
+  <div id="home">
+    <div class="seg" id="seg"><button data-modo="todos" class="on">Todos</button><button data-modo="padrao">Campanha</button><button data-modo="aventura">Aventura</button></div>
+    <div class="chips" id="mapas"></div>
+    <div id="blocomissao"><div class="flabel">Tipo de missão</div><div class="chips" id="missoes"></div></div>
+    <div class="grid" id="tiles"></div>
+  </div>
+
+  <div id="pagina" class="hidden">
+    <button class="back" id="voltar">← Alertas do dia</button>
+    <h2 id="ptitulo"></h2>
+    <input class="search" id="busca" type="search" placeholder="Buscar nome, mapa ou missão" aria-label="Buscar">
+    <div class="chips" id="raridades"></div>
+    <div class="lin" id="meupoder" hidden><label for="mp">Meu poder</label><input id="mp" type="number" inputmode="numeric" min="1" max="999" placeholder="ex.: 94"></div>
+    <div class="lin"><span id="resumo"></span><select id="ordem" aria-label="Ordenar"><option value="maior">Maior poder primeiro</option><option value="menor">Menor poder primeiro</option><option value="ini">Ordem do dia</option></select></div>
+    <div id="lista"></div>
+  </div>
+
   <footer class="rodape">
-    <p class="codigo">Considere usar o code <b>LORIVAS</b> para fortalecer ✨</p>
-    <a class="tg" href="https://t.me/+AH3PFw7rQ3I0NTIx" target="_blank" rel="noopener">Entrar no grupo do Telegram</a>
+    <p>Considere usar o code <b>LORIVAS</b> para fortalecer ✨</p>
+    <a class="tg" id="tg" href="https://t.me/+AH3PFw7rQ3I0NTIx" target="_blank" rel="noopener">Entrar no grupo do Telegram</a>
     <br><button class="instalar" id="instalar">Instalar como aplicativo</button>
     <p class="mini">Contamos o uso da página de forma anônima: sem cookies e sem guardar o que você busca.</p>
     <p class="mini">Página de fã, sem afiliação com a Epic Games. Fortnite e Salve o Mundo são marcas da Epic Games.</p>
@@ -107,190 +119,234 @@ h2 span{color:var(--suave);font-weight:600}
 </div>
 <script>
 "use strict";
-// Destaques = as listas de sempre (lendarios, V-Bucks, materiais 4x). Todos/tipos = a lista completa do dia ("todas").
-var GRUPOS=[
- {k:"vbucks",nome:"V-Bucks",chip:"V-Bucks"},
- {k:"sobreviventes",nome:"Sobreviventes lendários",chip:"Sobreviventes"},
- {k:"herois",nome:"Heróis lendários",chip:"Heróis"},
- {k:"defensores",nome:"Defensores lendários",chip:"Defensores"},
- {k:"materiais",nome:"Materiais 4x ou mais",chip:"Materiais 4x"}];
-var TIPOS=[
- {k:"vbucks",nome:"V-Bucks"},{k:"sobreviventes",nome:"Sobreviventes"},{k:"herois",nome:"Heróis"},{k:"defensores",nome:"Defensores"},
- {k:"materiais",nome:"Materiais"},{k:"beneficiadores",nome:"Beneficiadores"},{k:"evento",nome:"Evento"},{k:"xp",nome:"XP"},{k:"outros",nome:"Outros"}];
+var TILES=[
+ {k:"vbucks",nome:"V-Bucks",cor:"#38bdf8"},
+ {k:"herois",nome:"Heróis",cor:"#fb923c",leg:"herois"},
+ {k:"sobreviventes",nome:"Sobreviventes",cor:"#fb923c",leg:"sobreviventes"},
+ {k:"defensores",nome:"Defensores",cor:"#fb923c",leg:"defensores"},
+ {k:"materiais",nome:"Materiais",cor:"#38bdf8"},
+ {k:"beneficiadores",nome:"Beneficiadores",cor:"#fb7185"},
+ {k:"xp",nome:"XP",cor:"#60a5fa"},
+ {k:"evento",nome:"Vales do evento",cor:"#e2e8f0"},
+ {k:"outros",nome:"Outros",cor:"#94a3b8"}];
 var RARIDADES=["mítico","lendário","épico","raro","incomum","comum"];
+var MAPAS=["Floresta Pétrea","Plankerton","Canny Valley","Twine Peaks"];
+var ICONES={
+ "domine o relâmpago":'<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
+ "cace o titã":'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+ "evacue o abrigo":'<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>',
+ "recupere os dados":'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/>',
+ "elimine e colete":'<circle cx="11" cy="11" r="6"/><path d="M15 15l6 6"/>',
+ "repare o abrigo":'<path d="M14 7l3-3 4 4-3 3M12 9l-8 8v4h4l8-8"/>'};
+var NUVEM='<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z"/>',RAIO='<path d="M12 15l-2 4h4l-2 3"/>';
 var PAGINA=60;
-var estado={dados:null,vista:"destaques",raridade:"",min4:false,origem:"",busca:"",pmax:140,ordem:"ini",limite:PAGINA};
+var e={dia:null,ultimoDia:null,indice:null,modo:"todos",mapa:"todos",missao:"todas",pagina:null,raridade:"",meuPoder:false,busca:"",ordem:"maior",limite:PAGINA};
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function dataBR(iso){var p=String(iso||"").split("-");return p.length==3?p[2]+"/"+p[1]+"/"+p[0]:"—"}
-// O dia dos alertas vira as 21h de Brasilia (00:00 UTC): a data "de hoje" e a data UTC de agora.
-function dataDeHoje(){return new Date().toISOString().slice(0,10)}
-function itens(g){return (estado.dados&&estado.dados[g])||[]}
-function todas(){return (estado.dados&&estado.dados.todas)||null}
-function tipoNome(k){var t=TIPOS.filter(function(x){return x.k===k})[0];return t?t.nome:k}
-function maiorPoder(){var m=0,l=todas();GRUPOS.forEach(function(g){itens(g.k).forEach(function(x){if(x.poder>m)m=x.poder})});if(l)l.forEach(function(x){if(x.poder>m)m=x.poder});return m}
-// destaques: uma linha pode valer 2x ou mais (mesmo numero do resumo do robo); materiais e V-Bucks: missoes
-function contar(g,lista){if(g==="materiais"||g==="vbucks")return lista.length;return lista.reduce(function(s,l){return s+(Number(l.quantidade)||1)},0)}
-function totalGrupo(g){return contar(g,itens(g))}
+function sem(r){return String(r).normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function cap(s){return s.replace(/(^|\s)(\S)/g,function(m,a,b){return a+b.toUpperCase()})}
+function ddmm(iso){var p=String(iso||"").split("-");return p.length==3?p[2]+"/"+p[1]:"—"}
+// O dia dos alertas vira as 21h de Brasilia (00:00 UTC): "hoje" e a data UTC de agora.
+function hoje(){return new Date().toISOString().slice(0,10)}
+function gc(c){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:c,title:c,event:true})}catch(x){}}
 
-function desenharTopo(){
-  var d=estado.dados,av=$("avisos");av.innerHTML="";
-  $("data").textContent="Alertas de "+dataBR(d.data);
-  var velho=d.data!==dataDeHoje();
-  var s=$("selo");s.hidden=false;s.className="selo"+(velho?" velho":"");s.textContent=velho?"Dia desatualizado":"Dados do dia";
-  if(velho)av.innerHTML='<div class="aviso">Os alertas de hoje ainda não atualizaram. Você está vendo os de <b>'+dataBR(d.data)+'</b>. Eles saem por volta das 21h (Brasília).</div>';
-  if(window.__offline)av.innerHTML+='<div class="aviso">Sem internet: mostrando o último dia salvo neste aparelho.</div>';
+// ---- dados do dia ----
+var LEG=["herois","sobreviventes","defensores","materiais","vbucks"];
+function linhas(){
+  var d=e.dia;if(!d)return[];
+  if(Array.isArray(d.todas))return d.todas;
+  var o=[];LEG.forEach(function(k){(d[k]||[]).forEach(function(l){o.push(Object.assign({tipo:k},l))})});return o;   // arquivo antigo: so os destaques
 }
-function desenharVB(){
-  var v=itens("vbucks"),box=$("vb"),soma=0;
-  v.forEach(function(l){soma+=Number(l.vbucks)||0});
-  box.hidden=false;
-  var h='<div class="tt">V-Bucks do dia</div><div class="num">'+soma.toLocaleString("pt-BR")+' <small>V-Bucks</small></div>';
-  if(!v.length){h+='<div class="sub">Hoje não tem missão com V-Bucks nos alertas.</div>'}
-  else{h+='<div class="sub">'+v.length+(v.length==1?" missão":" missões")+' com V-Bucks</div><ul>';
-    v.slice().sort(function(a,b){return b.poder-a.poder}).forEach(function(l){h+="<li><b>"+esc(l.vbucks)+" V-Bucks</b> · poder "+esc(l.poder)+" · "+esc(l.missao)+(l.mapa?" · "+esc(l.mapa):"")+(l.aventura?" (Aventura)":"")+"</li>"});
-    h+="</ul>"}
-  box.innerHTML=h;
-}
-function desenharCards(){
-  var h="";
-  [["sobreviventes","Sobreviventes lendários","l","lendário"],["herois","Heróis lendários","l","lendário"],["defensores","Defensores lendários","l","lendário"],["materiais","Missões 4x de materiais","m",""]].forEach(function(c){
-    h+='<button class="card '+c[2]+'" data-f="'+c[0]+'" data-r="'+c[3]+'"><div class="n">'+totalGrupo(c[0])+'</div><div class="r">'+c[1]+'</div></button>'});
-  $("cards").innerHTML=h;
-  $("cards").onclick=function(e){var b=e.target.closest(".card");if(!b)return;
-    var f=b.dataset.f;
-    if(todas()){definirVista(f,{raridade:b.dataset.r,min4:f==="materiais",origem:f==="materiais"?"missao":""})}else definirVista(f);
-    window.scrollTo({top:$("chips").offsetTop-8,behavior:"smooth"})};
-}
-function contagemTipos(){var c={};(todas()||[]).forEach(function(l){c[l.tipo]=(c[l.tipo]||0)+1});return c}
-function desenharChips(){
-  var h='<button class="chip" data-f="destaques">Destaques</button>';
-  if(todas()){
-    var c=contagemTipos();
-    h+='<button class="chip" data-f="todos">Todos <i>'+todas().length+'</i></button>';
-    TIPOS.forEach(function(t){if(c[t.k]||t.k==="vbucks")h+='<button class="chip" data-f="'+t.k+'">'+t.nome+' <i>'+(c[t.k]||0)+'</i></button>'});
-  }else GRUPOS.forEach(function(g){h+='<button class="chip" data-f="'+g.k+'">'+g.chip+'</button>'});
-  $("chips").innerHTML=h;
-  $("chips").onclick=function(e){var b=e.target.closest(".chip");if(b)definirVista(b.dataset.f)};
-}
-function definirVista(v,extra,deUsuario){
-  if(deUsuario!==false)gc("filtro/tipo/"+v);
-  estado.vista=v;estado.raridade="";estado.min4=false;estado.origem="";estado.limite=PAGINA;
-  if(extra){estado.raridade=extra.raridade||"";estado.min4=!!extra.min4;estado.origem=extra.origem||""}
-  history.replaceState(null,"",v==="destaques"?location.pathname+location.search:"#"+v);desenhar();
-}
-function baseTipo(){return(todas()||[]).filter(function(l){return estado.vista==="todos"||l.tipo===estado.vista})}
-function desenharSub(){
-  var box=$("sub"),h="";
-  if(!todas()||estado.vista==="destaques"){box.hidden=true;box.innerHTML="";return}
-  box.hidden=false;
-  var c={};baseTipo().forEach(function(l){if(l.raridade)c[l.raridade]=(c[l.raridade]||0)+1});
-  var tem=RARIDADES.filter(function(r){return c[r]});
-  if(tem.length){h+='<div class="chips pq"><button class="chip" data-r="" aria-pressed="'+(estado.raridade==="")+'">Todas as raridades</button>';
-    tem.forEach(function(r){h+='<button class="chip r-'+sem(r)+'" data-r="'+r+'" aria-pressed="'+(estado.raridade===r)+'">'+r+' <i>'+c[r]+'</i></button>'});h+="</div>"}
-  if(estado.vista==="materiais"){
-    h+='<div class="chips pq"><button class="chip" data-m="min4" aria-pressed="'+estado.min4+'">Só 4x ou mais</button>'+
-       ['','alerta','missao'].map(function(o){return '<button class="chip" data-o="'+o+'" aria-pressed="'+(estado.origem===o)+'">'+(o===''?'De qualquer origem':o==='alerta'?'Vem de alerta':'Vem da missão')+'</button>'}).join("")+'</div>'}
-  box.innerHTML=h;
-  box.onclick=function(e){var b=e.target.closest(".chip");if(!b)return;
-    if(b.dataset.m)estado.min4=!estado.min4;
-    else if(b.dataset.o!==undefined)estado.origem=b.dataset.o;
-    else if(b.dataset.r!==undefined){estado.raridade=b.dataset.r;if(b.dataset.r)gc("filtro/raridade/"+b.dataset.r)}
-    estado.limite=PAGINA;desenhar()};
-}
-function sem(r){return r.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
-function alvoTexto(l){return (l.nome+" "+l.missao+" "+(l.mapa||"")+(l.vbucks?" "+l.vbucks+" v-bucks":"")+(l.aventura?" aventura":"")+(l.raridade?" "+l.raridade:"")+(l.mitico?" mítico":"")).toLowerCase()}
-function passa(l){
-  if(Number(l.poder)>estado.pmax)return false;
-  if(estado.busca){var alvo=alvoTexto(l);return estado.busca.split(/\s+/).every(function(t){return alvo.indexOf(t)>=0})}
+function passaBase(l){
+  if(e.modo==="padrao"&&l.aventura)return false;
+  if(e.modo==="aventura"&&!l.aventura)return false;
+  if(e.modo!=="aventura"&&e.mapa!=="todos"&&l.mapa!==e.mapa)return false;
+  if(e.missao!=="todas"&&l.missao!==e.missao)return false;
   return true;
 }
-function passaLinha(l){
-  if(estado.raridade&&l.raridade!==estado.raridade)return false;
-  if(estado.min4&&!(l.quantidade>=4))return false;
-  if(estado.origem&&l.origem!==estado.origem)return false;
-  return passa(l);
+function soma(a){return a.reduce(function(s,l){return s+(Number(l.quantidade)||1)},0)}
+function destaque(k){return((e.dia&&e.dia[k])||[]).filter(passaBase)}
+
+// ---- topo e historico ----
+function dataTopo(){
+  var d=e.dia,b=$("data"),eh=d.data===hoje();
+  var ultimo=!e.indice||!e.indice.dias.length||e.indice.dias[0].data===d.data;
+  b.className="date"+(eh?"":" velho");
+  $("datatxt").innerHTML=eh?'Alertas de hoje, '+ddmm(d.data)+' <small>· valem até às 21h</small>'
+        :'Alertas de '+ddmm(d.data)+' <small>· '+(ultimo?"ainda não atualizaram":"já passaram")+'</small>';
+  var av=$("avisos");av.innerHTML="";
+  if(!eh&&ultimo)av.innerHTML='<div class="aviso">Os alertas de hoje ainda não atualizaram. Você está vendo os de <b>'+esc(ddmm(d.data))+'</b>. Eles saem por volta das 21h (Brasília).</div>';
+  if(!eh&&!ultimo)av.innerHTML='<div class="aviso">Esses alertas já passaram: valiam até às 21h de '+esc(ddmm(d.data))+'.<button id="irhoje">Ver os de hoje</button></div>';
+  if(window.__offline)av.innerHTML+='<div class="aviso">Sem internet: mostrando o último dia salvo neste aparelho.</div>';
+  var ih=$("irhoje");if(ih)ih.onclick=function(){abrirDia(null)};
+}
+function listaDias(){
+  var box=$("dias");
+  if(!e.indice){box.innerHTML='<div class="vazio">Carregando os dias…</div>';return}
+  var h="";
+  e.indice.dias.forEach(function(x){var h0=x.data===hoje();
+    h+='<button class="dia'+(h0?" hoje":"")+(x.data===e.dia.data?" on":"")+'" data-d="'+x.data+'"><span class="dot"></span>'+(h0?"Alertas de hoje, ":"Alertas de ")+ddmm(x.data)+'<small>'+(h0?"valem até às 21h":"já passaram")+'</small></button>'});
+  box.innerHTML=h||'<div class="vazio">Ainda não há dias guardados.</div>';
+}
+$("dias").onclick=function(ev){var b=ev.target.closest(".dia");if(b)abrirDia(b.dataset.d)};
+$("data").onclick=function(){
+  var aberto=this.getAttribute("aria-expanded")==="true";
+  this.setAttribute("aria-expanded",String(!aberto));$("dias").hidden=aberto;
+  if(!aberto){gc("historico/abrir");listaDias();if(!e.indice)carregarIndice()}
+};
+function carregarIndice(){
+  fetch("historico/indice.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})
+   .then(function(i){if(i&&Array.isArray(i.dias)){e.indice=i}else throw 0}).catch(function(){e.indice={dias:[]}})
+   .then(function(){listaDias();if(e.dia)dataTopo()});
+}
+function fecharDias(){$("data").setAttribute("aria-expanded","false");$("dias").hidden=true}
+function abrirDia(data){
+  gc("historico/dia");
+  if(data===null||(e.ultimoDia&&data===e.ultimoDia.data)){if(e.ultimoDia){trocarDia(e.ultimoDia);fecharDias()}return}
+  fetch("historico/"+data+".json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})
+   .then(function(d){if(!valido(d))throw 0;trocarDia(d);fecharDias()})
+   .catch(function(){$("avisos").innerHTML='<div class="aviso erro">Não consegui abrir esse dia agora.</div>'});
+}
+function trocarDia(d){e.dia=d;e.mapa="todos";e.missao="todas";e.limite=PAGINA;montarFiltros();dataTopo();listaDias();mostrarHome()}
+
+// ---- filtros da home ----
+function montarFiltros(){
+  var l=linhas(),h="";
+  var mapas=MAPAS.filter(function(m){return l.some(function(x){return !x.aventura&&x.mapa===m})});
+  h+='<span class="chip'+(e.mapa==="todos"?" on":"")+'" data-m="todos">Todos os mapas</span>';
+  mapas.forEach(function(m){h+='<span class="chip'+(e.mapa===m?" on":"")+'" data-m="'+esc(m)+'">'+esc(m)+'</span>'});
+  $("mapas").innerHTML=h;$("mapas").hidden=e.modo==="aventura";
+  var tipos=[],ordemIc=Object.keys(ICONES);
+  l.forEach(function(x){if(x.missao&&tipos.indexOf(x.missao)<0)tipos.push(x.missao)});
+  tipos.sort(function(a,b){var ia=ordemIc.indexOf(a),ib=ordemIc.indexOf(b);return(ia<0?99:ia)-(ib<0?99:ib)||(a<b?-1:1)});
+  var m='<span class="chip iconchip'+(e.missao==="todas"?" on":"")+'" data-t="todas" title="Todas as missões" aria-label="Todas as missões">✦</span>';
+  tipos.forEach(function(t){
+    var svg=ICONES[t]||(/tempestade/.test(t)?NUVEM+(/categoria [34]/.test(t)?RAIO:""):"");
+    var on=e.missao===t?" on":"";
+    m+=svg?'<span class="chip iconchip'+on+'" data-t="'+esc(t)+'" title="'+esc(cap(t))+'" aria-label="'+esc(cap(t))+'"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">'+svg+'</svg></span>'
+          :'<span class="chip iconchip txt'+on+'" data-t="'+esc(t)+'" title="'+esc(cap(t))+'">'+esc(cap(t))+'</span>'});
+  $("missoes").innerHTML=m;
+}
+$("seg").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;
+  e.modo=b.dataset.modo;if(e.modo==="aventura")e.mapa="todos";
+  Array.prototype.forEach.call($("seg").children,function(x){x.classList.toggle("on",x===b)});
+  montarFiltros();desenharTiles()};
+$("mapas").onclick=function(ev){var c=ev.target.closest(".chip");if(!c)return;e.mapa=c.dataset.m;montarFiltros();desenharTiles()};
+$("missoes").onclick=function(ev){var c=ev.target.closest(".chip");if(!c)return;e.missao=c.dataset.t;montarFiltros();desenharTiles()};
+
+function desenharTiles(){
+  var l=linhas().filter(passaBase),dia=e.dia.data===hoje()?"hoje":"nesse dia",h="";
+  var tem={};l.forEach(function(x){tem[x.tipo]=(tem[x.tipo]||0)+1});
+  TILES.forEach(function(t){
+    if(t.k==="outros"&&!tem.outros)return;
+    var n=tem[t.k]||0,sub="";
+    if(t.k==="vbucks")sub=n?n+(n==1?" missão com V-Bucks":" missões com V-Bucks"):"Nenhuma missão "+dia;
+    else if(t.leg){var q=soma(destaque(t.leg));sub=q?q+(q==1?" lendário ":" lendários ")+dia:"Nenhum lendário "+dia}
+    else if(t.k==="materiais"){var m4=destaque("materiais").length;sub=m4?m4+(m4==1?" missão 4x ou mais":" missões 4x ou mais"):"Nenhuma missão 4x ou mais"}
+    else if(t.k==="beneficiadores")sub="Pra evoluir suas coisas";
+    else if(t.k==="xp")sub=e.modo==="padrao"?"Só XP de Pessoas":e.modo==="aventura"?"XP de Aventura e Pessoas":"Aventura e Pessoas";
+    else if(t.k==="evento"){var ex=l.filter(function(x){return x.tipo==="evento"})[0];sub=ex?ex.nome.replace(/^Vales?\s+/i,""):"Evento da temporada"}
+    else sub="Outras recompensas";
+    h+='<button class="tile" data-k="'+t.k+'"><span class="bar2" style="background:'+t.cor+'"></span><b>'+t.nome+'</b><small>'+esc(sub)+'</small><span class="count">'+n+'</span></button>'});
+  $("tiles").innerHTML=h;
+}
+$("tiles").onclick=function(ev){var b=ev.target.closest(".tile");if(b)abrirPagina(b.dataset.k)};
+
+// ---- pagina de um tipo ----
+function tipoNome(k){var t=TILES.filter(function(x){return x.k===k})[0];return t?t.nome:k}
+function abrirPagina(k,semEvento){
+  e.pagina=k;e.raridade="";e.meuPoder=false;e.busca="";$("busca").value="";e.limite=PAGINA;
+  if(!semEvento)gc("filtro/tipo/"+k);
+  $("home").classList.add("hidden");$("pagina").classList.remove("hidden");
+  $("ptitulo").textContent=tipoNome(k);
+  history.replaceState(null,"","#"+k);window.scrollTo(0,0);desenharPagina();
+}
+function mostrarHome(){
+  e.pagina=null;$("pagina").classList.add("hidden");$("home").classList.remove("hidden");
+  history.replaceState(null,"",location.pathname+location.search);desenharTiles();
+}
+$("voltar").onclick=mostrarHome;
+function baseLista(){return linhas().filter(function(l){return l.tipo===e.pagina&&passaBase(l)})}
+function meuPoder(){var v=Number(localStorage.getItem("meuPoder"));return v>0?v:0}
+function chipsRaridade(){
+  var c={};baseLista().forEach(function(l){if(l.raridade)c[l.raridade]=(c[l.raridade]||0)+1});
+  var h='<span class="chip'+(e.raridade===""&&!e.meuPoder?" on":"")+'" data-r="">Todos</span>';
+  RARIDADES.forEach(function(r){if(c[r])h+='<span class="chip'+(e.raridade===r?" on":"")+'" data-r="'+r+'">'+cap(r)+' <i>'+c[r]+'</i></span>'});
+  h+='<span class="chip'+(e.meuPoder?" on":"")+'" data-p="1">Até meu poder</span>';
+  $("raridades").innerHTML=h;
+}
+$("raridades").onclick=function(ev){var c=ev.target.closest(".chip");if(!c)return;
+  if(c.dataset.p){e.meuPoder=!e.meuPoder;if(e.meuPoder)gc("filtro/meu-poder")}
+  else{e.raridade=c.dataset.r;e.meuPoder=false;if(c.dataset.r)gc("filtro/raridade/"+c.dataset.r)}
+  e.limite=PAGINA;desenharPagina()};
+$("mp").value=meuPoder()||"";
+$("mp").oninput=function(){var v=Number(this.value);if(v>0)localStorage.setItem("meuPoder",String(v));else localStorage.removeItem("meuPoder");e.limite=PAGINA;desenharPagina()};
+$("busca").oninput=function(){e.busca=this.value.trim().toLowerCase();e.limite=PAGINA;desenharPagina()};   // a busca nunca vai para o contador
+$("ordem").onchange=function(){e.ordem=this.value;e.limite=PAGINA;desenharPagina()};
+function alvo(l){return(l.nome+" "+l.missao+" "+(l.mapa||"")+(l.vbucks?" "+l.vbucks+" v-bucks":"")+(l.aventura?" aventura":"")+(l.raridade?" "+l.raridade:"")).toLowerCase()}
+function filtrada(){
+  var mp=e.meuPoder?meuPoder():0;
+  return baseLista().filter(function(l){
+    if(e.raridade&&l.raridade!==e.raridade)return false;
+    if(e.meuPoder&&mp&&Number(l.poder)>mp)return false;
+    if(e.busca){var a=alvo(l);if(!e.busca.split(/\s+/).every(function(t){return a.indexOf(t)>=0}))return false}
+    return true});
 }
 function ordenar(a){
   var c=a.map(function(l,i){return{l:l,i:i}});
-  if(estado.ordem==="menor")c.sort(function(x,y){return x.l.poder-y.l.poder||x.i-y.i});
-  if(estado.ordem==="maior")c.sort(function(x,y){return y.l.poder-x.l.poder||x.i-y.i});
+  if(e.ordem==="menor")c.sort(function(x,y){return x.l.poder-y.l.poder||x.i-y.i});
+  if(e.ordem==="maior")c.sort(function(x,y){return y.l.poder-x.l.poder||x.i-y.i});
   return c.map(function(x){return x.l});
 }
-function cartao(g,l){
-  var rec=g==="vbucks"?"<em>"+esc(l.vbucks)+" V-Bucks</em>":esc(l.nome)+(l.quantidade>1&&!/^\d+x\b/i.test(l.nome)?' <em>'+esc(l.quantidade)+'x</em>':"");
-  var tags=(l.mitico?'<span class="tag am">MÍTICO</span>':"")+(l.aventura?'<span class="tag">AVENTURA</span>':"");
-  return '<div class="item '+g+(l.mitico?" mitico":"")+'"><div class="pw"><b>'+esc(l.poder)+'</b><i>PODER</i></div><div><div class="rec">'+rec+tags+'</div><div class="det">'+esc(l.missao)+(l.mapa?" · "+esc(l.mapa):"")+'</div></div></div>';
+function inicial(l){var n=String(l.nome||"?").replace(/^\d+x\s+/,"").trim();return(n[0]||"?").toUpperCase()}
+function cartao(l){
+  var r=l.raridade?sem(l.raridade):"";
+  var qtd=l.tipo==="vbucks"?l.vbucks:l.quantidade>1?Number(l.quantidade).toLocaleString("pt-BR"):"1";
+  var nome=l.tipo==="vbucks"?"V-Bucks":l.nome;
+  return '<div class="card '+(r?"r-"+r:"t-sem")+'"><div class="avatar">'+esc(inicial(l))+'</div><div class="qty">'+esc(qtd)+'x</div><div class="info"><b>'+esc(nome)+(l.raridade?'<span class="rar">'+esc(l.raridade.toUpperCase())+'</span>':"")+(l.aventura?'<span class="rar" style="background:rgba(147,197,253,.2);color:#bfdbfe">AVENTURA</span>':"")+'</b><small>'+esc(l.missao)+(l.mapa?' · <i>'+esc(l.mapa)+'</i>':"")+'</small></div><div class="pow">'+esc(l.poder)+'<small>PODER</small></div></div>';
 }
-function cartaoLinha(l){
-  var rec=l.tipo==="vbucks"?"<em>"+esc(l.vbucks)+" V-Bucks</em>":esc(l.nome)+(l.quantidade>1?' <em>'+Number(l.quantidade).toLocaleString("pt-BR")+'x</em>':"");
-  var tags=(l.raridade?'<span class="tag r-'+sem(l.raridade)+'">'+esc(l.raridade).toUpperCase()+'</span>':"")+(l.aventura?'<span class="tag">AVENTURA</span>':"");
-  return '<div class="item '+l.tipo+(l.raridade?" rr-"+sem(l.raridade):"")+'"><div class="pw"><b>'+esc(l.poder)+'</b><i>PODER</i></div><div><div class="rec">'+rec+tags+'</div><div class="det">'+esc(l.missao)+(l.mapa?" · "+esc(l.mapa):"")+'</div></div></div>';
+function desenharPagina(){
+  chipsRaridade();
+  $("meupoder").hidden=!e.meuPoder;
+  var base=baseLista(),lista=ordenar(filtrada());
+  $("resumo").textContent=lista.length+(lista.length!==base.length?" de "+base.length:"")+(lista.length==1?" recompensa":" recompensas");
+  var h="";
+  if(!lista.length)h='<div class="vazio">'+(e.pagina==="vbucks"&&!base.length?"Nenhuma missão com V-Bucks nesse dia.":"Nada aqui nesse filtro. Troque o modo, o mapa ou a busca.")+"</div>";
+  lista.slice(0,e.limite).forEach(function(l){h+=cartao(l)});
+  if(lista.length>e.limite)h+='<button class="mais" id="mais">Mostrar mais ('+(lista.length-e.limite)+' restantes)</button>';
+  $("lista").innerHTML=h;
+  var m=$("mais");if(m)m.onclick=function(){e.limite+=PAGINA;desenharPagina()};
 }
-function desenharDestaques(){
-  var h="",tem=false;
-  GRUPOS.forEach(function(g){
-    var todos=itens(g.k);
-    if(g.k==="vbucks")return;                                  // o V-Bucks ja esta em destaque no topo
-    var lista=ordenar(todos.filter(passa));
-    if(!lista.length)return;
-    tem=true;
-    h+="<h2>"+g.nome+"<span>"+contar(g.k,lista)+(lista.length!==todos.length?" de "+contar(g.k,todos):"")+"</span></h2>";
-    lista.forEach(function(l){h+=cartao(g.k,l)});
-  });
-  return tem?h:'<div class="vazio">Nada encontrado com esses filtros.</div>';
-}
-function desenharLista(){
-  var base=baseTipo(),lista=ordenar(base.filter(passaLinha)),nome=estado.vista==="todos"?"Todas as recompensas do dia":tipoNome(estado.vista);
-  var pessoas=["sobreviventes","herois","defensores"].indexOf(estado.vista)>=0,tot=lista.reduce(function(s,l){return s+(Number(l.quantidade)||1)},0);
-  var h="<h2>"+esc(nome)+"<span>"+lista.length+(lista.length!==base.length?" de "+base.length:"")+(pessoas&&tot!==lista.length?" · "+tot+" no total":"")+"</span></h2>";
-  if(!lista.length)return h+'<div class="vazio">'+(estado.vista==="vbucks"&&!base.length?"Hoje não tem missão com V-Bucks.":"Nada encontrado com esses filtros.")+"</div>";
-  lista.slice(0,estado.limite).forEach(function(l){h+=cartaoLinha(l)});
-  if(lista.length>estado.limite)h+='<button class="mais" id="mais">Mostrar mais ('+(lista.length-estado.limite)+' restantes)</button>';
-  return h;
-}
-function desenhar(){
-  Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"),function(b){b.setAttribute("aria-pressed",String(b.dataset.f===estado.vista))});
-  desenharSub();
-  $("lista").innerHTML=estado.vista==="destaques"||!todas()?desenharDestaques():desenharLista();
-  var m=$("mais");if(m)m.onclick=function(){estado.limite+=PAGINA;desenhar()};
-}
-function vistaValida(h){return h==="todos"||GRUPOS.some(function(g){return g.k===h})||TIPOS.some(function(t){return t.k===h})}
-function iniciar(d){
-  estado.dados=d;
-  var m=Math.max(maiorPoder(),1);
-  $("pmax").max=m;estado.pmax=m;$("pmax").value=m;$("pout").textContent=m;
-  var h=location.hash.slice(1);estado.vista=h&&vistaValida(h)&&(todas()||GRUPOS.some(function(g){return g.k===h}))?h:"destaques";
-  if(!iniciar.contou){iniciar.contou=true;if(estado.vista==="vbucks")gc("abriu/vbucks")}
-  desenharTopo();desenharVB();desenharCards();desenharChips();desenhar();
-}
-$("busca").addEventListener("input",function(){estado.busca=this.value.trim().toLowerCase();estado.limite=PAGINA;desenhar()});
-$("pmax").addEventListener("input",function(){estado.pmax=Number(this.value);$("pout").textContent=this.value;estado.limite=PAGINA;desenhar()});
-$("ordem").addEventListener("change",function(){estado.ordem=this.value;estado.limite=PAGINA;desenhar()});
-window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(estado.dados)definirVista(h&&vistaValida(h)?h:"destaques",null,false)});
 
-function valido(d){return d&&typeof d.data==="string"&&GRUPOS.every(function(g){return Array.isArray(d[g.k])})&&(d.todas===undefined||Array.isArray(d.todas))}
+// ---- carregar ----
+function valido(d){return d&&typeof d.data==="string"&&(d.todas===undefined||Array.isArray(d.todas))&&LEG.every(function(k){return Array.isArray(d[k])})}
+function iniciar(d){
+  e.ultimoDia=d;e.dia=d;montarFiltros();dataTopo();desenharTiles();
+  var h=location.hash.slice(1);
+  if(h&&TILES.some(function(t){return t.k===h})){if(h==="vbucks")gc("abriu/vbucks");abrirPagina(h,true)}
+  carregarIndice();
+}
 function carregar(){
   fetch("alertas.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
-  .then(function(d){if(!valido(d))throw new Error("formato");try{localStorage.setItem("alertas",JSON.stringify(d))}catch(e){}iniciar(d)})
+  .then(function(d){if(!valido(d))throw new Error("formato");try{localStorage.setItem("alertas",JSON.stringify(d))}catch(x){}iniciar(d)})
   .catch(function(){
-    var salvo=null;try{salvo=JSON.parse(localStorage.getItem("alertas"))}catch(e){}
-    if(valido(salvo)){window.__offline=true;iniciar(salvo)}
-    else{$("data").textContent="";$("avisos").innerHTML='<div class="aviso erro">Não consegui carregar os alertas agora. Tente de novo em alguns minutos.</div>'}
+    var s=null;try{s=JSON.parse(localStorage.getItem("alertas"))}catch(x){}
+    if(valido(s)){window.__offline=true;iniciar(s)}
+    else{$("datatxt").textContent="";$("avisos").innerHTML='<div class="aviso erro">Não consegui carregar os alertas agora. Tente de novo em alguns minutos.</div>'}
   });
 }
 carregar();
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&estado.dados&&estado.dados.data!==dataDeHoje())carregar()});
+window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(!e.dia)return;if(h&&TILES.some(function(t){return t.k===h}))abrirPagina(h,true);else if(e.pagina)mostrarHome()});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&e.ultimoDia&&e.ultimoDia.data!==hoje()&&e.dia===e.ultimoDia)carregar()});
 
-// Contador de uso (GoatCounter, sem cookie, sem dado pessoal). Preencha CODIGO_GC com o codigo da conta; vazio = desligado.
+// ---- contador de uso (GoatCounter, sem cookie, sem dado pessoal) ----
 var CODIGO_GC="lorivas-alertas";
-function gc(caminho){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:caminho,title:caminho,event:true})}catch(e){}}
 (function(){if(!CODIGO_GC)return;try{var x=document.createElement("script");x.async=true;x.src="https://gc.zgo.at/count.js";
-  x.setAttribute("data-goatcounter","https://"+CODIGO_GC+".goatcounter.com/count");document.head.appendChild(x)}catch(e){}})();
+  x.setAttribute("data-goatcounter","https://"+CODIGO_GC+".goatcounter.com/count");document.head.appendChild(x)}catch(z){}})();
 var pedido=null;
-window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();pedido=e;$("instalar").style.display="inline-block"});
+window.addEventListener("beforeinstallprompt",function(ev){ev.preventDefault();pedido=ev;$("instalar").style.display="inline-block"});
 window.addEventListener("appinstalled",function(){gc("app/instalado")});
-document.querySelector(".tg").addEventListener("click",function(){gc("clique/telegram")});
+$("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>

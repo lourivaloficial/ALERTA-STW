@@ -311,19 +311,40 @@ def nome_arquivo(texto):
 
 def texto_secoes(paineis, nomes, novo=False, novas=None):
     """secoes.txt: uma linha por imagem, com as colecoes dela (a mesma divisao do cartoes.montar).
-    novo=True: marca `[novo]` (so colecao NOVA de verdade); novas = nomes que entraram hoje. Colecao que so
-    continuou e ganhou item (ex.: Marvel de 19/12) sai como `[continua, item novo]`, nunca `[novo]`."""
+    novo=True: CADA item leva a propria marca, na propria posicao da linha: `[novo]` (colecao NOVA de verdade) ou
+    `[continua, item novo]` (ex.: Marvel de 19/12, que so ganhou item). novas = nomes que entraram hoje;
+    sem novas, todos saem `[novo]`. Nunca uma marca so no fim da linha."""
     linhas, inicio = [], 0
     for p in range(paineis):
         quantas = -(-(len(nomes) - inicio) // (paineis - p))
         grupo = nomes[inicio:inicio + quantas]
-        if not novo or novas is None or all(n in novas for n in grupo):
-            linhas.append(f"{p + 1:02d}: " + ", ".join(grupo) + (" [novo]" if novo else ""))
+        if not novo:
+            marcados = grupo
         else:
-            linhas.append(f"{p + 1:02d}: " + ", ".join(n + (" [novo]" if n in novas else " [continua, item novo]")
-                                                       for n in grupo))
+            marcados = [n + (" [novo]" if novas is None or n in novas else " [continua, item novo]") for n in grupo]
+        linhas.append(f"{p + 1:02d}: " + ", ".join(marcados))
         inicio += quantas
     return "\n".join(linhas) + "\n"
+
+
+MARCA = r"\[novo\]|\[continua, item novo\]"
+
+
+def conferir_secoes(secoes, novos):
+    """secoes.txt x novos.txt: cada item do novos.txt tem de aparecer no secoes.txt com a MESMA marca, colado ao nome."""
+    erros = []
+    no_novos = {m.group(1): m.group(2) for m in re.finditer(rf"^\d\d - (.*?)\.jpg\s+({MARCA})", novos or "", re.M)}
+    no_secoes = {}
+    for linha in (secoes or "").splitlines():
+        if re.match(r"\d\d: ", linha):
+            for m in re.finditer(rf"(?:^\d\d: |, )(.+?) ({MARCA})(?=, |$)", linha):
+                no_secoes[nome_arquivo(m.group(1))] = m.group(2)
+    for nome, marca in no_novos.items():
+        if nome not in no_secoes:
+            erros.append(f"secoes.txt sem a marca de '{nome}' (novos.txt diz {marca})")
+        elif no_secoes[nome] != marca:
+            erros.append(f"secoes.txt marca '{nome}' como {no_secoes[nome]}, novos.txt diz {marca}")
+    return erros
 
 
 def lista_saindo(saindo, limite=1500):
@@ -542,6 +563,7 @@ def conferir_pasta(pasta, data_loja):
             if listados != set(sep):
                 erros.append("Separadas nao bate com novos.txt: sobra " + str(sorted(set(sep) - listados))
                              + ", falta " + str(sorted(listados - set(sep))))
+        erros += conferir_secoes(lido("secoes.txt"), lido("novos.txt"))
         painel = len([l for l in (lido("secoes.txt") or "").splitlines() if re.match(r"\d\d: ", l)])
         if painel and painel != len(novas):
             erros.append(f"secoes.txt descreve {painel} imagens mas a pasta tem {len(novas)}")

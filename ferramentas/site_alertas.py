@@ -134,9 +134,9 @@ def limpar(dados, agora=None, todas=None):
     return saida
 
 
-def gravar(publico, pasta=PASTA):
+def gravar(publico, pasta=PASTA, nome="alertas.json"):
     os.makedirs(pasta, exist_ok=True)
-    caminho = os.path.join(pasta, "alertas.json")
+    caminho = os.path.join(pasta, nome)
     try:                                                # mesmo conteudo de antes: nao mexe (evita commit a toa)
         antigo = json.load(open(caminho, encoding="utf-8"))
         if {k: v for k, v in antigo.items() if k != "atualizado"} == {k: v for k, v in publico.items() if k != "atualizado"}:
@@ -147,6 +147,39 @@ def gravar(publico, pasta=PASTA):
         json.dump(publico, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(caminho + ".tmp", caminho)               # troca inteira: nunca fica arquivo pela metade
     return caminho
+
+
+HISTORICO = "historico"
+DIAS_GUARDADOS = 30
+
+
+def guardar_historico(publico, pasta=PASTA):
+    """Cada dia fica em historico/AAAA-MM-DD.json (a ultima versao do dia vale) e indice.json lista os dias, do mais
+    novo ao mais antigo. Guarda os ultimos 30. So o que o robo ja publicou: nunca inventa dia."""
+    hist = os.path.join(pasta, HISTORICO)
+    os.makedirs(hist, exist_ok=True)
+    gravar(publico, hist, f"{publico['data']}.json")
+    dias = {}
+    for nome in os.listdir(hist):
+        if re.fullmatch(r"\d{4}-\d\d-\d\d\.json", nome):
+            try:
+                d = json.load(open(os.path.join(hist, nome), encoding="utf-8"))
+                dias[d["data"]] = len(d.get("todas") or [])
+            except (OSError, ValueError, KeyError):
+                pass
+    ordem = sorted(dias, reverse=True)
+    for velho in ordem[DIAS_GUARDADOS:]:
+        os.remove(os.path.join(hist, f"{velho}.json"))
+    indice = {"dias": [{"data": dia, "total": dias[dia]} for dia in ordem[:DIAS_GUARDADOS]]}
+    atual = os.path.join(hist, "indice.json")
+    try:
+        if json.load(open(atual, encoding="utf-8")) == indice:
+            return
+    except (OSError, ValueError):
+        pass
+    with open(atual + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(indice, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(atual + ".tmp", atual)
 
 
 def publicar(mundo, agora):
@@ -161,13 +194,18 @@ def publicar(mundo, agora):
     if total == 0:                                      # dia sem nada e estranho: nao troca um dia bom por vazio
         raise RuntimeError("alertas do dia vieram vazios; mantenho o ultimo dia bom no site")
     print("site:", gravar(publico), {g: len(publico[g]) for g in GRUPOS})
+    try:                                                 # o historico e um extra: nunca derruba o dia de hoje
+        guardar_historico(publico)
+    except Exception as e:
+        print("historico falhou (o dia de hoje ja foi publicado):", repr(e))
 
 
 def main():
     if "--de" in sys.argv:
         dados = json.load(open(sys.argv[sys.argv.index("--de") + 1], encoding="utf-8-sig"))
         pasta = sys.argv[sys.argv.index("--saida") + 1] if "--saida" in sys.argv else PASTA
-        print(gravar(limpar(dados), pasta)); return
+        publico = limpar(dados)
+        print(gravar(publico, pasta)); guardar_historico(publico, pasta); return
     import epic, alertas
     try:
         mundo = epic.baixar_mundo()
