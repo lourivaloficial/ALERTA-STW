@@ -22,7 +22,7 @@
     "void main(){",
     " vec2 vb=(v-.5)*CS+.5;vec2 d=(vb-.5-O)/(F*Z)*2.;float r=length(d);float r2=r*r;",
     " float aa=1.5/(P*F*Z*.5);float lado=clamp((1.-r)/aa+.5,0.,1.);",
-    " float zr=clamp(Z-1.,0.,1.);float fade=smoothstep(mix(.72,.5,zr),mix(.6,.34,zr),length(vb-.5));",
+    " float zr=clamp(Z-1.,0.,1.);float e0=mix(.72,.5,zr),e1=mix(.6,.34,zr);float ft=clamp((length(vb-.5)-e0)/(e1-e0),0.,1.);float fade=ft*ft*(3.-2.*ft);",
     " vec3 n=vec3(d.x,-d.y,sqrt(max(0.,1.-r2)));vec3 s=A*n;",
     // as leituras de textura ficam fora de "if" (derivadas do mipmap ficam corretas)
     " vec3 fr=amostra(vec2(C.x+R*s.x,C.y-R*s.y));",
@@ -33,7 +33,7 @@
     " vec2 uv=vec2(.5-s.x/LW,.5-s.y/LW);vec4 lg=texture2D(g,uv);float sh0=texture2D(g,uv+vec2(-.014,.014)).a;float hl0=texture2D(g,uv+vec2(.012,-.012)).a;",
     " vec3 c=mix(bk,fr,smoothstep(.0,.78,s.z));float al=0.;",
     " if(r<1.002){",
-    "  float fz=smoothstep(-.15,-.5,s.z)*LG;",
+    "  float fq0=clamp((s.z+.15)/-.35,0.,1.);float fz=fq0*fq0*(3.-2.*fq0)*LG;",
     "  if(fz>0.){",
     "   float la=lg.a*fz;float lum=dot(c,vec3(.30,.59,.11));",
     "   c*=1.-.45*sh0*fz*(1.-la);",

@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 PASTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "alertas")
 ARTE_FOTOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "arte", "stw", "fotos")
+ARTE_MATERIAIS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "arte", "stw", "materiais")
 GRUPOS = ("vbucks", "sobreviventes", "herois", "defensores", "materiais")
 CAMPOS = ("nome", "poder", "missao", "mapa", "aventura", "mitico", "quantidade", "vbucks")   # nada alem disso vai ao ar
 
@@ -36,14 +37,24 @@ def _foto(r):
     return f if f.endswith(".webp") and os.path.exists(os.path.join(ARTE_FOTOS, f)) else None
 
 
+def _foto_material(chave):
+    """Icone do material (ex.: reagent_c_t01.webp); vazio se nao ha."""
+    f = chave + ".webp"
+    return f if os.path.exists(os.path.join(ARTE_MATERIAIS, f)) else None
+
+
 def copiar_fotos(publico, pasta=PASTA):
     """Leva para o site (docs/alertas/img/fotos) so os retratos que o dia usa."""
     destino = os.path.join(pasta, "img", "fotos")
     os.makedirs(destino, exist_ok=True)
     for l in publico.get("todas") or []:
         f = l.get("foto")
-        if f and not os.path.exists(os.path.join(destino, f)) and os.path.exists(os.path.join(ARTE_FOTOS, f)):
-            shutil.copyfile(os.path.join(ARTE_FOTOS, f), os.path.join(destino, f))
+        if not f or os.path.exists(os.path.join(destino, f)):
+            continue
+        for origem in (ARTE_FOTOS, ARTE_MATERIAIS):
+            if os.path.exists(os.path.join(origem, f)):
+                shutil.copyfile(os.path.join(origem, f), os.path.join(destino, f))
+                break
 
 
 def _tipo_material(chave):
@@ -89,7 +100,7 @@ def lista_completa(mundo):
                     linha = {"tipo": "vbucks", "nome": "V-Bucks", "vbucks": str(qtd), "quantidade": 1}
                 elif chave:
                     nome = twine160.ITENS[chave][0]
-                    linha = {"tipo": _tipo_material(chave), "nome": nome, "quantidade": qtd}
+                    linha = {"tipo": _tipo_material(chave), "nome": nome, "quantidade": qtd, "foto": _foto_material(chave)}
                     if chave.startswith("reagent_alteration_upgrade_"):
                         linha["raridade"] = _raridade(chave)
                 elif it["itemType"].startswith(("Hero:", "Defender:", "Worker:")):
@@ -99,7 +110,7 @@ def lista_completa(mundo):
                     v = r["variant"]
                     tipo = "sobreviventes" if v.startswith(("Worker", "Manager")) else "defensores" if v.startswith("DID_") else "herois"
                     linha = {"tipo": tipo, "nome": r["nome"], "quantidade": qtd, "raridade": _raridade(v),
-                             "foto": _foto(r)}
+                             "foto": _foto(r) or ("GenericWorker.webp" if tipo == "sobreviventes" else None)}
                     if "_UR_" in v:
                         linha["raridade"] = "mítico"
                     chave_j = (tipo, r["nome"], v)
@@ -136,7 +147,7 @@ def lista_completa(mundo):
                 missao = epic.montar_missao(m, mapas[t["theaterId"]], [])
                 for k, q in soma.items():
                     if missao:
-                        linhas.append({"tipo": "materiais", "nome": epic.MATERIAIS[k], "quantidade": q,
+                        linhas.append({"tipo": "materiais", "nome": epic.MATERIAIS[k], "quantidade": q, "foto": _foto_material(k),
                                        **base(missao, "missao", _mid(t["theaterId"], m["tileIndex"]))})
     linhas.sort(key=lambda l: (-l["poder"], l["tipo"], l["nome"]))
     for l in linhas:

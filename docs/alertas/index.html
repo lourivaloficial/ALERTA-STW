@@ -474,10 +474,11 @@ function avatar(l){
   var n=String(l.nome||"?").replace(/^\d+x\s+/,"").trim();
   return '<div class="avatar">'+(f||esc((n[0]||"?").toUpperCase()))+'</div>';
 }
-function cartao(l,i,det){
+function cartao(l,i,det,limpo){
   var r=l.raridade?sem(l.raridade):"";
   var nome=l.tipo==="vbucks"?"V-Bucks":l.nome;
   var s=det?'<button class="card '+(r?"r-"+r:"t-sem")+'" data-i="'+i+'">':'<div class="card '+(r?"r-"+r:"t-sem")+'" style="cursor:default">';
+  if(limpo)return s+avatar(l)+'<div class="qty">'+esc(qtdTxt(l))+'</div><div class="info"><b>'+esc(nome)+(l.raridade?'<span class="rar">'+esc(l.raridade.toUpperCase())+'</span>':"")+'</b></div></div>';   // detalhe da missao: so foto, nome, raridade e quantidade
   return s+avatar(l)+'<div class="qty">'+esc(qtdTxt(l))+'</div><div class="info"><b>'+esc(nome)+(l.raridade?'<span class="rar">'+esc(l.raridade.toUpperCase())+'</span>':"")+(l.aventura?'<span class="rar" style="background:rgba(147,197,253,.2);color:#bfdbfe">AVENTURA</span>':"")+'</b><small>'+esc(l.missao)+(l.mapa?' · <i>'+esc(l.mapa)+'</i>':"")+'</small></div>'+(det?'<div class="pow">'+esc(l.poder)+'<small>PODER</small></div></button>':'<div class="pow">'+esc(l.poder)+'<small>PODER</small></div></div>');
 }
 var VISIVEIS=[];
@@ -513,7 +514,7 @@ function detalhe(l){
   var s=simb(l.missao);
   var h='<div class="fh">'+(s?'<img src="img/missoes/'+s+'.webp" alt="">':"")+'<div><b>'+esc(cap(l.missao))+'</b><small>'+esc(l.mapa||"")+(l.aventura?" · Aventura":"")+' · poder '+esc(l.poder)+'</small></div><button class="fx" id="fechar" aria-label="Fechar">✕</button></div>';
   h+='<div class="res">Tudo que essa missão dá:</div>';
-  todas.forEach(function(x){h+=cartao(x,0,false)});
+  todas.forEach(function(x){h+=cartao(x,0,false,true)});
   $("folhac").innerHTML=h;$("folha").hidden=false;document.body.style.overflow="hidden";
 }
 function fecharFolha(){$("folha").hidden=true;document.body.style.overflow=""}
