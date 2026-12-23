@@ -44,7 +44,7 @@
     " vec3 fr=amostra(artXY(s));",
     " vec3 gA=vec3(0.);",                                   // a frente e a arte do jogo, sem relevo inventado (fica nitida)
     " vec2 uv=vec2(.5-s.x/LW,.5-s.y/LW);vec4 lg=texture2D(g,uv);float sh0=texture2D(g,uv+vec2(-.014,.014)).a;float hl0=texture2D(g,uv+vec2(.012,-.012)).a;",
-    " float wf=1.-smoothstep(1.3,1.8,acos(clamp(s.z,-1.,1.)));vec3 c=fr;float mar=0.;",
+    " float wf=1.-smoothstep(.95,1.5,acos(clamp(s.z,-1.,1.)));vec3 c=fr;float mar=0.;",
     // verso: planeta proprio (mar liso e brilhante, terra com montanhas), no mesmo roxo da arte
     " if(wf<.999){",
     "  vec3 ps=s*1.6+vec3(4.3,1.1,7.7);if(QS>.5)ps+=.6*(vec3(nz(ps*.9).x,nz(ps*.9+vec3(5.,2.,8.)).x,nz(ps*.9+vec3(9.,6.,1.)).x)-.5);vec4 tr=terra(ps);float h=tr.x;",
