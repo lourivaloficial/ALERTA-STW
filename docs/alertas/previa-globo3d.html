@@ -8,27 +8,27 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:radial-gradient(circle at 50% 0%,#274b9f,#0b1e4d 65%) fixed;min-height:100vh}
-.app{max-width:1000px;margin:0 auto;padding:18px 16px 40px}
+.app{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:18px 16px 40px}
 h1{margin:0;font-style:italic;font-size:28px}
 .sub{color:#bcd2ff;font-size:13px;margin:2px 0 12px}
 .troca{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
 .troca button{border:1px solid #35579f;background:#12275c;color:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
 .troca button.on{background:#ffd21f;color:#13204a;border-color:#ffd21f}
-/* o globo */
-.globo{position:relative;width:100%;aspect-ratio:1024/660;border-radius:20px;overflow:hidden;background:#1b0f55;box-shadow:0 0 36px #6f4bff66,0 0 0 2px #ffffff22;touch-action:pan-y}
-.g3d-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* o globo: sem caixa, sem borda, flutuando no espaco */
+.globo{position:relative;width:min(100%,700px);aspect-ratio:1;margin:0 auto}
+.g3d-cv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .g3d-pins{position:absolute;inset:0}
-.pin3d{position:absolute;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;cursor:pointer;z-index:2;border-radius:50%;transition:opacity .25s}
+.pin3d{position:absolute;width:9.5%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;cursor:pointer;z-index:2;border-radius:50%;transition:opacity .25s}
 .pin3d.fixo{cursor:default}
-.pin3d i{position:absolute;inset:22%;border-radius:50%;border:2px solid var(--c);opacity:0;animation:onda 2.8s ease-out infinite;animation-delay:var(--d)}
+.pin3d i{position:absolute;inset:-6%;border-radius:50%;border:2px solid var(--c);opacity:0;animation:onda 2.8s ease-out infinite;animation-delay:var(--d)}
 .pin3d i.b{animation-delay:calc(var(--d) - 1.4s)}
 .pin3d.fixo i{display:none}
-@keyframes onda{0%{transform:scale(.45);opacity:.0}15%{opacity:.7}100%{transform:scale(1.25);opacity:0}}
-.pin3d span{position:absolute;inset:14%;border-radius:50%;border:3px solid transparent;transition:.2s}
+@keyframes onda{0%{transform:scale(.45);opacity:0}15%{opacity:.7}100%{transform:scale(1.35);opacity:0}}
+.pin3d span{position:absolute;inset:-4%;border-radius:50%;border:3px solid transparent;transition:.2s}
 .pin3d:hover span,.pin3d:focus-visible span{border-color:var(--c);box-shadow:0 0 16px var(--c);transform:scale(1.08)}
 .pin3d.sel span{border-color:#ffd21f;box-shadow:0 0 20px #ffd21f,inset 0 0 14px #ffd21f88;animation:pisca 1.4s ease-in-out infinite}
 @keyframes pisca{50%{box-shadow:0 0 34px #ffd21f,inset 0 0 22px #ffd21faa}}
-.pin3d.ping:after{content:"";position:absolute;inset:14%;border-radius:50%;border:4px solid #ffd21f;animation:burst .7s ease-out forwards;pointer-events:none}
+.pin3d.ping:after{content:"";position:absolute;inset:-4%;border-radius:50%;border:4px solid #ffd21f;animation:burst .7s ease-out forwards;pointer-events:none}
 @keyframes burst{to{transform:scale(2.2);opacity:0}}
 @media (prefers-reduced-motion:reduce){.pin3d i,.pin3d.sel span{animation:none}}
 .info{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 4px}
@@ -40,11 +40,11 @@ h1{margin:0;font-style:italic;font-size:28px}
 </style>
 </head>
 <body>
+<script src="espaco.js"></script>
 <div class="app">
   <h1>Prévia: globo 3D</h1>
-  <div class="sub">Só para comparar. O site no ar continua com o globo atual.</div>
-  <div class="troca" id="troca"><button data-m="3d" class="on">Globo 3D (novo)</button><button data-m="atual">Globo atual (recorte)</button></div>
-  <div class="globo" id="globo"></div>
+  <div class="sub">Globo e espaço numa cena só. O site no ar ainda não mudou.</div>
+    <div class="globo" id="globo"></div>
   <div class="info"><img id="ic" alt="" hidden><div><b id="nome">Todos os mapas</b><small id="poder">Passe o mouse ou toque numa caveira</small></div></div>
   <div class="nota" id="nota">Carregando…</div>
 </div>
@@ -54,25 +54,19 @@ h1{margin:0;font-style:italic;font-size:28px}
 var $=function(i){return document.getElementById(i)};
 // posição = pixel da arte (1024x660), no pé de cada caveira
 var P=[
- {nome:"Floresta Pétrea",poder:"Poder recomendado 1+",ic:"floresta",cor:"#7dff6a",x:586,y:229.7},
- {nome:"Plankerton",poder:"Poder recomendado 15+",ic:"plankerton",cor:"#ffe14a",x:374,y:190},
- {nome:"Canny Valley",poder:"Poder recomendado 40+",ic:"canny",cor:"#ff9a3d",x:562,y:440},
- {nome:"Twine Peaks",poder:"Poder recomendado 70+",ic:"twine",cor:"#ff5fa8",x:600,y:88},
- {nome:"Fiordes Friorentos",poder:"Área de Aventura",ic:"fiordes",cor:"#58d8ff",x:469,y:288}];
-var EVENTO={nome:"Caveira de evento",cor:"#ffffff",x:500,y:115,fixo:true};   // a do gorro: só desenhada
+ {nome:"Floresta Pétrea",poder:"Poder recomendado 1+",ic:"floresta",cor:"#7dff6a",x:1166,y:822},
+ {nome:"Plankerton",poder:"Poder recomendado 15+",ic:"plankerton",cor:"#ffe14a",x:747,y:758},
+ {nome:"Canny Valley",poder:"Poder recomendado 40+",ic:"canny",cor:"#ff9a3d",x:1126,y:1261},
+ {nome:"Twine Peaks",poder:"Poder recomendado 70+",ic:"twine",cor:"#ff5fa8",x:1198,y:551},
+ {nome:"Fiordes Friorentos",poder:"Área de Aventura",ic:"fiordes",cor:"#58d8ff",x:943,y:949}];
+var EVENTO={nome:"Caveira de evento",cor:"#ffffff",x:996,y:625,fixo:true};   // a do gorro: só desenhada
 var sel=-1;
-var g=Globo3D.montar($("globo"),{src:"img/globo/globo.webp",pins:P.concat([EVENTO]),onPick:function(i){
+var g=Globo3D.montar($("globo"),{src:"img/globo/globo2k.webp",pins:P.concat([EVENTO]),onPick:function(i){
   sel=(sel===i)?-1:i;g.marcar(sel);mostra()}});
 function mostra(){
   var p=P[sel];$("ic").hidden=!p;if(p)$("ic").src="img/globo/caveira_"+p.ic+".webp";
   $("nome").textContent=p?p.nome:"Todos os mapas";$("poder").textContent=p?p.poder:"Passe o mouse ou toque numa caveira";}
-$("troca").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;
-  Array.prototype.forEach.call($("troca").children,function(x){x.classList.toggle("on",x===b)});
-  var antigo=b.dataset.m==="atual";$("globo").classList.toggle("antigo",antigo);
-  $("globo").querySelector(".g3d-cv").style.display=antigo?"none":"block";
-  $("globo").style.backgroundImage=antigo?"url(img/globo/globo.webp)":"none";$("globo").style.backgroundSize="100% 100%";
-  document.querySelectorAll(".pin3d").forEach(function(p){p.style.visibility=antigo?"hidden":"visible"});};
-setTimeout(function(){$("nota").innerHTML="Modo: <b>"+g.modo()+"</b>"+(g.modo()==="3d"?" · custo medido neste aparelho: <b>"+g.custo().toFixed(2)+" ms</b> por quadro":" (sem WebGL: arte parada)");},2500);
+setTimeout(function(){$("nota").innerHTML="Modo: <b>"+g.modo()+"</b>"+(g.modo()==="3d"?" · custo medido neste aparelho: <b>"+g.custo().toFixed(2)+" ms</b> por quadro (só o envio do desenho)":" (sem WebGL: esfera parada)");},2500);
 window.__g=g;
 </script>
 </body>

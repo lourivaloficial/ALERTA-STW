@@ -18,23 +18,23 @@ body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
 #fundo.on{opacity:.13}
 #fundo.anim{background-size:cover;background-position:center;background-repeat:no-repeat;animation:none;opacity:.6}
 @keyframes deriva{to{background-position:300px 300px}}
-@media (prefers-reduced-motion:reduce){#fundo,.pin:after{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#fundo,.pin3d i,.pin3d.sel span{animation:none!important}}
 .app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:18px 16px 40px}
 button{font:inherit;color:inherit}
 .hidden,[hidden]{display:none!important}
 h1{margin:0;font-style:italic;letter-spacing:.5px;font-size:30px;font-weight:900}
 .sub{color:#bcd2ff;font-size:13px;margin:2px 0 12px}
 .abas{display:flex;gap:8px;margin-bottom:12px}
-.aba{flex:1;text-align:center;padding:10px 4px;border-radius:12px;background:#12275c;border:1px solid #35579f;font-weight:700;font-size:14px;cursor:pointer}
+.aba{flex:1;text-align:center;padding:10px 4px;border-radius:12px;background:rgba(10,18,64,.72);border:1px solid #35579f;font-weight:700;font-size:14px;cursor:pointer}
 .aba.on{background:#ffd21f;color:#13204a;border-color:#ffd21f}
 .aba small{display:block;font-weight:400;font-size:10px;opacity:.75}
-.date{display:flex;align-items:center;gap:8px;width:100%;background:rgba(14,33,80,.8);border:1px solid #35579f;border-radius:12px;padding:10px 12px;font-weight:700;text-align:left;cursor:pointer}
+.date{display:flex;align-items:center;gap:8px;width:100%;background:rgba(7,12,46,.72);border:1px solid #35579f;border-radius:12px;padding:10px 12px;font-weight:700;text-align:left;cursor:pointer}
 .date .dot,.lg .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#2ee66b;box-shadow:0 0 10px #2ee66b}
 .date.velho .dot{background:#ff4d6d;box-shadow:0 0 10px #ff4d6d}
 .date small{color:#bcd2ff;font-weight:600}
 .date .seta{margin-left:auto;transition:transform .2s}
 .date[aria-expanded=true] .seta{transform:rotate(180deg)}
-.cal{background:rgba(14,33,80,.92);border:1px solid #35579f;border-radius:14px;padding:12px;margin-top:8px}
+.cal{background:rgba(7,12,46,.9);border:1px solid #35579f;border-radius:14px;padding:12px;margin-top:8px}
 .calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .calh b{font-size:16px;text-transform:capitalize}
 .nav{width:34px;height:34px;border-radius:10px;border:0;background:rgba(255,255,255,.12);cursor:pointer;font-size:17px}
@@ -60,32 +60,42 @@ h1{margin:0;font-style:italic;letter-spacing:.5px;font-size:30px;font-weight:900
 .tut button.pular{background:transparent;color:#13204a;border:2px solid #13204a;padding:7px 14px}
 .pulsa{animation:pulsa 1.2s ease-in-out 3;border-radius:14px}
 @keyframes pulsa{50%{box-shadow:0 0 0 4px #ffd21f,0 0 24px #ffd21f}}
-.globo{position:relative;width:100%;aspect-ratio:1024/660;margin:16px 0 8px;border-radius:20px;overflow:hidden;background:#1b0f55 url(img/globo/globo.webp) center/100% 100% no-repeat;box-shadow:0 0 36px #6f4bff66,0 0 0 2px #ffffff22}
-.pin{position:absolute;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:transparent;cursor:pointer;padding:0;z-index:2}
-.pin:after{content:"";position:absolute;inset:6%;border-radius:50%;border:3px solid transparent;transition:.2s}
-.pin.sel:after{border-color:#ffd21f;box-shadow:0 0 18px #ffd21f,inset 0 0 14px #ffd21f88;animation:pisca 1.4s ease-in-out infinite}
-@keyframes pisca{50%{box-shadow:0 0 30px #ffd21f,inset 0 0 22px #ffd21faa}}
+.globo{position:relative;width:min(100%,640px);aspect-ratio:1;margin:6px auto 0}
+.g3d-cv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.g3d-pins{position:absolute;inset:0}
+.pin3d{position:absolute;width:9.5%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;cursor:pointer;z-index:2;border-radius:50%;transition:opacity .25s}
+.pin3d.fixo{cursor:default}
+.pin3d i{position:absolute;inset:-6%;border-radius:50%;border:2px solid var(--c);opacity:0;animation:onda 2.8s ease-out infinite;animation-delay:var(--d)}
+.pin3d i.b{animation-delay:calc(var(--d) - 1.4s)}
+.pin3d.fixo i{display:none}
+@keyframes onda{0%{transform:scale(.45);opacity:0}15%{opacity:.7}100%{transform:scale(1.35);opacity:0}}
+.pin3d span{position:absolute;inset:-4%;border-radius:50%;border:3px solid transparent;transition:.2s}
+.pin3d:hover span,.pin3d:focus-visible span{border-color:var(--c);box-shadow:0 0 16px var(--c);transform:scale(1.08)}
+.pin3d.sel span{border-color:#ffd21f;box-shadow:0 0 20px #ffd21f,inset 0 0 14px #ffd21f88;animation:pisca 1.4s ease-in-out infinite}
+@keyframes pisca{50%{box-shadow:0 0 34px #ffd21f,inset 0 0 22px #ffd21faa}}
+.pin3d.ping:after{content:"";position:absolute;inset:-4%;border-radius:50%;border:4px solid #ffd21f;animation:burst .7s ease-out forwards;pointer-events:none}
+@keyframes burst{to{transform:scale(2.2);opacity:0}}
 .mapa-ic{display:block;width:46px;height:46px;border-radius:50%;margin:0 auto 4px;box-shadow:0 0 0 2px #ffd21f}
 .mapa-nome{text-align:center;font-weight:800;font-size:19px}
 .mapa-poder{text-align:center;color:#ffd21f;font-weight:700;font-size:13px;margin-bottom:12px}
 .seg{display:flex;gap:8px}
-.seg button{flex:1;padding:9px;border-radius:999px;border:0;background:#12275c;font-weight:700;cursor:pointer}
+.seg button{flex:1;padding:9px;border-radius:999px;border:0;background:rgba(10,18,64,.72);font-weight:700;cursor:pointer}
 .seg button.on{background:#ffd21f;color:#13204a}
 .tipos{display:flex;gap:8px;margin:12px 0;overflow:auto;scrollbar-width:none;padding:2px}
 .tipos::-webkit-scrollbar{display:none}
-.tipo{flex:none;width:54px;height:54px;border-radius:14px;border:1px solid #35579f;background:#12275c;display:grid;place-items:center;cursor:pointer;padding:0;font-size:22px;font-weight:700}
+.tipo{flex:none;width:54px;height:54px;border-radius:14px;border:1px solid #35579f;background:rgba(10,18,64,.72);display:grid;place-items:center;cursor:pointer;padding:0;font-size:22px;font-weight:700}
 .tipo.on{background:#ffd21f;border-color:#ffd21f;color:#13204a}
 .tipo img{width:38px;height:38px;object-fit:contain}
 .tipo.txt{font-size:11px;width:auto;padding:0 10px}
-.poder{background:rgba(14,33,80,.8);border:1px solid #35579f;border-radius:14px;padding:12px;margin-bottom:12px}
+.poder{background:rgba(7,12,46,.72);border:1px solid #35579f;border-radius:14px;padding:12px;margin-bottom:12px}
 .poder .l1{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800}
 .poder .l1 b{color:#ffd21f;font-size:20px}
 .poder input[type=range]{width:100%;margin:10px 0 6px;accent-color:#ffd21f}
 .poder .l2{display:flex;align-items:center;gap:8px;font-size:14px;color:#bcd2ff}
 .poder .l2 input{width:84px;background:#0b1e4d;border:1px solid #35579f;color:#fff;border-radius:10px;padding:8px;font:inherit;font-weight:800}
-.poder .l2 button{background:#12275c;border:1px solid #35579f;border-radius:999px;padding:7px 12px;font-weight:700;cursor:pointer;margin-left:auto}
+.poder .l2 button{background:rgba(10,18,64,.72);border:1px solid #35579f;border-radius:999px;padding:7px 12px;font-weight:700;cursor:pointer;margin-left:auto}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.cat{position:relative;text-align:left;background:rgba(14,33,80,.85);border:1px solid #35579f;border-radius:14px;padding:12px;cursor:pointer;min-height:84px}
+.cat{position:relative;text-align:left;background:rgba(7,12,46,.72);border:1px solid #35579f;border-radius:14px;padding:12px;cursor:pointer;min-height:84px}
 .cat.on{border-color:#ffd21f;box-shadow:0 0 0 2px #ffd21f55}
 .cat b{font-size:16px;display:block}
 .cat small{display:block;color:#bcd2ff;font-size:12px;margin-top:4px}
@@ -93,16 +103,16 @@ h1{margin:0;font-style:italic;letter-spacing:.5px;font-size:30px;font-weight:900
 .cat .bar2{display:block;width:26px;height:4px;border-radius:99px;margin-bottom:6px}
 h3{margin:16px 0 8px;font-size:18px}
 .filtros{display:flex;gap:8px;margin-bottom:8px}
-.busca{flex:1;min-width:0;background:rgba(14,33,80,.85);border:1px solid #35579f;color:#fff;border-radius:12px;padding:10px;font:inherit}
+.busca{flex:1;min-width:0;background:rgba(7,12,46,.72);border:1px solid #35579f;color:#fff;border-radius:12px;padding:10px;font:inherit}
 .busca::placeholder{color:#93c5fd}
-select{background:rgba(14,33,80,.85);border:1px solid #35579f;color:#fff;border-radius:12px;padding:8px;font:inherit}
+select{background:rgba(7,12,46,.72);border:1px solid #35579f;color:#fff;border-radius:12px;padding:8px;font:inherit}
 .chips{display:flex;gap:8px;overflow:auto;padding:4px 0 8px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid #35579f;background:#12275c;color:#dbeafe;border-radius:999px;padding:6px 12px;white-space:nowrap;cursor:pointer;font-size:14px}
+.chip{flex:none;border:1px solid #35579f;background:rgba(10,18,64,.72);color:#dbeafe;border-radius:999px;padding:6px 12px;white-space:nowrap;cursor:pointer;font-size:14px}
 .chip.on{background:#ffd21f;color:#13204a;font-weight:900;border-color:#ffd21f}
 .chip i{font-style:normal;opacity:.7;font-size:12px}
 .res{color:#bcd2ff;font-size:13px;margin:2px 0 6px}
-.card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(14,33,80,.85);border:1px solid #35579f;border-left:5px solid #fb923c;border-radius:14px;padding:11px;margin:8px 0;cursor:pointer}
+.card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(7,12,46,.72);border:1px solid #35579f;border-left:5px solid #fb923c;border-radius:14px;padding:11px;margin:8px 0;cursor:pointer}
 .avatar{width:50px;height:50px;border-radius:50%;border:3px solid #fb923c;background:#1e3a8a;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;flex:none;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .qty{font-size:20px;font-weight:900;min-width:34px;text-align:center}
@@ -119,28 +129,30 @@ select{background:rgba(14,33,80,.85);border:1px solid #35579f;color:#fff;border-
 .r-incomum{border-left-color:#4ade80}.r-incomum .avatar{border-color:#4ade80}.r-incomum .rar{background:rgba(74,222,128,.2);color:#4ade80}
 .r-comum{border-left-color:#94a3b8}.r-comum .avatar{border-color:#94a3b8}.r-comum .rar{background:rgba(148,163,184,.2);color:#cbd5e1}
 .t-sem{border-left-color:#38bdf8}.t-sem .avatar{border-color:#38bdf8}
-.mais{display:block;width:100%;margin:8px 0;background:rgba(14,33,80,.85);border:1px solid #35579f;border-radius:14px;padding:13px;cursor:pointer}
-.vazio{text-align:center;color:#bcd2ff;padding:22px 10px;background:rgba(14,33,80,.6);border:1px dashed #35579f;border-radius:14px;margin-top:8px}
-.obra{text-align:center;padding:30px 14px;background:rgba(14,33,80,.7);border:1px dashed #35579f;border-radius:14px;color:#bcd2ff}
+.mais{display:block;width:100%;margin:8px 0;background:rgba(7,12,46,.72);border:1px solid #35579f;border-radius:14px;padding:13px;cursor:pointer}
+.vazio{text-align:center;color:#bcd2ff;padding:22px 10px;background:rgba(7,12,46,.72);border:1px dashed #35579f;border-radius:14px;margin-top:8px}
+.obra{text-align:center;padding:30px 14px;background:rgba(7,12,46,.72);border:1px dashed #35579f;border-radius:14px;color:#bcd2ff}
 .obra b{display:block;color:#fff;font-size:20px;margin-bottom:6px}
 /* detalhe da missão */
 #folha{position:fixed;inset:0;z-index:20;background:rgba(5,10,30,.7);display:flex;align-items:flex-end;justify-content:center}
 #folha .f{width:100%;max-width:520px;max-height:85vh;overflow:auto;background:#0e2150;border:1px solid #35579f;border-radius:20px 20px 0 0;padding:16px 16px 28px}
 .fh{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-.fh img{width:56px;height:56px;object-fit:contain;background:#12275c;border-radius:14px;padding:6px}
+.fh img{width:56px;height:56px;object-fit:contain;background:rgba(10,18,64,.72);border-radius:14px;padding:6px}
 .fh b{font-size:18px;display:block}
 .fh small{color:#bcd2ff}
-.fx{margin-left:auto;background:#12275c;border:1px solid #35579f;border-radius:999px;width:36px;height:36px;cursor:pointer;flex:none}
+.fx{margin-left:auto;background:rgba(10,18,64,.72);border:1px solid #35579f;border-radius:999px;width:36px;height:36px;cursor:pointer;flex:none}
 .rodape{margin-top:26px;padding-top:16px;border-top:1px solid rgba(147,197,253,.25);text-align:center;font-size:14px;color:#bfdbfe}
 .rodape p{margin:8px 0}
 .rodape b{color:#ffd21f}
 .tg{display:inline-block;background:#229ed9;color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:11px 22px;margin:6px 0}
 .mini{font-size:12px;color:#93c5fd}
-.instalar,.reabrir{display:none;margin:8px 4px 0;background:rgba(14,33,80,.85);border:1px solid #35579f;border-radius:999px;padding:8px 16px;cursor:pointer;color:#fff}
+.instalar,.reabrir{display:none;margin:8px 4px 0;background:rgba(7,12,46,.72);border:1px solid #35579f;border-radius:999px;padding:8px 16px;cursor:pointer;color:#fff}
 .reabrir{display:inline-block}
+@media (min-width:900px){.app{max-width:1120px;padding:28px 28px 60px}.cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:30px;align-items:start}h1{font-size:38px}.globo{width:min(100%,680px)}}
 </style>
 </head>
 <body>
+<script src="espaco.js"></script>
 <div id="fundo"></div>
 <div class="app">
   <div id="tut" class="tut" hidden><b id="tuttit">Bem-vindo ao Radar STW</b><p id="tuttxt">Quer um tour rápido de 30 segundos pra aprender a usar, igual tutorial de jogo?</p><button id="tutok">Fazer o tutorial</button><button class="pular" id="tutpula">Pular</button></div>
@@ -150,7 +162,7 @@ select{background:rgba(14,33,80,.85);border:1px solid #35579f;color:#fff;border-
 
   <div id="obra" class="obra" hidden><b id="obratit"></b><span id="obratxt"></span></div>
 
-  <div id="alertas">
+  <div id="alertas"><div class="cols"><div class="col-a">
     <button class="date" id="data" aria-expanded="false" aria-controls="cal"><span class="dot"></span><span id="datatxt">Carregando…</span><span class="seta">▾</span></button>
     <div class="cal" id="cal" hidden></div>
     <div id="avisos"></div>
@@ -167,12 +179,14 @@ select{background:rgba(14,33,80,.85);border:1px solid #35579f;color:#fff;border-
       <div class="l2"><label for="mp">Meu poder</label><input id="mp" type="number" inputmode="numeric" min="1" max="999" placeholder="ex.: 94"><button id="usar" type="button">Até meu poder</button></div>
     </div>
 
+    </div><div class="col-b">
     <div class="cards" id="cats"></div>
     <h3 id="rtit">Missões recomendadas de hoje</h3>
     <div class="filtros"><input class="busca" id="busca" type="search" placeholder="Buscar nome, mapa ou missão" aria-label="Buscar"><select id="ordem" aria-label="Ordenar"><option value="rec">Recomendadas</option><option value="maior">Maior poder</option><option value="menor">Menor poder</option></select></div>
     <div class="chips" id="raridades"></div>
     <div class="res" id="res"></div>
     <div id="lista"></div>
+    </div></div>
   </div>
 
   <footer class="rodape">
@@ -184,6 +198,7 @@ select{background:rgba(14,33,80,.85);border:1px solid #35579f;color:#fff;border-
   </footer>
 </div>
 <div id="folha" hidden><div class="f" id="folhac"></div></div>
+<script src="globo3d.js"></script>
 <script>
 "use strict";
 var CATS=[
@@ -198,12 +213,13 @@ var CATS=[
  {k:"outros",nome:"Outros",cor:"#94a3b8"}];
 var RARIDADES=["mítico","lendário","épico","raro","incomum","comum"];
 // caveiras do globo: nome, poder recomendado (como na tela do jogo), cor, posição (% esquerda, % topo)
-var PINS=[
- {m:"Floresta Pétrea",p:"1+",ic:"floresta",x:57.2,y:34.8},
- {m:"Plankerton",p:"15+",ic:"plankerton",x:36.5,y:28.8},
- {m:"Canny Valley",p:"40+",ic:"canny",x:54.9,y:66.7},
- {m:"Twine Peaks",p:"70+",ic:"twine",x:58.6,y:13.3},
- {m:"Fiordes Friorentos",p:null,ic:"fiordes",x:45.8,y:43.6,av:1}];
+var PINS=[   // x,y = pé de cada caveira na arte de 2048 px
+ {m:"Floresta Pétrea",p:"1+",ic:"floresta",cor:"#7dff6a",x:1166,y:822},
+ {m:"Plankerton",p:"15+",ic:"plankerton",cor:"#ffe14a",x:747,y:758},
+ {m:"Canny Valley",p:"40+",ic:"canny",cor:"#ff9a3d",x:1126,y:1261},
+ {m:"Twine Peaks",p:"70+",ic:"twine",cor:"#ff5fa8",x:1198,y:551},
+ {m:"Fiordes Friorentos",p:null,ic:"fiordes",cor:"#58d8ff",x:943,y:949,av:1}];
+var EVENTO={x:996,y:625,cor:"#ffffff",nome:"Caveira de evento",fixo:true};   // a do gorro: só desenhada
 // símbolo do jogo de cada tipo de missão (arquivos em img/missoes)
 var SIMB={"domine o relâmpago":"rtl","recupere os dados":"rtd","repare o abrigo":"rts","evacue o abrigo":"ets","destrua agrupamentos":"destrua","reabastecimento":"reabastecimento","enfrente a tempestade categoria 1":"atlas1","enfrente a tempestade categoria 2":"atlas2","enfrente a tempestade categoria 3":"atlas3","enfrente a tempestade categoria 4":"atlas4","elimine e colete":"elimine","resgate os sobreviventes":"resgate","cace o titã":"tita","reabasteça a base inicial":"base","construa grade radar":"radar","entregue a bomba":"dtb","protect the presents":"presentes","mini boss":"chefe"};
 var PAGINA=40;
@@ -316,22 +332,22 @@ function abrirDia(data){
 function trocarDia(d){e.dia=d;e.mes=d.data.slice(0,7);e.limite=PAGINA;e.raridade="";ajustaPoder();montarTipos();dataTopo();desenharTudo()}
 
 // ---- globo ----
+var G=null;
 function montarGlobo(){
-  var h="";
-  PINS.forEach(function(p,i){h+='<button class="pin" data-i="'+i+'" style="left:'+p.x+'%;top:'+p.y+'%" aria-label="'+esc(p.m)+'"></button>'});
-  $("globo").innerHTML=h;
+  if(G||!window.Globo3D)return;
+  G=Globo3D.montar($("globo"),{src:"img/globo/globo2k.webp",
+    pins:PINS.map(function(p){return{x:p.x,y:p.y,cor:p.cor,nome:p.m}}).concat([EVENTO]),
+    onPick:function(i){
+      var p=PINS[i],ja=p.av?(e.modo==="aventura"):(e.mapa===p.m);
+      if(ja){e.mapa="todos";e.modo="todos"}
+      else if(p.av){e.modo="aventura";e.mapa="todos"}
+      else{e.mapa=p.m;if(e.modo==="aventura")e.modo="todos"}
+      gc("globo/"+sem(p.m).toLowerCase().replace(/\s+/g,"-"));e.limite=PAGINA;desenharTudo()}});
 }
-$("globo").onclick=function(ev){var b=ev.target.closest(".pin");if(!b)return;
-  var p=PINS[+b.dataset.i],ja=p.av?(e.modo==="aventura"):(e.mapa===p.m);
-  if(ja){e.mapa="todos";e.modo="todos"}
-  else if(p.av){e.modo="aventura";e.mapa="todos"}
-  else{e.mapa=p.m;if(e.modo==="aventura")e.modo="todos"}
-  gc("globo/"+sem(p.m).toLowerCase().replace(/\s+/g,"-"));e.limite=PAGINA;desenharTudo()};
 function desenharGlobo(){
-  Array.prototype.forEach.call($("globo").children,function(b){var p=PINS[+b.dataset.i];
-    b.classList.toggle("sel",p.av?e.modo==="aventura":e.mapa===p.m)});
   var p=null;
   if(e.modo==="aventura")p=PINS[PINS.length-1];else if(e.mapa!=="todos")p=PINS.filter(function(x){return x.m===e.mapa})[0];
+  if(G)G.marcar(p?PINS.indexOf(p):-1);
   var ic=$("mapaic");ic.hidden=!p;if(p)ic.src="img/globo/caveira_"+p.ic+".webp";
   $("mapanome").textContent=p?p.m:(e.modo==="padrao"?"Campanha: todos os mapas":"Todos os mapas");
   var pw=p&&p.p?"Poder recomendado "+p.p:p?"Área de Aventura":"Toque numa caveira do globo";
