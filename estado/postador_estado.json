@@ -227,19 +227,14 @@
   "1jq-rQ2bCQIMky61san52NK4ykK4fYYIh": {
    "nome": "22-12-2026/22h28 - Os Gestos Série Ícones BB Belt (ICE SPICE), Extrav",
    "quando": "2026-12-23T02:02:21.569068+00:00"
+  },
+  "1X5HPSWyn-QdUMyuCl4yBaLKQ_BoToWeK": {
+   "nome": "23-12-2026/11h01 - Murder Drones confirmacao oficial trailer",
+   "quando": "2026-12-23T14:22:20.738248+00:00"
   }
  },
  "avisados": {},
  "assuntos": [
-  [
-   [
-    "fantasy",
-    "final",
-    "vazamento"
-   ],
-   "2026-12-19T20:42:47.208412+00:00",
-   false
-  ],
   [
    [
     "teen",
@@ -628,6 +623,15 @@
    ],
    "2026-12-23T02:02:45.960495+00:00",
    false
+  ],
+  [
+   [
+    "confirmacao",
+    "drones",
+    "murder"
+   ],
+   "2026-12-23T14:22:38.522815+00:00",
+   true
   ]
  ]
 }
