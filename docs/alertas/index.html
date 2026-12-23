@@ -234,7 +234,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 </style>
 </head>
 <body>
-<script src="espaco.js?v=50"></script>
+<script src="espaco.js?v=51"></script>
 <div id="fundo"></div>
 <div class="app">
   <div id="tut" class="tut" hidden><b id="tuttit" data-t="tut_t"></b><p id="tuttxt" data-t="tut_x"></p><button id="tutok" data-t="tut_ok"></button><button class="pular" id="tutpula" data-t="tut_pula"></button></div>
@@ -288,7 +288,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
   </footer>
 </div>
 <div id="folha" hidden><div class="f" id="folhac"></div></div>
-<script src="globo3d.js?v=50"></script>
+<script src="globo3d.js?v=51"></script>
 <script>
 "use strict";
 var CATS=[
@@ -313,7 +313,7 @@ var I={
  poder_l:["Mostrar missões até o poder","Show missions up to power"],poder_a:["Poder máximo das missões","Maximum mission power"],
  f_tit:["Meu filtro","My filter"],f_salvar:["Salvar meu filtro","Save my filter"],f_limpar:["Limpar o salvo","Clear saved"],
  f_nenhum:["Nenhum filtro salvo. Monte o seu e toque em Salvar.","No saved filter. Set yours up and tap Save."],f_salvo:["Salvo: ","Saved: "],f_ok:["Filtro salvo ✓ ","Filter saved ✓ "],f_erro:["Não consegui salvar neste aparelho.","Couldn't save on this device."],
- f_todosmapas:["todos os mapas","all maps"],f_tudo:["tudo","everything"],f_poder:["poder até ","power up to "],
+ f_todosmapas:["todos os mapas","all maps"],f_tudo:["sem categoria","no category"],f_poder:["poder até ","power up to "],
  busca_p:["Buscar nome, mapa ou missão","Search name, map or mission"],busca_a:["Buscar","Search"],ordem_a:["Ordenar","Sort"],o_rec:["Recomendadas","Recommended"],o_maior:["Maior poder","Highest power"],o_menor:["Menor poder","Lowest power"],
  rod_code:["Considere usar o code <b>LORIVAS</b> para fortalecer ✨","Consider using creator code <b>LORIVAS</b> to support us ✨"],rod_tg:["Entrar no grupo do Telegram","Join the Telegram group"],
  rod_inst:["Instalar como aplicativo","Install as an app"],rod_tut:["Ver o tutorial","Show the tour"],
@@ -330,7 +330,7 @@ var I={
  t_todas:["Todas as missões","All missions"],
  c_tudo:["Tudo","All"],c_vbucks:["V-Bucks","V-Bucks"],c_herois:["Heróis","Heroes"],c_sobreviventes:["Sobreviventes","Survivors"],c_defensores:["Defensores","Defenders"],c_materiais:["Materiais","Materials"],c_beneficiadores:["Beneficiadores","Perk-UPs"],
  rec1:["missão","mission"],recN:["missões","missions"],
- dica_tudo:["Mostrando: <b>Tudo</b> · toque nas categorias pra ver só elas","Showing: <b>Everything</b> · tap categories to show only those"],dica_sel:["Mostrando só: <b>{c}</b> · toque de novo pra tirar","Showing only: <b>{c}</b> · tap again to remove"],
+ dica_tudo:["Toque numa categoria pra filtrar · toque de novo pra tirar","Tap a category to filter · tap again to remove"],dica_sel:["Mostrando só: <b>{c}</b> · toque de novo pra tirar","Showing only: <b>{c}</b> · tap again to remove"],
  ti_rec:["Missões recomendadas","Recommended missions"],ti_recde:["Recomendadas de ","Recommended: "],ti_em:[" em "," in "],ti_hoje:[" de hoje"," today"],ti_dia:[" de "," of "],
  todas:["Todas","All"],
  r_um:[" recompensa"," reward"],r_n:[" recompensas"," rewards"],r_de:[" de "," of "],mais:["Mostrar mais ({n} restantes)","Show more ({n} left)"],
@@ -338,7 +338,7 @@ var I={
  poder:["PODER","POWER"],poderm:["poder","power"],aventura:["AVENTURA","ADVENTURE"],aventura_m:[" · Aventura"," · Adventure"],selo:["{q}x DA MISSÃO","{q}x FROM MISSION"],selo1:["DA MISSÃO","FROM MISSION"],d_hoje:["Hoje: ","Today: "],cont:["Próxima virada dos alertas em","Next alerts update in"],vb_tem:["TEM V-BUCKS HOJE!","V-BUCKS ALERT TODAY!"],vb_teve:["Teve V-Bucks em {d}!","V-Bucks alert on {d}!"],vb_nao:["Hoje não tem V-Bucks","No V-Bucks today"],vb_nao_d:["Não teve V-Bucks em {d}","No V-Bucks on {d}"],vb_det:["{n} · {q} V-Bucks · melhor: poder {p} em {m}","{n} · {q} V-Bucks · best: power {p} in {m}"],vb_vale:["Vale até as 21h · nova checagem às 21h (Brasília)","Valid until 9 PM · next check at 9 PM (Brasília)"],vb_falta:["faltam","in"],vb_outros:["Veja os outros alertas ›","See the other alerts ›"],melhor:["Melhor de hoje","Best today"],inst_s:["Instalar app","Install app"],ios_dica:["No iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início.","On iPhone: tap Share, then Add to Home Screen."],d_heroi:["herói","hero"],d_herois:["heróis","heroes"],d_sobrev:["sobrevivente","survivor"],d_sobrevs:["sobreviventes","survivors"],d_def:["defensor","defender"],d_defs:["defensores","defenders"],d_leg:["lendários","legendary"],d_nada:["Sem heróis, sobreviventes ou defensores lendários hoje","No legendary heroes, survivors or defenders today"],d_mit:["⭐ MÍTICO:","⭐ MYTHIC:"],todos_mult:["Todos","All"],det_alerta:["Bônus do alerta","Alert bonus"],det_missao:["Recompensas da missão","Mission rewards"],det_nota:["A quantidade dos materiais só aparece no fim da partida.","Material amounts are only shown at the end of the match."],
  det_tudo:["Tudo que essa missão dá:","Everything this mission gives:"],fechar:["Fechar","Close"],
  p1t:["1. Escolha o mapa","1. Pick a map"],p1x:["Toque numa caveira do globo pra ver as missões daquele mapa.","Tap a skull on the globe to see that map's missions."],
- p2t:["2. Escolha a categoria","2. Pick categories"],p2x:["Toque nos cartões (Heróis, V-Bucks...): cada um fica amarelo quando marcado, e dá pra marcar vários. O padrão é Tudo.","Tap the cards (Heroes, V-Bucks...): each turns yellow when selected, and you can pick several. The default is All."],
+ p2t:["2. Escolha a categoria","2. Pick categories"],p2x:["Toque nos cartões (Heróis, V-Bucks...): cada um fica amarelo quando marcado, e dá pra marcar vários. Sem nenhum marcado, aparece tudo.","Tap the cards (Heroes, V-Bucks...): each turns yellow when selected, and you can pick several. With none selected, everything shows."],
  p3t:["3. Filtre pelo símbolo","3. Filter by symbol"],p3x:["Cada símbolo é um tipo de missão do jogo. O primeiro (✦) mostra todas.","Each symbol is a mission type from the game. The first (✦) shows all."],
  p4t:["4. Veja o poder","4. Check the power"],p4x:["Arraste a barra ou digite o poder: o Radar mostra as missões até esse valor (ex.: 160).","Drag the bar or type the power: Radar shows missions up to that value (e.g. 160)."],
  p5t:["Pronto, comandante","All set, Commander"],p5x:["Toque numa missão recomendada pra ver tudo que ela dá. Bom jogo!","Tap a recommended mission to see everything it gives. Have fun!"]
@@ -635,9 +635,7 @@ function desenharCats(){
   // o numero e de MISSOES (uma missao com 2 defensores conta 1), nao de recompensas
   var ms={},todas={};l.forEach(function(x){var c=CATS.filter(function(y){return y.k===x.tipo})[0],m=chaveM(x);(ms[x.tipo]=ms[x.tipo]||{})[m]=1;if(c&&c.d)todas[m]=1});
   var tem={};Object.keys(ms).forEach(function(k){tem[k]=Object.keys(ms[k]).length});var tot=Object.keys(todas).length;
-  var tudo=e.cats.length===0;
-  h+='<button class="cat tudo'+(tudo?" on":"")+'" data-k="" aria-pressed="'+tudo+'"><span class="ck">✓</span><span class="ico">✦</span><b>'+t("c_tudo")+'</b><span class="n"><b>'+tot+'</b><em>'+t("recN")+'</em></span></button>';
-  CATS.forEach(function(c){
+    CATS.forEach(function(c){
     var n=tem[c.k]||0,on=e.cats.indexOf(c.k)>=0;
     h+='<button class="cat'+(on?" on":"")+(n?"":" zero")+'" data-k="'+c.k+'" aria-pressed="'+on+'"><span class="ck">✓</span><span class="ico'+(c.foto?" foto":"")+'"><img src="img/'+c.ico+'" alt=""></span><b>'+nCat(c.k)+'</b><span class="n"><b>'+n+'</b><em>'+(n==1?t("rec1"):t("recN"))+'</em></span></button>'});
   $("cats").innerHTML=h;
@@ -851,7 +849,7 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v50";
+var VERSAO="alertas-v51";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>
@@ -862,7 +860,7 @@ if(/[?&]diag=1/.test(location.search))setTimeout(function(){
  document.querySelectorAll("body *").forEach(function(e){if(e.closest&&e.closest("#espaco,.chips,#tipos,.tipos"))return;var b=e.getBoundingClientRect();if(b.right>mx){mx=b.right;nome=e.tagName+"."+String(e.className&&e.className.baseVal===undefined?e.className:"").slice(0,25)}});
  var c=document.querySelector(".g3d-cv"),g=document.querySelector(".globo"),cr=c&&c.getBoundingClientRect(),gr=g&&g.getBoundingClientRect();
  var x=document.createElement("pre");x.style.cssText="position:fixed;left:0;bottom:0;z-index:99999;margin:0;background:#000d;color:#0f0;font:11px/1.3 monospace;padding:6px;max-width:100%;white-space:pre-wrap";
- x.textContent="v50 inner="+innerWidth+" client="+W+" scrollW="+d.scrollWidth+" dpr="+devicePixelRatio+" vv="+(window.visualViewport?Math.round(visualViewport.width)+"@"+visualViewport.scale.toFixed(2):"-")+"\nmaisLargo="+nome+" "+Math.round(mx)+"\nglobo="+(gr?Math.round(gr.left)+".."+Math.round(gr.right):"-")+" cv="+(cr?Math.round(cr.left)+".."+Math.round(cr.right)+" px="+c.width:"-")+" modo="+(window.__g&&__g.modo?__g.modo():"-");
+ x.textContent="v51 inner="+innerWidth+" client="+W+" scrollW="+d.scrollWidth+" dpr="+devicePixelRatio+" vv="+(window.visualViewport?Math.round(visualViewport.width)+"@"+visualViewport.scale.toFixed(2):"-")+"\nmaisLargo="+nome+" "+Math.round(mx)+"\nglobo="+(gr?Math.round(gr.left)+".."+Math.round(gr.right):"-")+" cv="+(cr?Math.round(cr.left)+".."+Math.round(cr.right)+" px="+c.width:"-")+" modo="+(window.__g&&__g.modo?__g.modo():"-");
  document.body.appendChild(x);var base=x.textContent;setInterval(function(){var q=window.__gcont||{};x.textContent=base+"\nqualidade: nivel="+(window.G&&G.nivel?G.nivel():"-")+" esc="+(window.G&&G.escala?G.escala().toFixed(2):"-")+"\ntoque: dn="+q.dn+" mv="+q.mv+" up="+q.up+" cancel="+q.cx+" px="+Math.round(q.px||0)+" alvo="+q.alvo},300)},4000);
 </script>
 </body>
