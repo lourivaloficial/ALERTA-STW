@@ -36,19 +36,18 @@
     " vec3 n=vec3(d.x,-d.y,sqrt(max(0.,1.-r2)));vec3 s=A*n;",
     // as leituras de textura ficam fora de "if" (derivadas do mipmap ficam corretas)
     " vec3 fr=amostra(vec2(C.x+R*s.x,C.y-R*s.y));",
-    " float l0=dot(fr,vec3(.30,.59,.11));float e=.012;float lx=lumA(s+vec3(e,0.,0.)),ly=lumA(s+vec3(0.,e,0.));",
-    " vec3 gA=vec3(lx-l0,ly-l0,0.)/e*.045;",                                   // relevo da frente: tirado da propria arte
+    " vec3 gA=vec3(0.);",                                   // a frente e a arte do jogo, sem relevo inventado (fica nitida)
     " vec2 uv=vec2(.5-s.x/LW,.5-s.y/LW);vec4 lg=texture2D(g,uv);float sh0=texture2D(g,uv+vec2(-.014,.014)).a;float hl0=texture2D(g,uv+vec2(.012,-.012)).a;",
     " float wf=smoothstep(.0,.78,s.z);vec3 c=fr;float mar=0.;",
     // verso: planeta proprio (mar liso e brilhante, terra com montanhas), no mesmo roxo da arte
     " if(wf<.999){",
-    "  vec4 tr=terra(s*1.6+vec3(4.3,1.1,7.7));float h=tr.x;",
+    "  vec3 ps=s*1.6+vec3(4.3,1.1,7.7);if(QS>.5)ps+=.6*(vec3(nz(ps*.9).x,nz(ps*.9+vec3(5.,2.,8.)).x,nz(ps*.9+vec3(9.,6.,1.)).x)-.5);vec4 tr=terra(ps);float h=tr.x;",
     "  float terraf=smoothstep(.47,.53,h);mar=1.-terraf;",
     "  vec3 fundo=mix(vec3(.14,.07,.62),vec3(.30,.20,.90),smoothstep(.22,.5,h));",
     "  vec3 solo=mix(vec3(.50,.30,.86),vec3(.80,.66,1.),smoothstep(.52,.80,h));solo=mix(solo,vec3(.30,.20,.70),smoothstep(.62,.8,tr.y*tr.y+tr.z*tr.z)*.0);",
     "  vec3 bk=mix(fundo,solo,terraf);",
-    "  vec3 gb=tr.yzw*1.6*terraf*.32;",
-    "  c=mix(bk,fr,wf);gA=mix(gb,gA,wf);",
+    "  vec3 gb=tr.yzw*1.6*terraf*.10;",
+    "  c=mix(bk,fr,wf);gA=gb*(1.-wf);",
     " }",
     // luz de um lado so: relevo desvia a normal; o lado de tras fica escuro
     " vec3 gt=gA*A;gt-=n*dot(gt,n);vec3 nn=normalize(n-gt);",
@@ -64,15 +63,17 @@
     "   vec3 lc=mix(c,vec3(.90,.88,1.)*(.50+1.0*lum),.80);lc+=(lg.a-hl0)*.30*fz;",
     "   c=mix(c,lc,la);",
     "  }",
-    "  c*=mix(vec3(.26,.17,.52),vec3(1.14,1.12,1.16),dia);",
+    "  c*=mix(vec3(1.),mix(vec3(.26,.17,.52),vec3(1.14,1.12,1.16),dia),mix(1.,.22,wf));",
     "  vec3 hv=normalize(l+vec3(0.,0.,1.));c+=vec3(1.,.95,.9)*pow(max(dot(nn,hv),0.),36.)*.42*mar*(1.-wf)*dia;",
-    // nuvens: camada propria, fixa na tela (nao gira com o arrasto), derivando devagar; projetam sombra no chao
+    // nuvens: camada propria, mais alta que o chao (casca de raio 1,035): giram com o planeta mas tambem derivam sozinhas, e na borda aparecem deslocadas
     "  if(QC>.5){",
-    "   vec3 pc=n*2.3+vec3(CT*.018,CT*.006,CT*.011);",
-    "   float cd=smoothstep(.60,.80,nuvem(pc));",
-    "   if(QS>.5){float sd=smoothstep(.60,.80,nuvem(pc+vec3(-.09,-.07,0.)));c*=1.-.30*sd*(1.-cd)*dia;}",
-    "   vec3 cc=mix(vec3(.55,.48,.95),vec3(1.,1.,1.),smoothstep(-.1,.8,lit0));cc*=mix(.55,1.,smoothstep(-.4,.5,lit0));",
-    "   c=mix(c,cc,cd*.78*smoothstep(.0,.25,n.z+.1));",
+    "   float zc=sqrt(max(0.,1.071-r2));vec3 ncl=vec3(d.x,-d.y,zc)/1.035;vec3 sc=A*ncl;",
+    "   float an=CT*.03;float ca=cos(an),sa=sin(an);sc=vec3(ca*sc.x+sa*sc.z,sc.y,-sa*sc.x+ca*sc.z);",
+    "   vec3 pc=sc*2.7+vec3(0.,CT*.01,0.);",
+    "   if(QS>.5){vec3 wv=vec3(nz(pc*.8).x,nz(pc*.8+vec3(7.,3.,1.)).x,nz(pc*.8+vec3(2.,9.,5.)).x)-.5;pc+=wv*.8;}",
+    "   float cd=smoothstep(.58,.82,nuvem(pc));",
+    "   float cl=dot(ncl,l);vec3 cc=mix(vec3(.60,.54,.96),vec3(.98,.97,1.),smoothstep(-.2,.7,cl))*mix(.5,1.,smoothstep(-.5,.4,cl));",
+    "   c=mix(c,cc,cd*.38*smoothstep(.0,.2,zc));",
     "  }",
     // atmosfera: bordinha que brilha mais do lado da luz
     "  float fq=pow(1.-n.z,3.);c+=vec3(.42,.32,1.)*fq*(.12+.05*sin(k*.9))*(.45+.9*smoothstep(-.3,.7,lit0));",
@@ -157,7 +158,7 @@
     // estado do movimento: posicao e velocidade (yaw, pitch, zoom) e para onde a mola puxa
     var Q = rot(0, 0), ret = null, zm = 1, vz = 0, sel = -1;
     var tilt = { y: 0, p: 0 }, ponteiro = null, luz = [0.35, 0.45], off = [0, 0], M = rot(0, 0), sway = { y: 0, p: 0 };
-    var arrasto = null, fim = -1e9, soltou = -1e9, ultimo = 0, escala = 1, lentos = 0, nivel = (navigator.hardwareConcurrency || 8) <= 4 ? 1 : 2;   // nivel: qualidade do planeta (2 cheia, 1 media, 0 leve)
+    var arrasto = null, fim = -1e9, soltou = -1e9, ultimo = 0, escala = 1, lentos = 0, nivel = 2;   // nivel: qualidade do planeta (2 cheia, 1 media, 0 leve)
       // escala: resolucao do desenho (cai sozinha em aparelho lento)
     var gl = null, prog, U = {}, ok = false, vivo = true, visivel = true, t0 = performance.now(), quadros = 0, ms = 0, img = null, temLogo = false;
 
@@ -240,7 +241,7 @@
       var t = (agora - t0) / 1000, ini = performance.now();
       var real = ultimo ? (agora - ultimo) / 1000 : 0.016;
       var dt = Math.min(0.05, real); ultimo = agora;
-      if (real > 0.034) { if (++lentos >= 12) { lentos = 0; if (nivel > 0) nivel--; else if (escala > 0.55) { escala = Math.max(0.55, escala * 0.8); tamanho(); } } } else if (lentos > 0) lentos--;
+      if (real > 0.045) { if (++lentos >= 30) { lentos = 0; if (nivel > 0) nivel--; else if (escala > 0.8) { escala = Math.max(0.8, escala * 0.9); tamanho(); } } } else if (lentos > 0) lentos--;
       atualizar(dt, t);
       desenhar(t); posicionar();
       if (++quadros <= 120) ms += performance.now() - ini;
@@ -368,6 +369,7 @@
       ir: function (y, p) { Q = rot(y, p || 0); ret = null; soltou = performance.now(); },   // so para teste
       modo: function () { return ok ? "3d" : "parado"; },
       escala: function () { return escala; },
+      nivel: function () { return nivel; },
       custo: function () { return quadros ? ms / Math.min(quadros, 120) : 0; },
       estado: function () { return { yaw: Math.atan2(M[2], M[8]), pitch: Math.asin(Math.max(-1, Math.min(1, -M[5]))), zoom: zm, logo: temLogo, quadros: quadros, visivel: visivel, oculto: document.hidden }; },
       simular: function (seg) { for (var i = 0; i < seg * 60; i++) atualizar(1 / 60, i / 60); },    // so para teste
