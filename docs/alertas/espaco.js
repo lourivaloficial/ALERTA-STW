@@ -8,6 +8,7 @@
     "#espaco .e{position:absolute;border-radius:50%;background:#fff;opacity:.2;animation:pisca var(--t,4s) ease-in-out infinite;animation-delay:var(--a,0s)}" +
     "@keyframes neb{from{transform:translate3d(-2.2%,-1.4%,0) scale(1.04)}to{transform:translate3d(2.2%,1.4%,0) scale(1.1)}}" +
     "@keyframes pisca{0%,100%{opacity:.12;transform:scale(.8)}50%{opacity:.95;transform:scale(1.25)}}" +
+    "@media (max-width:700px){#espaco .neb{opacity:.55;animation-duration:260s}}" +
     "@media (prefers-reduced-motion:reduce){#espaco .neb,#espaco .e{animation:none}#espaco .e{opacity:.5}}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   var box = document.createElement("div"); box.id = "espaco"; box.setAttribute("aria-hidden", "true");

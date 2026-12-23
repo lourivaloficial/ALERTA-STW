@@ -68,7 +68,7 @@
   // opts: {src, logo, pins:[{x,y,cor,nome,fixo}] (x,y em pixels da arte 2048), onPick}
   function montar(box, opts) {
     var pins = opts.pins, reduz = global.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var cv = document.createElement("canvas"); cv.className = "g3d-cv"; cv.setAttribute("aria-hidden", "true");
+    var cv = document.createElement("canvas"); cv.className = "g3d-cv"; cv.setAttribute("aria-hidden", "true"); cv.style.cssText = "position:absolute;left:-15%;top:-15%;width:130%;height:130%;max-width:none;display:block;pointer-events:none;z-index:-1";
     box.appendChild(cv);
     var hit = document.createElement("div"); hit.className = "g3d-hit"; box.appendChild(hit);
     var camada = document.createElement("div"); camada.className = "g3d-pins"; box.appendChild(camada);
@@ -228,7 +228,7 @@
     img.src = opts.src;
 
     function recriar2d() {   // o canvas ja tentou webgl: troca por um novo, que aceita 2d
-      var novo = cv.cloneNode(false); box.replaceChild(novo, cv); cv = novo; tamanho(); pinta2d();
+      var novo = cv.cloneNode(false); novo.style.cssText = cv.style.cssText; box.replaceChild(novo, cv); cv = novo; tamanho(); pinta2d();
     }
 
     // ---- ponteiro: passar o mouse inclina; arrastar gira (com inercia); toque curto numa caveira seleciona ----
@@ -243,7 +243,7 @@
         a.ativo = true; box.classList.add("g3d-arrasta");
         try { box.setPointerCapture(ev.pointerId); } catch (e) {}
       }
-      var dx = ev.clientX - a.x, dy = ev.clientY - a.y, kx = 2.9 / p.r.width / Math.max(1, zm * 0.7);
+      var dx = ev.clientX - a.x, dy = ev.clientY - a.y, kx = 4.6 / p.r.width / Math.max(1, zm * 0.7);
       var ddy = dx * kx, ddp = dy * kx;
       yaw += ddy; pit += ddp;
       var agora = performance.now(), dts = Math.max(0.008, (agora - a.t) / 1000);
