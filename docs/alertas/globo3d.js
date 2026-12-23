@@ -108,6 +108,7 @@
 
   // box: elemento quadrado (position:relative).
   // opts: {src, logo, pins:[{x,y,cor,nome,fixo}] (x,y em pixels da arte 2048), onPick}
+  var CONT = global.__gcont = { dn: 0, mv: 0, up: 0, cx: 0, px: 0, alvo: "-" };
   function montar(box, opts) {
     var pins = opts.pins, reduz = global.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     var cv = document.createElement("canvas"); cv.className = "g3d-cv"; cv.setAttribute("aria-hidden", "true"); cv.style.cssText = "position:absolute;left:-15%;top:-15%;width:130%;height:130%;max-width:none;display:block;pointer-events:none;z-index:-1";
@@ -291,7 +292,7 @@
         try { box.setPointerCapture(ev.pointerId); } catch (e) {}
       }
       var dx = ev.clientX - a.x, dy = ev.clientY - a.y, kx = GANHO * 2 / (F * p.r.width) / Math.max(1, zm);       // 1:1: a superficie acompanha o dedo, sem correr nem ficar para tras
-      var ddy = dx * kx, ddp = dy * kx;
+      var ddy = dx * kx, ddp = dy * kx; CONT.mv++; CONT.px += Math.abs(dx) + Math.abs(dy);
       ret = null;
       Q = q2m(m2q(mmul(eixo(ddp, ddy, 0, Math.hypot(ddy, ddp)), Q)));      // giro livre em torno de qualquer eixo, como um globo de verdade
       var agora = performance.now();
@@ -300,10 +301,12 @@
     box.addEventListener("pointerdown", function (ev) {
       var p = rel(ev); if (!noGlobo(p)) return;
       if (ev.pointerType === "mouse" && ev.button !== 0) return;
+      CONT.dn++; CONT.alvo = ev.target.className || ev.target.tagName;
       arrasto = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, t: performance.now(), ativo: false };
       ret = null;
     });
     function solta(ev) {
+      if (ev) CONT[ev.type === "pointercancel" ? "cx" : "up"]++;
       var a = arrasto; if (!a || (ev && a.id !== ev.pointerId)) return;
       arrasto = null; box.classList.remove("g3d-arrasta"); soltou = performance.now();
       if (a.ativo) fim = soltou;
