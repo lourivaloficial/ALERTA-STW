@@ -15,7 +15,7 @@
   var PMX = 1000, PMY = 1040;           // centro do mapa do Salve o Mundo na arte (px)
   var MG = 1.25;                        // o mapa aparece 1,25x maior na esfera e fica no meio
   var ZOOM_SEL = 2.1;                   // aproximacao ao selecionar um mapa
-  var LOGO_LARGURA = 1.1;               // largura da textura da logo, em raios da esfera
+  var LOGO_LARGURA = 1.45;               // largura da textura da logo, em raios da esfera
   var VERT = "attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}";
   var FRAG = [
     "precision highp float;varying vec2 v;uniform sampler2D t;uniform sampler2D g;uniform mat3 A;uniform vec2 L;uniform vec2 O;",
@@ -32,6 +32,7 @@
     " float k1=b-a,k2=c-a,k3=e-a,k4=a-b-c+d,k5=a-c-e+g1,k6=a-b-e+f1,k7=-a+b+c-d+e-f1-g1+h;",
     " return vec4(a+k1*u.x+k2*u.y+k3*u.z+k4*u.x*u.y+k5*u.y*u.z+k6*u.z*u.x+k7*u.x*u.y*u.z,du*vec3(k1+k4*u.y+k6*u.z+k7*u.y*u.z,k2+k5*u.z+k4*u.x+k7*u.z*u.x,k3+k6*u.x+k5*u.y+k7*u.x*u.y));}",
     "vec4 terra(vec3 p){float a=.5,q=1.;vec4 r=vec4(0.);for(int i=0;i<4;i++){if(float(i)>=QN)break;vec4 w=nz(p*q);r.x+=a*w.x;r.yzw+=a*q*w.yzw;a*=.5;q*=2.03;p+=vec3(1.7,9.2,3.3);}float n=1.-2.*a;return r/n;}",
+    "vec4 nuvemd(vec3 p){float a=.5,q=1.;vec4 r=vec4(0.);for(int i=0;i<4;i++){if(float(i)>=QC+1.)break;vec4 w=nz(p*q);r.x+=a*w.x;r.yzw+=a*q*w.yzw;a*=.5;q*=2.05;p+=vec3(3.1,1.7,5.3);}float n=1.-2.*a;return r/n;}",
     "float nuvem(vec3 p){float a=.5,q=1.,r=0.;for(int i=0;i<3;i++){if(float(i)>=QC)break;r+=a*nz(p*q).x;a*=.5;q*=2.1;p+=vec3(3.1,1.7,5.3);}return r/(1.-2.*a);}",
     "void main(){",
     " vec2 vb=(v-.5)*CS+.5;vec2 d=(vb-.5-O)/(F*Z)*2.;float r=length(d);float r2=r*r;",
@@ -61,11 +62,9 @@
     " if(r<1.002){",
     "  float fq0=clamp((s.z+.15)/-.35,0.,1.);float fz=fq0*fq0*(3.-2.*fq0)*LG;",
     "  if(fz>0.){",
-    "   float la=lg.a*fz;float lum=dot(c,vec3(.30,.59,.11));",
-    "   c*=1.-.45*sh0*fz*(1.-la);",
-    // a logo vira parte do mapa: clareia o terreno (a textura continua aparecendo) e ganha relevo
-    "   vec3 lc=mix(c,vec3(.90,.88,1.)*(.50+1.0*lum),.80);lc+=(lg.a-hl0)*.30*fz;",
-    "   c=mix(c,lc,la);",
+    "   float la=lg.a*fz;",
+    "   c*=1.-.32*sh0*fz*(1.-la);",
+    "   c=mix(c,lg.rgb*1.04,la*.97);",
     "  }",
     "  c*=mix(vec3(1.),mix(vec3(.26,.17,.52),vec3(1.14,1.12,1.16),dia),mix(1.,.10,wf));",
     "  vec3 hv=normalize(l+vec3(0.,0.,1.));c+=vec3(1.,.95,.9)*pow(max(dot(nn,hv),0.),36.)*.42*mar*(1.-wf)*dia;",
@@ -73,11 +72,15 @@
     "  if(QC>.5){",
     "   float zc=sqrt(max(0.,1.071-r2));vec3 ncl=vec3(d.x,-d.y,zc)/1.035;vec3 sc=A*ncl;",
     "   float an=CT*.03;float ca=cos(an),sa=sin(an);sc=vec3(ca*sc.x+sa*sc.z,sc.y,-sa*sc.x+ca*sc.z);",
-    "   vec3 pc=sc*vec3(3.4,5.2,3.4)+vec3(0.,CT*.01,0.);",
-    "   if(QS>.5){vec3 wv=vec3(nz(pc*.8).x,nz(pc*.8+vec3(7.,3.,1.)).x,nz(pc*.8+vec3(2.,9.,5.)).x)-.5;pc+=wv*.8;}",
-    "   float cd=smoothstep(.62,.86,nuvem(pc));",
-    "   float cl=dot(ncl,l);vec3 cc=mix(vec3(.60,.54,.96),vec3(.98,.97,1.),smoothstep(-.2,.7,cl))*mix(.5,1.,smoothstep(-.5,.4,cl));",
-    "   c=mix(c,cc,cd*.30*smoothstep(.0,.2,zc));",
+    "   vec3 pc=sc*vec3(2.3,3.0,2.3)+vec3(0.,CT*.008,0.);",
+    "   if(QS>.5){vec3 wv=vec3(nz(pc*.7).x,nz(pc*.7+vec3(7.,3.,1.)).x,nz(pc*.7+vec3(2.,9.,5.)).x)-.5;pc+=wv*.9;}",
+    "   vec4 cf=nuvemd(pc);float cd=smoothstep(.54,.72,cf.x)*(1.-.9*smoothstep(.5,.85,s.z));",
+    // volume: a normal da nuvem e inclinada pelo gradiente do ruido; luz de um lado, miolo claro e base lilas
+    "   vec3 gcl=cf.yzw*A;gcl-=ncl*dot(gcl,ncl);vec3 nc=normalize(ncl-gcl*.55);",
+    "   float clit=dot(nc,l);float topo=smoothstep(.50,.85,cf.x);",
+    "   vec3 cc=mix(vec3(.45,.38,.90),vec3(1.,.99,1.),clamp(smoothstep(-.35,.70,clit)*.85+topo*.35,0.,1.));",
+    "   cc*=mix(.62,1.,smoothstep(-.5,.35,dot(ncl,l)));",
+    "   c=mix(c,cc,cd*.80*smoothstep(.0,.2,zc));",
     "  }",
     // atmosfera: bordinha que brilha mais do lado da luz
     "  float fq=pow(1.-n.z,3.);c+=vec3(.42,.32,1.)*fq*(.12+.05*sin(k*.9))*(.45+.9*smoothstep(-.3,.7,lit0));",
