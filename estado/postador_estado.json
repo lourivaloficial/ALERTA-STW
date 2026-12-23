@@ -247,22 +247,16 @@
   "1rJzymFVLdxePL6phPpNby2re6f9HFJHh": {
    "nome": "23-12-2026/13h07 - Jogo gratis Epic Fortune Seller",
    "quando": "2026-12-23T16:12:23.293168+00:00"
+  },
+  "1C8I9RlxTdtNE3jb9sBmqKDidzoWAH6WG": {
+   "nome": "23-12-2026/14h09 - Attack on Titan e Ferrari confirmacao oficial",
+   "quando": "2026-12-23T17:22:27.447474+00:00"
   }
  },
  "avisados": {
   "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": "23-12-2026/12h39 - Jovens Titas showcase em jogo"
  },
  "assuntos": [
-  [
-   [
-    "family",
-    "griffin",
-    "peter",
-    "showcase"
-   ],
-   "2026-12-20T15:02:41.332918+00:00",
-   true
-  ],
   [
    [
     "brian",
@@ -649,6 +643,16 @@
    ],
    "2026-12-23T16:12:42.723488+00:00",
    false
+  ],
+  [
+   [
+    "attack",
+    "confirmacao",
+    "ferrari",
+    "titan"
+   ],
+   "2026-12-23T17:22:51.532802+00:00",
+   true
   ]
  ]
 }
