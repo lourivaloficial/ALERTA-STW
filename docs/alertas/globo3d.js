@@ -95,7 +95,15 @@
   var CSS = ".g3d-cv{position:absolute;left:-15%;top:-15%;width:130%;height:130%;display:block;pointer-events:none;z-index:-1}.g3d-pins{position:absolute;inset:0;pointer-events:none}" +
     ".g3d-hit{position:absolute;inset:4%;border-radius:50%;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}" +
     ".g3d-zoom .g3d-hit{inset:0;border-radius:0}" +
-    ".g3d-arrasta .g3d-hit{cursor:grabbing}.pin3d{touch-action:none}";
+    ".g3d-arrasta .g3d-hit{cursor:grabbing}.pin3d{touch-action:none}" +
+    // nuvens: camada propria, so em volta da borda do planeta (o miolo do mapa fica limpo), leve e devagar
+    ".g3d-nuv{position:absolute;inset:-9%;pointer-events:none;overflow:hidden;border-radius:50%;opacity:.9;transition:opacity .6s;" +
+    "-webkit-mask-image:radial-gradient(circle,transparent 0,transparent 41%,#000 49%,#000 54%,transparent 64%);mask-image:radial-gradient(circle,transparent 0,transparent 41%,#000 49%,#000 54%,transparent 64%)}" +
+    ".g3d-nuv i{position:absolute;left:0;width:200%;height:30%;background-repeat:repeat-x;background-size:50% 100%;will-change:transform;animation:g3dn 150s linear infinite;" +
+    "background-image:radial-gradient(ellipse 9% 34% at 12% 55%,rgba(255,255,255,.55),transparent 72%),radial-gradient(ellipse 7% 26% at 17% 42%,rgba(235,230,255,.5),transparent 72%),radial-gradient(ellipse 10% 30% at 40% 60%,rgba(255,255,255,.5),transparent 72%),radial-gradient(ellipse 8% 28% at 46% 46%,rgba(235,230,255,.45),transparent 72%),radial-gradient(ellipse 9% 32% at 72% 52%,rgba(255,255,255,.55),transparent 72%),radial-gradient(ellipse 7% 24% at 78% 62%,rgba(235,230,255,.45),transparent 72%),radial-gradient(ellipse 8% 28% at 93% 48%,rgba(255,255,255,.5),transparent 72%)}" +
+    ".g3d-nuv i:nth-child(1){top:6%}.g3d-nuv i:nth-child(2){top:34%;animation-duration:210s;animation-direction:reverse;opacity:.7;background-position:20% 0}.g3d-nuv i:nth-child(3){top:62%;animation-duration:180s;background-position:55% 0}" +
+    "@keyframes g3dn{to{transform:translateX(-50%)}}.g3d-zoom .g3d-nuv{opacity:0}" +
+    "@media (prefers-reduced-motion:reduce){.g3d-nuv i{animation:none}}";
   var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
 
   function rot(yaw, pitch) {   // M = Ry(yaw) * Rx(pitch), linha por linha
@@ -152,6 +160,7 @@
     var pins = opts.pins, reduz = global.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     var cv = document.createElement("canvas"); cv.className = "g3d-cv"; cv.setAttribute("aria-hidden", "true"); cv.style.cssText = "position:absolute;left:-15%;top:-15%;width:130%;height:130%;max-width:none;display:block;pointer-events:none;z-index:-1";
     box.appendChild(cv);
+    var nuv = document.createElement("div"); nuv.className = "g3d-nuv"; nuv.setAttribute("aria-hidden", "true"); nuv.innerHTML = "<i></i><i></i><i></i>"; box.appendChild(nuv);
     var hit = document.createElement("div"); hit.className = "g3d-hit"; box.appendChild(hit);
     var camada = document.createElement("div"); camada.className = "g3d-pins"; box.appendChild(camada);
     var bts = pins.map(function (p, i) {
@@ -198,8 +207,8 @@
       }
     }
     function tamanho() {
-      var r = box.getBoundingClientRect(), dpr = Math.min(global.devicePixelRatio || 1, 1.5);
-      var w = Math.max(64, Math.min(Math.round(r.width * CS * dpr * escala), 900));
+      var r = box.getBoundingClientRect(), dpr = Math.min(global.devicePixelRatio || 1, 2);
+      var w = Math.max(64, Math.min(Math.round(r.width * CS * dpr * escala), 1280));
       if (cv.width !== w) { cv.width = w; cv.height = w; if (gl) gl.viewport(0, 0, w, w); if (!ok && !gl) pinta2d(); }
     }
     function desenhar(t) {
@@ -208,7 +217,7 @@
       gl.uniformMatrix3fv(U.A, false, new Float32Array(M));      // M linha a linha = M^T em coluna: n_arte = M^T * n_tela
       gl.uniform2f(U.L, luz[0], luz[1]); gl.uniform2f(U.O, off[0], off[1]); gl.uniform1f(U.k, t);
       gl.uniform1f(U.P, cv.width / CS); gl.uniform1f(U.Z, zm); gl.uniform1f(U.LG, temLogo ? 1 : 0);
-      gl.uniform1f(U.QN, nivel >= 2 ? 4 : nivel === 1 ? 3 : 2); gl.uniform1f(U.QC, nivel >= 2 ? 3 : 2); gl.uniform1f(U.QS, nivel >= 2 ? 1 : 0); gl.uniform1f(U.CT, reduz ? 0 : t);
+      gl.uniform1f(U.QN, nivel >= 2 ? 4 : nivel === 1 ? 3 : 2); gl.uniform1f(U.QC, 0); gl.uniform1f(U.QS, nivel >= 2 ? 1 : 0); gl.uniform1f(U.CT, reduz ? 0 : t);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     function mola(pos, vel, alvo, k, dt) {   // mola amortecida (sem balancar demais)
