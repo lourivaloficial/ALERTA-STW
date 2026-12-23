@@ -12,7 +12,7 @@
   var K = 2 * R / F;                    // largura da CAIXA do globo, em pixels da arte
   var CS = 1.3;                         // o canvas e 1,3x maior que a caixa (sobra espaco em volta: nada de borda reta)
   var GANHO = 2.6;                      // sensibilidade do arrasto: 1 = superficie acompanha o dedo; maior = gira mais por arrasto
-  var PMX = 1000, PMY = 930;            // centro do mapa do Salve o Mundo na arte (px)
+  var PMX = 1000, PMY = 990;            // centro do mapa do Salve o Mundo na arte (px)
   var MG = 1.6;                         // o mapa aparece 1,6x maior na esfera e fica no meio
   var ZOOM_SEL = 2.1;                   // aproximacao ao selecionar um mapa
   var LOGO_LARGURA = 1.1;               // largura da textura da logo, em raios da esfera
