@@ -23,14 +23,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pillow
+      - run: pip install pillow imageio-ffmpeg
       - run: python robos/postador.py
         env:
           GDRIVE_LEITURA: ${{ secrets.GDRIVE_LEITURA }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-      - run: |
+      - name: Gravar estado (tenta de novo se perder a corrida do push)
+        run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
           git add estado/postador_estado.json || true
-          git diff --staged --quiet || (git commit -m "atualiza postador" && git pull --rebase && git push)
+          git diff --staged --quiet && exit 0
+          git commit -m "atualiza postador"
+          for i in 1 2 3 4 5 6; do
+            git pull --rebase -X theirs && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          exit 1
+      - name: Avisar o dono se a rodada falhou
+        if: failure()
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -c "import sys; sys.path.insert(0,'robos'); import postador; postador.avisar_dono('⚠️ A rodada do postador falhou no GitHub (o estado pode não ter sido gravado). Nada foi repostado de propósito; confira a execução.')"
