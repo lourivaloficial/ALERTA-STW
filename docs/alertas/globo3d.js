@@ -12,15 +12,19 @@
   var K = 2 * R / F;                    // largura da CAIXA do globo, em pixels da arte
   var CS = 1.3;                         // o canvas e 1,3x maior que a caixa (sobra espaco em volta: nada de borda reta)
   var GANHO = 2.6;                      // sensibilidade do arrasto: 1 = superficie acompanha o dedo; maior = gira mais por arrasto
+  var PMX = 1000, PMY = 930;            // centro do mapa do Salve o Mundo na arte (px)
+  var MG = 1.5;                         // o mapa aparece 1,5x maior na esfera e fica no meio, cobrindo mais do planeta
+  var ZOOM_MAX = 3.4;                   // limite do zoom (com caveira escolhida + zoom livre)
   var ZOOM_SEL = 2.1;                   // aproximacao ao selecionar um mapa
   var LOGO_LARGURA = 1.1;               // largura da textura da logo, em raios da esfera
   var VERT = "attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}";
   var FRAG = [
     "precision highp float;varying vec2 v;uniform sampler2D t;uniform sampler2D g;uniform mat3 A;uniform vec2 L;uniform vec2 O;",
     "uniform float k;uniform float P;uniform float Z;uniform float LG;uniform float QN;uniform float QC;uniform float QS;uniform float CT;",
-    "const float S=" + T.toFixed(1) + ";const vec2 C=vec2(" + CX.toFixed(2) + "," + CY.toFixed(2) + ");const float R=" + R.toFixed(2) + ";const float F=" + F.toFixed(3) + ";const float LW=" + LOGO_LARGURA.toFixed(3) + ";const float CS=" + CS.toFixed(2) + ";",
+    "const vec2 PM=vec2(" + PMX.toFixed(1) + "," + PMY.toFixed(1) + ");const float MG=" + MG.toFixed(3) + ";const float S=" + T.toFixed(1) + ";const vec2 C=vec2(" + CX.toFixed(2) + "," + CY.toFixed(2) + ");const float R=" + R.toFixed(2) + ";const float F=" + F.toFixed(3) + ";const float LW=" + LOGO_LARGURA.toFixed(3) + ";const float CS=" + CS.toFixed(2) + ";",
+    "vec2 artXY(vec3 s){return vec2(PM.x+R*s.x/MG,PM.y-R*s.y/MG);}",
     "vec3 amostra(vec2 q){vec2 u=q/S;u=abs(mod(u+1.,2.)-1.);return texture2D(t,u).rgb;}",
-    "float lumA(vec3 s){vec3 c=amostra(vec2(C.x+R*s.x,C.y-R*s.y));return dot(c,vec3(.30,.59,.11));}",
+    "float lumA(vec3 s){vec3 c=amostra(artXY(s));return dot(c,vec3(.30,.59,.11));}",
     // ruido 3D com derivada (relevo sem emenda e sem polo: tudo calculado na propria esfera)
     "float hs(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}",
     "vec4 nz(vec3 x){vec3 i=floor(x),f=fract(x);vec3 u=f*f*f*(f*(f*6.-15.)+10.);vec3 du=30.*f*f*(f*(f-2.)+1.);",
@@ -35,7 +39,7 @@
     " float zr=clamp(Z-1.,0.,1.);float e0=mix(.72,.5,zr),e1=mix(.6,.34,zr);float ft=clamp((length(vb-.5)-e0)/(e1-e0),0.,1.);float fade=ft*ft*(3.-2.*ft);",
     " vec3 n=vec3(d.x,-d.y,sqrt(max(0.,1.-r2)));vec3 s=A*n;",
     // as leituras de textura ficam fora de "if" (derivadas do mipmap ficam corretas)
-    " vec3 fr=amostra(vec2(C.x+R*s.x,C.y-R*s.y));",
+    " vec3 fr=amostra(artXY(s));",
     " float l0=dot(fr,vec3(.30,.59,.11));float e=.012;float lx=lumA(s+vec3(e,0.,0.)),ly=lumA(s+vec3(0.,e,0.));",
     " vec3 gA=vec3(lx-l0,ly-l0,0.)/e*.045;",                                   // relevo da frente: tirado da propria arte
     " vec2 uv=vec2(.5-s.x/LW,.5-s.y/LW);vec4 lg=texture2D(g,uv);float sh0=texture2D(g,uv+vec2(-.014,.014)).a;float hl0=texture2D(g,uv+vec2(.012,-.012)).a;",
@@ -87,6 +91,7 @@
   var CSS = ".g3d-cv{position:absolute;left:-15%;top:-15%;width:130%;height:130%;display:block;pointer-events:none;z-index:-1}.g3d-pins{position:absolute;inset:0;pointer-events:none}" +
     ".g3d-hit{position:absolute;inset:4%;border-radius:50%;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}" +
     ".g3d-zoom .g3d-hit{inset:0;border-radius:0}" +
+    ".g3d-zb{position:absolute;right:1%;bottom:3%;z-index:4;display:flex;flex-direction:column;gap:8px}.g3d-zb button{width:40px;height:40px;border-radius:50%;border:1px solid #35579f;background:rgba(10,18,64,.72);color:#fff;font:700 22px/1 system-ui,sans-serif;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.g3d-zb button:active{background:#ffd21f;color:#13204a}" +
     ".g3d-arrasta .g3d-hit{cursor:grabbing}.pin3d{touch-action:none}";
   var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
 
@@ -145,6 +150,15 @@
     var cv = document.createElement("canvas"); cv.className = "g3d-cv"; cv.setAttribute("aria-hidden", "true"); cv.style.cssText = "position:absolute;left:-15%;top:-15%;width:130%;height:130%;max-width:none;display:block;pointer-events:none;z-index:-1";
     box.appendChild(cv);
     var hit = document.createElement("div"); hit.className = "g3d-hit"; box.appendChild(hit);
+    var zb = document.createElement("div"); zb.className = "g3d-zb";
+    zb.innerHTML = '<button type="button" data-z="1" aria-label="Aproximar o globo">+</button><button type="button" data-z="-1" aria-label="Afastar o globo">\u2212</button>';
+    zb.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
+    zb.addEventListener("click", function (ev) {
+      var b = ev.target.closest("button"); if (!b) return;
+      zl = +b.dataset.z > 0 ? Math.min(2.6, zl * 1.45) : zl / 1.45; if (zl < 1.05) zl = 1;
+      box.classList.toggle("g3d-zoom", sel >= 0 || zl > 1.05);
+    });
+    box.appendChild(zb);
     var camada = document.createElement("div"); camada.className = "g3d-pins"; box.appendChild(camada);
     var bts = pins.map(function (p, i) {
       var b = document.createElement("button");
@@ -155,21 +169,21 @@
       camada.appendChild(b); return b;
     });
     // estado do movimento: posicao e velocidade (yaw, pitch, zoom) e para onde a mola puxa
-    var Q = rot(0, 0), ret = null, zm = 1, vz = 0, sel = -1;
+    var Q = rot(0, 0), ret = null, zm = 1, vz = 0, sel = -1, zl = 1, pts = {}, pinca = null;   // zl: zoom que a pessoa escolhe (pinca ou botoes)
     var tilt = { y: 0, p: 0 }, ponteiro = null, luz = [0.35, 0.45], off = [0, 0], M = rot(0, 0), sway = { y: 0, p: 0 };
     var arrasto = null, fim = -1e9, soltou = -1e9, ultimo = 0, escala = 1, lentos = 0, nivel = (navigator.hardwareConcurrency || 8) <= 4 ? 1 : 2;   // nivel: qualidade do planeta (2 cheia, 1 media, 0 leve)
       // escala: resolucao do desenho (cai sozinha em aparelho lento)
     var gl = null, prog, U = {}, ok = false, vivo = true, visivel = true, t0 = performance.now(), quadros = 0, ms = 0, img = null, temLogo = false;
 
     function normalDe(i) {
-      var dx = (pins[i].x - CX) / R, dy = -(pins[i].y - CY) / R;
+      var dx = (pins[i].x - PMX) / R * MG, dy = -(pins[i].y - PMY) / R * MG;
       return [dx, dy, Math.sqrt(Math.max(0, 1 - dx * dx - dy * dy))];
     }
     function casa() {   // para onde o globo quer ficar: de frente, ou com a caveira escolhida no centro
-      if (sel < 0) return { y: 0, p: 0, z: 1 };
+      if (sel < 0) return { y: 0, p: 0, z: Math.min(ZOOM_MAX, zl) };
       var n = normalDe(sel), h = Math.sqrt(n[1] * n[1] + n[2] * n[2]);
       var p = Math.atan2(n[1], n[2]), y = Math.atan2(-n[0], h);
-      return { y: y, p: p, z: ZOOM_SEL };
+      return { y: y, p: p, z: Math.min(ZOOM_MAX, ZOOM_SEL * zl) };
     }
 
     function posicionar() {
@@ -212,7 +226,7 @@
       if (!arrasto) {                              // com o dedo no globo, o dedo manda; solto: fica parado 3 s e volta numa animacao lisa
         var alvo = rot(h.y, h.p);
         if (reduz) Q = alvo;
-        else if (agora - soltou >= 3000) {
+        else if (agora - soltou >= 3000 && (zl < 1.05 || sel >= 0)) {   // com zoom livre ligado, o globo fica onde a pessoa deixou
           var qt = m2q(alvo);
           if (!ret) {
             var q0 = m2q(Q), d = Math.min(1, Math.abs(q0[0] * qt[0] + q0[1] * qt[1] + q0[2] * qt[2] + q0[3] * qt[3])), ang = 2 * Math.acos(d);
@@ -319,6 +333,11 @@
     box.addEventListener("pointermove", function (ev) {
       var p = rel(ev);
       if (ev.pointerType === "mouse") ponteiro = { x: Math.max(-1, Math.min(1, p.x)), y: Math.max(-1, Math.min(1, p.y)) };
+      if (pts[ev.pointerId]) { pts[ev.pointerId].x = ev.clientX; pts[ev.pointerId].y = ev.clientY; }
+      if (pinca) {                                                              // dois dedos: pinca aproxima/afasta
+        var d = distPts(); if (d > 0) { zl = Math.max(1, Math.min(2.6, pinca.z0 * d / pinca.d0)); if (zl < 1.03) zl = 1; box.classList.toggle("g3d-zoom", sel >= 0 || zl > 1.05); }
+        return;
+      }
       var a = arrasto; if (!a || a.id !== ev.pointerId) return;
       if (!a.ativo) {
         if (Math.hypot(ev.clientX - a.x0, ev.clientY - a.y0) < 7) return;     // ainda e um toque
@@ -332,13 +351,25 @@
       var agora = performance.now();
       a.x = ev.clientX; a.y = ev.clientY; a.t = agora;
     });
+    function distPts() { var k = Object.keys(pts); if (k.length < 2) return 0; var a = pts[k[0]], b = pts[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y); }
     box.addEventListener("pointerdown", function (ev) {
-      var p = rel(ev); if (!noGlobo(p)) return;
+      var p = rel(ev);
+      if (ev.pointerType !== "mouse") {
+        pts[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+        if (Object.keys(pts).length === 2 && !pinca) {                          // segundo dedo: comeca a pinca (cancela o arrasto)
+          pinca = { d0: Math.max(20, distPts()), z0: zl };
+          if (arrasto) { arrasto = null; box.classList.remove("g3d-arrasta"); }
+          soltou = fim = performance.now(); return;
+        }
+      }
+      if (!noGlobo(p)) return;
       if (ev.pointerType === "mouse" && ev.button !== 0) return;
       CONT.dn++; CONT.alvo = ev.target.className || ev.target.tagName;
       arrasto = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, t: performance.now(), ativo: false };
       ret = null;
     });
+    function soltaPonto(ev) { delete pts[ev.pointerId]; if (Object.keys(pts).length < 2) { if (pinca) soltou = fim = performance.now(); pinca = null; } }
+    box.addEventListener("pointerup", soltaPonto); box.addEventListener("pointercancel", soltaPonto);
     function solta(ev) {
       if (ev) CONT[ev.type === "pointercancel" ? "cx" : "up"]++;
       var a = arrasto; if (!a || (ev && a.id !== ev.pointerId)) return;
@@ -360,7 +391,7 @@
 
     return {
       marcar: function (i) {
-        ret = null; soltou = -1e9;
+        ret = null; soltou = -1e9; zl = 1;
         sel = (i >= 0 && i < pins.length && !pins[i].fixo) ? i : -1;
         bts.forEach(function (b, k) { b.classList.toggle("sel", k === sel); });
         box.classList.toggle("g3d-zoom", sel >= 0);
