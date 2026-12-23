@@ -239,22 +239,16 @@
   "1vVZapHD4q0YPvmvgIPU7IF3jDEdB4ntI": {
    "nome": "23-12-2026/11h39 - Murder Drones showcase em jogo",
    "quando": "2026-12-23T14:51:43.749499+00:00"
+  },
+  "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": {
+   "nome": "23-12-2026/12h39 - Jovens Titas showcase em jogo",
+   "quando": "2026-12-23T16:02:21.983505+00:00"
   }
  },
  "avisados": {
   "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": "23-12-2026/12h39 - Jovens Titas showcase em jogo"
  },
  "assuntos": [
-  [
-   [
-    "congelado",
-    "embananado",
-    "mais",
-    "traje"
-   ],
-   "2026-12-20T00:22:41.761631+00:00",
-   false
-  ],
   [
    [
     "reativo",
@@ -640,6 +634,16 @@
     "showcase"
    ],
    "2026-12-23T14:52:06.022769+00:00",
+   true
+  ],
+  [
+   [
+    "jogo",
+    "jovens",
+    "showcase",
+    "titas"
+   ],
+   "2026-12-23T16:02:39.216607+00:00",
    true
   ]
  ]
