@@ -119,7 +119,7 @@
     }
     function tamanho() {
       var r = box.getBoundingClientRect(), dpr = Math.min(global.devicePixelRatio || 1, 1.5);
-      var w = Math.max(64, Math.min(Math.round(r.width * CS * dpr * escala), 1100));
+      var w = Math.max(64, Math.min(Math.round(r.width * CS * dpr * escala), 900));
       if (cv.width !== w) { cv.width = w; cv.height = w; if (gl) gl.viewport(0, 0, w, w); if (!ok && !gl) pinta2d(); }
     }
     function desenhar(t) {
@@ -148,15 +148,15 @@
           var at = Math.pow(0.5, dt / 0.9); vy *= at; vp *= at;      // atrito: a inercia some em ~2 s, sem depender do quadro
         }
       }
-      pit = Math.max(-1.45, Math.min(1.45, pit));
+      pit = Math.max(-0.95, Math.min(0.95, pit));
       // balanco leve em repouso; o ponteiro (mouse) inclina um pouco
       var amp = 1 / Math.max(1, zm * 0.8);
-      sway.y = reduz ? 0 : Math.sin(t * 0.42) * 0.030 * amp; sway.p = reduz ? 0 : Math.sin(t * 0.57 + 1.3) * 0.022 * amp;
-      var ay = ponteiro && !arrasto ? ponteiro.x * 0.07 : 0, ap = ponteiro && !arrasto ? -ponteiro.y * 0.05 : 0;
+      sway.y = reduz ? 0 : Math.sin(t * 0.42) * 0.008 * amp; sway.p = reduz ? 0 : Math.sin(t * 0.57 + 1.3) * 0.006 * amp;
+      var ay = ponteiro && !arrasto ? ponteiro.x * 0.0 : 0, ap = ponteiro && !arrasto ? -ponteiro.y * 0.0 : 0;
       tilt.y += (ay - tilt.y) * 0.08; tilt.p += (ap - tilt.p) * 0.08;
       M = rot(yaw + sway.y + tilt.y, pit + sway.p + tilt.p);
-      off = reduz ? [0, 0] : [Math.sin(t * 0.31) * 0.004, Math.sin(t * 0.5) * 0.011];
-      luz = [0.35 + Math.sin(t * 0.3) * 0.25 + (ponteiro ? ponteiro.x * 0.4 : 0), 0.45 + Math.cos(t * 0.23) * 0.2 - (ponteiro ? ponteiro.y * 0.3 : 0)];
+      off = reduz ? [0, 0] : [0, Math.sin(t * 0.5) * 0.004];
+      luz = [0.35 + Math.sin(t * 0.3) * 0.25, 0.45 + Math.cos(t * 0.23) * 0.2];
     }
     function passo(agora) {
       if (!vivo) return;
@@ -249,8 +249,8 @@
         a.ativo = true; box.classList.add("g3d-arrasta");
         try { box.setPointerCapture(ev.pointerId); } catch (e) {}
       }
-      var dx = ev.clientX - a.x, dy = ev.clientY - a.y, kx = 6.5 / p.r.width / Math.max(1, zm * 0.7);
-      var ddy = dx * kx, ddp = dy * kx;
+      var dx = ev.clientX - a.x, dy = ev.clientY - a.y, kx = 2 / (F * p.r.width) / Math.max(1, zm);       // 1:1: a superficie acompanha o dedo, sem correr nem ficar para tras
+      var ddy = dx * kx, ddp = dy * kx * 0.8;
       yaw += ddy; pit += ddp;
       var agora = performance.now(), dts = Math.max(0.008, (agora - a.t) / 1000);
       vy = vy * 0.6 + (ddy / dts) * 0.4; vp = vp * 0.6 + (ddp / dts) * 0.4;      // velocidade do dedo, suavizada
@@ -268,7 +268,7 @@
       if (a.ativo) {
         fim = soltou;
         if (reduz || fim - a.t > 90) vy = vp = 0;                               // parou antes de soltar: sem arremesso
-        vy = Math.max(-6, Math.min(6, vy)); vp = Math.max(-4, Math.min(4, vp));
+        vy = Math.max(-3.5, Math.min(3.5, vy)); vp = Math.max(-1.5, Math.min(1.5, vp));
       }
     }
     box.addEventListener("pointerup", solta);
