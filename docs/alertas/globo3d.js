@@ -9,19 +9,20 @@
   var T = 2048;                         // tamanho da arte (quadrada)
   var CX = 1034.2, CY = 1205.5, R = 1037.9;   // esfera do jogo dentro da arte (medida na arte)
   var F = 0.84;                         // a esfera ocupa 84% da largura do canvas: sobra margem para brilho, balanco e flutuacao
-  var K = 2 * R / F;                    // largura do canvas, em pixels da arte
+  var K = 2 * R / F;                    // largura da CAIXA do globo, em pixels da arte
+  var CS = 1.3;                         // o canvas e 1,3x maior que a caixa (sobra espaco em volta: nada de borda reta)
   var ZOOM_SEL = 2.1;                   // aproximacao ao selecionar um mapa
   var LOGO_LARGURA = 1.1;               // largura da textura da logo, em raios da esfera
   var VERT = "attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}";
   var FRAG = [
     "precision highp float;varying vec2 v;uniform sampler2D t;uniform sampler2D g;uniform mat3 A;uniform vec2 L;uniform vec2 O;",
     "uniform float k;uniform float P;uniform float Z;uniform float LG;",
-    "const float S=" + T.toFixed(1) + ";const vec2 C=vec2(" + CX.toFixed(2) + "," + CY.toFixed(2) + ");const float R=" + R.toFixed(2) + ";const float F=" + F.toFixed(3) + ";const float LW=" + LOGO_LARGURA.toFixed(3) + ";",
+    "const float S=" + T.toFixed(1) + ";const vec2 C=vec2(" + CX.toFixed(2) + "," + CY.toFixed(2) + ");const float R=" + R.toFixed(2) + ";const float F=" + F.toFixed(3) + ";const float LW=" + LOGO_LARGURA.toFixed(3) + ";const float CS=" + CS.toFixed(2) + ";",
     "vec3 amostra(vec2 q){vec2 u=q/S;u=abs(mod(u+1.,2.)-1.);return texture2D(t,u).rgb;}",
     "void main(){",
-    " vec2 d=(v-.5-O)/(F*Z)*2.;float r=length(d);float r2=r*r;",
+    " vec2 vb=(v-.5)*CS+.5;vec2 d=(vb-.5-O)/(F*Z)*2.;float r=length(d);float r2=r*r;",
     " float aa=1.5/(P*F*Z*.5);float lado=clamp((1.-r)/aa+.5,0.,1.);",
-    " float zr=clamp(Z-1.,0.,1.);float fade=smoothstep(mix(.72,.5,zr),mix(.6,.34,zr),length(v-.5));",
+    " float zr=clamp(Z-1.,0.,1.);float fade=smoothstep(mix(.72,.5,zr),mix(.6,.34,zr),length(vb-.5));",
     " vec3 n=vec3(d.x,-d.y,sqrt(max(0.,1.-r2)));vec3 s=A*n;",
     // as leituras de textura ficam fora de "if" (derivadas do mipmap ficam corretas)
     " vec3 fr=amostra(vec2(C.x+R*s.x,C.y-R*s.y));",
@@ -46,7 +47,8 @@
     " float ao=al+gw*(1.-al);vec3 co=c*al+gc*gw*(1.-al);",
     " gl_FragColor=vec4(co*fade,ao*fade);}"].join("\n");
 
-  var CSS = ".g3d-hit{position:absolute;inset:8%;border-radius:50%;touch-action:none;cursor:grab}" +
+  var CSS = ".g3d-cv{position:absolute;left:-15%;top:-15%;width:130%;height:130%;display:block;pointer-events:none;z-index:-1}.g3d-pins{position:absolute;inset:0}" +
+    ".g3d-hit{position:absolute;inset:8%;border-radius:50%;touch-action:none;cursor:grab}" +
     ".g3d-zoom .g3d-hit{inset:0;border-radius:0}" +
     ".g3d-arrasta .g3d-hit{cursor:grabbing}.pin3d{touch-action:none}";
   var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
@@ -81,7 +83,7 @@
     // estado do movimento: posicao e velocidade (yaw, pitch, zoom) e para onde a mola puxa
     var yaw = 0, pit = 0, vy = 0, vp = 0, zm = 1, vz = 0, sel = -1;
     var tilt = { y: 0, p: 0 }, ponteiro = null, luz = [0.35, 0.45], off = [0, 0], M = rot(0, 0), sway = { y: 0, p: 0 };
-    var arrasto = null, fim = -1e9, ultimo = 0;
+    var arrasto = null, fim = -1e9, ultimo = 0, escala = 1, lentos = 0;   // escala: resolucao do desenho (cai sozinha em aparelho lento)
     var gl = null, prog, U = {}, ok = false, vivo = true, visivel = true, t0 = performance.now(), quadros = 0, ms = 0, img = null, temLogo = false;
 
     function normalDe(i) {
@@ -112,7 +114,7 @@
     }
     function tamanho() {
       var r = box.getBoundingClientRect(), dpr = Math.min(global.devicePixelRatio || 1, 2);
-      var w = Math.max(64, Math.min(Math.round(r.width * dpr), 1700));
+      var w = Math.max(64, Math.min(Math.round(r.width * CS * dpr * escala), 1500));
       if (cv.width !== w) { cv.width = w; cv.height = w; if (gl) gl.viewport(0, 0, w, w); if (!ok && !gl) pinta2d(); }
     }
     function desenhar(t) {
@@ -120,7 +122,7 @@
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniformMatrix3fv(U.A, false, new Float32Array(M));      // M linha a linha = M^T em coluna: n_arte = M^T * n_tela
       gl.uniform2f(U.L, luz[0], luz[1]); gl.uniform2f(U.O, off[0], off[1]); gl.uniform1f(U.k, t);
-      gl.uniform1f(U.P, cv.width); gl.uniform1f(U.Z, zm); gl.uniform1f(U.LG, temLogo ? 1 : 0);
+      gl.uniform1f(U.P, cv.width / CS); gl.uniform1f(U.Z, zm); gl.uniform1f(U.LG, temLogo ? 1 : 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     function mola(pos, vel, alvo, k, dt) {   // mola amortecida (sem balancar demais)
@@ -154,7 +156,9 @@
       if (!vivo) return;
       if (!visivel || document.hidden) { ultimo = 0; requestAnimationFrame(passo); return; }
       var t = (agora - t0) / 1000, ini = performance.now();
-      var dt = ultimo ? Math.min(0.05, (agora - ultimo) / 1000) : 0.016; ultimo = agora;
+      var real = ultimo ? (agora - ultimo) / 1000 : 0.016;
+      var dt = Math.min(0.05, real); ultimo = agora;
+      if (real > 0.045) { if (++lentos >= 12 && escala > 0.55) { escala = Math.max(0.55, escala * 0.8); lentos = 0; tamanho(); } } else if (lentos > 0) lentos--;
       atualizar(dt, t);
       desenhar(t); posicionar();
       if (++quadros <= 120) ms += performance.now() - ini;
@@ -162,7 +166,7 @@
     }
     function pinta2d() {   // sem WebGL: a esfera parada, recortada em circulo (o resto do canvas fica transparente)
       if (!img) return;
-      var c = cv.getContext("2d"), w = cv.width, e = w / K;
+      var c = cv.getContext("2d"), w = cv.width, e = w / (K * CS);
       c.clearRect(0, 0, w, w);
       var g = c.createRadialGradient(w / 2, w / 2, R * e * 0.98, w / 2, w / 2, R * e * 1.1);
       g.addColorStop(0, "rgba(115,77,255,.55)"); g.addColorStop(1, "rgba(115,77,255,0)");
@@ -281,6 +285,7 @@
         box.classList.toggle("g3d-zoom", sel >= 0);
       },
       modo: function () { return ok ? "3d" : "parado"; },
+      escala: function () { return escala; },
       custo: function () { return quadros ? ms / Math.min(quadros, 120) : 0; },
       estado: function () { return { yaw: yaw, pitch: pit, zoom: zm, logo: temLogo, quadros: quadros, visivel: visivel, oculto: document.hidden }; },
       simular: function (seg) { for (var i = 0; i < seg * 60; i++) atualizar(1 / 60, i / 60); },    // so para teste

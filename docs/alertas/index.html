@@ -12,11 +12,11 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:#0b1e4d}
-body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;min-height:100vh;padding-bottom:env(safe-area-inset-bottom);background:radial-gradient(circle at 50% 0%,#274b9f,#0b1e4d 65%) fixed}
+body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;min-height:100vh;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom);background:radial-gradient(circle at 50% 0%,#274b9f,#0b1e4d 65%) fixed}
 /* fundo animado do tipo de missão: o símbolo do jogo andando devagar, só o fundo */
 #fundo{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .6s;background-repeat:repeat;background-size:150px 150px;animation:deriva 40s linear infinite}
-#fundo.on{opacity:.13}
-#fundo.anim{background-size:cover;background-position:center;background-repeat:no-repeat;animation:none;opacity:.6}
+#fundo.on{opacity:.1}
+#fundo.anim{background-size:cover;background-position:center;background-repeat:no-repeat;animation:none;opacity:.2;mix-blend-mode:screen}
 @keyframes deriva{to{background-position:300px 300px}}
 @media (prefers-reduced-motion:reduce){#fundo,.pin3d i,.pin3d.sel span{animation:none!important}}
 .app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:18px 16px 40px}
@@ -61,8 +61,6 @@ h1{margin:0;font-style:italic;letter-spacing:.5px;font-size:30px;font-weight:900
 .pulsa{animation:pulsa 1.2s ease-in-out 3;border-radius:14px}
 @keyframes pulsa{50%{box-shadow:0 0 0 4px #ffd21f,0 0 24px #ffd21f}}
 .globo{position:relative;width:min(100%,640px);aspect-ratio:1;margin:6px auto 0}
-.g3d-cv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-.g3d-pins{position:absolute;inset:0}
 .pin3d{position:absolute;width:9.5%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;cursor:pointer;z-index:2;border-radius:50%}
 .pin3d.fixo{cursor:default}
 .pin3d i{position:absolute;inset:-6%;border-radius:50%;border:2px solid var(--c);opacity:0;animation:onda 2.8s ease-out infinite;animation-delay:var(--d)}
@@ -148,7 +146,22 @@ select{background:rgba(7,12,46,.72);border:1px solid #35579f;color:#fff;border-r
 .mini{font-size:12px;color:#93c5fd}
 .instalar,.reabrir{display:none;margin:8px 4px 0;background:rgba(7,12,46,.72);border:1px solid #35579f;border-radius:999px;padding:8px 16px;cursor:pointer;color:#fff}
 .reabrir{display:inline-block}
-@media (min-width:900px){.app{max-width:1120px;padding:28px 28px 60px}.cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:30px;align-items:start}h1{font-size:38px}.globo{width:min(100%,680px)}}
+/* tela larga: o globo fica fixo na esquerda enquanto a lista rola na direita */
+@media (min-width:900px){
+ .app{max-width:1240px;padding:30px 36px 70px}
+ h1{font-size:42px}.sub{font-size:15px;margin-bottom:16px}
+ .abas{max-width:620px}
+ .cols{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);column-gap:44px;align-items:start}
+ .col-a,.col-b{display:contents}
+ .cols>.col-a>*,.cols>.col-b>*{grid-column:2}
+ .cols>.col-a>.palco{grid-column:1;grid-row:1/span 40;position:sticky;top:14px;align-self:start;padding-top:6px}
+ .globo{width:min(100%,720px)}
+ .mapa-nome{font-size:24px}.mapa-ic{width:54px;height:54px}
+ .cards{grid-template-columns:repeat(3,1fr)}
+ .card{padding:13px 15px}
+ h3{font-size:20px;margin-top:22px}
+}
+@media (min-width:1500px){.app{max-width:1380px}.globo{width:min(100%,780px)}}
 </style>
 </head>
 <body>
@@ -167,9 +180,11 @@ select{background:rgba(7,12,46,.72);border:1px solid #35579f;color:#fff;border-r
     <div class="cal" id="cal" hidden></div>
     <div id="avisos"></div>
 
+    <div class="palco">
     <div class="globo" id="globo" aria-label="Globo do Salve o Mundo: escolha um mapa"></div>
     <img class="mapa-ic" id="mapaic" alt="" hidden><div class="mapa-nome" id="mapanome">Todos os mapas</div>
     <div class="mapa-poder" id="mapapoder">Toque numa caveira do globo</div>
+    </div>
     <div class="seg" id="seg"><button data-modo="todos" class="on">Todos</button><button data-modo="padrao">Campanha</button><button data-modo="aventura">Aventura</button></div>
     <div class="tipos" id="tipos"></div>
 
