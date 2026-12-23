@@ -26,15 +26,20 @@
     " vec3 n=vec3(d.x,-d.y,sqrt(max(0.,1.-r2)));vec3 s=A*n;",
     // as leituras de textura ficam fora de "if" (derivadas do mipmap ficam corretas)
     " vec3 fr=amostra(vec2(C.x+R*s.x,C.y-R*s.y));",
-    " vec3 bk=amostra(vec2(1560.,1330.)+300.*vec2(s.x,-s.y));",      // o outro lado: trecho do planeta sem caveiras
-    " vec2 uv=vec2(.5-s.x/LW,.5-s.y/LW);vec4 lg=texture2D(g,uv);float sh0=texture2D(g,uv+vec2(-.014,.014)).a;",
-    " vec3 c=fr;float al=0.;",
+    // fora da frente: trecho do planeta sem caveiras em 3 planos (sem esticar nem "risca" ao girar de lado)
+    " vec3 w=pow(abs(s),vec3(4.));w/=(w.x+w.y+w.z);",
+    " vec3 bk=amostra(vec2(1560.,1330.)+360.*vec2(s.y,-s.z))*w.x+amostra(vec2(1500.,1280.)+360.*vec2(s.x,-s.z))*w.y+amostra(vec2(1560.,1330.)+360.*vec2(s.x,-s.y))*w.z;",
+    " bk*=vec3(.90,.92,1.);",
+    " vec2 uv=vec2(.5-s.x/LW,.5-s.y/LW);vec4 lg=texture2D(g,uv);float sh0=texture2D(g,uv+vec2(-.014,.014)).a;float hl0=texture2D(g,uv+vec2(.012,-.012)).a;",
+    " vec3 c=mix(bk,fr,smoothstep(.0,.78,s.z));float al=0.;",
     " if(r<1.002){",
-    "  float bz=smoothstep(.12,-.12,s.z);",
-    "  if(bz>0.){",
-    "   float fz=smoothstep(-.1,-.4,s.z)*LG;float la=lg.a*fz;float sh=sh0*fz;",
-    "   bk*=vec3(.80,.82,.97);bk*=1.-.5*sh*(1.-la);bk=mix(bk,vec3(.97,.96,1.),la);",
-    "   c=mix(fr,bk,bz);",
+    "  float fz=smoothstep(-.15,-.5,s.z)*LG;",
+    "  if(fz>0.){",
+    "   float la=lg.a*fz;float lum=dot(c,vec3(.30,.59,.11));",
+    "   c*=1.-.45*sh0*fz*(1.-la);",
+    // a logo vira parte do mapa: clareia o terreno (a textura continua aparecendo) e ganha relevo
+    "   vec3 lc=mix(c,vec3(.90,.88,1.)*(.50+1.0*lum),.80);lc+=(lg.a-hl0)*.30*fz;",
+    "   c=mix(c,lc,la);",
     "  }",
     "  vec3 l=normalize(vec3(L,.8));float lit=dot(n,l);c*=.92+.16*lit;",
     "  float fq=pow(1.-n.z,3.);c+=vec3(.42,.32,1.)*fq*(.14+.05*sin(k*.9));",
@@ -48,7 +53,7 @@
     " gl_FragColor=vec4(co*fade,ao*fade);}"].join("\n");
 
   var CSS = ".g3d-cv{position:absolute;left:-15%;top:-15%;width:130%;height:130%;display:block;pointer-events:none;z-index:-1}.g3d-pins{position:absolute;inset:0}" +
-    ".g3d-hit{position:absolute;inset:8%;border-radius:50%;touch-action:none;cursor:grab}" +
+    ".g3d-hit{position:absolute;inset:4%;border-radius:50%;touch-action:none;cursor:grab}" +
     ".g3d-zoom .g3d-hit{inset:0;border-radius:0}" +
     ".g3d-arrasta .g3d-hit{cursor:grabbing}.pin3d{touch-action:none}";
   var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
@@ -113,8 +118,8 @@
       }
     }
     function tamanho() {
-      var r = box.getBoundingClientRect(), dpr = Math.min(global.devicePixelRatio || 1, 2);
-      var w = Math.max(64, Math.min(Math.round(r.width * CS * dpr * escala), 1500));
+      var r = box.getBoundingClientRect(), dpr = Math.min(global.devicePixelRatio || 1, 1.5);
+      var w = Math.max(64, Math.min(Math.round(r.width * CS * dpr * escala), 1100));
       if (cv.width !== w) { cv.width = w; cv.height = w; if (gl) gl.viewport(0, 0, w, w); if (!ok && !gl) pinta2d(); }
     }
     function desenhar(t) {
@@ -143,7 +148,7 @@
           var at = Math.pow(0.5, dt / 0.9); vy *= at; vp *= at;      // atrito: a inercia some em ~2 s, sem depender do quadro
         }
       }
-      pit = Math.max(-1.25, Math.min(1.25, pit));
+      pit = Math.max(-1.45, Math.min(1.45, pit));
       // balanco leve em repouso; o ponteiro (mouse) inclina um pouco
       var amp = 1 / Math.max(1, zm * 0.8);
       sway.y = reduz ? 0 : Math.sin(t * 0.42) * 0.030 * amp; sway.p = reduz ? 0 : Math.sin(t * 0.57 + 1.3) * 0.022 * amp;
@@ -159,7 +164,7 @@
       var t = (agora - t0) / 1000, ini = performance.now();
       var real = ultimo ? (agora - ultimo) / 1000 : 0.016;
       var dt = Math.min(0.05, real); ultimo = agora;
-      if (real > 0.045) { if (++lentos >= 12 && escala > 0.55) { escala = Math.max(0.55, escala * 0.8); lentos = 0; tamanho(); } } else if (lentos > 0) lentos--;
+      if (real > 0.034) { if (++lentos >= 12 && escala > 0.55) { escala = Math.max(0.55, escala * 0.8); lentos = 0; tamanho(); } } else if (lentos > 0) lentos--;
       atualizar(dt, t);
       desenhar(t); posicionar();
       if (++quadros <= 120) ms += performance.now() - ini;
@@ -244,7 +249,7 @@
         a.ativo = true; box.classList.add("g3d-arrasta");
         try { box.setPointerCapture(ev.pointerId); } catch (e) {}
       }
-      var dx = ev.clientX - a.x, dy = ev.clientY - a.y, kx = 4.6 / p.r.width / Math.max(1, zm * 0.7);
+      var dx = ev.clientX - a.x, dy = ev.clientY - a.y, kx = 6.5 / p.r.width / Math.max(1, zm * 0.7);
       var ddy = dx * kx, ddp = dy * kx;
       yaw += ddy; pit += ddp;
       var agora = performance.now(), dts = Math.max(0.008, (agora - a.t) / 1000);
@@ -286,6 +291,7 @@
         bts.forEach(function (b, k) { b.classList.toggle("sel", k === sel); });
         box.classList.toggle("g3d-zoom", sel >= 0);
       },
+      ir: function (y, p) { yaw = y; pit = p || 0; vy = vp = 0; soltou = performance.now(); },   // so para teste
       modo: function () { return ok ? "3d" : "parado"; },
       escala: function () { return escala; },
       custo: function () { return quadros ? ms / Math.min(quadros, 120) : 0; },

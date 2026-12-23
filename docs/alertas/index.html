@@ -352,7 +352,7 @@ function trocarDia(d){e.dia=d;e.mes=d.data.slice(0,7);e.limite=PAGINA;e.raridade
 var G=null;
 function montarGlobo(){
   if(G||!window.Globo3D)return;
-  G=Globo3D.montar($("globo"),{src:"img/globo/globo2k.webp",logo:"img/logo-globo.webp",
+  window.G=G=Globo3D.montar($("globo"),{src:"img/globo/globo2k.webp",logo:"img/logo-globo.webp",
     pins:PINS.map(function(p){return{x:p.x,y:p.y,cor:p.cor,nome:p.m}}).concat([EVENTO]),
     onPick:function(i){
       var p=PINS[i],ja=p.av?(e.modo==="aventura"):(e.mapa===p.m);
