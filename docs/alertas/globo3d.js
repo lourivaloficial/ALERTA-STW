@@ -17,9 +17,18 @@
   var VERT = "attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}";
   var FRAG = [
     "precision highp float;varying vec2 v;uniform sampler2D t;uniform sampler2D g;uniform mat3 A;uniform vec2 L;uniform vec2 O;",
-    "uniform float k;uniform float P;uniform float Z;uniform float LG;",
+    "uniform float k;uniform float P;uniform float Z;uniform float LG;uniform float QN;uniform float QC;uniform float QS;uniform float CT;",
     "const float S=" + T.toFixed(1) + ";const vec2 C=vec2(" + CX.toFixed(2) + "," + CY.toFixed(2) + ");const float R=" + R.toFixed(2) + ";const float F=" + F.toFixed(3) + ";const float LW=" + LOGO_LARGURA.toFixed(3) + ";const float CS=" + CS.toFixed(2) + ";",
     "vec3 amostra(vec2 q){vec2 u=q/S;u=abs(mod(u+1.,2.)-1.);return texture2D(t,u).rgb;}",
+    "float lumA(vec3 s){vec3 c=amostra(vec2(C.x+R*s.x,C.y-R*s.y));return dot(c,vec3(.30,.59,.11));}",
+    // ruido 3D com derivada (relevo sem emenda e sem polo: tudo calculado na propria esfera)
+    "float hs(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}",
+    "vec4 nz(vec3 x){vec3 i=floor(x),f=fract(x);vec3 u=f*f*f*(f*(f*6.-15.)+10.);vec3 du=30.*f*f*(f*(f-2.)+1.);",
+    " float a=hs(i),b=hs(i+vec3(1.,0.,0.)),c=hs(i+vec3(0.,1.,0.)),d=hs(i+vec3(1.,1.,0.)),e=hs(i+vec3(0.,0.,1.)),f1=hs(i+vec3(1.,0.,1.)),g1=hs(i+vec3(0.,1.,1.)),h=hs(i+vec3(1.,1.,1.));",
+    " float k1=b-a,k2=c-a,k3=e-a,k4=a-b-c+d,k5=a-c-e+g1,k6=a-b-e+f1,k7=-a+b+c-d+e-f1-g1+h;",
+    " return vec4(a+k1*u.x+k2*u.y+k3*u.z+k4*u.x*u.y+k5*u.y*u.z+k6*u.z*u.x+k7*u.x*u.y*u.z,du*vec3(k1+k4*u.y+k6*u.z+k7*u.y*u.z,k2+k5*u.z+k4*u.x+k7*u.z*u.x,k3+k6*u.x+k5*u.y+k7*u.x*u.y));}",
+    "vec4 terra(vec3 p){float a=.5,q=1.;vec4 r=vec4(0.);for(int i=0;i<4;i++){if(float(i)>=QN)break;vec4 w=nz(p*q);r.x+=a*w.x;r.yzw+=a*q*w.yzw;a*=.5;q*=2.03;p+=vec3(1.7,9.2,3.3);}float n=1.-2.*a;return r/n;}",
+    "float nuvem(vec3 p){float a=.5,q=1.,r=0.;for(int i=0;i<3;i++){if(float(i)>=QC)break;r+=a*nz(p*q).x;a*=.5;q*=2.1;p+=vec3(3.1,1.7,5.3);}return r/(1.-2.*a);}",
     "void main(){",
     " vec2 vb=(v-.5)*CS+.5;vec2 d=(vb-.5-O)/(F*Z)*2.;float r=length(d);float r2=r*r;",
     " float aa=1.5/(P*F*Z*.5);float lado=clamp((1.-r)/aa+.5,0.,1.);",
@@ -27,12 +36,25 @@
     " vec3 n=vec3(d.x,-d.y,sqrt(max(0.,1.-r2)));vec3 s=A*n;",
     // as leituras de textura ficam fora de "if" (derivadas do mipmap ficam corretas)
     " vec3 fr=amostra(vec2(C.x+R*s.x,C.y-R*s.y));",
-    // fora da frente: trecho do planeta sem caveiras em 3 planos (sem esticar nem "risca" ao girar de lado)
-    " vec3 w=pow(abs(s),vec3(4.));w/=(w.x+w.y+w.z);",
-    " vec3 bk=amostra(vec2(1560.,1330.)+360.*vec2(s.y,-s.z))*w.x+amostra(vec2(1500.,1280.)+360.*vec2(s.x,-s.z))*w.y+amostra(vec2(1560.,1330.)+360.*vec2(s.x,-s.y))*w.z;",
-    " bk*=vec3(.90,.92,1.);",
+    " float l0=dot(fr,vec3(.30,.59,.11));float e=.012;float lx=lumA(s+vec3(e,0.,0.)),ly=lumA(s+vec3(0.,e,0.));",
+    " vec3 gA=vec3(lx-l0,ly-l0,0.)/e*.045;",                                   // relevo da frente: tirado da propria arte
     " vec2 uv=vec2(.5-s.x/LW,.5-s.y/LW);vec4 lg=texture2D(g,uv);float sh0=texture2D(g,uv+vec2(-.014,.014)).a;float hl0=texture2D(g,uv+vec2(.012,-.012)).a;",
-    " vec3 c=mix(bk,fr,smoothstep(.0,.78,s.z));float al=0.;",
+    " float wf=smoothstep(.0,.78,s.z);vec3 c=fr;float mar=0.;",
+    // verso: planeta proprio (mar liso e brilhante, terra com montanhas), no mesmo roxo da arte
+    " if(wf<.999){",
+    "  vec4 tr=terra(s*1.6+vec3(4.3,1.1,7.7));float h=tr.x;",
+    "  float terraf=smoothstep(.47,.53,h);mar=1.-terraf;",
+    "  vec3 fundo=mix(vec3(.14,.07,.62),vec3(.30,.20,.90),smoothstep(.22,.5,h));",
+    "  vec3 solo=mix(vec3(.50,.30,.86),vec3(.80,.66,1.),smoothstep(.52,.80,h));solo=mix(solo,vec3(.30,.20,.70),smoothstep(.62,.8,tr.y*tr.y+tr.z*tr.z)*.0);",
+    "  vec3 bk=mix(fundo,solo,terraf);",
+    "  vec3 gb=tr.yzw*1.6*terraf*.32;",
+    "  c=mix(bk,fr,wf);gA=mix(gb,gA,wf);",
+    " }",
+    // luz de um lado so: relevo desvia a normal; o lado de tras fica escuro
+    " vec3 gt=gA*A;gt-=n*dot(gt,n);vec3 nn=normalize(n-gt);",
+    " vec3 l=normalize(vec3(.62,.50,.60));float lit=dot(nn,l);float lit0=dot(n,l);",
+    " float dia=smoothstep(-.30,.65,lit);",
+    " float al=0.;",
     " if(r<1.002){",
     "  float fq0=clamp((s.z+.15)/-.35,0.,1.);float fz=fq0*fq0*(3.-2.*fq0)*LG;",
     "  if(fz>0.){",
@@ -42,13 +64,22 @@
     "   vec3 lc=mix(c,vec3(.90,.88,1.)*(.50+1.0*lum),.80);lc+=(lg.a-hl0)*.30*fz;",
     "   c=mix(c,lc,la);",
     "  }",
-    "  vec3 l=normalize(vec3(L,.8));float lit=dot(n,l);c*=.92+.16*lit;",
-    "  float fq=pow(1.-n.z,3.);c+=vec3(.42,.32,1.)*fq*(.14+.05*sin(k*.9));",
-    "  c+=vec3(1.,.95,.8)*pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),48.)*.04;",
+    "  c*=mix(vec3(.26,.17,.52),vec3(1.14,1.12,1.16),dia);",
+    "  vec3 hv=normalize(l+vec3(0.,0.,1.));c+=vec3(1.,.95,.9)*pow(max(dot(nn,hv),0.),36.)*.42*mar*(1.-wf)*dia;",
+    // nuvens: camada propria, fixa na tela (nao gira com o arrasto), derivando devagar; projetam sombra no chao
+    "  if(QC>.5){",
+    "   vec3 pc=n*2.3+vec3(CT*.018,CT*.006,CT*.011);",
+    "   float cd=smoothstep(.60,.80,nuvem(pc));",
+    "   if(QS>.5){float sd=smoothstep(.60,.80,nuvem(pc+vec3(-.09,-.07,0.)));c*=1.-.30*sd*(1.-cd)*dia;}",
+    "   vec3 cc=mix(vec3(.55,.48,.95),vec3(1.,1.,1.),smoothstep(-.1,.8,lit0));cc*=mix(.55,1.,smoothstep(-.4,.5,lit0));",
+    "   c=mix(c,cc,cd*.78*smoothstep(.0,.25,n.z+.1));",
+    "  }",
+    // atmosfera: bordinha que brilha mais do lado da luz
+    "  float fq=pow(1.-n.z,3.);c+=vec3(.42,.32,1.)*fq*(.12+.05*sin(k*.9))*(.45+.9*smoothstep(-.3,.7,lit0));",
     "  al=lado;",
     " }",
     // brilho de atmosfera fora da esfera (some em ~10% do raio)
-    " float h=clamp(1.-(r-1.)*9.,0.,1.);float gw=h*h*(.55+.08*sin(k*.9));",
+    " float h2=clamp(1.-(r-1.)*9.,0.,1.);float gw=h2*h2*(.50+.08*sin(k*.9))*(.55+.65*smoothstep(-.9,.8,dot(normalize(vec3(d.x,-d.y,.0)+vec3(.0001)),l.xyz)));",
     " vec3 gc=vec3(.45,.30,1.);",
     " float ao=al+gw*(1.-al);vec3 co=c*al+gc*gw*(1.-al);",
     " gl_FragColor=vec4(co*fade,ao*fade);}"].join("\n");
@@ -126,7 +157,8 @@
     // estado do movimento: posicao e velocidade (yaw, pitch, zoom) e para onde a mola puxa
     var Q = rot(0, 0), ret = null, zm = 1, vz = 0, sel = -1;
     var tilt = { y: 0, p: 0 }, ponteiro = null, luz = [0.35, 0.45], off = [0, 0], M = rot(0, 0), sway = { y: 0, p: 0 };
-    var arrasto = null, fim = -1e9, soltou = -1e9, ultimo = 0, escala = 1, lentos = 0;   // escala: resolucao do desenho (cai sozinha em aparelho lento)
+    var arrasto = null, fim = -1e9, soltou = -1e9, ultimo = 0, escala = 1, lentos = 0, nivel = (navigator.hardwareConcurrency || 8) <= 4 ? 1 : 2;   // nivel: qualidade do planeta (2 cheia, 1 media, 0 leve)
+      // escala: resolucao do desenho (cai sozinha em aparelho lento)
     var gl = null, prog, U = {}, ok = false, vivo = true, visivel = true, t0 = performance.now(), quadros = 0, ms = 0, img = null, temLogo = false;
 
     function normalDe(i) {
@@ -147,7 +179,8 @@
         var b = bts[i];
         b.style.left = ((0.5 + off[0] + sx * F * zm / 2) * 100).toFixed(2) + "%";
         b.style.top = ((0.5 + off[1] - sy * F * zm / 2) * 100).toFixed(2) + "%";
-        b.style.transform = "translate(-50%,-50%) scale(" + Math.min(1.6, 1 + (zm - 1) * 0.55).toFixed(3) + ")";
+        var fore = 0.45 + 0.55 * Math.min(1, Math.max(0, sz) / 0.6);      // presa na superficie: encolhe ao ir para a borda
+        b.style.transform = "translate(-50%,-50%) scale(" + (Math.min(1.6, 1 + (zm - 1) * 0.55) * fore).toFixed(3) + ")";
         var px = 0.5 + off[0] + sx * F * zm / 2, py = 0.5 + off[1] - sy * F * zm / 2;
         var zr = Math.max(0, Math.min(1, zm - 1)), e0 = 0.72 - 0.22 * zr, e1 = 0.6 - 0.26 * zr;       // mesma vinheta do shader
         var dist = Math.hypot(px - 0.5, py - 0.5), vig = Math.max(0, Math.min(1, (dist - e0) / (e1 - e0)));
@@ -166,6 +199,7 @@
       gl.uniformMatrix3fv(U.A, false, new Float32Array(M));      // M linha a linha = M^T em coluna: n_arte = M^T * n_tela
       gl.uniform2f(U.L, luz[0], luz[1]); gl.uniform2f(U.O, off[0], off[1]); gl.uniform1f(U.k, t);
       gl.uniform1f(U.P, cv.width / CS); gl.uniform1f(U.Z, zm); gl.uniform1f(U.LG, temLogo ? 1 : 0);
+      gl.uniform1f(U.QN, nivel >= 2 ? 4 : nivel === 1 ? 3 : 2); gl.uniform1f(U.QC, nivel >= 2 ? 3 : 2); gl.uniform1f(U.QS, nivel >= 2 ? 1 : 0); gl.uniform1f(U.CT, reduz ? 0 : t);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     function mola(pos, vel, alvo, k, dt) {   // mola amortecida (sem balancar demais)
@@ -206,7 +240,7 @@
       var t = (agora - t0) / 1000, ini = performance.now();
       var real = ultimo ? (agora - ultimo) / 1000 : 0.016;
       var dt = Math.min(0.05, real); ultimo = agora;
-      if (real > 0.034) { if (++lentos >= 12 && escala > 0.55) { escala = Math.max(0.55, escala * 0.8); lentos = 0; tamanho(); } } else if (lentos > 0) lentos--;
+      if (real > 0.034) { if (++lentos >= 12) { lentos = 0; if (nivel > 0) nivel--; else if (escala > 0.55) { escala = Math.max(0.55, escala * 0.8); tamanho(); } } } else if (lentos > 0) lentos--;
       atualizar(dt, t);
       desenhar(t); posicionar();
       if (++quadros <= 120) ms += performance.now() - ini;
@@ -237,7 +271,7 @@
       var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
       var la = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
-      ["A", "L", "O", "k", "P", "Z", "LG"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+      ["A", "L", "O", "k", "P", "Z", "LG", "QN", "QC", "QS", "CT"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
     } catch (e) { gl = null; }
 
     function textura(unidade, imagem, mip) {
@@ -292,7 +326,7 @@
         try { box.setPointerCapture(ev.pointerId); } catch (e) {}
       }
       var dx = ev.clientX - a.x, dy = ev.clientY - a.y, kx = GANHO * 2 / (F * p.r.width) / Math.max(1, zm);       // 1:1: a superficie acompanha o dedo, sem correr nem ficar para tras
-      var ddy = dx * kx, ddp = dy * kx; CONT.mv++; CONT.px += Math.abs(dx) + Math.abs(dy);
+      var ddy = dx * kx, ddp = dy * kx; CONT.mv++; if (global.espacoMover) global.espacoMover(dx, dy); CONT.px += Math.abs(dx) + Math.abs(dy);
       ret = null;
       Q = q2m(m2q(mmul(eixo(ddp, ddy, 0, Math.hypot(ddy, ddp)), Q)));      // giro livre em torno de qualquer eixo, como um globo de verdade
       var agora = performance.now();
