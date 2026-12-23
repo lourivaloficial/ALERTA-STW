@@ -669,14 +669,31 @@
     "MrBeast"
    ],
    "visto": "22/12 16:35"
+  },
+  {
+   "data": "2026-12-23",
+   "entraram": [
+    "Angry Birds",
+    "Cadillac Escalade-V",
+    "Smiling Friends",
+    "Zippy"
+   ],
+   "onde": "loja",
+   "sairam": [
+    "FNCS",
+    "Reanimal",
+    "Ripper"
+   ],
+   "visto": "22/12 22:29"
   }
  ],
- "loja_data": "2026-12-22T00:00:00Z",
+ "loja_data": "2026-12-23T00:00:00Z",
  "loja_secoes": [
+  "Angry Birds",
+  "Cadillac Escalade-V",
   "Carros ",
   "Drake",
   "Duna: Parte Três",
-  "FNCS",
   "Family Guy",
   "Festival Invernal ",
   "Ford Focus RS ",
@@ -692,12 +709,12 @@
   "O Esquadrão dos Mascotes",
   "Pegue Seus Calçados",
   "Post Malone",
-  "Reanimal",
-  "Ripper",
   "Sabrina Carpenter",
+  "Smiling Friends",
   "TFUE",
   "The Elf on the Shelf",
   "Vestiário da HappyHappyGal",
+  "Zippy",
   "Ônibus de Batalha"
  ],
  "pagina": {
