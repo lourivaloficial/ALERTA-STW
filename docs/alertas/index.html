@@ -33,8 +33,17 @@ h1{margin:0;font-style:italic;letter-spacing:.5px;font-size:30px;font-weight:900
 .lang{display:flex;border:1px solid #4f78cc;border-radius:999px;overflow:hidden;font-size:12px;background:rgba(10,18,64,.6)}
 .lang button{border:0;background:transparent;padding:9px 13px;font-weight:800;cursor:pointer;color:#bcd2ff;line-height:1.2}
 .lang button.on{background:#ffd21f;color:#13204a}
-.abas{display:flex;gap:8px;margin-bottom:12px}
-.aba{flex:1;text-align:center;padding:10px 4px;border-radius:12px;background:rgba(10,18,64,.72);border:1px solid #4f78cc;font-weight:700;font-size:14px;cursor:pointer}
+.abas{display:flex;gap:8px;margin:14px 0 12px}
+.aba{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;padding:7px 4px;border-radius:12px;background:rgba(10,18,64,.72);border:1px solid #4f78cc;font-weight:700;font-size:14px;cursor:pointer}
+.aba svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.aba{position:relative}.aba .ico{display:block}
+.selo{position:absolute;top:-8px;right:8px;font:800 9px/1 Poppins,sans-serif;font-style:normal;letter-spacing:.3px;background:#ffd21f;color:#13204a;padding:3px 5px;border-radius:6px;white-space:nowrap;animation:seloPulsa 1.2s ease-in-out 2}
+.aba.on .selo:not(.cinza){background:#13204a;color:#ffd21f}
+.selo.cinza{background:#64748b;color:#fff;animation:none}
+.aba.breve:not(.on){opacity:.65}
+@keyframes seloPulsa{50%{transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.selo{animation:none}}
+@media (min-width:768px){.aba{flex-direction:row;gap:9px;min-height:50px}}
 .aba.on{background:#ffd21f;color:#13204a;border-color:#ffd21f}
 .aba small{display:block;font-weight:400;font-size:12px;opacity:.8}
 .date{display:flex;align-items:center;gap:8px;width:100%;background:rgba(7,12,46,.72);border:1px solid #4f78cc;border-radius:12px;padding:10px 12px;font-weight:700;text-align:left;cursor:pointer}
@@ -262,7 +271,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 <div class="app">
   <div id="tut" class="tut" hidden><b id="tuttit" data-t="tut_t"></b><p id="tuttxt" data-t="tut_x"></p><button id="tutok" data-t="tut_ok"></button><button class="pular" id="tutpula" data-t="tut_pula"></button></div>
   <div class="topo"><div><h1>RADAR STW</h1><div class="sub" data-t="sub"></div></div><div class="dir"><div class="lang" id="lang"><button type="button" data-l="pt">PT</button><button type="button" data-l="en">EN</button></div><img class="logo" src="img/logo.webp" alt="Lorivas"><button class="instbtn" id="instbtn" type="button" hidden data-t="inst_s"></button></div></div>
-  <div class="abas" id="abas"><div class="aba on" data-a="alertas"><span data-t="aba_alertas"></span></div><div class="aba" data-a="diarias"><span data-t="aba_diarias"></span><small data-t="obra"></small></div><div class="aba" data-a="loja"><span data-t="aba_loja"></span></div></div>
+  <div class="abas" id="abas"><div class="aba on" data-a="alertas"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15L6 17z"/><path d="M10 21h4"/></svg></span><span data-t="aba_alertas"></span></div><div class="aba" data-a="loja"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 016 0"/></svg><i class="selo" id="seloNovo" data-t="novo" hidden></i></span><span data-t="aba_loja"></span></div><div class="aba breve" data-a="diarias"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><i class="selo cinza" data-t="breve"></i></span><span data-t="aba_diarias"></span></div></div>
 
   <div id="lojaTab" hidden><div class="lj-tabs" id="ljTabs"></div><div id="ljVal"></div><div id="ljGrid"></div></div>
   <div id="obra" class="obra" hidden><b id="obratit"></b><span id="obratxt"></span></div>
@@ -329,7 +338,7 @@ var FOTO_PADRAO={vbucks:"icones/vbucks.webp",herois:"fotos/T-Soldier-HID-Command
 var LANG="pt";try{var _l=localStorage.getItem("lang");LANG=_l==="en"||_l==="pt"?_l:((navigator.language||"pt").toLowerCase().indexOf("pt")===0?"pt":"en")}catch(x){}
 var I={
  sub:["Alertas de missão do Salve o Mundo, atualizados todo dia às 21h","Save the World mission alerts, updated daily at 9 PM (Brasília)"],sh_b:["Compartilhar","Share"],sh_txt:["Alertas do Salve o Mundo de ","Save the World alerts of "],sh_ok:["Link copiado ✓","Link copied ✓"],
- aba_alertas:["Alertas","Alerts"],aba_diarias:["Diárias","Dailies"],aba_loja:["Loja STW","STW Shop"],obra:["em construção","coming soon"],
+ aba_alertas:["Alertas","Alerts"],aba_diarias:["Diárias","Dailies"],aba_loja:["Loja","Shop"],novo:["NOVO","NEW"],breve:["EM BREVE","SOON"],obra:["em construção","coming soon"],
  obra_dia_t:["Diárias — em construção","Dailies — coming soon"],obra_dia_x:["Em breve: diga a missão diária (ex.: destruir 300 ursos) e o Radar mostra os melhores mapas para ela.","Soon: tell the daily quest (e.g. destroy 300 husks) and the Radar shows the best maps for it."],
  lj_semanal:["Semanal","Weekly"],lj_herois:["Heróis","Heroes"],lj_armas:["Armas","Weapons"],lj_vale:["Vale até {d}","Valid until {d}"],lj_valeh:["horário de Brasília · faltam {f}","Brasília time · {f} left"],lj_semdata:["Sem data de fim confirmada","End date not confirmed"],lj_virando:["A loja está virando","The shop is rotating"],lj_virx:["Os itens novos entram já já. Volte daqui a pouco.","New items arrive soon. Check back in a bit."],lj_ouro:["ouro","gold"],lj_limite:["limite {n}","limit {n}"],lj_vazio:["Nada na loja agora.","Nothing in the shop right now."],lj_erro:["Não consegui abrir a loja. Tente de novo em instantes.","Couldn't load the shop. Try again soon."],lj_atu:["Atualizada em {d}","Updated {d}"],
  tut_t:["Bem-vindo ao Radar STW","Welcome to Radar STW"],tut_x:["Quer um tour rápido de 30 segundos pra aprender a usar, igual tutorial de jogo?","Want a quick 30-second tour, like a game tutorial?"],tut_ok:["Fazer o tutorial","Take the tour"],tut_pula:["Pular","Skip"],tut_prox:["Próximo","Next"],tut_fechar:["Fechar","Close"],
@@ -444,10 +453,12 @@ var abaAtual="alertas";
 function abaTxt(){var k=abaAtual;if(k==="diarias"){$("obratit").textContent=t("obra_dia_t");$("obratxt").textContent=t("obra_dia_x")}if(k==="loja"){$("obratit").textContent=t("obra_loja_t");$("obratxt").textContent=t("obra_loja_x")}}
 $("abas").onclick=function(ev){var a=ev.target.closest(".aba");if(!a)return;
   Array.prototype.forEach.call($("abas").children,function(x){x.classList.toggle("on",x===a)});
-  var k=a.dataset.a;abaAtual=k;$("alertas").hidden=k!=="alertas";$("lojaTab").hidden=k!=="loja";$("obra").hidden=k!=="diarias";abaTxt();if(k==="loja")carregaLoja();
+  var k=a.dataset.a;abaAtual=k;$("alertas").hidden=k!=="alertas";$("lojaTab").hidden=k!=="loja";$("obra").hidden=k!=="diarias";abaTxt();if(k==="loja"){carregaLoja();try{localStorage.setItem("lojaVisto","1")}catch(x){}$("seloNovo").hidden=true}
   gc("aba/"+k)};
 
 // ---- aba Loja ----
+(function(){var visto=false;try{visto=!!localStorage.getItem("lojaVisto")}catch(x){}
+  if(!visto&&Date.now()<Date.parse("2027-01-07T00:00:00-03:00"))$("seloNovo").hidden=false})();
 var LOJA=null,ljSecao="semanal",ljTimer=null;
 var LJ_COR={mythic:"#ffd21f",legendary:"#fb923c",epic:"#c084fc",rare:"#60a5fa",uncommon:"#4ade80",common:"#94a3b8"};
 function carregaLoja(){
@@ -927,7 +938,7 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v59";
+var VERSAO="alertas-v60";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>
