@@ -206,6 +206,18 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 .obra{text-align:center;padding:30px 14px;background:rgba(7,12,46,.72);border:1px dashed #4f78cc;border-radius:14px;color:#bcd2ff}
 .obra b{display:block;color:#fff;font-size:20px;margin-bottom:6px}
 /* aba Loja */
+.lj-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px}
+.lj-tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.lj-tab .ico{position:relative;display:block}
+.lj-tab .cnt{display:inline-block;margin-left:3px;font:800 11px/1 Poppins,sans-serif;font-style:normal;background:rgba(255,255,255,.16);color:#fff;padding:3px 7px;border-radius:8px;vertical-align:1px}
+.lj-tab.on .cnt{background:#13204a;color:#ffd21f}
+@media (min-width:768px){.lj-tab{flex-direction:row;gap:9px;min-height:50px}}
+.lj-g{margin:18px 0 6px}
+.lj-gh{display:flex;align-items:center;gap:9px;margin-bottom:10px;color:var(--gc,#ffd21f)}
+.lj-gh .gi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.lj-gh b{font-size:17px;letter-spacing:.3px;text-transform:uppercase;color:#fff}
+.lj-gh .gn{background:var(--gc,#ffd21f);color:#13204a;font-weight:900;font-size:12px;border-radius:999px;padding:2px 9px}
+.lj-gh:after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--gc,#ffd21f),transparent);opacity:.55}
 .lj-tabs{display:flex;gap:8px;margin-bottom:10px}
 .lj-tab{flex:1;border:1px solid #4f78cc;background:rgba(10,18,64,.72);border-radius:12px;padding:11px 4px;font-weight:800;font-size:14px;cursor:pointer;min-height:44px}
 .lj-tab.on{background:#ffd21f;color:#13204a;border-color:#ffd21f}
@@ -263,6 +275,16 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 }
 @media (min-width:1500px){.app{max-width:1560px}.globo{width:min(100%,860px)}.cols{column-gap:56px}}
 @media (min-width:1800px){.app{max-width:1780px}.globo{width:min(100%,960px)}.cols{column-gap:64px}}
+.lj-c{transition:transform .15s,box-shadow .15s}
+.lj-c.r-mythic{border-color:#ffd21f;box-shadow:0 0 18px rgba(255,210,31,.35)}
+.lj-c.r-legendary{box-shadow:0 0 12px rgba(251,146,60,.25)}
+.lj-c.r-epic{box-shadow:0 0 10px rgba(192,132,252,.16)}
+.lj-t em{display:block;font-style:normal;font-size:10px;font-weight:900;letter-spacing:.8px;margin-bottom:2px}
+.lj-p .preco{display:inline-flex;align-items:center;background:rgba(255,210,31,.12);border:1px solid rgba(255,210,31,.55);border-radius:999px;padding:3px 11px 3px 8px}
+.lj-p .preco .lj-ouro{margin-right:6px}
+@media (hover:hover){.lj-c:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.45),0 0 0 1px var(--rc)}}
+.lj-g.destaque .lj-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:700px){.lj-g.destaque .lj-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.lj-g.destaque .lj-t{font-size:15px}.lj-g.destaque .lj-img{aspect-ratio:1/.95}}
 </style>
 </head>
 <body>
@@ -340,7 +362,7 @@ var I={
  sub:["Alertas de missão do Salve o Mundo, atualizados todo dia às 21h","Save the World mission alerts, updated daily at 9 PM (Brasília)"],sh_b:["Compartilhar","Share"],sh_txt:["Alertas do Salve o Mundo de ","Save the World alerts of "],sh_ok:["Link copiado ✓","Link copied ✓"],
  aba_alertas:["Alertas","Alerts"],aba_diarias:["Diárias","Dailies"],aba_loja:["Loja","Shop"],novo:["NOVO","NEW"],breve:["EM BREVE","SOON"],obra:["em construção","coming soon"],
  obra_dia_t:["Diárias — em construção","Dailies — coming soon"],obra_dia_x:["Em breve: diga a missão diária (ex.: destruir 300 ursos) e o Radar mostra os melhores mapas para ela.","Soon: tell the daily quest (e.g. destroy 300 husks) and the Radar shows the best maps for it."],
- lj_semanal:["Semanal","Weekly"],lj_herois:["Heróis","Heroes"],lj_armas:["Armas","Weapons"],lj_vale:["Vale até {d}","Valid until {d}"],lj_valeh:["horário de Brasília · faltam {f}","Brasília time · {f} left"],lj_semdata:["Sem data de fim confirmada","End date not confirmed"],lj_virando:["A loja está virando","The shop is rotating"],lj_virx:["Os itens novos entram já já. Volte daqui a pouco.","New items arrive soon. Check back in a bit."],lj_ouro:["ouro","gold"],lj_limite:["limite {n}","limit {n}"],lj_vazio:["Nada na loja agora.","Nothing in the shop right now."],lj_erro:["Não consegui abrir a loja. Tente de novo em instantes.","Couldn't load the shop. Try again soon."],lj_atu:["Atualizada em {d}","Updated {d}"],
+ g_personagens:["Heróis, defensores e sobreviventes","Heroes, defenders & survivors"],g_armas:["Armas","Weapons"],g_perks:["Melhorias de arma","Weapon upgrades"],g_evolucao:["Materiais de evolução","Evolution materials"],g_mythic:["Míticos","Mythic"],g_legendary:["Lendários","Legendary"],g_epic:["Épicos","Epic"],g_rare:["Raros","Rare"],g_uncommon:["Incomuns","Uncommon"],g_common:["Comuns","Common"],g_ARMA:["Armas","Weapons"],g_ARMADILHA:["Armadilhas","Traps"],g_ESQUEMA:["Esquemas","Schematics"],g_outros:["Outros","Other"],rl_mythic:["MÍTICO","MYTHIC"],rl_legendary:["LENDÁRIO","LEGENDARY"],rl_epic:["ÉPICO","EPIC"],rl_rare:["RARO","RARE"],rl_uncommon:["INCOMUM","UNCOMMON"],rl_common:["COMUM","COMMON"],lj_semanal:["Semanal","Weekly"],lj_herois:["Heróis","Heroes"],lj_armas:["Armas","Weapons"],lj_vale:["Vale até {d}","Valid until {d}"],lj_valeh:["horário de Brasília · faltam {f}","Brasília time · {f} left"],lj_semdata:["Sem data de fim confirmada","End date not confirmed"],lj_virando:["A loja está virando","The shop is rotating"],lj_virx:["Os itens novos entram já já. Volte daqui a pouco.","New items arrive soon. Check back in a bit."],lj_ouro:["ouro","gold"],lj_limite:["limite {n}","limit {n}"],lj_vazio:["Nada na loja agora.","Nothing in the shop right now."],lj_erro:["Não consegui abrir a loja. Tente de novo em instantes.","Couldn't load the shop. Try again soon."],lj_atu:["Atualizada em {d}","Updated {d}"],
  tut_t:["Bem-vindo ao Radar STW","Welcome to Radar STW"],tut_x:["Quer um tour rápido de 30 segundos pra aprender a usar, igual tutorial de jogo?","Want a quick 30-second tour, like a game tutorial?"],tut_ok:["Fazer o tutorial","Take the tour"],tut_pula:["Pular","Skip"],tut_prox:["Próximo","Next"],tut_fechar:["Fechar","Close"],
  globo_aria:["Globo do Salve o Mundo: escolha um mapa","Save the World globe: pick a map"],
  seg_todos:["Todos","All"],seg_camp:["Campanha","Campaign"],seg_av:["Aventura","Adventure"],
@@ -474,24 +496,48 @@ function ljData(iso){
 }
 function ljFalta(ms){var m=Math.floor(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;
   return d>0?d+"d "+h+"h":h>0?h+"h "+mi+"min":mi+"min"}
+var LJ_IC={
+ semanal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+ herois:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/>',
+ armas:'<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
+ personagens:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+ perks:'<path d="M12 19V5M6 11l6-6 6 6"/>',
+ evolucao:'<path d="M12 3l8 9-8 9-8-9 8-9z"/>',
+ star:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7L12 3z"/>',
+ ARMA:'<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
+ ARMADILHA:'<path d="M12 4l9 16H3L12 4z"/><path d="M12 10v4M12 17v.5"/>',
+ ESQUEMA:'<path d="M6 3h9l4 4v14H6V3z"/><path d="M14 3v5h5"/>'};
+function ljSvg(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(LJ_IC[k]||LJ_IC.evolucao)+'</svg>'}
+var LJ_RANK={mythic:0,legendary:1,epic:2,rare:3,uncommon:4,common:5};
+var LJ_ORDEM={semanal:["personagens","armas","perks","evolucao"],herois:["mythic","legendary","epic","rare","uncommon","common"],armas:["ARMA","ARMADILHA","ESQUEMA"]};
+function ljChave(sec,i){return sec==="semanal"?(i.grupo||"outros"):sec==="herois"?i.raridade:(i.classe||"ARMA")}
+function ljCard(i,destaque){
+  var cor=LJ_COR[i.raridade]||LJ_COR.common,nome=LANG==="en"?(i.nome_en||i.nome):i.nome,rl=i.raridade&&i.raridade!=="common"?t("rl_"+i.raridade):"";
+  return '<div class="lj-c r-'+esc(i.raridade||"common")+'" style="--rc:'+cor+'"><div class="lj-img">'+(i.foto?'<img src="img/loja/'+esc(i.foto)+'" alt="" loading="lazy" onerror="this.remove()">':'<span class="ini">'+esc((nome[0]||"?").toUpperCase())+'</span>')
+   +(i.quantidade?'<span class="lj-q">'+i.quantidade+'x</span>':'')+(i.classe&&i.classe!=="ARMA"&&LJ_SEC!=="armas"?'<span class="lj-cl">'+esc(i.classe)+'</span>':'')+'</div>'
+   +'<div class="lj-t">'+(rl?'<em style="color:'+cor+'">'+rl+'</em>':'')+esc(nome)+'</div><div class="lj-p"><span class="preco"><i class="lj-ouro"></i>'+num(i.preco)+'</span>'+(i.limite?'<small>'+fmt(t("lj_limite"),{n:i.limite})+'</small>':'')+'</div></div>'}
+var LJ_SEC="semanal";
 function desenhaLoja(){
   if(!LOJA)return;clearTimeout(ljTimer);
   var ORD=["semanal","herois","armas"],tabs="";
-  ORD.forEach(function(k){if(LOJA.secoes[k])tabs+='<button type="button" class="lj-tab'+(k===ljSecao?" on":"")+'" data-k="'+k+'">'+t("lj_"+k)+'</button>'});
+  ORD.forEach(function(k){if(LOJA.secoes[k])tabs+='<button type="button" class="lj-tab'+(k===ljSecao?" on":"")+'" data-k="'+k+'"><span class="ico">'+ljSvg(k)+'</span><span>'+t("lj_"+k)+' <i class="cnt">'+LOJA.secoes[k].itens.length+'</i></span></button>'});
   $("ljTabs").innerHTML=tabs;
   var sec=LOJA.secoes[ljSecao];if(!sec){ljSecao="semanal";sec=LOJA.secoes.semanal}
   if(!sec){$("ljVal").innerHTML="";$("ljGrid").innerHTML='<div class="vazio">'+t("lj_vazio")+'</div>';return}
+  LJ_SEC=ljSecao;
   var agora=Date.now(),fim=sec.fim?new Date(sec.fim).getTime():null,vencida=fim&&agora>=fim;
   if(vencida){   // venceu e a nova ainda nao chegou: nunca mostra item vencido como se valesse
     $("ljVal").innerHTML='<div class="lj-val fim"><span class="dot"></span><div><b>'+t("lj_virando")+'</b><small>'+t("lj_virx")+'</small></div></div>';
     $("ljGrid").innerHTML="";ljTimer=setTimeout(carregaLoja,60000);return}
   $("ljVal").innerHTML='<div class="lj-val"><span class="dot"></span><div>'+(fim?'<b>'+fmt(t("lj_vale"),{d:ljData(sec.fim)})+'</b><small>'+fmt(t("lj_valeh"),{f:ljFalta(fim-agora)})+'</small>':'<b>'+t("lj_semdata")+'</b>')+'</div></div>';
-  var h="";sec.itens.forEach(function(i){
-    var cor=LJ_COR[i.raridade]||LJ_COR.common,nome=LANG==="en"?(i.nome_en||i.nome):i.nome;
-    h+='<div class="lj-c" style="--rc:'+cor+'"><div class="lj-img">'+(i.foto?'<img src="img/loja/'+esc(i.foto)+'" alt="" loading="lazy" onerror="this.remove()">':'<span class="ini">'+esc((nome[0]||"?").toUpperCase())+'</span>')
-     +(i.quantidade?'<span class="lj-q">'+i.quantidade+'x</span>':'')+(i.classe&&i.classe!=="ARMA"?'<span class="lj-cl">'+esc(i.classe)+'</span>':'')+'</div>'
-     +'<div class="lj-t">'+esc(nome)+'</div><div class="lj-p"><span><i class="lj-ouro"></i>'+num(i.preco)+'</span>'+(i.limite?'<small>'+fmt(t("lj_limite"),{n:i.limite})+'</small>':'')+'</div></div>'});
-  $("ljGrid").innerHTML='<div class="lj-grid">'+h+'</div>';
+  var grupos={};sec.itens.forEach(function(i){var c=ljChave(ljSecao,i);(grupos[c]=grupos[c]||[]).push(i)});
+  var ordem=(LJ_ORDEM[ljSecao]||[]).filter(function(c){return grupos[c]}).concat(Object.keys(grupos).filter(function(c){return (LJ_ORDEM[ljSecao]||[]).indexOf(c)<0}));
+  var h="";
+  ordem.forEach(function(c){
+    var L=grupos[c].slice().sort(function(a,b){return (LJ_RANK[a.raridade]==null?9:LJ_RANK[a.raridade])-(LJ_RANK[b.raridade]==null?9:LJ_RANK[b.raridade])||b.preco-a.preco});
+    var rar=ljSecao==="herois",cor=rar?(LJ_COR[c]||"#fff"):"#ffd21f",ic=rar?"star":c;
+    h+='<section class="lj-g'+(c==="mythic"?" destaque":"")+'"><div class="lj-gh" style="--gc:'+cor+'"><span class="gi">'+ljSvg(ic)+'</span><b>'+t("g_"+c)+'</b><span class="gn">'+L.length+'</span></div><div class="lj-grid">'+L.map(function(i){return ljCard(i)}).join("")+'</div></section>'});
+  $("ljGrid").innerHTML=h;
   ljTimer=setTimeout(desenhaLoja,fim-agora>3600000?60000:15000);   // atualiza o "faltam" e vira sozinha no horario
 }
 $("ljTabs").onclick=function(ev){var b=ev.target.closest(".lj-tab");if(!b)return;ljSecao=b.dataset.k;desenhaLoja();gc("loja/"+ljSecao)};
@@ -938,7 +984,7 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v60";
+var VERSAO="alertas-v61";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>

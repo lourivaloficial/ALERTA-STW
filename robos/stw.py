@@ -596,13 +596,26 @@ def _foto_site(it):
     return nome + ".webp"
 
 
+def _grupo_site(it, foto):
+    """Em que bloco da loja semanal o item aparece (a aba Loja agrupa por isso)."""
+    f = (foto or "").lower()
+    if f.startswith(("t-defenders", "t-constructor-hid", "t-ninja-hid", "t-soldier-hid", "t-outlander-hid")) or f == "sobrevivente.webp":
+        return "personagens"
+    if "weaponperkup" in f:
+        return "perks"
+    if "reagent-c" in f or "evolverarity" in f:
+        return "evolucao"
+    return "armas"
+
+
 def _item_site(it):
     m = re.match(r"\((\d+)x\)\s*(.*)", it["nome"])
     base = m[2] if m else it["nome"]
-    return {"nome": nome_pt(base), "nome_en": base, "preco": it["preco"],
+    foto = _foto_site(it)
+    return {"nome": nome_pt(base), "nome_en": base, "preco": it["preco"], "grupo": _grupo_site(it, foto),
             "quantidade": int(m[1]) if m else None,            # o "10x" do pacote
             "limite": it["qtd"] if it["qtd"] > 1 else None,    # quantas vezes cada pessoa pode comprar
-            "raridade": it["raridade"], "classe": it.get("classe"), "foto": _foto_site(it)}
+            "raridade": it["raridade"], "classe": it.get("classe"), "foto": foto}
 
 
 def loja_para_o_site(pagina, agora):
