@@ -715,7 +715,8 @@ function qtdTxt(l){
 function seloMult(l){var q=Number(l.quantidade)||1;return ehMult(l)?'<span class="selo">'+(q>1?fmt(t("selo"),{q:q}):t("selo1"))+'</span>':""}
 function avatar(l){
   var foto=l.foto;
-  if(l.tipo==="sobreviventes"||foto==="GenericWorker.webp"){var hs=0,k=(l.nome||"")+l.poder+l.missao+(l.mapa||"")+(l.raridade||"");for(var i=0;i<k.length;i++)hs=(hs*31+k.charCodeAt(i))>>>0;foto="sobrevivente_"+(hs%4+1)+".webp"}
+  if(foto==="GenericWorker.webp"||(l.tipo==="sobreviventes"&&!foto)){   // so o sobrevivente comum sorteia; lider com retrato proprio mantem o dele
+    var hs=0,k=(l.nome||"")+l.poder+l.missao+(l.mapa||"")+(l.raridade||"");for(var i=0;i<k.length;i++)hs=(hs*31+k.charCodeAt(i))>>>0;foto="sobrevivente_"+(hs%4+1)+".webp"}
   var src=foto?"img/fotos/"+foto:(FOTO_PADRAO[l.tipo]?"img/"+FOTO_PADRAO[l.tipo]:"");
   var f=src?'<img src="'+esc(src)+'" alt="" loading="lazy" onerror="this.remove()">':"";
   var n=String(l.nome||"?").replace(/^\d+x\s+/,"").trim();
