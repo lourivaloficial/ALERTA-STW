@@ -1,0 +1,443 @@
+{
+ "atualizado": "2026-12-24T14:47:23.894135-03:00",
+ "secoes": {
+  "semanal": {
+   "sig": "(10x) Epic Flux:75|(10x) Eye of the Storm:150|(10x) Eye of the Storm:150|(10x) Lightning in a Bottle:100|(10x) Pure Drop of Rain:50|(10x) Rare Flux:30|(10x) Storm Shard:200|(1x) Drifter:1680|(1x) Guardian Bull:1000|(1x) Pistol Defender:1680|(1x) Super Shredder:600|(1x) Survivor:250|(200x) RE-PERK!:100|(5x) Legendary Flux:75|(60x) Uncommon PERK-UP!:125|(90x) Rare PERK-UP!:200",
+   "fim": "2026-12-30T21:00:00-03:00",
+   "itens": [
+    {
+     "nome": "Relâmpago Engarrafado",
+     "nome_en": "Lightning in a Bottle",
+     "preco": 100,
+     "quantidade": 10,
+     "limite": 5,
+     "raridade": "epic",
+     "classe": null,
+     "foto": "t-items-reagent-c-t02-l.webp"
+    },
+    {
+     "nome": "Olho da Tempestade",
+     "nome_en": "Eye of the Storm",
+     "preco": 150,
+     "quantidade": 10,
+     "limite": 3,
+     "raridade": "epic",
+     "classe": null,
+     "foto": "t-items-reagent-c-t03-l.webp"
+    },
+    {
+     "nome": "Fragmento da Tempestade",
+     "nome_en": "Storm Shard",
+     "preco": 200,
+     "quantidade": 10,
+     "limite": 2,
+     "raridade": "epic",
+     "classe": null,
+     "foto": "t-items-reagent-c-t04-l.webp"
+    },
+    {
+     "nome": "RE-PERK!",
+     "nome_en": "RE-PERK!",
+     "preco": 100,
+     "quantidade": 200,
+     "limite": 10,
+     "raridade": "common",
+     "classe": null,
+     "foto": "t-items-weaponperkup-generic-l.webp"
+    },
+    {
+     "nome": "PERK-UP! Raro",
+     "nome_en": "Rare PERK-UP!",
+     "preco": 200,
+     "quantidade": 90,
+     "limite": 5,
+     "raridade": "rare",
+     "classe": null,
+     "foto": "t-items-weaponperkup-rare-l.webp"
+    },
+    {
+     "nome": "Super Shredder",
+     "nome_en": "Super Shredder",
+     "preco": 600,
+     "quantidade": 1,
+     "limite": null,
+     "raridade": "epic",
+     "classe": null,
+     "foto": "t-icon-weapons-sk-shredder.webp"
+    },
+    {
+     "nome": "Pura Gota de Chuva",
+     "nome_en": "Pure Drop of Rain",
+     "preco": 50,
+     "quantidade": 10,
+     "limite": 10,
+     "raridade": "epic",
+     "classe": null,
+     "foto": "t-items-reagent-c-t01-l.webp"
+    },
+    {
+     "nome": "Pistol Defender",
+     "nome_en": "Pistol Defender",
+     "preco": 1680,
+     "quantidade": 1,
+     "limite": null,
+     "raridade": "legendary",
+     "classe": null,
+     "foto": "t-defenders-defender-pistol2-l.webp"
+    },
+    {
+     "nome": "Fluxo Raro",
+     "nome_en": "Rare Flux",
+     "preco": 30,
+     "quantidade": 10,
+     "limite": 20,
+     "raridade": "rare",
+     "classe": null,
+     "foto": "t-items-evolverarity-rare-l.webp"
+    },
+    {
+     "nome": "Guardian Bull",
+     "nome_en": "Guardian Bull",
+     "preco": 1000,
+     "quantidade": 1,
+     "limite": null,
+     "raridade": "epic",
+     "classe": null,
+     "foto": "t-constructor-hid-constructor-010-vr-t01-l.webp"
+    },
+    {
+     "nome": "Sobrevivente",
+     "nome_en": "Survivor",
+     "preco": 250,
+     "quantidade": 1,
+     "limite": 2,
+     "raridade": "epic",
+     "classe": null,
+     "foto": "sobrevivente.webp"
+    },
+    {
+     "nome": "Fluxo Épico",
+     "nome_en": "Epic Flux",
+     "preco": 75,
+     "quantidade": 10,
+     "limite": 10,
+     "raridade": "epic",
+     "classe": null,
+     "foto": "t-items-evolverarity-epic-l.webp"
+    },
+    {
+     "nome": "PERK-UP! Incomum",
+     "nome_en": "Uncommon PERK-UP!",
+     "preco": 125,
+     "quantidade": 60,
+     "limite": 5,
+     "raridade": "uncommon",
+     "classe": null,
+     "foto": "t-items-weaponperkup-uncommon-l.webp"
+    },
+    {
+     "nome": "Olho da Tempestade",
+     "nome_en": "Eye of the Storm",
+     "preco": 150,
+     "quantidade": 10,
+     "limite": 15,
+     "raridade": "epic",
+     "classe": null,
+     "foto": "t-items-reagent-c-t03-l.webp"
+    },
+    {
+     "nome": "Fluxo Lendário",
+     "nome_en": "Legendary Flux",
+     "preco": 75,
+     "quantidade": 5,
+     "limite": 10,
+     "raridade": "legendary",
+     "classe": null,
+     "foto": "t-items-evolverarity-legend-l.webp"
+    },
+    {
+     "nome": "Drifter",
+     "nome_en": "Drifter",
+     "preco": 1680,
+     "quantidade": 1,
+     "limite": null,
+     "raridade": "legendary",
+     "classe": null,
+     "foto": "t-icon-weapons-sk-rat-rod-bat.webp"
+    }
+   ]
+  },
+  "herois": {
+   "sig": "B.A.S.E. Kyle:2800|Black Knight Garridan:3200|Lars:1000|Lok-Bot:1000|Lynx Kassandra:3200|Machinist Mina:1000|Metal Team Leader:1000|Powerhouse:1000|Robo-Kevin:1000|Robo-Ray:1000|Samurai Scrapper:1000|Snowstrike:2800|Subzero Zenith:3200|The Ice Queen:2800",
+   "fim": "2027-01-20T21:00:00-03:00",
+   "itens": [
+    {
+     "nome": "Subzero Zenith",
+     "nome_en": "Subzero Zenith",
+     "preco": 3200,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "mythic",
+     "classe": "FORASTEIRO",
+     "foto": "t-outlander-hid-outlander-022-sr-t01-l.webp"
+    },
+    {
+     "nome": "Black Knight Garridan",
+     "nome_en": "Black Knight Garridan",
+     "preco": 3200,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "mythic",
+     "classe": "CONSTRUTOR",
+     "foto": "t-constructor-hid-constructor-018-sr-blackknight-t01-l.webp"
+    },
+    {
+     "nome": "Lynx Kassandra",
+     "nome_en": "Lynx Kassandra",
+     "preco": 3200,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "mythic",
+     "classe": "NINJA",
+     "foto": "t-ninja-hid-ninja-023-sr-t01-l.webp"
+    },
+    {
+     "nome": "Snowstrike",
+     "nome_en": "Snowstrike",
+     "preco": 2800,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "legendary",
+     "classe": "HERÓI",
+     "foto": "snowstrike.webp"
+    },
+    {
+     "nome": "B.A.S.E. Kyle",
+     "nome_en": "B.A.S.E. Kyle",
+     "preco": 2800,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "legendary",
+     "classe": "CONSTRUTOR",
+     "foto": "t-constructor-hid-constructor-rushbase-sr-t01-l.webp"
+    },
+    {
+     "nome": "The Ice Queen",
+     "nome_en": "The Ice Queen",
+     "preco": 2800,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "legendary",
+     "classe": "SOLDADO",
+     "foto": "t-soldier-hid-330-athena-commando-f-icequeen-l.webp"
+    },
+    {
+     "nome": "Powerhouse",
+     "nome_en": "Powerhouse",
+     "preco": 1000,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "epic",
+     "classe": "SOLDADO",
+     "foto": "t-soldier-hid-commando-038-shock-wave-sr-t01-l.webp"
+    },
+    {
+     "nome": "Lok-Bot",
+     "nome_en": "Lok-Bot",
+     "preco": 1000,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "epic",
+     "classe": "SOLDADO",
+     "foto": "t-soldier-hid-a-102-athena-commando-m-assemblel-l.webp"
+    },
+    {
+     "nome": "Machinist Mina",
+     "nome_en": "Machinist Mina",
+     "preco": 1000,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "epic",
+     "classe": "CONSTRUTOR",
+     "foto": "t-constructor-hid-constructor-034-mechstructor-sr-t01-l.webp"
+    },
+    {
+     "nome": "Robo-Ray",
+     "nome_en": "Robo-Ray",
+     "preco": 1000,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "epic",
+     "classe": "SOLDADO",
+     "foto": "t-soldier-hid-a-046-athena-commando-f-assembler-l.webp"
+    },
+    {
+     "nome": "Samurai Scrapper",
+     "nome_en": "Samurai Scrapper",
+     "preco": 1000,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "epic",
+     "classe": "NINJA",
+     "foto": "t-ninja-hid-ninja-037-junk-samurai-sr-t01-l.webp"
+    },
+    {
+     "nome": "Robo-Kevin",
+     "nome_en": "Robo-Kevin",
+     "preco": 1000,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "epic",
+     "classe": "SOLDADO",
+     "foto": "t-soldier-hid-a-268-athena-commando-m-assemblek-l.webp"
+    },
+    {
+     "nome": "Metal Team Leader",
+     "nome_en": "Metal Team Leader",
+     "preco": 1000,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "epic",
+     "classe": "FORASTEIRO",
+     "foto": "t-outlander-hid-outlander-037-fuzzy-bear-teddy-sr-t01-l.webp"
+    },
+    {
+     "nome": "Lars",
+     "nome_en": "Lars",
+     "preco": 1000,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "epic",
+     "classe": "SOLDADO",
+     "foto": "t-soldier-hid-a-186-athena-commando-m-lars-l.webp"
+    }
+   ]
+  },
+  "armas": {
+   "sig": "Cocoa .45:1680|Esquema Raro:400|Esquema Épico:1000|Hunter-killer:1680|Lectro Shock Rifle:600|Monsoon:1680|Pain Train:1680|Papa Bear:600|Santa's Little Helper:1680|Scrapper Spear:600|Slicicle:1680|Zap-o-max:600",
+   "fim": "2027-01-20T21:00:00-03:00",
+   "itens": [
+    {
+     "nome": "Santa's Little Helper",
+     "nome_en": "Santa's Little Helper",
+     "preco": 1680,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "legendary",
+     "classe": "ARMA",
+     "foto": "t-icon-weapons-sk-northpole-launcher.webp"
+    },
+    {
+     "nome": "Monsoon",
+     "nome_en": "Monsoon",
+     "preco": 1680,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "legendary",
+     "classe": "ARMA",
+     "foto": "t-icon-weapons-sk-monsoon.webp"
+    },
+    {
+     "nome": "Cocoa .45",
+     "nome_en": "Cocoa .45",
+     "preco": 1680,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "legendary",
+     "classe": "ARMA",
+     "foto": "t-icon-weapons-sk-holidaycoco-pistol.webp"
+    },
+    {
+     "nome": "Slicicle",
+     "nome_en": "Slicicle",
+     "preco": 1680,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "legendary",
+     "classe": "ARMA",
+     "foto": "icon-slicicle.webp"
+    },
+    {
+     "nome": "Hunter-killer",
+     "nome_en": "Hunter-killer",
+     "preco": 1680,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "legendary",
+     "classe": "ARMA",
+     "foto": "t-icon-weapons-assault-01.webp"
+    },
+    {
+     "nome": "Pain Train",
+     "nome_en": "Pain Train",
+     "preco": 1680,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "legendary",
+     "classe": "ARMA",
+     "foto": "t-icon-weapons-sk-rifle-holidaytrain-assault.webp"
+    },
+    {
+     "nome": "Esquema Épico",
+     "nome_en": "Esquema Épico",
+     "preco": 1000,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "epic",
+     "classe": "ESQUEMA",
+     "foto": "t-icon-schematic-card.webp"
+    },
+    {
+     "nome": "Papa Bear",
+     "nome_en": "Papa Bear",
+     "preco": 600,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "epic",
+     "classe": "ARMA",
+     "foto": "t-icon-weapons-teddyassaultrifle.webp"
+    },
+    {
+     "nome": "Zap-o-max",
+     "nome_en": "Zap-o-max",
+     "preco": 600,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "epic",
+     "classe": "ARMADILHA",
+     "foto": "t-icon-weapons-mechstructortrap.webp"
+    },
+    {
+     "nome": "Lectro Shock Rifle",
+     "nome_en": "Lectro Shock Rifle",
+     "preco": 600,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "epic",
+     "classe": "ARMA",
+     "foto": "t-icon-weapons-shockwaveassaultrifle.webp"
+    },
+    {
+     "nome": "Scrapper Spear",
+     "nome_en": "Scrapper Spear",
+     "preco": 600,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "epic",
+     "classe": "ARMA",
+     "foto": "t-icon-weapons-junksamuraispear.webp"
+    },
+    {
+     "nome": "Esquema Raro",
+     "nome_en": "Esquema Raro",
+     "preco": 400,
+     "quantidade": null,
+     "limite": null,
+     "raridade": "rare",
+     "classe": "ESQUEMA",
+     "foto": "t-icon-schematic-card.webp"
+    }
+   ]
+  }
+ }
+}

@@ -32,4 +32,5 @@ jobs:
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
           test -f estado/stw_estado.json && git add estado/stw_estado.json
+          git add docs/alertas/loja.json docs/alertas/img/loja 2>/dev/null || true
           git diff --staged --quiet || (git commit -m "atualiza estado do salve o mundo" && git pull --rebase && git push)

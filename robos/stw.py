@@ -569,6 +569,78 @@ def montar_armas(armas, dia):
     return imagem_loja(armas, ate(dia), "ARMAS NA LOJA"), "🔫 <b>Armas na loja do Salve o Mundo</b>" + RODAPE
 
 
+# ---------- loja para o site (Radar STW, aba Loja) ----------
+SITE = os.path.join(os.path.dirname(PASTA), "docs", "alertas")
+
+
+def _foto_site(it):
+    """Salva o icone do item em docs/alertas/img/loja e devolve o nome do arquivo (None se nao deu)."""
+    if it["nome"].endswith("Survivor"):
+        nome, origem = "sobrevivente", None
+    else:
+        nome = re.sub(r"[^a-z0-9]+", "-", (it["icone"] or "").rsplit("/", 1)[-1].rsplit(".", 1)[0].lower()).strip("-")
+        if not nome:
+            return None
+    destino = os.path.join(SITE, "img", "loja", nome + ".webp")
+    if os.path.exists(destino):
+        return nome + ".webp"
+    img = arte_do_item(it)
+    if img is None:
+        return None
+    img = img.convert("RGBA")
+    if img.getbbox():
+        img = img.crop(img.getbbox())
+    img.thumbnail((220, 220), Image.LANCZOS)
+    os.makedirs(os.path.dirname(destino), exist_ok=True)
+    img.save(destino, "WEBP", quality=88)
+    return nome + ".webp"
+
+
+def _item_site(it):
+    m = re.match(r"\((\d+)x\)\s*(.*)", it["nome"])
+    base = m[2] if m else it["nome"]
+    return {"nome": nome_pt(base), "nome_en": base, "preco": it["preco"],
+            "quantidade": int(m[1]) if m else None,            # o "10x" do pacote
+            "limite": it["qtd"] if it["qtd"] > 1 else None,    # quantas vezes cada pessoa pode comprar
+            "raridade": it["raridade"], "classe": it.get("classe"), "foto": _foto_site(it)}
+
+
+def loja_para_o_site(pagina, agora):
+    """Escreve docs/alertas/loja.json (a aba Loja le dele). Cada secao falha sozinha: fica o que ja estava."""
+    arq = os.path.join(SITE, "loja.json")
+    try:
+        with open(arq, encoding="utf-8") as f:
+            antigo = json.load(f)
+    except (OSError, ValueError):
+        antigo = {}
+    secoes = dict(antigo.get("secoes") or {})
+    evento = None
+    try:
+        evento = ler_loja(pagina, "Event Shop")
+    except Exception as e:
+        print("site: sem loja do evento:", e)
+    fim_ev = fim_na_epic()
+    plano = [("semanal", lambda: ler_loja(pagina), fim_da_loja_semanal(agora)),
+             ("herois", lambda: so_herois(evento), fim_ev), ("armas", lambda: so_armas(evento), fim_ev)]
+    for chave, ler, fim in plano:
+        try:
+            itens = ler()
+            sig = assinatura(itens)
+            velho = secoes.get(chave) or {}
+            fim_iso = fim.isoformat() if fim else (velho.get("fim") if velho.get("sig") == sig else None)
+            if itens:
+                secoes[chave] = {"sig": sig, "fim": fim_iso, "itens": [_item_site(i) for i in itens]}
+        except Exception as e:
+            print("site: loja", chave, "nao atualizou:", repr(e))
+    if secoes == (antigo.get("secoes") or {}):
+        return False
+    os.makedirs(SITE, exist_ok=True)
+    with open(arq, "w", encoding="utf-8") as f:
+        json.dump({"atualizado": agora.isoformat(), "secoes": secoes}, f, ensure_ascii=False, indent=1)
+    print("loja.json do site atualizado")
+    return True
+
+
 # ---------- repeticao da loja do evento ----------
 _FIM = []      # consulta a Epic uma vez por execucao
 
@@ -735,6 +807,12 @@ def main():
             gravar(estado)
     except Exception as e:
         print("erro na Lhama gratis:", e)
+
+    try:                                    # aba Loja do Radar STW: nunca atrapalha o Telegram
+        if loja:
+            loja_para_o_site(loja, agora)
+    except Exception as e:
+        print("erro na loja do site:", repr(e))
 
     try:
         if loja:

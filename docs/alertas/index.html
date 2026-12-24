@@ -196,6 +196,26 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 .vazio{text-align:center;color:#bcd2ff;padding:22px 10px;background:rgba(7,12,46,.72);border:1px dashed #4f78cc;border-radius:14px;margin-top:8px}
 .obra{text-align:center;padding:30px 14px;background:rgba(7,12,46,.72);border:1px dashed #4f78cc;border-radius:14px;color:#bcd2ff}
 .obra b{display:block;color:#fff;font-size:20px;margin-bottom:6px}
+/* aba Loja */
+.lj-tabs{display:flex;gap:8px;margin-bottom:10px}
+.lj-tab{flex:1;border:1px solid #4f78cc;background:rgba(10,18,64,.72);border-radius:12px;padding:11px 4px;font-weight:800;font-size:14px;cursor:pointer;min-height:44px}
+.lj-tab.on{background:#ffd21f;color:#13204a;border-color:#ffd21f}
+.lj-val{display:flex;align-items:center;gap:10px;background:rgba(7,12,46,.78);border:1px solid #4f78cc;border-radius:14px;padding:11px 13px;margin-bottom:10px}
+.lj-val .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#2ee66b;box-shadow:0 0 10px #2ee66b}
+.lj-val b{display:block;font-size:16px}.lj-val small{color:#bcd2ff;font-size:12px}
+.lj-val.fim .dot{background:#ff4d6d;box-shadow:0 0 10px #ff4d6d}
+.lj-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lj-c{position:relative;display:flex;flex-direction:column;background:rgba(7,12,46,.78);border:1px solid #4f78cc;border-bottom:4px solid var(--rc,#94a3b8);border-radius:14px;overflow:hidden}
+.lj-img{position:relative;aspect-ratio:1/.85;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,var(--rc,#94a3b8) 0,rgba(7,12,46,.15) 78%);padding:10px}
+.lj-img img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
+.lj-img .ini{font-weight:900;font-size:34px;opacity:.7}
+.lj-q{position:absolute;top:7px;right:7px;background:#13204a;border:1px solid #ffd21f;color:#ffd21f;border-radius:9px;padding:2px 8px;font-weight:900;font-size:14px}
+.lj-cl{position:absolute;top:7px;left:7px;background:rgba(19,32,74,.9);border-radius:9px;padding:2px 7px;font-weight:800;font-size:11px;letter-spacing:.4px}
+.lj-t{padding:9px 10px 4px;font-weight:800;font-size:14px;line-height:1.2;min-height:2.6em}
+.lj-p{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 10px 10px;font-weight:900;color:#ffd21f;font-size:16px}
+.lj-p small{color:#bcd2ff;font-weight:600;font-size:11px;text-align:right}
+.lj-ouro{display:inline-block;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a8,#ffd21f 55%,#b8860b);margin-right:5px;vertical-align:-1px}
+@media (min-width:700px){.lj-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* detalhe da missão */
 #folha{position:fixed;inset:0;z-index:20;background:rgba(5,10,30,.7);display:flex;align-items:flex-end;justify-content:center}
 #folha .f{width:100%;max-width:520px;max-height:85vh;overflow:auto;background:#0e2150;border:1px solid #4f78cc;border-radius:20px 20px 0 0;padding:16px 16px 28px}
@@ -242,8 +262,9 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 <div class="app">
   <div id="tut" class="tut" hidden><b id="tuttit" data-t="tut_t"></b><p id="tuttxt" data-t="tut_x"></p><button id="tutok" data-t="tut_ok"></button><button class="pular" id="tutpula" data-t="tut_pula"></button></div>
   <div class="topo"><div><h1>RADAR STW</h1><div class="sub" data-t="sub"></div></div><div class="dir"><div class="lang" id="lang"><button type="button" data-l="pt">PT</button><button type="button" data-l="en">EN</button></div><img class="logo" src="img/logo.webp" alt="Lorivas"><button class="instbtn" id="instbtn" type="button" hidden data-t="inst_s"></button></div></div>
-  <div class="abas" id="abas"><div class="aba on" data-a="alertas"><span data-t="aba_alertas"></span></div><div class="aba" data-a="diarias"><span data-t="aba_diarias"></span><small data-t="obra"></small></div><div class="aba" data-a="loja"><span data-t="aba_loja"></span><small data-t="obra"></small></div></div>
+  <div class="abas" id="abas"><div class="aba on" data-a="alertas"><span data-t="aba_alertas"></span></div><div class="aba" data-a="diarias"><span data-t="aba_diarias"></span><small data-t="obra"></small></div><div class="aba" data-a="loja"><span data-t="aba_loja"></span></div></div>
 
+  <div id="lojaTab" hidden><div class="lj-tabs" id="ljTabs"></div><div id="ljVal"></div><div id="ljGrid"></div></div>
   <div id="obra" class="obra" hidden><b id="obratit"></b><span id="obratxt"></span></div>
 
   <div id="alertas"><div class="cols"><div class="col-a">
@@ -310,7 +331,7 @@ var I={
  sub:["Alertas de missão do Salve o Mundo, atualizados todo dia às 21h","Save the World mission alerts, updated daily at 9 PM (Brasília)"],sh_b:["Compartilhar","Share"],sh_txt:["Alertas do Salve o Mundo de ","Save the World alerts of "],sh_ok:["Link copiado ✓","Link copied ✓"],
  aba_alertas:["Alertas","Alerts"],aba_diarias:["Diárias","Dailies"],aba_loja:["Loja STW","STW Shop"],obra:["em construção","coming soon"],
  obra_dia_t:["Diárias — em construção","Dailies — coming soon"],obra_dia_x:["Em breve: diga a missão diária (ex.: destruir 300 ursos) e o Radar mostra os melhores mapas para ela.","Soon: tell the daily quest (e.g. destroy 300 husks) and the Radar shows the best maps for it."],
- obra_loja_t:["Loja Salve o Mundo — em construção","Save the World Shop — coming soon"],obra_loja_x:["Em breve aqui.","Coming soon."],
+ lj_semanal:["Semanal","Weekly"],lj_herois:["Heróis","Heroes"],lj_armas:["Armas","Weapons"],lj_vale:["Vale até {d}","Valid until {d}"],lj_valeh:["horário de Brasília · faltam {f}","Brasília time · {f} left"],lj_semdata:["Sem data de fim confirmada","End date not confirmed"],lj_virando:["A loja está virando","The shop is rotating"],lj_virx:["Os itens novos entram já já. Volte daqui a pouco.","New items arrive soon. Check back in a bit."],lj_ouro:["ouro","gold"],lj_limite:["limite {n}","limit {n}"],lj_vazio:["Nada na loja agora.","Nothing in the shop right now."],lj_erro:["Não consegui abrir a loja. Tente de novo em instantes.","Couldn't load the shop. Try again soon."],lj_atu:["Atualizada em {d}","Updated {d}"],
  tut_t:["Bem-vindo ao Radar STW","Welcome to Radar STW"],tut_x:["Quer um tour rápido de 30 segundos pra aprender a usar, igual tutorial de jogo?","Want a quick 30-second tour, like a game tutorial?"],tut_ok:["Fazer o tutorial","Take the tour"],tut_pula:["Pular","Skip"],tut_prox:["Próximo","Next"],tut_fechar:["Fechar","Close"],
  globo_aria:["Globo do Salve o Mundo: escolha um mapa","Save the World globe: pick a map"],
  seg_todos:["Todos","All"],seg_camp:["Campanha","Campaign"],seg_av:["Aventura","Adventure"],
@@ -423,8 +444,46 @@ var abaAtual="alertas";
 function abaTxt(){var k=abaAtual;if(k==="diarias"){$("obratit").textContent=t("obra_dia_t");$("obratxt").textContent=t("obra_dia_x")}if(k==="loja"){$("obratit").textContent=t("obra_loja_t");$("obratxt").textContent=t("obra_loja_x")}}
 $("abas").onclick=function(ev){var a=ev.target.closest(".aba");if(!a)return;
   Array.prototype.forEach.call($("abas").children,function(x){x.classList.toggle("on",x===a)});
-  var k=a.dataset.a;abaAtual=k;$("alertas").hidden=k!=="alertas";$("obra").hidden=k==="alertas";abaTxt();
+  var k=a.dataset.a;abaAtual=k;$("alertas").hidden=k!=="alertas";$("lojaTab").hidden=k!=="loja";$("obra").hidden=k!=="diarias";abaTxt();if(k==="loja")carregaLoja();
   gc("aba/"+k)};
+
+// ---- aba Loja ----
+var LOJA=null,ljSecao="semanal",ljTimer=null;
+var LJ_COR={mythic:"#ffd21f",legendary:"#fb923c",epic:"#c084fc",rare:"#60a5fa",uncommon:"#4ade80",common:"#94a3b8"};
+function carregaLoja(){
+  fetch("loja.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})
+  .then(function(d){if(!d||!d.secoes)throw 0;LOJA=d;try{localStorage.setItem("loja",JSON.stringify(d))}catch(x){}desenhaLoja()})
+  .catch(function(){var c=null;try{c=JSON.parse(localStorage.getItem("loja"))}catch(x){}
+    if(c&&c.secoes){LOJA=c;desenhaLoja()}else $("ljGrid").innerHTML='<div class="vazio">'+t("lj_erro")+'</div>'});
+}
+function ljData(iso){
+  var p={};new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(iso)).forEach(function(x){p[x.type]=x.value});
+  if(LANG==="en")return p.month+"/"+p.day+" at "+p.hour+":"+p.minute;
+  return p.day+"/"+p.month+" às "+(p.minute==="00"?(+p.hour)+"h":p.hour+"h"+p.minute);
+}
+function ljFalta(ms){var m=Math.floor(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;
+  return d>0?d+"d "+h+"h":h>0?h+"h "+mi+"min":mi+"min"}
+function desenhaLoja(){
+  if(!LOJA)return;clearTimeout(ljTimer);
+  var ORD=["semanal","herois","armas"],tabs="";
+  ORD.forEach(function(k){if(LOJA.secoes[k])tabs+='<button type="button" class="lj-tab'+(k===ljSecao?" on":"")+'" data-k="'+k+'">'+t("lj_"+k)+'</button>'});
+  $("ljTabs").innerHTML=tabs;
+  var sec=LOJA.secoes[ljSecao];if(!sec){ljSecao="semanal";sec=LOJA.secoes.semanal}
+  if(!sec){$("ljVal").innerHTML="";$("ljGrid").innerHTML='<div class="vazio">'+t("lj_vazio")+'</div>';return}
+  var agora=Date.now(),fim=sec.fim?new Date(sec.fim).getTime():null,vencida=fim&&agora>=fim;
+  if(vencida){   // venceu e a nova ainda nao chegou: nunca mostra item vencido como se valesse
+    $("ljVal").innerHTML='<div class="lj-val fim"><span class="dot"></span><div><b>'+t("lj_virando")+'</b><small>'+t("lj_virx")+'</small></div></div>';
+    $("ljGrid").innerHTML="";ljTimer=setTimeout(carregaLoja,60000);return}
+  $("ljVal").innerHTML='<div class="lj-val"><span class="dot"></span><div>'+(fim?'<b>'+fmt(t("lj_vale"),{d:ljData(sec.fim)})+'</b><small>'+fmt(t("lj_valeh"),{f:ljFalta(fim-agora)})+'</small>':'<b>'+t("lj_semdata")+'</b>')+'</div></div>';
+  var h="";sec.itens.forEach(function(i){
+    var cor=LJ_COR[i.raridade]||LJ_COR.common,nome=LANG==="en"?(i.nome_en||i.nome):i.nome;
+    h+='<div class="lj-c" style="--rc:'+cor+'"><div class="lj-img">'+(i.foto?'<img src="img/loja/'+esc(i.foto)+'" alt="" loading="lazy" onerror="this.remove()">':'<span class="ini">'+esc((nome[0]||"?").toUpperCase())+'</span>')
+     +(i.quantidade?'<span class="lj-q">'+i.quantidade+'x</span>':'')+(i.classe&&i.classe!=="ARMA"?'<span class="lj-cl">'+esc(i.classe)+'</span>':'')+'</div>'
+     +'<div class="lj-t">'+esc(nome)+'</div><div class="lj-p"><span><i class="lj-ouro"></i>'+num(i.preco)+'</span>'+(i.limite?'<small>'+fmt(t("lj_limite"),{n:i.limite})+'</small>':'')+'</div></div>'});
+  $("ljGrid").innerHTML='<div class="lj-grid">'+h+'</div>';
+  ljTimer=setTimeout(desenhaLoja,fim-agora>3600000?60000:15000);   // atualiza o "faltam" e vira sozinha no horario
+}
+$("ljTabs").onclick=function(ev){var b=ev.target.closest(".lj-tab");if(!b)return;ljSecao=b.dataset.k;desenhaLoja();gc("loja/"+ljSecao)};
 
 // ---- topo e calendario ----
 function dataTopo(){
@@ -831,7 +890,7 @@ function aplicaIdioma(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-tp]"),function(el){el.placeholder=t(el.dataset.tp)});
   Array.prototype.forEach.call(document.querySelectorAll("[data-ta]"),function(el){el.setAttribute("aria-label",t(el.dataset.ta))});
   Array.prototype.forEach.call($("lang").children,function(b){b.classList.toggle("on",b.dataset.l===LANG)});
-  tutTxt();abaTxt();fmsg();contagem();
+  tutTxt();abaTxt();fmsg();contagem();if(LOJA)desenhaLoja();
   if(e.dia){montarTipos();dataTopo();if(!$("cal").hidden)desenharCal();desenharTudo()}else $("datatxt").textContent=t("carregando");
 }
 $("lang").onclick=function(ev){var b=ev.target.closest("button");if(!b||b.dataset.l===LANG)return;LANG=b.dataset.l;try{localStorage.setItem("lang",LANG)}catch(x){}gc("idioma/"+LANG);aplicaIdioma()};
@@ -868,7 +927,7 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v56";
+var VERSAO="alertas-v58";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>
