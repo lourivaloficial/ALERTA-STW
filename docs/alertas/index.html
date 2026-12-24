@@ -224,6 +224,18 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 .vazio{text-align:center;color:#bcd2ff;padding:22px 10px;background:rgba(7,12,46,.72);border:1px dashed #4f78cc;border-radius:14px;margin-top:8px}
 .obra{text-align:center;padding:30px 14px;background:rgba(7,12,46,.72);border:1px dashed #4f78cc;border-radius:14px;color:#bcd2ff}
 .obra b{display:block;color:#fff;font-size:20px;margin-bottom:6px}
+/* contador de V-Bucks */
+.vbtot{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:6px 0 0;padding:9px 12px;border-radius:12px;border:1px solid rgba(188,210,255,.35);background:rgba(7,12,46,.55);color:#bcd2ff;font-weight:700;font-size:13px;cursor:pointer;min-height:44px}
+.vbtot img{width:22px;height:22px;object-fit:contain}.vbtot i{font-style:normal;color:#ffd21f}
+#vbm{position:fixed;inset:0;z-index:30;background:rgba(5,10,30,.82);display:flex;align-items:center;justify-content:center;padding:14px}
+#vbm .im{background:#0b1e4d;border:1px solid #4f78cc;border-radius:18px;max-width:460px;width:100%;max-height:100%;overflow:auto;padding:16px}
+#vbm h3{margin:0 0 2px;font-size:19px}#vbm .sb{color:#bcd2ff;font-size:13px;margin-bottom:12px}
+.vbt-tabs{display:flex;gap:6px;margin-bottom:12px}.vbt-tabs button{flex:1;min-height:42px;border-radius:10px;border:1px solid #4f78cc;background:rgba(10,18,64,.8);font-weight:800;font-size:13px;cursor:pointer}.vbt-tabs button.on{background:#ffd21f;color:#13204a;border-color:#ffd21f}
+.vbt-n{display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 0 6px;font-size:54px;font-weight:900;color:#ffd21f;line-height:1}
+.vbt-n img{width:56px;height:56px;object-fit:contain}
+.vbt-d{text-align:center;color:#bcd2ff;font-size:13px;margin-bottom:12px}
+.vbt-l{border-top:1px solid rgba(255,255,255,.12);padding-top:10px;font-size:14px}.vbt-l div{display:flex;justify-content:space-between;padding:5px 2px}.vbt-l b{color:#ffd21f}
+#vbm .fx{width:100%;margin-top:12px;min-height:46px;border-radius:12px;border:1px solid #4f78cc;background:rgba(10,18,64,.8);font-weight:800;cursor:pointer}
 /* aba Loja */
 .lj-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px}
 .lj-tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
@@ -323,6 +335,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
     <div id="avisos"></div>
     <button class="vb" id="vb" type="button" hidden></button>
     <div class="cont" id="cont"></div>
+    <button class="vbtot" id="vbtot" type="button"><img src="img/icones/vbucks-g.webp" alt=""><span data-t="tot_b"></span><i>›</i></button>
     <div class="dest" id="dest" hidden></div>
 
     <div class="palco">
@@ -378,7 +391,7 @@ var FOTO_PADRAO={vbucks:"icones/vbucks-g.webp",herois:"fotos/T-Soldier-HID-Comma
 // ---- idioma (PT/EN): a escolha fica so no aparelho ----
 var LANG="pt";try{var _l=localStorage.getItem("lang");LANG=_l==="en"||_l==="pt"?_l:((navigator.language||"pt").toLowerCase().indexOf("pt")===0?"pt":"en")}catch(x){}
 var I={
- sub:["Alertas de missão do Salve o Mundo, atualizados todo dia às 21h","Save the World mission alerts, updated daily at 9 PM (Brasília)"],sh_b:["Compartilhar","Share"],img_b:["Imagem p/ WhatsApp","Image for WhatsApp"],img_tit:["ALERTAS","ALERTS"],img_tudo:["Todos os alertas","All alerts"],img_rec1:["recompensa","reward"],img_recn:["recompensas","rewards"],img_mais:["+ {n} no Radar STW","+ {n} more on Radar STW"],img_cod:["Código de criador: lorivas","Creator code: lorivas"],img_vazio:["Nada na lista para gerar a imagem.","Nothing in the list to make an image."],img_gerando:["Gerando a imagem…","Making the image…"],img_erro:["Não consegui gerar a imagem. Tente de novo.","Couldn't make the image. Try again."],img_sh:["Compartilhar","Share"],img_dl:["Baixar imagem","Download image"],img_fx:["Fechar","Close"],sh_txt:["Alertas do Salve o Mundo de ","Save the World alerts of "],sh_ok:["Link copiado ✓","Link copied ✓"],
+ sub:["Alertas de missão do Salve o Mundo, atualizados todo dia às 21h","Save the World mission alerts, updated daily at 9 PM (Brasília)"],sh_b:["Compartilhar","Share"],tot_b:["V-Bucks que os alertas já deram","V-Bucks the alerts have given"],tot_t:["V-Bucks dados pelos alertas","V-Bucks given by the alerts"],tot_7:["7 dias","7 days"],tot_30:["30 dias","30 days"],tot_365:["1 ano","1 year"],tot_all:["Tudo","All time"],tot_desde:["Contando desde {d}","Counting since {d}"],tot_dias:["{a} de {b} dias tiveram V-Bucks","{a} of {b} days had V-Bucks"],tot_rec:["Últimos dias com V-Bucks","Latest days with V-Bucks"],tot_nada:["Ainda nenhum dia com V-Bucks nesse período.","No V-Bucks days in this period yet."],tot_erro:["Não consegui abrir o contador. Tente de novo.","Could not load the counter. Try again."],tot_fx:["Fechar","Close"],img_b:["Imagem p/ WhatsApp","Image for WhatsApp"],img_tit:["ALERTAS","ALERTS"],img_tudo:["Todos os alertas","All alerts"],img_rec1:["recompensa","reward"],img_recn:["recompensas","rewards"],img_mais:["+ {n} no Radar STW","+ {n} more on Radar STW"],img_cod:["Código de criador: lorivas","Creator code: lorivas"],img_vazio:["Nada na lista para gerar a imagem.","Nothing in the list to make an image."],img_gerando:["Gerando a imagem…","Making the image…"],img_erro:["Não consegui gerar a imagem. Tente de novo.","Couldn't make the image. Try again."],img_sh:["Compartilhar","Share"],img_dl:["Baixar imagem","Download image"],img_fx:["Fechar","Close"],sh_txt:["Alertas do Salve o Mundo de ","Save the World alerts of "],sh_ok:["Link copiado ✓","Link copied ✓"],
  aba_alertas:["Alertas","Alerts"],aba_diarias:["Diárias","Dailies"],aba_loja:["Loja","Shop"],novo:["NOVO","NEW"],breve:["EM BREVE","SOON"],obra:["em construção","coming soon"],
  obra_dia_t:["Diárias — em construção","Dailies — coming soon"],obra_dia_x:["Em breve: diga a missão diária (ex.: destruir 300 ursos) e o Radar mostra os melhores mapas para ela.","Soon: tell the daily quest (e.g. destroy 300 husks) and the Radar shows the best maps for it."],
  g_personagens:["Heróis, defensores e sobreviventes","Heroes, defenders & survivors"],g_armas:["Armas","Weapons"],g_perks:["Melhorias de arma","Weapon upgrades"],g_evolucao:["Materiais de evolução","Evolution materials"],g_mythic:["Míticos","Mythic"],g_legendary:["Lendários","Legendary"],g_epic:["Épicos","Epic"],g_rare:["Raros","Rare"],g_uncommon:["Incomuns","Uncommon"],g_common:["Comuns","Common"],g_ARMA:["Armas","Weapons"],g_ARMADILHA:["Armadilhas","Traps"],g_ESQUEMA:["Esquemas","Schematics"],g_outros:["Outros","Other"],rl_mythic:["MÍTICO","MYTHIC"],rl_legendary:["LENDÁRIO","LEGENDARY"],rl_epic:["ÉPICO","EPIC"],rl_rare:["RARO","RARE"],rl_uncommon:["INCOMUM","UNCOMMON"],rl_common:["COMUM","COMMON"],lj_semanal:["Semanal","Weekly"],lj_herois:["Heróis","Heroes"],lj_armas:["Armas","Weapons"],lj_vale:["Vale até {d}","Valid until {d}"],lj_valeh:["horário de Brasília · faltam {f}","Brasília time · {f} left"],lj_semdata:["Sem data de fim confirmada","End date not confirmed"],lj_virando:["A loja está virando","The shop is rotating"],lj_virx:["Os itens novos entram já já. Volte daqui a pouco.","New items arrive soon. Check back in a bit."],lj_ouro:["ouro","gold"],lj_limite:["limite {n}","limit {n}"],lj_vazio:["Nada na loja agora.","Nothing in the shop right now."],lj_erro:["Não consegui abrir a loja. Tente de novo em instantes.","Couldn't load the shop. Try again soon."],lj_atu:["Atualizada em {d}","Updated {d}"],
@@ -496,6 +509,31 @@ $("abas").onclick=function(ev){var a=ev.target.closest(".aba");if(!a)return;
   Array.prototype.forEach.call($("abas").children,function(x){x.classList.toggle("on",x===a)});
   var k=a.dataset.a;abaAtual=k;$("alertas").hidden=k!=="alertas";$("lojaTab").hidden=k!=="loja";$("obra").hidden=k!=="diarias";abaTxt();if(k==="loja"){carregaLoja();try{localStorage.setItem("lojaVisto","1")}catch(x){}$("seloNovo").hidden=true}
   gc("aba/"+k)};
+
+// ---- contador de V-Bucks (vbucks.json: livro-caixa que o robo atualiza todo dia) ----
+var VBT=null,vbtJanela=7;
+function vbtDia(iso){var p=iso.split("-");return LANG==="en"?p[1]+"/"+p[2]+"/"+p[0]:p[2]+"/"+p[1]+"/"+p[0]}
+function vbtDesenha(){
+  var m=$("vbm");if(!m||!VBT)return;
+  var hj=new Date(e.dia&&e.dia.data?e.dia.data+"T12:00:00":Date.now()),dias=Object.keys(VBT.dias).sort(),sel=[];
+  dias.forEach(function(d){var idade=Math.round((hj-new Date(d+"T12:00:00"))/864e5);if(vbtJanela===0||(idade>=0&&idade<vbtJanela))sel.push(d)});
+  var tot=sel.reduce(function(a,d){return a+(VBT.dias[d]||0)},0),com=sel.filter(function(d){return VBT.dias[d]>0});
+  var tabs="";[7,30,365,0].forEach(function(j){tabs+='<button type="button" data-j="'+j+'" class="'+(j===vbtJanela?"on":"")+'">'+t("tot_"+(j||"all"))+'</button>'});
+  var rec=com.slice(-5).reverse().map(function(d){return '<div><span>'+vbtDia(d)+'</span><b>'+num(VBT.dias[d])+' V-Bucks</b></div>'}).join("");
+  $("vbmc").innerHTML='<div class="vbt-tabs">'+tabs+'</div><div class="vbt-n"><img src="img/icones/vbucks-g.webp" alt="">'+num(tot)+'</div>'
+   +'<div class="vbt-d">'+fmt(t("tot_dias"),{a:com.length,b:sel.length})+'<br>'+fmt(t("tot_desde"),{d:vbtDia(VBT.inicio)})+'</div>'
+   +'<div class="vbt-l">'+(rec?'<div style="color:#bcd2ff;font-size:12px"><span>'+t("tot_rec")+'</span></div>'+rec:'<div><span>'+t("tot_nada")+'</span></div>')+'</div>';
+}
+$("vbtot").onclick=function(){
+  gc("vbucks/contador");
+  var m=$("vbm");
+  if(!m){m=document.createElement("div");m.id="vbm";m.innerHTML='<div class="im" role="dialog" aria-modal="true"><h3 id="vbmt"></h3><div class="sb">Radar STW</div><div id="vbmc"></div><button type="button" class="fx" id="vbfx"></button></div>';document.body.appendChild(m);
+    m.onclick=function(ev){if(ev.target===m)m.hidden=true;var b=ev.target.closest("[data-j]");if(b){vbtJanela=+b.dataset.j;vbtDesenha()}};
+    $("vbfx").onclick=function(){m.hidden=true}}
+  $("vbmt").textContent=t("tot_t");$("vbfx").textContent=t("tot_fx");m.hidden=false;$("vbmc").innerHTML="";
+  fetch("vbucks.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})
+   .then(function(d){if(!d||!d.dias)throw 0;VBT=d;vbtDesenha()}).catch(function(){$("vbmc").innerHTML='<div class="vazio">'+t("tot_erro")+'</div>'});
+};
 
 // ---- aba Loja ----
 (function(){var visto=false;try{visto=!!localStorage.getItem("lojaVisto")}catch(x){}
@@ -1013,7 +1051,7 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v68";
+var VERSAO="alertas-v69";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>

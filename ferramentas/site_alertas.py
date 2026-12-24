@@ -217,6 +217,44 @@ def guardar_historico(publico, pasta=PASTA):
     os.replace(atual + ".tmp", atual)
 
 
+CONTADOR = "vbucks.json"
+
+
+def vbucks_do_dia(publico):
+    return sum(int(x.get("vbucks") or 0) for x in publico.get("vbucks") or [])
+
+
+def atualizar_contador(publico, pasta=PASTA):
+    """Livro-caixa dos V-Bucks que os alertas deram: vbucks.json {"inicio", "dias": {AAAA-MM-DD: total}}.
+    Nunca e apagado (o historico guarda so 30 dias). O dia vale pela ultima versao publicada; dia que nao
+    passou pelo robo nao entra (nada inventado)."""
+    caminho = os.path.join(pasta, CONTADOR)
+    try:
+        led = json.load(open(caminho, encoding="utf-8"))
+        dias = dict(led.get("dias") or {})
+    except (OSError, ValueError):
+        dias = {}
+    hist = os.path.join(pasta, HISTORICO)
+    if os.path.isdir(hist):                              # primeira vez: aproveita os dias ja guardados
+        for nome in os.listdir(hist):
+            if re.fullmatch(r"\d{4}-\d\d-\d\d\.json", nome) and nome[:-5] not in dias:
+                try:
+                    d = json.load(open(os.path.join(hist, nome), encoding="utf-8"))
+                    dias[d["data"]] = vbucks_do_dia(d)
+                except (OSError, ValueError, KeyError):
+                    pass
+    dias[publico["data"]] = vbucks_do_dia(publico)
+    novo = {"inicio": min(dias), "dias": dict(sorted(dias.items()))}
+    try:
+        if json.load(open(caminho, encoding="utf-8")) == novo:
+            return
+    except (OSError, ValueError):
+        pass
+    with open(caminho + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(novo, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(caminho + ".tmp", caminho)
+
+
 def publicar(mundo, agora):
     import instagram_alertas as ig, alertas, epic
     grupos = alertas.separar(epic.missoes(mundo))
@@ -237,6 +275,10 @@ def publicar(mundo, agora):
         guardar_historico(publico)
     except Exception as e:
         print("historico falhou (o dia de hoje ja foi publicado):", repr(e))
+    try:                                                 # contador de V-Bucks: tambem um extra isolado
+        atualizar_contador(publico)
+    except Exception as e:
+        print("contador de V-Bucks falhou:", repr(e))
 
 
 def main():
@@ -244,7 +286,7 @@ def main():
         dados = json.load(open(sys.argv[sys.argv.index("--de") + 1], encoding="utf-8-sig"))
         pasta = sys.argv[sys.argv.index("--saida") + 1] if "--saida" in sys.argv else PASTA
         publico = limpar(dados)
-        print(gravar(publico, pasta)); guardar_historico(publico, pasta); return
+        print(gravar(publico, pasta)); guardar_historico(publico, pasta); atualizar_contador(publico, pasta); return
     import epic, alertas
     try:
         mundo = epic.baixar_mundo()
