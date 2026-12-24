@@ -287,21 +287,16 @@
   "1ERocR0K1ryyQInXjz9pECCF3eg-V5q9X": {
    "nome": "24-12-2026/16h09 - Horas Infinitas XP em dobro 26-12",
    "quando": "2026-12-24T19:22:24.544928+00:00"
+  },
+  "1ocJ0yd00m0MhYdlMZoHRjd7QWAFEWcwJ": {
+   "nome": "24-12-2026/16h50 - Divulgacao Radar STW atualizacao Loja",
+   "quando": "2026-12-24T19:52:20.921180+00:00"
   }
  },
  "avisados": {
   "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": "23-12-2026/12h39 - Jovens Titas showcase em jogo"
  },
  "assuntos": [
-  [
-   [
-    "friends",
-    "smiling",
-    "teaser"
-   ],
-   "2026-12-21T01:52:44.510933+00:00",
-   true
-  ],
   [
    [
     "family",
@@ -681,6 +676,16 @@
    ],
    "2026-12-24T19:22:43.912173+00:00",
    false
+  ],
+  [
+   [
+    "atualizacao",
+    "divulgacao",
+    "loja",
+    "radar"
+   ],
+   "2026-12-24T19:52:37.367019+00:00",
+   false
   ]
  ],
  "textos": {
@@ -691,6 +696,7 @@
   "077650edc7f381c4db7365ca615663d662fe139a": "24-12-2026/13h47 - Elementais Congelados atraso Epic",
   "a5cf37254466680e35ca986a298c7a8dddbd7040": "24-12-2026/14h14 - Jovens Titas trailer oficial",
   "3f0e5d4fe5547dac06121635218a7e533f842d0c": "24-12-2026/15h39 - Elementais Congelados liberados Epic",
-  "3129d45ab8d0fc48b59b852cfc1a93debd4f2e2d": "24-12-2026/16h09 - Horas Infinitas XP em dobro 26-12"
+  "3129d45ab8d0fc48b59b852cfc1a93debd4f2e2d": "24-12-2026/16h09 - Horas Infinitas XP em dobro 26-12",
+  "2fed5b219761684fc8f87345a74fe0ccae78f1e6": "24-12-2026/16h50 - Divulgacao Radar STW atualizacao Loja"
  }
 }
