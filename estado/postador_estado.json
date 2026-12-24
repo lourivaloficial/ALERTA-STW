@@ -271,22 +271,16 @@
   "1bgxgR2ioIhW7fh4Y2HQpz1nsdxCaAVvu": {
    "nome": "24-12-2026/13h13 - Guerreiras do K-Pop showcase",
    "quando": "2026-12-24T16:22:24.499822+00:00"
+  },
+  "15EEVkhHdM--tBuKnW_XBeb1OWU_84Noc": {
+   "nome": "24-12-2026/13h47 - Elementais Congelados atraso Epic",
+   "quando": "2026-12-24T16:52:22.221095+00:00"
   }
  },
  "avisados": {
   "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": "23-12-2026/12h39 - Jovens Titas showcase em jogo"
  },
  "assuntos": [
-  [
-   [
-    "collaborazione",
-    "kardashian",
-    "nuova",
-    "usci"
-   ],
-   "2026-12-20T20:03:18.952772+00:00",
-   false
-  ],
   [
    [
     "dalle",
@@ -673,12 +667,22 @@
    ],
    "2026-12-24T16:22:41.737126+00:00",
    true
+  ],
+  [
+   [
+    "atraso",
+    "congelados",
+    "elementais"
+   ],
+   "2026-12-24T16:52:38.793571+00:00",
+   false
   ]
  ],
  "textos": {
   "03eb617f6841bab513698df02feff0122a328e99": "23-12-2026/22h17 - Loja semanal Salve o Mundo e armas",
   "8f8253d132e4b51ea468100cd7d12fc4336b64d2": "24-12-2026/11h02 - 👻 La variante GHIACCIATA degli Spiritelli è ora di",
   "c00d286960013a37028e075de5944920836044be": "24-12-2026/13h08 - Jogo gratis Epic Sea of Stars Sunset Edition",
-  "1e8b071072cb7557f707f73820ec8687d1b16006": "24-12-2026/13h13 - Guerreiras do K-Pop showcase"
+  "1e8b071072cb7557f707f73820ec8687d1b16006": "24-12-2026/13h13 - Guerreiras do K-Pop showcase",
+  "077650edc7f381c4db7365ca615663d662fe139a": "24-12-2026/13h47 - Elementais Congelados atraso Epic"
  }
 }
