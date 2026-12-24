@@ -130,10 +130,17 @@ h1{margin:0;font-style:italic;letter-spacing:.5px;font-size:30px;font-weight:900
 .vb.sim:after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:vbbrilho 4s ease-in-out infinite}
 .vbmoeda{width:1.35em;height:1.35em;object-fit:contain;vertical-align:-.35em;margin-right:4px}
 .vb.sim{animation:vbpulsa 2.8s ease-in-out infinite;will-change:transform}
-.vb.sim img{animation:vbgira 6s linear infinite;transform-origin:50% 50%;backface-visibility:visible}
 @keyframes vbpulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
-@keyframes vbgira{0%{transform:perspective(260px) rotateY(0)}100%{transform:perspective(260px) rotateY(360deg)}}
-@media (prefers-reduced-motion:reduce){.vb.sim,.vb.sim img{animation:none}}
+/* moeda com espessura: faces na frente e atras + fatias escuras no meio formam a borda */
+.m3d{flex:none;width:48px;height:48px;perspective:380px;display:block}
+.m3d-in{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;animation:vbgira 4.5s linear infinite}
+.m3d-in img,.m3d-in i{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
+.m3d-in i{left:calc(50% - 3.3px);top:calc(50% - 4px);width:6.6px;height:8px}
+.m3d-in img{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.m3d-in img.fr{transform:translateZ(4px)}
+.m3d-in img.tr{transform:rotateY(180deg) translateZ(4px)}
+@keyframes vbgira{to{transform:rotateY(360deg)}}
+@media (prefers-reduced-motion:reduce){.vb.sim,.m3d-in{animation:none}}
 @keyframes vbbrilho{0%,70%{left:-80px}100%{left:110%}}
 .vb.nao{background:#2b3245;color:#b8c0d4;border:1px solid rgba(184,192,212,.35)}
 .vb.nao img{filter:grayscale(1);opacity:.5}
@@ -733,11 +740,14 @@ function desenharVB(){
   var b=$("vb");if(!e.dia){b.hidden=true;return}
   var L=linhas().filter(function(x){return x.tipo==="vbucks"}),eh=e.dia.data===hoje(),d=ddmm(e.dia.data);
   var moeda='<img src="img/icones/vbucks.webp" alt="">';
+  var fatias="";for(var k=0;k<40;k++){var a=k*9,l=46+16*Math.cos(a*Math.PI/180);   // borda da moeda: anel de 40 faixas de 8px de espessura
+    fatias+='<i style="transform:rotateZ('+a+'deg) translateY(-22.6px) rotateX(90deg);background:hsl(200,30%,'+l.toFixed(0)+'%)"></i>'}
+  var moeda3d='<span class="m3d" aria-hidden="true"><span class="m3d-in">'+fatias+'<img class="fr" src="img/icones/vbucks.webp" alt=""><img class="tr" src="img/icones/vbucks.webp" alt=""></span></span>';
   if(L.length){
     var ms={},q=0,mel=L[0];L.forEach(function(x){ms[chaveM(x)]=1;q+=Number(x.vbucks)||0;if(Number(x.poder)>Number(mel.poder))mel=x});
     var n=Object.keys(ms).length;
     b.className="vb sim";
-    b.innerHTML=moeda+'<span class="vt"><b>'+(eh?t("vb_tem"):fmt(t("vb_teve"),{d:d}))+'</b><small>'+fmt(t("vb_det"),{n:n+" "+(n==1?t("rec1"):t("recN")),q:num(q),p:esc(mel.poder),m:esc(nMapa(mel.mapa||""))})+'</small></span><span class="vs">›</span>';
+    b.innerHTML=moeda3d+'<span class="vt"><b>'+(eh?t("vb_tem"):fmt(t("vb_teve"),{d:d}))+'</b><small>'+fmt(t("vb_det"),{n:n+" "+(n==1?t("rec1"):t("recN")),q:num(q),p:esc(mel.poder),m:esc(nMapa(mel.mapa||""))})+'</small></span><span class="vs">›</span>';
     $("cont").hidden=false;
   }else{
     b.className="vb nao";
@@ -996,7 +1006,7 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v64";
+var VERSAO="alertas-v66";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>
