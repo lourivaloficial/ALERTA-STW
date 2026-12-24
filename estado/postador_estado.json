@@ -279,22 +279,16 @@
   "1D-KXeKuouBWvDYf83A09tJcOTZ2zwq_e": {
    "nome": "24-12-2026/14h14 - Jovens Titas trailer oficial",
    "quando": "2026-12-24T17:32:22.407110+00:00"
+  },
+  "1YildKibOttWz1uN76dwVafVx538J5Ihh": {
+   "nome": "24-12-2026/15h39 - Elementais Congelados liberados Epic",
+   "quando": "2026-12-24T18:52:23.667066+00:00"
   }
  },
  "avisados": {
   "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": "23-12-2026/12h39 - Jovens Titas showcase em jogo"
  },
  "assuntos": [
-  [
-   [
-    "jogo",
-    "kardashian",
-    "showcase",
-    "vermelha"
-   ],
-   "2026-12-20T23:42:49.301290+00:00",
-   true
-  ],
   [
    [
     "adela",
@@ -677,6 +671,15 @@
    ],
    "2026-12-24T17:32:38.904342+00:00",
    true
+  ],
+  [
+   [
+    "congelados",
+    "elementais",
+    "liberados"
+   ],
+   "2026-12-24T18:52:42.631153+00:00",
+   false
   ]
  ],
  "textos": {
@@ -685,6 +688,7 @@
   "c00d286960013a37028e075de5944920836044be": "24-12-2026/13h08 - Jogo gratis Epic Sea of Stars Sunset Edition",
   "1e8b071072cb7557f707f73820ec8687d1b16006": "24-12-2026/13h13 - Guerreiras do K-Pop showcase",
   "077650edc7f381c4db7365ca615663d662fe139a": "24-12-2026/13h47 - Elementais Congelados atraso Epic",
-  "a5cf37254466680e35ca986a298c7a8dddbd7040": "24-12-2026/14h14 - Jovens Titas trailer oficial"
+  "a5cf37254466680e35ca986a298c7a8dddbd7040": "24-12-2026/14h14 - Jovens Titas trailer oficial",
+  "3f0e5d4fe5547dac06121635218a7e533f842d0c": "24-12-2026/15h39 - Elementais Congelados liberados Epic"
  }
 }
