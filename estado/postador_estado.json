@@ -255,23 +255,16 @@
   "1xY7Sx91fBJ2rkZWiU_sGvFvbEZjdCu3t": {
    "nome": "23-12-2026/13h27 - 🦸‍♂ La skin di ABSOLUTE DOOM (Pass Battaglia C5 S4",
    "quando": "2026-12-23T17:52:22.790733+00:00"
+  },
+  "1pBAX1aOgxDQsuE1T1OSoupwYHcOmRwko": {
+   "nome": "23-12-2026/22h17 - Loja semanal Salve o Mundo e armas",
+   "quando": "2026-12-24T01:22:23.816084+00:00"
   }
  },
  "avisados": {
   "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": "23-12-2026/12h39 - Jovens Titas showcase em jogo"
  },
  "assuntos": [
-  [
-   [
-    "beldades",
-    "destaque",
-    "elfina",
-    "fawna",
-    "invernais"
-   ],
-   "2026-12-20T15:12:46.606013+00:00",
-   false
-  ],
   [
    [
     "beldades",
@@ -657,6 +650,20 @@
    ],
    "2026-12-23T17:52:43.104403+00:00",
    false
+  ],
+  [
+   [
+    "armas",
+    "loja",
+    "mundo",
+    "salve",
+    "semanal"
+   ],
+   "2026-12-24T01:22:49.055892+00:00",
+   false
   ]
- ]
+ ],
+ "textos": {
+  "03eb617f6841bab513698df02feff0122a328e99": "23-12-2026/22h17 - Loja semanal Salve o Mundo e armas"
+ }
 }
