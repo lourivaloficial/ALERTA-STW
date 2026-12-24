@@ -126,7 +126,7 @@ h1{margin:0;font-style:italic;letter-spacing:.5px;font-size:30px;font-weight:900
 .vb .vt b{display:block;font-size:20px;font-weight:900;letter-spacing:.2px}
 .vb .vt small{display:block;font-size:13px;margin-top:3px}
 .vb .vs{flex:none;font-size:26px;font-weight:900}
-.vb.sim{background:linear-gradient(100deg,#ffd21f,#ffb300);color:#1a1030;border:2px solid #fff3b0;box-shadow:0 0 22px rgba(255,210,31,.45)}
+.vb.sim{background:linear-gradient(100deg,#4ade80,#16a34a);color:#04210f;border:2px solid #bbf7d0;box-shadow:0 0 22px rgba(74,222,128,.5)}
 .vb.sim:after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:vbbrilho 4s ease-in-out infinite}
 .vbmoeda{width:1.35em;height:1.35em;object-fit:contain;vertical-align:-.35em;margin-right:4px}
 .vb.sim{animation:vbpulsa 2.8s ease-in-out infinite;will-change:transform}
@@ -135,9 +135,9 @@ h1{margin:0;font-style:italic;letter-spacing:.5px;font-size:30px;font-weight:900
 @keyframes vbgira{0%{transform:perspective(260px) rotateY(0)}100%{transform:perspective(260px) rotateY(360deg)}}
 @media (prefers-reduced-motion:reduce){.vb.sim,.vb.sim img{animation:none}}
 @keyframes vbbrilho{0%,70%{left:-80px}100%{left:110%}}
-.vb.nao{background:#1b2a55;color:#bcd2ff;border:1px solid rgba(188,210,255,.4)}
+.vb.nao{background:#2b3245;color:#b8c0d4;border:1px solid rgba(184,192,212,.35)}
 .vb.nao img{filter:grayscale(1);opacity:.5}
-.vb.nao .vt b{color:#dbe7ff}
+.vb.nao .vt b{color:#e2e8f0}
 @media (prefers-reduced-motion:reduce){.vb.sim:after{animation:none;display:none}}
 .cont{text-align:center;font-size:13px;color:#bcd2ff;margin:6px 0 0;font-variant-numeric:tabular-nums}
 .cont.urg{color:#ff8a9c;font-weight:800}
@@ -350,7 +350,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
   </footer>
 </div>
 <div id="folha" hidden><div class="f" id="folhac"></div></div>
-<script src="globo3d.js?v=63"></script>
+<script src="globo3d.js?v=64"></script>
 <script>
 "use strict";
 var CATS=[
@@ -704,7 +704,7 @@ $("fcomp").onclick=function(){
 };
 $("fimg").onclick=function(){
   if(window.gerarImagemFiltro)return gerarImagemFiltro();
-  var x=document.createElement("script");x.src="exportar.js?v=63";x.onload=function(){gerarImagemFiltro()};x.onerror=function(){fmsg(t("img_erro"))};document.head.appendChild(x)};
+  var x=document.createElement("script");x.src="exportar.js?v=64";x.onload=function(){gerarImagemFiltro()};x.onerror=function(){fmsg(t("img_erro"))};document.head.appendChild(x)};
 $("flimpar").onclick=function(){try{localStorage.removeItem("meuFiltro")}catch(x){}fmsg()};
 var aplicouSalvo=false;
 function aplicarSalvo(){
@@ -996,7 +996,7 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v63";
+var VERSAO="alertas-v64";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>
