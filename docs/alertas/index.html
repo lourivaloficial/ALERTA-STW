@@ -207,15 +207,15 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 .lj-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .lj-c{position:relative;display:flex;flex-direction:column;background:rgba(7,12,46,.78);border:1px solid #4f78cc;border-bottom:4px solid var(--rc,#94a3b8);border-radius:14px;overflow:hidden}
 .lj-img{position:relative;aspect-ratio:1/.85;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,var(--rc,#94a3b8) 0,rgba(7,12,46,.15) 78%);padding:10px}
-.lj-img img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
+.lj-img{flex:none;overflow:hidden}.lj-img img{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
 .lj-img .ini{font-weight:900;font-size:34px;opacity:.7}
 .lj-q{position:absolute;top:7px;right:7px;background:#13204a;border:1px solid #ffd21f;color:#ffd21f;border-radius:9px;padding:2px 8px;font-weight:900;font-size:14px}
 .lj-cl{position:absolute;top:7px;left:7px;background:rgba(19,32,74,.9);border-radius:9px;padding:2px 7px;font-weight:800;font-size:11px;letter-spacing:.4px}
-.lj-t{padding:9px 10px 4px;font-weight:800;font-size:14px;line-height:1.2;min-height:2.6em}
+.lj-t{flex:1;padding:9px 10px 4px;font-weight:800;font-size:14px;line-height:1.2;min-height:2.6em}
 .lj-p{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 10px 10px;font-weight:900;color:#ffd21f;font-size:16px}
 .lj-p small{color:#bcd2ff;font-weight:600;font-size:11px;text-align:right}
 .lj-ouro{display:inline-block;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a8,#ffd21f 55%,#b8860b);margin-right:5px;vertical-align:-1px}
-@media (min-width:700px){.lj-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:700px){.lj-grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}.lj-tabs,.lj-val{max-width:620px}.lj-img{aspect-ratio:1/.8;padding:8px}.lj-t{font-size:13px;padding:8px 9px 3px}.lj-p{font-size:15px;padding:2px 9px 9px}}
 /* detalhe da missão */
 #folha{position:fixed;inset:0;z-index:20;background:rgba(5,10,30,.7);display:flex;align-items:flex-end;justify-content:center}
 #folha .f{width:100%;max-width:520px;max-height:85vh;overflow:auto;background:#0e2150;border:1px solid #4f78cc;border-radius:20px 20px 0 0;padding:16px 16px 28px}
@@ -927,7 +927,7 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v58";
+var VERSAO="alertas-v59";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>
