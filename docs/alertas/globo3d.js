@@ -94,9 +94,9 @@
     " gl_FragColor=vec4(co*fade,ao*fade);}"].join("\n");
 
   var CSS = ".g3d-cv{position:absolute;left:-15%;top:-15%;width:130%;height:130%;display:block;pointer-events:none;z-index:-1}.g3d-pins{position:absolute;inset:0;pointer-events:none}" +
-    ".g3d-hit{position:absolute;inset:4%;border-radius:50%;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}" +
+    ".g3d-hit{position:absolute;inset:4%;border-radius:50%;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}" +
     ".g3d-zoom .g3d-hit{inset:0;border-radius:0}" +
-    ".g3d-arrasta .g3d-hit{cursor:grabbing}.pin3d{touch-action:none}" +
+    ".g3d-arrasta .g3d-hit{cursor:grabbing}.pin3d{touch-action:pan-y}" +
     // nuvens: camada propria, so em volta da borda do planeta (o miolo do mapa fica limpo), leve e devagar
     ".g3d-nuv{position:absolute;inset:-9%;pointer-events:none;overflow:hidden;border-radius:50%;opacity:.5;transition:opacity .6s;" +
     "-webkit-mask-image:radial-gradient(circle,transparent 0,transparent 40%,#000 45%,#000 48%,transparent 52%);mask-image:radial-gradient(circle,transparent 0,transparent 40%,#000 45%,#000 48%,transparent 52%)}" +
