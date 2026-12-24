@@ -129,8 +129,8 @@ h1{margin:0;font-style:italic;letter-spacing:.5px;font-size:30px;font-weight:900
 .vb.sim{background:linear-gradient(100deg,#4ade80,#16a34a);color:#04210f;border:2px solid #bbf7d0;box-shadow:0 0 22px rgba(74,222,128,.5)}
 .vb.sim:after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:vbbrilho 4s ease-in-out infinite}
 .vbmoeda{width:1.35em;height:1.35em;object-fit:contain;vertical-align:-.35em;margin-right:4px}
-.vb.sim{animation:vbpulsa 2.8s ease-in-out infinite;will-change:transform}
-@keyframes vbpulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+.vb.sim:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 26px 4px rgba(255,255,255,.5);opacity:0;animation:vbglow 2.8s ease-in-out infinite}
+@keyframes vbglow{0%,100%{opacity:0}50%{opacity:1}}
 /* moeda com espessura: faces na frente e atras + fatias escuras no meio formam a borda */
 .m3d{flex:none;width:48px;height:48px;perspective:380px;display:block}
 .m3d-in{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;animation:vbgira 4.5s linear infinite}
@@ -140,7 +140,7 @@ h1{margin:0;font-style:italic;letter-spacing:.5px;font-size:30px;font-weight:900
 .m3d-in img.fr{transform:translateZ(4px)}
 .m3d-in img.tr{transform:rotateY(180deg) translateZ(4px)}
 @keyframes vbgira{to{transform:rotateY(360deg)}}
-@media (prefers-reduced-motion:reduce){.vb.sim,.m3d-in{animation:none}}
+@media (prefers-reduced-motion:reduce){.vb.sim:before,.m3d-in{animation:none}}
 @keyframes vbbrilho{0%,70%{left:-80px}100%{left:110%}}
 .vb.nao{background:#2b3245;color:#b8c0d4;border:1px solid rgba(184,192,212,.35)}
 .vb.nao img{filter:grayscale(1);opacity:.5}
@@ -361,14 +361,14 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 <script>
 "use strict";
 var CATS=[
- {k:"vbucks",nome:"V-Bucks",ico:"icones/vbucks.webp",d:1,sing:"V-Bucks",plu:"V-Bucks"},
+ {k:"vbucks",nome:"V-Bucks",ico:"icones/vbucks-g.webp",d:1,sing:"V-Bucks",plu:"V-Bucks"},
  {k:"herois",nome:"Heróis",ico:"fotos/T-Soldier-HID-Commando-009-SR-T01-L.webp",foto:1,leg:"herois",d:1,sing:"herói",plu:"heróis"},
  {k:"sobreviventes",nome:"Sobreviventes",ico:"fotos/sobrevivente_4.webp",foto:1,leg:"sobreviventes",d:1,sing:"sobrevivente",plu:"sobreviventes"},
  {k:"defensores",nome:"Defensores",ico:"fotos/T-Defenders-Defender-Sniper2-M-L.webp",foto:1,leg:"defensores",d:1,sing:"defensor",plu:"defensores"},
  {k:"materiais",nome:"Materiais",ico:"fotos/reagent_c_t01.webp"},
  {k:"beneficiadores",nome:"Beneficiadores",ico:"fotos/reagent_alteration_upgrade_sr.webp"}];
 // quem nao tem foto no alerta usa a imagem generica (a moldura ja vem na cor da raridade)
-var FOTO_PADRAO={vbucks:"icones/vbucks.webp",herois:"fotos/T-Soldier-HID-Commando-009-SR-T01-L.webp",defensores:"fotos/T-Defenders-Defender-Sniper2-M-L.webp"};
+var FOTO_PADRAO={vbucks:"icones/vbucks-g.webp",herois:"fotos/T-Soldier-HID-Commando-009-SR-T01-L.webp",defensores:"fotos/T-Defenders-Defender-Sniper2-M-L.webp"};
 // ---- idioma (PT/EN): a escolha fica so no aparelho ----
 var LANG="pt";try{var _l=localStorage.getItem("lang");LANG=_l==="en"||_l==="pt"?_l:((navigator.language||"pt").toLowerCase().indexOf("pt")===0?"pt":"en")}catch(x){}
 var I={
@@ -739,10 +739,10 @@ $("dest").onclick=function(ev){if(ev.target.closest("#melhor"))irPara(MELHOR)};
 function desenharVB(){
   var b=$("vb");if(!e.dia){b.hidden=true;return}
   var L=linhas().filter(function(x){return x.tipo==="vbucks"}),eh=e.dia.data===hoje(),d=ddmm(e.dia.data);
-  var moeda='<img src="img/icones/vbucks.webp" alt="">';
+  var moeda='<img src="img/icones/vbucks-g.webp" alt="">';
   var fatias="";for(var k=0;k<40;k++){var a=k*9,l=46+16*Math.cos(a*Math.PI/180);   // borda da moeda: anel de 40 faixas de 8px de espessura
     fatias+='<i style="transform:rotateZ('+a+'deg) translateY(-22.6px) rotateX(90deg);background:hsl(200,30%,'+l.toFixed(0)+'%)"></i>'}
-  var moeda3d='<span class="m3d" aria-hidden="true"><span class="m3d-in">'+fatias+'<img class="fr" src="img/icones/vbucks.webp" alt=""><img class="tr" src="img/icones/vbucks.webp" alt=""></span></span>';
+  var moeda3d='<span class="m3d" aria-hidden="true"><span class="m3d-in">'+fatias+'<img class="fr" src="img/icones/vbucks-g.webp" alt=""><img class="tr" src="img/icones/vbucks-g.webp" alt=""></span></span>';
   if(L.length){
     var ms={},q=0,mel=L[0];L.forEach(function(x){ms[chaveM(x)]=1;q+=Number(x.vbucks)||0;if(Number(x.poder)>Number(mel.poder))mel=x});
     var n=Object.keys(ms).length;
@@ -771,7 +771,7 @@ function desenharDestaque(){
   var mit=L.filter(function(x){return x.raridade==="mítico"&&COM_RAR.indexOf(x.tipo)>=0});
   var p=[];if(h)p.push("<b>"+h+"</b> "+t(h==1?"d_heroi":"d_herois"));if(sv)p.push("<b>"+sv+"</b> "+t(sv==1?"d_sobrev":"d_sobrevs"));if(df)p.push("<b>"+df+"</b> "+t(df==1?"d_def":"d_defs"));
   var x=p.length?t("d_hoje")+p.join(" · ")+" "+t("d_leg"):t("d_nada");
-  if(vb)x+=' · <span style="white-space:nowrap"><img class="vbmoeda" src="img/icones/vbucks.webp" alt=""><b>'+num(vb)+"</b> V-Bucks</span>";
+  if(vb)x+=' · <span style="white-space:nowrap"><img class="vbmoeda" src="img/icones/vbucks-g.webp" alt=""><b>'+num(vb)+"</b> V-Bucks</span>";
   if(mit.length)x+='<span class="mit">'+t("d_mit")+" "+esc(nNome(mit[0].nome))+(mit.length>1?" +"+(mit.length-1):"")+'</span>';
   MELHOR=melhorDoDia();
   if(MELHOR)x+='<button class="melhor" id="melhor" type="button">⭐ '+t("melhor")+': <b>'+esc(nNome(MELHOR.nome))+'</b> · '+esc(nRar(MELHOR.raridade))+'<small>'+esc(nM(MELHOR.missao))+' · '+esc(nMapa(MELHOR.mapa||""))+' · '+t("poderm")+' '+esc(MELHOR.poder)+' ›</small></button>';
@@ -1006,7 +1006,7 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v66";
+var VERSAO="alertas-v67";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>
