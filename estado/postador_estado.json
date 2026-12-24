@@ -267,19 +267,16 @@
   "10PpTLWXxROnIm7Lsf0mziG7wPP8ZoraY": {
    "nome": "24-12-2026/13h08 - Jogo gratis Epic Sea of Stars Sunset Edition",
    "quando": "2026-12-24T16:12:35.328590+00:00"
+  },
+  "1bgxgR2ioIhW7fh4Y2HQpz1nsdxCaAVvu": {
+   "nome": "24-12-2026/13h13 - Guerreiras do K-Pop showcase",
+   "quando": "2026-12-24T16:22:24.499822+00:00"
   }
  },
  "avisados": {
   "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": "23-12-2026/12h39 - Jovens Titas showcase em jogo"
  },
  "assuntos": [
-  [
-   [
-    "family"
-   ],
-   "2026-12-20T17:21:41.240461+00:00",
-   true
-  ],
   [
    [
     "collaborazione",
@@ -668,11 +665,20 @@
    ],
    "2026-12-24T16:12:53.049834+00:00",
    false
+  ],
+  [
+   [
+    "guerreiras",
+    "showcase"
+   ],
+   "2026-12-24T16:22:41.737126+00:00",
+   true
   ]
  ],
  "textos": {
   "03eb617f6841bab513698df02feff0122a328e99": "23-12-2026/22h17 - Loja semanal Salve o Mundo e armas",
   "8f8253d132e4b51ea468100cd7d12fc4336b64d2": "24-12-2026/11h02 - 👻 La variante GHIACCIATA degli Spiritelli è ora di",
-  "c00d286960013a37028e075de5944920836044be": "24-12-2026/13h08 - Jogo gratis Epic Sea of Stars Sunset Edition"
+  "c00d286960013a37028e075de5944920836044be": "24-12-2026/13h08 - Jogo gratis Epic Sea of Stars Sunset Edition",
+  "1e8b071072cb7557f707f73820ec8687d1b16006": "24-12-2026/13h13 - Guerreiras do K-Pop showcase"
  }
 }
