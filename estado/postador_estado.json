@@ -263,22 +263,16 @@
   "17X0Pmgrml1disVjRFUh7dQvCMvYaOc6y": {
    "nome": "24-12-2026/11h02 - 👻 La variante GHIACCIATA degli Spiritelli è ora di",
    "quando": "2026-12-24T14:52:24.797342+00:00"
+  },
+  "10PpTLWXxROnIm7Lsf0mziG7wPP8ZoraY": {
+   "nome": "24-12-2026/13h08 - Jogo gratis Epic Sea of Stars Sunset Edition",
+   "quando": "2026-12-24T16:12:35.328590+00:00"
   }
  },
  "avisados": {
   "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": "23-12-2026/12h39 - Jovens Titas showcase em jogo"
  },
  "assuntos": [
-  [
-   [
-    "gratis",
-    "graveyard",
-    "jogo",
-    "keeper"
-   ],
-   "2026-12-20T16:12:37.187170+00:00",
-   false
-  ],
   [
    [
     "family"
@@ -663,10 +657,22 @@
    ],
    "2026-12-24T14:52:41.812289+00:00",
    false
+  ],
+  [
+   [
+    "edition",
+    "gratis",
+    "jogo",
+    "stars",
+    "sunset"
+   ],
+   "2026-12-24T16:12:53.049834+00:00",
+   false
   ]
  ],
  "textos": {
   "03eb617f6841bab513698df02feff0122a328e99": "23-12-2026/22h17 - Loja semanal Salve o Mundo e armas",
-  "8f8253d132e4b51ea468100cd7d12fc4336b64d2": "24-12-2026/11h02 - 👻 La variante GHIACCIATA degli Spiritelli è ora di"
+  "8f8253d132e4b51ea468100cd7d12fc4336b64d2": "24-12-2026/11h02 - 👻 La variante GHIACCIATA degli Spiritelli è ora di",
+  "c00d286960013a37028e075de5944920836044be": "24-12-2026/13h08 - Jogo gratis Epic Sea of Stars Sunset Edition"
  }
 }
