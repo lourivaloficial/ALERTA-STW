@@ -326,7 +326,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
       <div class="l1"><label for="pn" data-t="poder_l"></label><input id="pn" type="number" inputmode="numeric" min="1" max="160" value="160" data-ta="poder_a"></div>
       <input type="range" id="pr" min="1" max="160" step="1" value="160" data-ta="poder_a">
           </div>
-    <div class="fbar" id="fbar"><b data-t="f_tit"></b><div class="l1"><button id="fsalvar" type="button" data-t="f_salvar"></button><button id="flimpar" type="button" data-t="f_limpar"></button><button id="fcomp" type="button" data-t="sh_b"></button></div><span id="fmsg"></span></div></div>
+    <div class="fbar" id="fbar"><b data-t="f_tit"></b><div class="l1"><button id="fsalvar" type="button" data-t="f_salvar"></button><button id="flimpar" type="button" data-t="f_limpar"></button><button id="fcomp" type="button" data-t="sh_b"></button><button id="fimg" type="button" data-t="img_b"></button></div><span id="fmsg"></span></div></div>
 
     </div><div class="col-b">
     <div class="catdica" id="catdica"></div>
@@ -350,7 +350,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
   </footer>
 </div>
 <div id="folha" hidden><div class="f" id="folhac"></div></div>
-<script src="globo3d.js?v=62"></script>
+<script src="globo3d.js?v=63"></script>
 <script>
 "use strict";
 var CATS=[
@@ -365,7 +365,7 @@ var FOTO_PADRAO={vbucks:"icones/vbucks.webp",herois:"fotos/T-Soldier-HID-Command
 // ---- idioma (PT/EN): a escolha fica so no aparelho ----
 var LANG="pt";try{var _l=localStorage.getItem("lang");LANG=_l==="en"||_l==="pt"?_l:((navigator.language||"pt").toLowerCase().indexOf("pt")===0?"pt":"en")}catch(x){}
 var I={
- sub:["Alertas de missão do Salve o Mundo, atualizados todo dia às 21h","Save the World mission alerts, updated daily at 9 PM (Brasília)"],sh_b:["Compartilhar","Share"],sh_txt:["Alertas do Salve o Mundo de ","Save the World alerts of "],sh_ok:["Link copiado ✓","Link copied ✓"],
+ sub:["Alertas de missão do Salve o Mundo, atualizados todo dia às 21h","Save the World mission alerts, updated daily at 9 PM (Brasília)"],sh_b:["Compartilhar","Share"],img_b:["Imagem p/ WhatsApp","Image for WhatsApp"],img_tit:["ALERTAS","ALERTS"],img_tudo:["Todos os alertas","All alerts"],img_rec1:["recompensa","reward"],img_recn:["recompensas","rewards"],img_mais:["+ {n} no Radar STW","+ {n} more on Radar STW"],img_cod:["Código de criador: lorivas","Creator code: lorivas"],img_vazio:["Nada na lista para gerar a imagem.","Nothing in the list to make an image."],img_gerando:["Gerando a imagem…","Making the image…"],img_erro:["Não consegui gerar a imagem. Tente de novo.","Couldn't make the image. Try again."],img_sh:["Compartilhar","Share"],img_dl:["Baixar imagem","Download image"],img_fx:["Fechar","Close"],sh_txt:["Alertas do Salve o Mundo de ","Save the World alerts of "],sh_ok:["Link copiado ✓","Link copied ✓"],
  aba_alertas:["Alertas","Alerts"],aba_diarias:["Diárias","Dailies"],aba_loja:["Loja","Shop"],novo:["NOVO","NEW"],breve:["EM BREVE","SOON"],obra:["em construção","coming soon"],
  obra_dia_t:["Diárias — em construção","Dailies — coming soon"],obra_dia_x:["Em breve: diga a missão diária (ex.: destruir 300 ursos) e o Radar mostra os melhores mapas para ela.","Soon: tell the daily quest (e.g. destroy 300 husks) and the Radar shows the best maps for it."],
  g_personagens:["Heróis, defensores e sobreviventes","Heroes, defenders & survivors"],g_armas:["Armas","Weapons"],g_perks:["Melhorias de arma","Weapon upgrades"],g_evolucao:["Materiais de evolução","Evolution materials"],g_mythic:["Míticos","Mythic"],g_legendary:["Lendários","Legendary"],g_epic:["Épicos","Epic"],g_rare:["Raros","Rare"],g_uncommon:["Incomuns","Uncommon"],g_common:["Comuns","Common"],g_ARMA:["Armas","Weapons"],g_ARMADILHA:["Armadilhas","Traps"],g_ESQUEMA:["Esquemas","Schematics"],g_outros:["Outros","Other"],rl_mythic:["MÍTICO","MYTHIC"],rl_legendary:["LENDÁRIO","LEGENDARY"],rl_epic:["ÉPICO","EPIC"],rl_rare:["RARO","RARE"],rl_uncommon:["INCOMUM","UNCOMMON"],rl_common:["COMUM","COMMON"],lj_semanal:["Semanal","Weekly"],lj_herois:["Heróis","Heroes"],lj_armas:["Armas","Weapons"],lj_vale:["Vale até {d}","Valid until {d}"],lj_valeh:["horário de Brasília · faltam {f}","Brasília time · {f} left"],lj_semdata:["Sem data de fim confirmada","End date not confirmed"],lj_virando:["A loja está virando","The shop is rotating"],lj_virx:["Os itens novos entram já já. Volte daqui a pouco.","New items arrive soon. Check back in a bit."],lj_ouro:["ouro","gold"],lj_limite:["limite {n}","limit {n}"],lj_vazio:["Nada na loja agora.","Nothing in the shop right now."],lj_erro:["Não consegui abrir a loja. Tente de novo em instantes.","Couldn't load the shop. Try again soon."],lj_atu:["Atualizada em {d}","Updated {d}"],
@@ -702,6 +702,9 @@ $("fcomp").onclick=function(){
   if(navigator.share){navigator.share({title:"Radar STW",text:txt,url:url}).catch(function(){});return}
   try{navigator.clipboard.writeText(txt+" "+url).then(function(){fmsg(t("sh_ok"))},function(){fmsg(url)})}catch(x){fmsg(url)}
 };
+$("fimg").onclick=function(){
+  if(window.gerarImagemFiltro)return gerarImagemFiltro();
+  var x=document.createElement("script");x.src="exportar.js?v=63";x.onload=function(){gerarImagemFiltro()};x.onerror=function(){fmsg(t("img_erro"))};document.head.appendChild(x)};
 $("flimpar").onclick=function(){try{localStorage.removeItem("meuFiltro")}catch(x){}fmsg()};
 var aplicouSalvo=false;
 function aplicarSalvo(){
@@ -835,11 +838,14 @@ function qtdTxt(l){
   return num(q);
 }
 function seloMult(l){var q=Number(l.quantidade)||1;return ehMult(l)?'<span class="selo">'+(q>1?fmt(t("selo"),{q:q}):t("selo1"))+'</span>':""}
-function avatar(l){
+function fotoSrc(l){
   var foto=l.foto;
   if(foto==="GenericWorker.webp"||(l.tipo==="sobreviventes"&&!foto)){   // so o sobrevivente comum sorteia; lider com retrato proprio mantem o dele
     var hs=0,k=(l.nome||"")+l.poder+l.missao+(l.mapa||"")+(l.raridade||"");for(var i=0;i<k.length;i++)hs=(hs*31+k.charCodeAt(i))>>>0;foto="sobrevivente_"+(hs%4+1)+".webp"}
-  var src=foto?"img/fotos/"+foto:(FOTO_PADRAO[l.tipo]?"img/"+FOTO_PADRAO[l.tipo]:"");
+  return foto?"img/fotos/"+foto:(FOTO_PADRAO[l.tipo]?"img/"+FOTO_PADRAO[l.tipo]:"");
+}
+function avatar(l){
+  var src=fotoSrc(l);
   var f=src?'<img src="'+esc(src)+'" alt="" loading="lazy" onerror="this.remove()">':"";
   var n=String(l.nome||"?").replace(/^\d+x\s+/,"").trim();
   return '<div class="avatar">'+(f||(l.tipo==="xp"?"XP":esc((n[0]||"?").toUpperCase())))+'</div>';
@@ -990,7 +996,7 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v62";
+var VERSAO="alertas-v63";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>
