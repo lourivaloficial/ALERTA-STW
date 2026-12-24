@@ -259,24 +259,16 @@
   "1pBAX1aOgxDQsuE1T1OSoupwYHcOmRwko": {
    "nome": "23-12-2026/22h17 - Loja semanal Salve o Mundo e armas",
    "quando": "2026-12-24T01:22:23.816084+00:00"
+  },
+  "17X0Pmgrml1disVjRFUh7dQvCMvYaOc6y": {
+   "nome": "24-12-2026/11h02 - 👻 La variante GHIACCIATA degli Spiritelli è ora di",
+   "quando": "2026-12-24T14:52:24.797342+00:00"
   }
  },
  "avisados": {
   "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": "23-12-2026/12h39 - Jovens Titas showcase em jogo"
  },
  "assuntos": [
-  [
-   [
-    "beldades",
-    "elfina",
-    "fawna",
-    "invernais",
-    "pacote",
-    "showcase"
-   ],
-   "2026-12-20T15:32:36.904809+00:00",
-   true
-  ],
   [
    [
     "gratis",
@@ -661,9 +653,20 @@
    ],
    "2026-12-24T01:22:49.055892+00:00",
    false
+  ],
+  [
+   [
+    "degli",
+    "ghiacciata",
+    "spiritelli",
+    "variante"
+   ],
+   "2026-12-24T14:52:41.812289+00:00",
+   false
   ]
  ],
  "textos": {
-  "03eb617f6841bab513698df02feff0122a328e99": "23-12-2026/22h17 - Loja semanal Salve o Mundo e armas"
+  "03eb617f6841bab513698df02feff0122a328e99": "23-12-2026/22h17 - Loja semanal Salve o Mundo e armas",
+  "8f8253d132e4b51ea468100cd7d12fc4336b64d2": "24-12-2026/11h02 - 👻 La variante GHIACCIATA degli Spiritelli è ora di"
  }
 }
