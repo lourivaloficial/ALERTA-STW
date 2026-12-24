@@ -148,9 +148,15 @@ h1{margin:0;font-style:italic;letter-spacing:.5px;font-size:30px;font-weight:900
 @media (prefers-reduced-motion:reduce){.vb.sim:after{animation:none;display:none}}
 .cont{text-align:center;font-size:13px;color:#bcd2ff;margin:6px 0 0;font-variant-numeric:tabular-nums}
 .cont.urg{color:#ff8a9c;font-weight:800}
-.melhor{display:block;width:100%;margin-top:8px;text-align:left;background:rgba(255,210,31,.12);border:1px solid #ffd21f;color:#fff;border-radius:10px;padding:10px 12px;cursor:pointer;line-height:1.35;font-size:14px}
+.melhor{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;text-align:left;background:rgba(255,210,31,.12);border:1px solid #ffd21f;color:#fff;border-radius:10px;padding:10px 12px;cursor:pointer;line-height:1.35;font-size:14px}
 .melhor b{color:#ffd21f}
-.melhor small{display:block;color:#bcd2ff;font-size:12px}
+.melhor small{display:flex;align-items:center;gap:7px;color:#bcd2ff;font-size:13px;margin-top:3px}
+.melhor .avatar{width:62px;height:62px;flex:none}
+.melhor .mt{min-width:0;flex:1}
+.melhor .mt em{display:block;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#ffd21f;margin-bottom:1px}
+.melhor .mt b{font-size:17px}
+.melhor .mr{font-size:12px;opacity:.85}
+.melhor small .mi{width:30px;height:30px;flex:none;object-fit:contain;background:rgba(255,255,255,.1);border-radius:8px;padding:3px}
 .instbtn{background:#ffd21f;color:#13204a;border:0;border-radius:999px;padding:8px 12px;font-weight:800;font-size:12px;cursor:pointer}
 .duo{display:block}
 .poder,.fbar,.dest,.date{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -774,7 +780,8 @@ function desenharDestaque(){
   if(vb)x+=' · <span style="white-space:nowrap"><img class="vbmoeda" src="img/icones/vbucks-g.webp" alt=""><b>'+num(vb)+"</b> V-Bucks</span>";
   if(mit.length)x+='<span class="mit">'+t("d_mit")+" "+esc(nNome(mit[0].nome))+(mit.length>1?" +"+(mit.length-1):"")+'</span>';
   MELHOR=melhorDoDia();
-  if(MELHOR)x+='<button class="melhor" id="melhor" type="button">⭐ '+t("melhor")+': <b>'+esc(nNome(MELHOR.nome))+'</b> · '+esc(nRar(MELHOR.raridade))+'<small>'+esc(nM(MELHOR.missao))+' · '+esc(nMapa(MELHOR.mapa||""))+' · '+t("poderm")+' '+esc(MELHOR.poder)+' ›</small></button>';
+  if(MELHOR){var sm=simb(MELHOR.missao),mi=sm?'<img class="mi" src="img/missoes/'+sm+'.webp" alt="">':"";
+    x+='<button class="melhor r-'+sem(MELHOR.raridade)+'" id="melhor" type="button">'+avatar(MELHOR)+'<span class="mt"><em>⭐ '+t("melhor")+'</em><b>'+esc(nNome(MELHOR.nome))+'</b> <span class="mr">'+esc(nRar(MELHOR.raridade))+'</span><small>'+mi+'<span>'+esc(nM(MELHOR.missao))+' · '+esc(nMapa(MELHOR.mapa||""))+' · '+t("poderm")+' '+esc(MELHOR.poder)+' ›</span></small></span></button>'}
   box.innerHTML=x;box.hidden=false;
 }
 function desenharCats(){
@@ -1006,7 +1013,7 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v67";
+var VERSAO="alertas-v68";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>
