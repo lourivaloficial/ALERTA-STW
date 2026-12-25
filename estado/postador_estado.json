@@ -291,23 +291,16 @@
   "1ocJ0yd00m0MhYdlMZoHRjd7QWAFEWcwJ": {
    "nome": "24-12-2026/16h50 - Divulgacao Radar STW atualizacao Loja",
    "quando": "2026-12-24T19:52:20.921180+00:00"
+  },
+  "1sTfeyU4BAySefjrD8rlbc3m_Gr0xYCzl": {
+   "nome": "24-12-2026/21h09 - Gesto BAD novo na loja",
+   "quando": "2026-12-25T00:22:23.376544+00:00"
   }
  },
  "avisados": {
   "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": "23-12-2026/12h39 - Jovens Titas showcase em jogo"
  },
  "assuntos": [
-  [
-   [
-    "family",
-    "gesto",
-    "hurt",
-    "knee",
-    "loja"
-   ],
-   "2026-12-21T02:22:50.048797+00:00",
-   true
-  ],
   [
    [
     "jogado",
@@ -686,6 +679,14 @@
    ],
    "2026-12-24T19:52:37.367019+00:00",
    false
+  ],
+  [
+   [
+    "gesto",
+    "loja"
+   ],
+   "2026-12-25T00:22:41.420671+00:00",
+   true
   ]
  ],
  "textos": {
@@ -697,6 +698,7 @@
   "a5cf37254466680e35ca986a298c7a8dddbd7040": "24-12-2026/14h14 - Jovens Titas trailer oficial",
   "3f0e5d4fe5547dac06121635218a7e533f842d0c": "24-12-2026/15h39 - Elementais Congelados liberados Epic",
   "3129d45ab8d0fc48b59b852cfc1a93debd4f2e2d": "24-12-2026/16h09 - Horas Infinitas XP em dobro 26-12",
-  "2fed5b219761684fc8f87345a74fe0ccae78f1e6": "24-12-2026/16h50 - Divulgacao Radar STW atualizacao Loja"
+  "2fed5b219761684fc8f87345a74fe0ccae78f1e6": "24-12-2026/16h50 - Divulgacao Radar STW atualizacao Loja",
+  "569ae7c8cbae1086d619c35eabc17293e571d31c": "24-12-2026/21h09 - Gesto BAD novo na loja"
  }
 }
