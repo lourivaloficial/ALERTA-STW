@@ -316,6 +316,39 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 @media (hover:hover){.lj-c:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.45),0 0 0 1px var(--rc)}}
 .lj-g.destaque .lj-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:700px){.lj-g.destaque .lj-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.lj-g.destaque .lj-t{font-size:15px}.lj-g.destaque .lj-img{aspect-ratio:1/.95}}
+/* celular: V-Bucks e categorias logo abaixo das abas; a lista fica depois do globo e dos filtros */
+.irlista{display:block;width:100%;margin:8px 0 0;min-height:44px;background:rgba(7,12,46,.72);border:1px solid #ffd21f;color:#ffd21f;border-radius:12px;font-weight:800;cursor:pointer}
+@media (min-width:900px){.irlista{display:none}}
+@media (max-width:899px){
+ .cols{display:flex;flex-direction:column}
+ .col-a,.col-b{display:contents}
+ .cols>*>*{order:5}
+ #data,#cal,#avisos{order:1}
+ #vb,#cont{order:2}
+ #catdica,#cats,#irlista{order:3}
+ #rtit,.cols .filtros,#raridades,#mults,#res,#lista{order:6}
+ .cols.semlista #lista{order:4}
+ #catdica{margin-top:10px}
+ .globo{width:min(74%,300px)}
+ #raridades,#mults{flex-wrap:wrap;overflow:visible}
+ #raridades .chip,#mults .chip{padding:9px 12px}
+}
+@media (max-width:420px){.filtros select{max-width:138px;font-size:14px}.busca{font-size:15px}}
+.vazio{padding:12px 10px}
+.vazio .mais{margin:8px 0 0;padding:11px}
+/* sub-abas da Loja: menores e sem o amarelo cheio das abas principais */
+.lj-tabs{gap:4px;padding:4px;background:rgba(7,12,46,.72);border-radius:999px}
+.lj-tabs .lj-tab{flex-direction:row;gap:5px;min-height:40px;padding:6px 4px;font-size:13px;border:1px solid transparent;border-radius:999px;background:transparent;color:#bcd2ff}
+.lj-tabs .lj-tab svg{width:16px;height:16px}
+.lj-tabs .lj-tab{white-space:nowrap}
+@media (max-width:420px){.lj-tabs .lj-tab svg{display:none}}
+.lj-tabs .lj-tab .cnt{margin-left:0;padding:3px 6px}
+.lj-tabs .lj-tab.on{background:rgba(255,210,31,.14);border-color:#ffd21f;color:#ffd21f}
+.lj-tabs .lj-tab.on .cnt{background:#ffd21f;color:#13204a}
+/* Diarias ainda nao funciona: apagada, sem amarelo, selo acima do icone */
+.aba.breve,.aba.breve:not(.on){opacity:.55}
+.aba.breve.on{background:rgba(10,18,64,.72);color:#fff;border:1px dashed #bcd2ff;opacity:.8}
+.aba .selo.cinza{top:-9px;right:6px;font-size:9px;line-height:1;padding:3px 5px;margin:0}
 </style>
 </head>
 <body>
@@ -356,7 +389,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 
     </div><div class="col-b">
     <div class="catdica" id="catdica"></div>
-    <div class="cards" id="cats"></div>
+    <div class="cards" id="cats"></div><button class="irlista" id="irlista" type="button" hidden></button>
     <h3 id="rtit"></h3>
     <div class="filtros"><input class="busca" id="busca" type="search" data-tp="busca_p" data-ta="busca_a"><select id="ordem" data-ta="ordem_a"><option value="rec" data-t="o_rec"></option><option value="maior" data-t="o_maior"></option><option value="menor" data-t="o_menor"></option></select></div>
     <div class="chips" id="raridades"></div>
@@ -392,6 +425,7 @@ var FOTO_PADRAO={vbucks:"icones/vbucks-g.webp",herois:"fotos/T-Soldier-HID-Comma
 var LANG="pt";try{var _l=localStorage.getItem("lang");LANG=_l==="en"||_l==="pt"?_l:((navigator.language||"pt").toLowerCase().indexOf("pt")===0?"pt":"en")}catch(x){}
 var I={
  sub:["Alertas de missão do Salve o Mundo, atualizados todo dia às 21h","Save the World mission alerts, updated daily at 9 PM (Brasília)"],sh_b:["Compartilhar","Share"],tot_b:["V-Bucks que os alertas já deram","V-Bucks the alerts have given"],tot_t:["V-Bucks dados pelos alertas","V-Bucks given by the alerts"],tot_7:["7 dias","7 days"],tot_30:["30 dias","30 days"],tot_365:["1 ano","1 year"],tot_all:["Tudo","All time"],tot_desde:["Contando desde {d}","Counting since {d}"],tot_dias:["{a} de {b} dias tiveram V-Bucks","{a} of {b} days had V-Bucks"],tot_rec:["Últimos dias com V-Bucks","Latest days with V-Bucks"],tot_nada:["Ainda nenhum dia com V-Bucks nesse período.","No V-Bucks days in this period yet."],tot_erro:["Não consegui abrir o contador. Tente de novo.","Could not load the counter. Try again."],tot_fx:["Fechar","Close"],img_b:["Imagem p/ WhatsApp","Image for WhatsApp"],img_tit:["ALERTAS","ALERTS"],img_tudo:["Todos os alertas","All alerts"],img_rec1:["recompensa","reward"],img_recn:["recompensas","rewards"],img_mais:["+ {n} no Radar STW","+ {n} more on Radar STW"],img_cod:["Código de criador: lorivas","Creator code: lorivas"],img_vazio:["Nada na lista para gerar a imagem.","Nothing in the list to make an image."],img_gerando:["Gerando a imagem…","Making the image…"],img_erro:["Não consegui gerar a imagem. Tente de novo.","Couldn't make the image. Try again."],img_sh:["Compartilhar","Share"],img_dl:["Baixar imagem","Download image"],img_fx:["Fechar","Close"],sh_txt:["Alertas do Salve o Mundo de ","Save the World alerts of "],sh_ok:["Link copiado ✓","Link copied ✓"],
+ sub_loja:["Loja do Salve o Mundo: itens semanais, heróis e armas","Save the World shop: weekly items, heroes and weapons"],sub_dia:["Missões diárias: em breve","Daily quests: coming soon"],ir_um:["Ver 1 recompensa ↓","See 1 reward ↓"],ir_n:["Ver {n} recompensas ↓","See {n} rewards ↓"],ir_0:["Nada nessa seleção, ver por quê ↓","Nothing here, see why ↓"],
  aba_alertas:["Alertas","Alerts"],aba_diarias:["Diárias","Dailies"],aba_loja:["Loja","Shop"],novo:["NOVO","NEW"],breve:["EM BREVE","SOON"],obra:["em construção","coming soon"],
  obra_dia_t:["Diárias — em construção","Dailies — coming soon"],obra_dia_x:["Em breve: diga a missão diária (ex.: destruir 300 ursos) e o Radar mostra os melhores mapas para ela.","Soon: tell the daily quest (e.g. destroy 300 husks) and the Radar shows the best maps for it."],
  g_personagens:["Heróis, defensores e sobreviventes","Heroes, defenders & survivors"],g_armas:["Armas","Weapons"],g_perks:["Melhorias de arma","Weapon upgrades"],g_evolucao:["Materiais de evolução","Evolution materials"],g_mythic:["Míticos","Mythic"],g_legendary:["Lendários","Legendary"],g_epic:["Épicos","Epic"],g_rare:["Raros","Rare"],g_uncommon:["Incomuns","Uncommon"],g_common:["Comuns","Common"],g_ARMA:["Armas","Weapons"],g_ARMADILHA:["Armadilhas","Traps"],g_ESQUEMA:["Esquemas","Schematics"],g_outros:["Outros","Other"],rl_mythic:["MÍTICO","MYTHIC"],rl_legendary:["LENDÁRIO","LEGENDARY"],rl_epic:["ÉPICO","EPIC"],rl_rare:["RARO","RARE"],rl_uncommon:["INCOMUM","UNCOMMON"],rl_common:["COMUM","COMMON"],lj_semanal:["Semanal","Weekly"],lj_herois:["Heróis","Heroes"],lj_armas:["Armas","Weapons"],lj_vale:["Vale até {d}","Valid until {d}"],lj_valeh:["horário de Brasília · faltam {f}","Brasília time · {f} left"],lj_semdata:["Sem data de fim confirmada","End date not confirmed"],lj_virando:["A loja está virando","The shop is rotating"],lj_virx:["Os itens novos entram já já. Volte daqui a pouco.","New items arrive soon. Check back in a bit."],lj_ouro:["ouro","gold"],lj_limite:["limite {n}","limit {n}"],lj_vazio:["Nada na loja agora.","Nothing in the shop right now."],lj_erro:["Não consegui abrir a loja. Tente de novo em instantes.","Couldn't load the shop. Try again soon."],lj_atu:["Atualizada em {d}","Updated {d}"],
@@ -402,7 +436,7 @@ var I={
  f_tit:["Meu filtro","My filter"],f_salvar:["Salvar meu filtro","Save my filter"],f_limpar:["Limpar o salvo","Clear saved"],
  f_nenhum:["Nenhum filtro salvo. Monte o seu e toque em Salvar.","No saved filter. Set yours up and tap Save."],f_salvo:["Salvo: ","Saved: "],f_ok:["Filtro salvo ✓ ","Filter saved ✓ "],f_erro:["Não consegui salvar neste aparelho.","Couldn't save on this device."],
  f_todosmapas:["todos os mapas","all maps"],f_tudo:["sem categoria","no category"],f_poder:["poder até ","power up to "],
- busca_p:["Buscar nome, mapa ou missão","Search name, map or mission"],busca_a:["Buscar","Search"],ordem_a:["Ordenar","Sort"],o_rec:["Recomendadas","Recommended"],o_maior:["Maior poder","Highest power"],o_menor:["Menor poder","Lowest power"],
+ busca_p:["Buscar item ou mapa","Search item or map"],busca_a:["Buscar","Search"],ordem_a:["Ordenar","Sort"],o_rec:["Recomendadas","Recommended"],o_maior:["Maior poder","Highest power"],o_menor:["Menor poder","Lowest power"],
  rod_code:["Considere usar o code <b>LORIVAS</b> para fortalecer ✨","Consider using creator code <b>LORIVAS</b> to support us ✨"],rod_tg:["Entrar no grupo do Telegram","Join the Telegram group"],
  rod_inst:["Instalar como aplicativo","Install as an app"],rod_tut:["Ver o tutorial","Show the tour"],
  rod_priv:["Contamos o uso da página de forma anônima: sem cookies e sem guardar o que você busca.","We count page usage anonymously: no cookies, and we don't store what you search."],
@@ -418,7 +452,7 @@ var I={
  t_todas:["Todas as missões","All missions"],
  c_tudo:["Tudo","All"],c_vbucks:["V-Bucks","V-Bucks"],c_herois:["Heróis","Heroes"],c_sobreviventes:["Sobreviventes","Survivors"],c_defensores:["Defensores","Defenders"],c_materiais:["Materiais","Materials"],c_beneficiadores:["Beneficiadores","Perk-UPs"],
  rec1:["missão","mission"],recN:["missões","missions"],
- ver_rec:["Ver missões recomendadas de hoje","Show today's recommended missions"],fechar_rec:["Fechar recomendadas","Close recommended"],escolha_cat:["Escolha uma categoria na grade abaixo pra ver as missões.","Pick a category in the grid below to see the missions."],dica_tudo:["Toque numa categoria pra filtrar · toque de novo pra tirar","Tap a category to filter · tap again to remove"],dica_sel:["Mostrando só: <b>{c}</b> · toque de novo pra tirar","Showing only: <b>{c}</b> · tap again to remove"],
+ ver_rec:["Ver missões recomendadas de hoje","Show today's recommended missions"],fechar_rec:["Fechar recomendadas","Close recommended"],escolha_cat:["Escolha uma categoria na grade acima pra ver as missões.","Pick a category in the grid above to see the missions."],dica_tudo:["Toque numa categoria pra filtrar · toque de novo pra tirar","Tap a category to filter · tap again to remove"],dica_sel:["Mostrando só: <b>{c}</b> · toque de novo pra tirar","Showing only: <b>{c}</b> · tap again to remove"],
  ti_rec:["Missões recomendadas","Recommended missions"],ti_recde:["Recomendadas de ","Recommended: "],ti_em:[" em "," in "],ti_hoje:[" de hoje"," today"],ti_dia:[" de "," of "],
  todas:["Todas","All"],
  r_um:[" recompensa"," reward"],r_n:[" recompensas"," rewards"],r_de:[" de "," of "],mais:["Mostrar mais ({n} restantes)","Show more ({n} left)"],
@@ -507,7 +541,8 @@ var abaAtual="alertas";
 function abaTxt(){var k=abaAtual;if(k==="diarias"){$("obratit").textContent=t("obra_dia_t");$("obratxt").textContent=t("obra_dia_x")}if(k==="loja"){$("obratit").textContent=t("obra_loja_t");$("obratxt").textContent=t("obra_loja_x")}}
 $("abas").onclick=function(ev){var a=ev.target.closest(".aba");if(!a)return;
   Array.prototype.forEach.call($("abas").children,function(x){x.classList.toggle("on",x===a)});
-  var k=a.dataset.a;abaAtual=k;$("alertas").hidden=k!=="alertas";$("lojaTab").hidden=k!=="loja";$("obra").hidden=k!=="diarias";abaTxt();if(k==="loja"){carregaLoja();try{localStorage.setItem("lojaVisto","1")}catch(x){}$("seloNovo").hidden=true}
+  var k=a.dataset.a;abaAtual=k;$("alertas").hidden=k!=="alertas";$("lojaTab").hidden=k!=="loja";$("obra").hidden=k!=="diarias";abaTxt();
+  var s=document.querySelector(".sub");s.dataset.t=k==="loja"?"sub_loja":k==="diarias"?"sub_dia":"sub";s.textContent=t(s.dataset.t);if(k==="loja"){carregaLoja();try{localStorage.setItem("lojaVisto","1")}catch(x){}$("seloNovo").hidden=true}
   gc("aba/"+k)};
 
 // ---- contador de V-Bucks (vbucks.json: livro-caixa que o robo atualiza todo dia) ----
@@ -868,6 +903,7 @@ function chipsMult(base){
   ks.forEach(function(q){h+='<span class="chip'+(e.mult===q?" on":"")+'" data-m="'+q+'">'+q+'x <i>'+(c[q]||0)+'</i></span>'});
   box.innerHTML=h;
 }
+$("irlista").onclick=function(){$("rtit").scrollIntoView({behavior:"smooth",block:"start"})};
 $("mults").onclick=function(ev){var c=ev.target.closest(".chip");if(!c)return;e.mult=Number(c.dataset.m)||0;if(e.mult)gc("filtro/mult/"+e.mult);e.limite=PAGINA;desenharLista()};
 $("raridades").onclick=function(ev){var c=ev.target.closest(".chip");if(!c)return;e.raridade=c.dataset.r;if(c.dataset.r)gc("filtro/raridade/"+c.dataset.r);e.limite=PAGINA;desenharLista()};
 $("busca").oninput=function(){e.busca=this.value.trim().toLowerCase();e.limite=PAGINA;desenharLista()};   // a busca nunca vai para o contador
@@ -917,10 +953,11 @@ function cartao(l,i,det,limpo){
 }
 var VISIVEIS=[];
 function desenharLista(){
-  var mostrar=e.cats.length>0||e.rec;
+  var mostrar=e.cats.length>0||e.rec,ir=$("irlista");
+  document.querySelector(".cols").classList.toggle("semlista",!mostrar);ir.hidden=!mostrar;
   ["rtit","raridades","mults","res"].forEach(function(i){$(i).style.display=mostrar?"":"none"});
   document.querySelector(".filtros").style.display=mostrar?"":"none";
-  if(!mostrar){VISIVEIS=[];$("res").textContent="";$("lista").innerHTML='<div class="vazio">'+t("escolha_cat")+'<br><button class="mais" id="verrec" type="button">'+t("ver_rec")+'</button></div>';$("verrec").onclick=function(){e.rec=true;e.limite=PAGINA;desenharLista()};return}
+  if(!mostrar){VISIVEIS=[];$("res").textContent="";$("lista").innerHTML='<div class="vazio">'+t("escolha_cat")+'<br><button class="mais" id="verrec" type="button">'+t("ver_rec")+'</button></div>';$("verrec").onclick=function(){e.rec=true;e.limite=PAGINA;desenharLista();if(window.innerWidth<900)$("rtit").scrollIntoView({behavior:"smooth",block:"start"})};return}
   var cand=candidatas();
   $("rtit").textContent=tituloLista();
   chipsRaridade(cand);chipsMult(cand);
@@ -930,6 +967,7 @@ function desenharLista(){
     if(e.busca){var a=alvo(l);if(!e.busca.split(/\s+/).every(function(w){return a.indexOf(w)>=0}))return false}
     return true}));
   VISIVEIS=lista;
+  ir.textContent=fmt(t(lista.length>1?"ir_n":lista.length?"ir_um":"ir_0"),{n:lista.length});
   $("res").textContent=lista.length?lista.length+(lista.length==1?t("r_um"):t("r_n"))+(lista.length!==cand.length?t("r_de")+cand.length:""):"";
   var h="";
   if(!lista.length){
@@ -1051,7 +1089,7 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v69";
+var VERSAO="alertas-v70";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>
