@@ -307,22 +307,16 @@
   "1HK8hQct34CQ4QLuHb8IpYRE9Mk2q7JgX": {
    "nome": "25-12-2026/11h14 - Traje Petroleiro gratis Festival Invernal",
    "quando": "2026-12-25T14:42:40.118027+00:00"
+  },
+  "1DX7TgmRPugasqjj2vWLoCkX3DHYcan3M": {
+   "nome": "25-12-2026/12h45 - 👩‍💻 Charlie Wen non lavora più a Fortnite ❌",
+   "quando": "2026-12-25T16:12:29.362085+00:00"
   }
  },
  "avisados": {
   "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": "23-12-2026/12h39 - Jovens Titas showcase em jogo"
  },
  "assuntos": [
-  [
-   [
-    "inverno",
-    "jovens",
-    "teaser",
-    "titas"
-   ],
-   "2026-12-21T16:23:02.920550+00:00",
-   false
-  ],
   [
    [
     "kardashian",
@@ -699,6 +693,14 @@
    ],
    "2026-12-25T14:42:54.915148+00:00",
    false
+  ],
+  [
+   [
+    "charlie",
+    "lavora"
+   ],
+   "2026-12-25T16:12:47.606600+00:00",
+   false
   ]
  ],
  "textos": {
@@ -714,6 +716,7 @@
   "569ae7c8cbae1086d619c35eabc17293e571d31c": "24-12-2026/21h09 - Gesto BAD novo na loja",
   "cb342c8acddfb0a4afe79d6776353e8f892fe322": "25-12-2026/08h08 - Cuidado com o que você deseja! Ame mais do que qua",
   "9f08c2855fb8955b45890ff79a90ddd288448e72": "25-12-2026/11h14 - Senhor dos Aneis Ano Novo vazamento",
-  "a4b445d3469c019f1fe6e81ea9d98933bb277e89": "25-12-2026/11h14 - Traje Petroleiro gratis Festival Invernal"
+  "a4b445d3469c019f1fe6e81ea9d98933bb277e89": "25-12-2026/11h14 - Traje Petroleiro gratis Festival Invernal",
+  "b54ef8085b1c4b36fe1cea048e1a2f2200920b3f": "25-12-2026/12h45 - 👩‍💻 Charlie Wen non lavora più a Fortnite ❌"
  }
 }
