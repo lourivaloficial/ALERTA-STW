@@ -4,7 +4,7 @@ Falha aqui NUNCA derruba a entrega (Telegram, Drive, Instagram): quem chama so v
 Uso: python ferramentas/site_alertas.py --site        (no GitHub, em passo separado)
      python ferramentas/site_alertas.py --de <dados.json> [--saida pasta]   (teste local, sem Epic)
 """
-import json, os, re, shutil, sys
+import html, json, os, re, shutil, sys
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "robos"))
@@ -255,6 +255,49 @@ def atualizar_contador(publico, pasta=PASTA):
     os.replace(caminho + ".tmp", caminho)
 
 
+def frase_do_dia(publico):
+    """Uma frase com os numeros do dia, gravada no proprio HTML para o Google ler sem rodar a pagina.
+    Usa a data (e nao "hoje") porque o texto continua no ar se o robo atrasar."""
+    _, mes, dia = publico["data"].split("-")
+    r = publico.get("resumo") or {}
+    vb = vbucks_do_dia(publico)
+    if vb:
+        mapas = " e ".join(dict.fromkeys(l["mapa"] for l in publico["vbucks"] if l.get("mapa")))
+        frase = f"Alertas de {dia}/{mes}: tem {vb} V-Bucks" + (f" em {mapas}." if mapas else ".")
+    else:
+        frase = f"Alertas de {dia}/{mes}: não tem V-Bucks."
+    partes = []
+    for chave, um, varios in (("Líderes míticos", "líder mítico", "líderes míticos"),
+                              ("Heróis míticos", "herói mítico", "heróis míticos"),
+                              ("Sobreviventes lendários", "sobrevivente lendário", "sobreviventes lendários"),
+                              ("Heróis lendários", "herói lendário", "heróis lendários"),
+                              ("Defensores lendários", "defensor lendário", "defensores lendários"),
+                              ("Missões 4x materiais", "missão 4x de materiais", "missões 4x de materiais")):
+        n = r.get(chave) or 0
+        if n:
+            partes.append(f"{n} {um if n == 1 else varios}")
+    if partes:
+        lista = partes[0] if len(partes) == 1 else ", ".join(partes[:-1]) + " e " + partes[-1]
+        frase += f" Também tem {lista}."
+    return frase + f" Valem até às 21h de {dia}/{mes} (Brasília)."
+
+
+def atualizar_pagina(publico, pasta=PASTA):
+    """Troca a frase do dia entre os marcadores do index.html. Sem marcador, nao mexe."""
+    caminho = os.path.join(pasta, "index.html")
+    if not os.path.exists(caminho):
+        return
+    with open(caminho, encoding="utf-8", newline="") as f:
+        antigo = f.read()
+    frase = html.escape(frase_do_dia(publico), quote=False)
+    novo = re.sub(r"(<!--resumo:ini-->).*?(<!--resumo:fim-->)", lambda m: m[1] + frase + m[2], antigo, flags=re.S)
+    if novo == antigo:
+        return
+    with open(caminho + ".tmp", "w", encoding="utf-8", newline="") as f:
+        f.write(novo)
+    os.replace(caminho + ".tmp", caminho)
+
+
 def publicar(mundo, agora):
     import instagram_alertas as ig, alertas, epic
     grupos = alertas.separar(epic.missoes(mundo))
@@ -279,6 +322,10 @@ def publicar(mundo, agora):
         atualizar_contador(publico)
     except Exception as e:
         print("contador de V-Bucks falhou:", repr(e))
+    try:                                                 # frase do dia na pagina (para o Google): outro extra
+        atualizar_pagina(publico)
+    except Exception as e:
+        print("frase do dia falhou:", repr(e))
 
 
 def main():
@@ -286,7 +333,7 @@ def main():
         dados = json.load(open(sys.argv[sys.argv.index("--de") + 1], encoding="utf-8-sig"))
         pasta = sys.argv[sys.argv.index("--saida") + 1] if "--saida" in sys.argv else PASTA
         publico = limpar(dados)
-        print(gravar(publico, pasta)); guardar_historico(publico, pasta); atualizar_contador(publico, pasta); return
+        print(gravar(publico, pasta)); guardar_historico(publico, pasta); atualizar_contador(publico, pasta); atualizar_pagina(publico, pasta); return
     import epic, alertas
     try:
         mundo = epic.baixar_mundo()

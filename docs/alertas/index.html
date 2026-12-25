@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <title>Radar STW – Alertas do Salve o Mundo de hoje</title>
-<meta name="description" content="Alertas de missão do Salve o Mundo (Fortnite) de hoje, atualizados todo dia às 21h: heróis, sobreviventes, defensores, V-Bucks e materiais, com mapa e filtros.">
+<meta name="description" content="Alertas do Salve o Mundo de hoje: veja se tem V-Bucks, missões 4x, heróis e sobreviventes lendários e filtre por mapa, categoria e poder. Atualiza todo dia às 21h.">
+<link rel="canonical" href="https://lourivaloficial.github.io/ALERTA-STW/alertas/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Radar STW","url":"https://lourivaloficial.github.io/ALERTA-STW/alertas/","description":"Alertas do Salve o Mundo de hoje: veja se tem V-Bucks, missões 4x, heróis e sobreviventes lendários e filtre por mapa, categoria e poder. Atualiza todo dia às 21h.","inLanguage":"pt-BR","applicationCategory":"GameApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"}}</script>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Radar STW"><meta property="og:title" content="Radar STW – Alertas do Salve o Mundo de hoje"><meta property="og:description" content="Missões com heróis, sobreviventes e defensores lendários, V-Bucks e materiais. Atualizado todo dia às 21h."><meta property="og:image" content="https://lourivaloficial.github.io/ALERTA-STW/alertas/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lourivaloficial.github.io/ALERTA-STW/alertas/">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Radar STW – Alertas do Salve o Mundo de hoje"><meta name="twitter:image" content="https://lourivaloficial.github.io/ALERTA-STW/alertas/img/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="Veja se tem V-Bucks, missões 4x e heróis lendários. Atualiza todo dia às 21h."><meta name="twitter:title" content="Radar STW – Alertas do Salve o Mundo de hoje"><meta name="twitter:image" content="https://lourivaloficial.github.io/ALERTA-STW/alertas/img/og.jpg">
 <meta name="theme-color" content="#0b1e4d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -128,6 +131,8 @@ h1{margin:0;font-style:italic;letter-spacing:.5px;font-size:30px;font-weight:900
 .vb .vs{flex:none;font-size:26px;font-weight:900}
 .vb.sim{background:linear-gradient(100deg,#4ade80,#16a34a);color:#04210f;border:2px solid #bbf7d0;box-shadow:0 0 22px rgba(74,222,128,.5)}
 .vb.sim:after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:vbbrilho 4s ease-in-out infinite}
+.shrel{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0 0;min-height:48px;border-radius:14px;border:0;background:#ffd21f;color:#13204a;font-weight:900;font-size:15px;cursor:pointer}
+.shrel svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .vbmoeda{width:1.35em;height:1.35em;object-fit:contain;vertical-align:-.35em;margin-right:4px}
 .vb.sim:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 26px 4px rgba(255,255,255,.5);opacity:0;animation:vbglow 2.8s ease-in-out infinite}
 @keyframes vbglow{0%,100%{opacity:0}50%{opacity:1}}
@@ -280,6 +285,10 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 .fx{margin-left:auto;background:rgba(10,18,64,.72);border:1px solid #4f78cc;border-radius:999px;width:44px;height:44px;cursor:pointer;flex:none}
 .rodape{margin-top:26px;padding-top:16px;border-top:1px solid rgba(147,197,253,.25);text-align:center;font-size:14px;color:#bfdbfe}
 .rodape p{margin:8px 0}
+.sobre{max-width:620px;margin:0 auto 18px;font-size:13px;color:#93c5fd}
+.sobre h2{margin:0 0 6px;font-size:15px;color:#bfdbfe}
+.sobre .hojeres{color:#dbeafe}
+.sobre .hojeres:empty{display:none}
 .rodape b{color:#ffd21f}
 .tg{display:inline-block;background:#229ed9;color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:11px 22px;margin:6px 0}
 .mini{font-size:12px;color:#93c5fd}
@@ -324,7 +333,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
  .col-a,.col-b{display:contents}
  .cols>*>*{order:5}
  #data,#cal,#avisos{order:1}
- #vb,#cont{order:2}
+ #vb,#cont,#shrel{order:2}
  #catdica,#cats,#irlista{order:3}
  #rtit,.cols .filtros,#raridades,#mults,#res,#lista{order:6}
  .cols.semlista #lista{order:4}
@@ -368,6 +377,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
     <div id="avisos"></div>
     <button class="vb" id="vb" type="button" hidden></button>
     <div class="cont" id="cont"></div>
+    <button class="shrel" id="shrel" type="button" hidden></button>
     <button class="vbtot" id="vbtot" type="button"><img src="img/icones/vbucks-g.webp" alt=""><span data-t="tot_b"></span><i>›</i></button>
     <div class="dest" id="dest" hidden></div>
 
@@ -385,7 +395,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
       <div class="l1"><label for="pn" data-t="poder_l"></label><input id="pn" type="number" inputmode="numeric" min="1" max="160" value="160" data-ta="poder_a"></div>
       <input type="range" id="pr" min="1" max="160" step="1" value="160" data-ta="poder_a">
           </div>
-    <div class="fbar" id="fbar"><b data-t="f_tit"></b><div class="l1"><button id="fsalvar" type="button" data-t="f_salvar"></button><button id="flimpar" type="button" data-t="f_limpar"></button><button id="fcomp" type="button" data-t="sh_b"></button><button id="fimg" type="button" data-t="img_b"></button></div><span id="fmsg"></span></div></div>
+    <div class="fbar" id="fbar"><b data-t="f_tit"></b><div class="l1"><button id="fsalvar" type="button" data-t="f_salvar"></button><button id="flimpar" type="button" data-t="f_limpar"></button><button id="fimg" type="button" data-t="sh_b"></button></div><span id="fmsg"></span></div></div>
 
     </div><div class="col-b">
     <div class="catdica" id="catdica"></div>
@@ -400,6 +410,10 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
   </div>
 
   <footer class="rodape">
+    <section class="sobre"><h2 data-t="seo_t">Alertas do Salve o Mundo</h2>
+    <p class="hojeres" id="resumodia"><!--resumo:ini-->Alertas de 25/12: não tem V-Bucks. Também tem 1 líder mítico, 7 sobreviventes lendários, 8 heróis lendários, 4 defensores lendários e 27 missões 4x de materiais. Valem até às 21h de 25/12 (Brasília).<!--resumo:fim--></p>
+    <p data-t="seo_1">O Radar STW mostra os alertas do Salve o Mundo (Fortnite) em português: se tem V-Bucks hoje, as missões 4x de materiais, os heróis lendários, os sobreviventes e os defensores, com os nomes usados no jogo.</p>
+    <p data-t="seo_2">Os alertas mudam todo dia às 21h (horário de Brasília). Dá para filtrar por mapa, categoria e poder, ver a loja do Salve o Mundo e instalar no celular.</p></section>
     <p data-th="rod_code"></p>
     <a class="tg" id="tg" href="https://t.me/+AH3PFw7rQ3I0NTIx" target="_blank" rel="noopener" data-t="rod_tg"></a>
     <br><button class="instalar" id="instalar" data-t="rod_inst"></button><button class="reabrir" id="reabrir" data-t="rod_tut"></button>
@@ -423,8 +437,9 @@ var CATS=[
 var FOTO_PADRAO={vbucks:"icones/vbucks-g.webp",herois:"fotos/T-Soldier-HID-Commando-009-SR-T01-L.webp",defensores:"fotos/T-Defenders-Defender-Sniper2-M-L.webp"};
 // ---- idioma (PT/EN): a escolha fica so no aparelho ----
 var LANG="pt";try{var _l=localStorage.getItem("lang");LANG=_l==="en"||_l==="pt"?_l:((navigator.language||"pt").toLowerCase().indexOf("pt")===0?"pt":"en")}catch(x){}
+if(/bot|crawl|spider|google|bing/i.test(navigator.userAgent)&&!/cubot/i.test(navigator.userAgent))LANG="pt";
 var I={
- sub:["Alertas de missão do Salve o Mundo, atualizados todo dia às 21h","Save the World mission alerts, updated daily at 9 PM (Brasília)"],sh_b:["Compartilhar","Share"],tot_b:["V-Bucks que os alertas já deram","V-Bucks the alerts have given"],tot_t:["V-Bucks dados pelos alertas","V-Bucks given by the alerts"],tot_7:["7 dias","7 days"],tot_30:["30 dias","30 days"],tot_365:["1 ano","1 year"],tot_all:["Tudo","All time"],tot_desde:["Contando desde {d}","Counting since {d}"],tot_dias:["{a} de {b} dias tiveram V-Bucks","{a} of {b} days had V-Bucks"],tot_rec:["Últimos dias com V-Bucks","Latest days with V-Bucks"],tot_nada:["Ainda nenhum dia com V-Bucks nesse período.","No V-Bucks days in this period yet."],tot_erro:["Não consegui abrir o contador. Tente de novo.","Could not load the counter. Try again."],tot_fx:["Fechar","Close"],img_b:["Imagem p/ WhatsApp","Image for WhatsApp"],img_tit:["ALERTAS","ALERTS"],img_tudo:["Todos os alertas","All alerts"],img_rec1:["recompensa","reward"],img_recn:["recompensas","rewards"],img_mais:["+ {n} no Radar STW","+ {n} more on Radar STW"],img_cod:["Código de criador: lorivas","Creator code: lorivas"],img_vazio:["Nada na lista para gerar a imagem.","Nothing in the list to make an image."],img_gerando:["Gerando a imagem…","Making the image…"],img_erro:["Não consegui gerar a imagem. Tente de novo.","Couldn't make the image. Try again."],img_sh:["Compartilhar","Share"],img_dl:["Baixar imagem","Download image"],img_fx:["Fechar","Close"],sh_txt:["Alertas do Salve o Mundo de ","Save the World alerts of "],sh_ok:["Link copiado ✓","Link copied ✓"],
+ sub:["Alertas de missão do Salve o Mundo, atualizados todo dia às 21h","Save the World mission alerts, updated daily at 9 PM (Brasília)"],sh_b:["Compartilhar","Share"],tot_b:["V-Bucks que os alertas já deram","V-Bucks the alerts have given"],tot_t:["V-Bucks dados pelos alertas","V-Bucks given by the alerts"],tot_7:["7 dias","7 days"],tot_30:["30 dias","30 days"],tot_365:["1 ano","1 year"],tot_all:["Tudo","All time"],tot_desde:["Contando desde {d}","Counting since {d}"],tot_dias:["{a} de {b} dias tiveram V-Bucks","{a} of {b} days had V-Bucks"],tot_rec:["Últimos dias com V-Bucks","Latest days with V-Bucks"],tot_nada:["Ainda nenhum dia com V-Bucks nesse período.","No V-Bucks days in this period yet."],tot_erro:["Não consegui abrir o contador. Tente de novo.","Could not load the counter. Try again."],tot_fx:["Fechar","Close"],rel_b:["Compartilhar alertas de {d}","Share the alerts of {d}"],rel_tab:["Relatório do dia","Full report"],fil_tab:["Meu filtro","My filter"],so_link:["Só o link","Link only"],rel_sub:["Alertas do Salve o Mundo · valem até às 21h (Brasília)","Save the World alerts · valid until 9 PM (Brasília)"],rel_semvb:["Sem V-Bucks nos alertas deste dia","No V-Bucks in this day's alerts"],rel_mat:["MATERIAIS","MATERIALS"],rel_mat4:["MISSÕES 4x OU MAIS","4x OR MORE MISSIONS"],img_tit:["ALERTAS","ALERTS"],img_tudo:["Todos os alertas","All alerts"],img_rec1:["recompensa","reward"],img_recn:["recompensas","rewards"],img_mais:["+ {n} no Radar STW","+ {n} more on Radar STW"],img_gerando:["Gerando a imagem…","Making the image…"],img_erro:["Não consegui gerar a imagem. Tente de novo.","Couldn't make the image. Try again."],img_sh:["Compartilhar","Share"],img_dl:["Baixar imagem","Download image"],img_fx:["Fechar","Close"],sh_txt:["Alertas do Salve o Mundo de ","Save the World alerts of "],sh_ok:["Link copiado ✓","Link copied ✓"],
  sub_loja:["Loja do Salve o Mundo: itens semanais, heróis e armas","Save the World shop: weekly items, heroes and weapons"],sub_dia:["Missões diárias: em breve","Daily quests: coming soon"],ir_um:["Ver 1 recompensa ↓","See 1 reward ↓"],ir_n:["Ver {n} recompensas ↓","See {n} rewards ↓"],ir_0:["Nada nessa seleção, ver por quê ↓","Nothing here, see why ↓"],
  aba_alertas:["Alertas","Alerts"],aba_diarias:["Diárias","Dailies"],aba_loja:["Loja","Shop"],novo:["NOVO","NEW"],breve:["EM BREVE","SOON"],obra:["em construção","coming soon"],
  obra_dia_t:["Diárias — em construção","Dailies — coming soon"],obra_dia_x:["Em breve: diga a missão diária (ex.: destruir 300 ursos) e o Radar mostra os melhores mapas para ela.","Soon: tell the daily quest (e.g. destroy 300 husks) and the Radar shows the best maps for it."],
@@ -442,6 +457,9 @@ var I={
  rod_priv:["Contamos o uso da página de forma anônima: sem cookies e sem guardar o que você busca.","We count page usage anonymously: no cookies, and we don't store what you search."],
  rod_fa:["Página de fã, sem afiliação com a Epic Games. Fortnite e Salve o Mundo são marcas da Epic Games.","Fan page, not affiliated with Epic Games. Fortnite and Save the World are trademarks of Epic Games."],
  carregando:["Carregando…","Loading…"],
+ seo_t:["Alertas do Salve o Mundo","Save the World alerts"],
+ seo_1:["O Radar STW mostra os alertas do Salve o Mundo (Fortnite) em português: se tem V-Bucks hoje, as missões 4x de materiais, os heróis lendários, os sobreviventes e os defensores, com os nomes usados no jogo.","Radar STW shows Fortnite Save the World mission alerts: V-Bucks, 4x material missions, legendary heroes, survivors and defenders."],
+ seo_2:["Os alertas mudam todo dia às 21h (horário de Brasília). Dá para filtrar por mapa, categoria e poder, ver a loja do Salve o Mundo e instalar no celular.","Alerts change every day at 9 PM (Brasília time). Filter by map, category and power, check the Save the World shop and install it on your phone."],
  hoje:["Alertas de hoje, ","Today's alerts, "],valem:["valem até às 21h","valid until 9 PM (Brasília)"],de:["Alertas de ","Alerts of "],naoatual:["ainda não atualizaram","not updated yet"],passaram:["já passaram","already past"],
  av_naoatual:["Os alertas de hoje ainda não atualizaram. Você está vendo os de <b>{d}</b>. Eles saem por volta das 21h (Brasília).","Today's alerts haven't updated yet. You're seeing <b>{d}</b>. They come out around 9 PM (Brasília time)."],
  av_passou:["Esses alertas já passaram: valiam até às 21h de {d}.","These alerts are over: they were valid until 9 PM on {d}."],av_hoje:["Ver os de hoje","See today's"],
@@ -637,6 +655,7 @@ $("ljTabs").onclick=function(ev){var b=ev.target.closest(".lj-tab");if(!b)return
 // ---- topo e calendario ----
 function dataTopo(){
   var d=e.dia,b=$("data"),eh=d.data===hoje();
+  var sh=$("shrel");sh.hidden=false;sh.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7"/></svg>'+fmt(t("rel_b"),{d:ddmm(d.data)});
   var ultimo=!e.indice||!e.indice.dias.length||e.indice.dias[0].data===d.data;
   b.className="date"+(eh?"":" velho");
   document.title="Radar STW – "+t("sh_txt")+ddmm(d.data);
@@ -782,15 +801,12 @@ $("fsalvar").onclick=function(){
   try{localStorage.setItem("meuFiltro",JSON.stringify(f));gc("filtro/salvar");fmsg(t("f_ok")+textoFiltro(f))}catch(x){fmsg(t("f_erro"))}
 };
 function linkDia(){var u=location.origin+location.pathname;if(e.dia&&e.ultimoDia&&e.dia.data!==e.ultimoDia.data)u+="?dia="+e.dia.data;return u}
-$("fcomp").onclick=function(){
-  if(!e.dia)return;gc("compartilhar");
-  var url=linkDia(),txt=t("sh_txt")+ddmm(e.dia.data)+" · Radar STW";
-  if(navigator.share){navigator.share({title:"Radar STW",text:txt,url:url}).catch(function(){});return}
-  try{navigator.clipboard.writeText(txt+" "+url).then(function(){fmsg(t("sh_ok"))},function(){fmsg(url)})}catch(x){fmsg(url)}
-};
-$("fimg").onclick=function(){
-  if(window.gerarImagemFiltro)return gerarImagemFiltro();
-  var x=document.createElement("script");x.src="exportar.js?v=64";x.onload=function(){gerarImagemFiltro()};x.onerror=function(){fmsg(t("img_erro"))};document.head.appendChild(x)};
+// um toque: gera a imagem e ja abre o compartilhamento do aparelho
+function compartilharImg(qual){
+  if(window.compartilharRadar)return compartilharRadar(qual);
+  var x=document.createElement("script");x.src="exportar.js?v=71";x.onload=function(){compartilharRadar(qual)};x.onerror=function(){x.remove();fmsg(t("img_erro"))};document.head.appendChild(x)}
+$("shrel").onclick=function(){gc("relatorio/abrir");compartilharImg("rel")};
+$("fimg").onclick=function(){compartilharImg("fil")};
 $("flimpar").onclick=function(){try{localStorage.removeItem("meuFiltro")}catch(x){}fmsg()};
 var aplicouSalvo=false;
 function aplicarSalvo(){
@@ -1052,6 +1068,7 @@ function aplicaIdioma(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-tp]"),function(el){el.placeholder=t(el.dataset.tp)});
   Array.prototype.forEach.call(document.querySelectorAll("[data-ta]"),function(el){el.setAttribute("aria-label",t(el.dataset.ta))});
   Array.prototype.forEach.call($("lang").children,function(b){b.classList.toggle("on",b.dataset.l===LANG)});
+  $("resumodia").hidden=LANG==="en";
   tutTxt();abaTxt();fmsg();contagem();if(LOJA)desenhaLoja();
   if(e.dia){montarTipos();dataTopo();if(!$("cal").hidden)desenharCal();desenharTudo()}else $("datatxt").textContent=t("carregando");
 }
@@ -1078,6 +1095,8 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&e.u
 
 // ---- contador de uso (GoatCounter, sem cookie, sem dado pessoal) ----
 var CODIGO_GC="lorivas-alertas";
+window.goatcounter=window.goatcounter||{};
+window.goatcounter.path=function(){var m=/[?&]origem=([a-z0-9_-]+)/i.exec(location.search);return location.pathname+(m?"?origem="+m[1].toLowerCase():"")};
 (function(){if(!CODIGO_GC)return;try{var x=document.createElement("script");x.async=true;x.src="https://gc.zgo.at/count.js";
   x.setAttribute("data-goatcounter","https://"+CODIGO_GC+".goatcounter.com/count");document.head.appendChild(x)}catch(z){}})();
 var pedido=null;
@@ -1089,7 +1108,7 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v70";
+var VERSAO="alertas-v71";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>
