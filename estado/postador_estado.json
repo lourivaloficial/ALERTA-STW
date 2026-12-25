@@ -299,32 +299,20 @@
   "1ExN54pHUKlw523BUMs-jA5XPxLpRcqQR": {
    "nome": "25-12-2026/08h08 - Cuidado com o que você deseja! Ame mais do que qua",
    "quando": "2026-12-25T12:12:22.568717+00:00"
+  },
+  "1La38-FX-6baEq59uzBk7PJfCSesDQyyu": {
+   "nome": "25-12-2026/11h14 - Senhor dos Aneis Ano Novo vazamento",
+   "quando": "2026-12-25T14:42:40.118027+00:00"
+  },
+  "1HK8hQct34CQ4QLuHb8IpYRE9Mk2q7JgX": {
+   "nome": "25-12-2026/11h14 - Traje Petroleiro gratis Festival Invernal",
+   "quando": "2026-12-25T14:42:40.118027+00:00"
   }
  },
  "avisados": {
   "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": "23-12-2026/12h39 - Jovens Titas showcase em jogo"
  },
  "assuntos": [
-  [
-   [
-    "avete",
-    "capanno",
-    "oggi",
-    "regalo"
-   ],
-   "2026-12-21T13:32:41.857238+00:00",
-   false
-  ],
-  [
-   [
-    "ativo",
-    "infini",
-    "mastery",
-    "monday"
-   ],
-   "2026-12-21T16:23:00.803293+00:00",
-   false
-  ],
   [
    [
     "inverno",
@@ -692,6 +680,25 @@
    ],
    "2026-12-25T12:12:39.397076+00:00",
    false
+  ],
+  [
+   [
+    "aneis",
+    "senhor",
+    "vazamento"
+   ],
+   "2026-12-25T14:42:53.352665+00:00",
+   false
+  ],
+  [
+   [
+    "gratis",
+    "petroleiro",
+    "traje",
+    "winterfest"
+   ],
+   "2026-12-25T14:42:54.915148+00:00",
+   false
   ]
  ],
  "textos": {
@@ -705,6 +712,8 @@
   "3129d45ab8d0fc48b59b852cfc1a93debd4f2e2d": "24-12-2026/16h09 - Horas Infinitas XP em dobro 26-12",
   "2fed5b219761684fc8f87345a74fe0ccae78f1e6": "24-12-2026/16h50 - Divulgacao Radar STW atualizacao Loja",
   "569ae7c8cbae1086d619c35eabc17293e571d31c": "24-12-2026/21h09 - Gesto BAD novo na loja",
-  "cb342c8acddfb0a4afe79d6776353e8f892fe322": "25-12-2026/08h08 - Cuidado com o que você deseja! Ame mais do que qua"
+  "cb342c8acddfb0a4afe79d6776353e8f892fe322": "25-12-2026/08h08 - Cuidado com o que você deseja! Ame mais do que qua",
+  "9f08c2855fb8955b45890ff79a90ddd288448e72": "25-12-2026/11h14 - Senhor dos Aneis Ano Novo vazamento",
+  "a4b445d3469c019f1fe6e81ea9d98933bb277e89": "25-12-2026/11h14 - Traje Petroleiro gratis Festival Invernal"
  }
 }
