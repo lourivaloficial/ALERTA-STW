@@ -295,21 +295,16 @@
   "1sTfeyU4BAySefjrD8rlbc3m_Gr0xYCzl": {
    "nome": "24-12-2026/21h09 - Gesto BAD novo na loja",
    "quando": "2026-12-25T00:22:23.376544+00:00"
+  },
+  "1ExN54pHUKlw523BUMs-jA5XPxLpRcqQR": {
+   "nome": "25-12-2026/08h08 - Cuidado com o que você deseja! Ame mais do que qua",
+   "quando": "2026-12-25T12:12:22.568717+00:00"
   }
  },
  "avisados": {
   "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": "23-12-2026/12h39 - Jovens Titas showcase em jogo"
  },
  "assuntos": [
-  [
-   [
-    "jogado",
-    "mais",
-    "xbox"
-   ],
-   "2026-12-21T12:27:04.306313+00:00",
-   false
-  ],
   [
    [
     "avete",
@@ -687,6 +682,16 @@
    ],
    "2026-12-25T00:22:41.420671+00:00",
    true
+  ],
+  [
+   [
+    "cuidado",
+    "deseja",
+    "mais",
+    "você"
+   ],
+   "2026-12-25T12:12:39.397076+00:00",
+   false
   ]
  ],
  "textos": {
@@ -699,6 +704,7 @@
   "3f0e5d4fe5547dac06121635218a7e533f842d0c": "24-12-2026/15h39 - Elementais Congelados liberados Epic",
   "3129d45ab8d0fc48b59b852cfc1a93debd4f2e2d": "24-12-2026/16h09 - Horas Infinitas XP em dobro 26-12",
   "2fed5b219761684fc8f87345a74fe0ccae78f1e6": "24-12-2026/16h50 - Divulgacao Radar STW atualizacao Loja",
-  "569ae7c8cbae1086d619c35eabc17293e571d31c": "24-12-2026/21h09 - Gesto BAD novo na loja"
+  "569ae7c8cbae1086d619c35eabc17293e571d31c": "24-12-2026/21h09 - Gesto BAD novo na loja",
+  "cb342c8acddfb0a4afe79d6776353e8f892fe322": "25-12-2026/08h08 - Cuidado com o que você deseja! Ame mais do que qua"
  }
 }
