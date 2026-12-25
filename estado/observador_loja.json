@@ -890,6 +890,126 @@
     "Vestiário da HappyHappyGal"
    ],
    "visto": "24/12 22:28"
+  },
+  {
+   "abas": {
+    "Angry Birds": [
+     2,
+     1
+    ],
+    "Cadillac Escalade-V": [
+     2,
+     1
+    ],
+    "Carros ": [
+     2,
+     1
+    ],
+    "Clube Fortnite e Passes": [
+     12,
+     6
+    ],
+    "Duna: Parte Três": [
+     6,
+     3
+    ],
+    "Escolhas Selecionadas": [
+     2,
+     1
+    ],
+    "Family Guy": [
+     10,
+     5
+    ],
+    "Ferrari FXX-K EVO ": [
+     1,
+     2
+    ],
+    "Festival Invernal ": [
+     29,
+     27
+    ],
+    "Ford Focus RS ": [
+     2,
+     1
+    ],
+    "Gabaritou no Visual": [
+     7,
+     8
+    ],
+    "Glória do Jogo": [
+     8,
+     4
+    ],
+    "Guerreiras do K-Pop": [
+     6,
+     3
+    ],
+    "Kim Kardashian": [
+     10,
+     5
+    ],
+    "Marvel": [
+     6,
+     10
+    ],
+    "Nem Suei": [
+     4,
+     2
+    ],
+    "O Esquadrão dos Mascotes": [
+     4,
+     2
+    ],
+    "OS MAIS VENDIDOS DE HOJE": [
+     2,
+     1
+    ],
+    "Oferta de Boas-vindas": [
+     2,
+     1
+    ],
+    "Ofertas e Pacotões Especiais": [
+     14,
+     7
+    ],
+    "Post Malone": [
+     10,
+     5
+    ],
+    "Sabrina Carpenter": [
+     4,
+     2
+    ],
+    "Smiling Friends": [
+     6,
+     3
+    ],
+    "Titãs (DC)": [
+     7,
+     14
+    ],
+    "Zippy": [
+     2,
+     1
+    ],
+    "Ônibus de Batalha": [
+     2,
+     1
+    ]
+   },
+   "alterada": "2026-12-25T18:59:38.432Z",
+   "novas": {
+    "Audi R8 ": 1,
+    "Celebração de Hogwarts": 5,
+    "Masamune": 1
+   },
+   "onde": "pagina",
+   "sairam": [
+    "The Elf on the Shelf",
+    "Vestiário da HappyHappyGal"
+   ],
+   "visto": "25/12 16:06"
   }
  ],
  "loja_data": "2026-12-25T00:00:00Z",
@@ -928,43 +1048,44 @@
  ],
  "pagina": {
   "Acessórios de Veículo": 2,
-  "Angry Birds": 2,
+  "Angry Birds": 1,
   "Attack on Titan": 3,
-  "Cadillac Escalade-V": 2,
-  "Carros ": 2,
-  "Clube Fortnite e Passes": 12,
+  "Audi R8 ": 1,
+  "Cadillac Escalade-V": 1,
+  "Carros ": 1,
+  "Celebração de Hogwarts": 5,
+  "Clube Fortnite e Passes": 6,
   "Drake": 12,
-  "Duna: Parte Três": 6,
-  "Escolhas Selecionadas": 2,
-  "Family Guy": 10,
-  "Ferrari FXX-K EVO ": 1,
-  "Festival Invernal ": 29,
-  "Ford Focus RS ": 2,
-  "Gabaritou no Visual": 7,
+  "Duna: Parte Três": 3,
+  "Escolhas Selecionadas": 1,
+  "Family Guy": 5,
+  "Ferrari FXX-K EVO ": 2,
+  "Festival Invernal ": 27,
+  "Ford Focus RS ": 1,
+  "Gabaritou no Visual": 8,
   "Gestos Icônicos": 6,
-  "Glória do Jogo": 8,
-  "Guerreiras do K-Pop": 6,
-  "Kim Kardashian": 10,
+  "Glória do Jogo": 4,
+  "Guerreiras do K-Pop": 3,
+  "Kim Kardashian": 5,
   "Kung Fu Panda": 8,
   "Loja de Envelopamentos": 4,
-  "Marvel": 6,
+  "Marvel": 10,
+  "Masamune": 1,
   "Murder Drones": 8,
   "Músicas": 8,
-  "Nem Suei": 4,
-  "O Esquadrão dos Mascotes": 4,
-  "OS MAIS VENDIDOS DE HOJE": 2,
+  "Nem Suei": 2,
+  "O Esquadrão dos Mascotes": 2,
+  "OS MAIS VENDIDOS DE HOJE": 1,
   "Obsessão": 2,
-  "Oferta de Boas-vindas": 2,
-  "Ofertas e Pacotões Especiais": 14,
+  "Oferta de Boas-vindas": 1,
+  "Ofertas e Pacotões Especiais": 7,
   "Pegue Seus Calçados": 6,
-  "Post Malone": 10,
-  "Sabrina Carpenter": 4,
-  "Smiling Friends": 6,
+  "Post Malone": 5,
+  "Sabrina Carpenter": 2,
+  "Smiling Friends": 3,
   "TFUE": 4,
-  "The Elf on the Shelf": 1,
-  "Titãs (DC)": 7,
-  "Vestiário da HappyHappyGal": 2,
-  "Zippy": 2,
-  "Ônibus de Batalha": 2
+  "Titãs (DC)": 14,
+  "Zippy": 1,
+  "Ônibus de Batalha": 1
  }
 }
