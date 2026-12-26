@@ -7,12 +7,20 @@ var LISTA=null,grupo="",busca="",aberta=null,erro=false,MISSOES_ABERTAS={};
 var G={destruicao:["Destruição","Destroy"],vigilancia:["Vigilância","Scouting"],exterminio:["Extermínio","Husk Extermination"],especialista:["Especialista","Specialist"],outras:["Outras","Others"]};
 var ZONA={urbana:["urbana","city"],suburbana:["suburbana","suburban"],industrial:["industrial","industrial"],floresta:["floresta","forest"],pradaria:["pradaria","grasslands"]};
 // tipos de missao (nomes como vem no alertas.json)
+var TEMPESTADE=["enfrente a tempestade categoria 1","enfrente a tempestade categoria 2","enfrente a tempestade categoria 3","enfrente a tempestade categoria 4"];
 var TIPOS={
  exploracao:["resgate os sobreviventes","destrua agrupamentos"],
- defesa:["enfrente a tempestade categoria 1","enfrente a tempestade categoria 2","enfrente a tempestade categoria 3","enfrente a tempestade categoria 4","recupere os dados"],
+ eliminacao:["elimine e colete","destrua agrupamentos"],
+ defesa:TEMPESTADE.concat("recupere os dados"),
+ missao_curta:["domine o relâmpago","enfrente a tempestade categoria 1"],
  resgate_sobrevivente:["resgate os sobreviventes"],
- destruir_acampamentos:["destrua agrupamentos"]};
+ rede_radares:["construa grade radar"]};
+// na aba em portugues os mapas saem com o nome em portugues
+var MAPAS_PT={"Canny Valley":"Vale Cinzento","Twine Peaks":"Picos Tortuosos"};
+function mapaNome(m){return LANG==="en"?nMapa(m):(MAPAS_PT[m]||m)}
+function missaoNome(m){return LANG!=="en"&&m==="protect the presents"?"Proteja os Presentes":nM(m)}
 var X={
+ uma_rede:["Na Construa Grade Radar, costuma fechar em 1 missão (estimativa de jogadores).","In Build the Radar Grid, usually 1 mission (players' estimate)."],
  intro:["Marque as suas diárias. O Radar mostra a missão fácil e a de melhor recompensa para fazer cada uma hoje. As sugestões valem até às 21h.","Mark your dailies. Radar shows the easy mission and the best reward mission for each one today. Suggestions are valid until 9 PM (Brasília)."],
  regra:["Chega 1 diária por dia, dá para guardar 3 e trocar 1. Além do valor abaixo, a diária dá ouro e XP do Passe.","You get 1 daily per day, can hold 3 and replace 1. Dailies also give gold and Battle Pass XP."],
  fund:["Sou Fundador","Founder"],nfund:["Não sou Fundador","Not a Founder"],
@@ -27,8 +35,11 @@ var X={
  r_melhor:["Melhor recompensa de hoje","Best reward today"],r_meu:["Melhor recompensa até o seu poder","Best reward within your power"],r_seg:["Próxima melhor recompensa","Next best reward"],
  uma:["Hoje só tem uma missão boa para essa diária.","Only one good mission for this daily today."],
  semzona:["Hoje não tem missão {z} nos alertas. Esta é a melhor alternativa, o objetivo pode aparecer menos.","No {z} mission today. This is the best alternative, the target may show up less."],
- semresg:["Hoje não tem Resgate os Sobreviventes. Em outras missões aparecem menos sobreviventes.","No Rescue the Survivors today. Other missions have fewer survivors."],
- semdef:["Hoje não tem missão de defesa nos alertas. Qualquer missão serve, com menos rendimento.","No defense mission today. Any mission works, with a lower yield."],
+ sem_resgate_sobrevivente:["Hoje não tem Resgate os Sobreviventes. Em outras missões aparecem menos sobreviventes.","No Rescue the Survivors today. Other missions have fewer survivors."],
+ sem_defesa:["Hoje não tem missão de defesa nos alertas. Qualquer missão serve, com menos rendimento.","No defense mission today. Any mission works, with a lower yield."],
+ sem_eliminacao:["Hoje não tem Elimine e Colete nem Destrua Agrupamentos. Qualquer missão serve, com menos rendimento.","No Eliminate and Collect or Destroy the Encampments today. Any mission works, with a lower yield."],
+ sem_missao_curta:["Hoje não tem missão curta nos alertas. Qualquer missão conta.","No short mission today. Any mission counts."],
+ sem_rede_radares:["Hoje não tem Construa Grade Radar. Nas outras missões a torre é aleatória.","No Build the Radar Grid today. In other missions towers are random."],
  sugind:["Sugestão de missão indisponível hoje para essa zona. Procure uma missão de zona {z}.","Mission suggestion unavailable today for this zone. Look for a {z} mission."],
  semdia:["As missões de hoje ainda não chegaram. Volte depois das 21h.","Today's missions haven't arrived yet. Check back after 9 PM (Brasília)."],
  semposs:["Nenhuma missão de hoje resolve essa diária até o seu poder.","No mission today solves this daily within your power."],
@@ -79,9 +90,10 @@ function missoes(){
 function tem(tipo,m){return TIPOS[tipo]&&TIPOS[tipo].indexOf(m.missao)>=0}
 // quais missoes resolvem a diaria: {lista, aviso, preferida(m)}
 function candidatas(d,M){
-  var tipo=d.tipos_preferidos[0],aviso="",L=M;
-  var pref=function(m){return(d.zona_preferida&&m.zona===d.zona_preferida?2:0)+(tem(tipo,m)||(tipo!=="defesa"&&tem("exploracao",m))?1:0)};
-  if(d.zonas[0]!=="qualquer"){
+  var aviso="",L=M,tipos=d.tipos_preferidos;
+  var doTipo=function(m){return tipos.some(function(k){return tem(k,m)})||(d.id==="husk-trap"&&m.missao==="domine o relâmpago")};
+  var pref=function(m){return(d.zona_preferida&&m.zona===d.zona_preferida?2:0)+(doTipo(m)?1:0)};
+  if(d.zonas[0]!=="qualquer"){   // a zona manda (destruicao, descoberta, rack, cofre)
     var nas=function(zs){return M.filter(function(m){return zs.indexOf(m.zona)>=0})};
     if(!M.temZona)return{lista:[],aviso:x("sugind",{z:d.zonas.map(z).join(" / ")}),pref:pref};
     L=nas(d.zonas);
@@ -90,12 +102,9 @@ function candidatas(d,M){
       L=d.zonas_reserva?nas(d.zonas_reserva):[];
       if(!L.length)L=M.filter(function(m){return tem("exploracao",m)});
     }
-  }else if(tipo==="resgate_sobrevivente"){
-    L=M.filter(function(m){return tem(tipo,m)});if(!L.length){aviso=x("semresg");L=M}
-  }else if(d.id==="husk-trap"){
-    L=M.filter(function(m){return tem("defesa",m)});if(!L.length){aviso=x("semdef");L=M}
-  }else if(tipo==="exploracao"){
-    L=M.filter(function(m){return tem("exploracao",m)});if(!L.length)L=M;
+  }else if(tipos[0]!=="qualquer"){   // o tipo de missao manda
+    L=M.filter(doTipo);
+    if(!L.length){L=M;aviso=tipos[0]==="exploracao"?"":x("sem_"+tipos[0])}
   }
   return{lista:L,aviso:aviso,pref:pref};
 }
@@ -133,7 +142,7 @@ function cardMissao(c,conta){
   var m=c.m,s=simb(m.missao),n=conta[m.k]||0;
   MISSOES_ABERTAS[m.k]=m.linhas[0];
   return '<button type="button" class="d-mis" data-mis="'+esc(m.k)+'"><span class="d-tit">'+c.t+(n>1?' <i class="d-res">'+x("resolve",{n:n})+'</i>':"")+'</span>'
-   +'<span class="d-l1">'+(s?'<img src="img/missoes/'+s+'.webp" alt="">':"")+'<span><b>'+esc(nM(m.missao))+'</b><small>'+esc(nMapa(m.mapa||""))+(m.zona?" · "+x("zona",{z:z(m.zona)}):"")+'</small></span><span class="pow">'+m.poder+'<small>'+t("poder")+'</small></span></span>'
+   +'<span class="d-l1">'+(s?'<img src="img/missoes/'+s+'.webp" alt="">':"")+'<span><b>'+esc(missaoNome(m.missao))+'</b><small>'+esc(mapaNome(m.mapa||""))+(m.zona?" · "+x("zona",{z:z(m.zona)}):"")+'</small></span><span class="pow">'+m.poder+'<small>'+t("poder")+'</small></span></span>'
    +'<span class="d-prs">'+premiosMissao(m)+'</span><small class="d-why">'+c.r+'</small></button>';
 }
 function progresso(d){
@@ -182,7 +191,7 @@ function detalheDiaria(id,manter){
   }
   if(marcada)h+='<div id="dMeu">'+progresso(d)+'<button type="button" class="d-concluir" data-concluir="'+id+'">'+x("concluir")+'</button><button type="button" class="d-tirar" data-marca="'+id+'">'+x("tirar")+'</button></div>';
   if(d.foto)h+='<figure class="d-foto"><img src="img/diarias/'+d.foto+'" alt="'+esc(nome(d))+'" loading="lazy" onerror="this.parentNode.remove()"><figcaption>'+esc(LANG==="en"?d.legenda_en:d.legenda)+'</figcaption></figure>';
-  h+='<p class="d-onde"><b>'+x("onde")+':</b> '+esc(onde(d))+(/^\d|^umas/.test(d.estimativa_missoes)?'<br><span class="mini">'+x("est",{e:LANG==="en"?d.estimativa_missoes.replace("umas ","about ").replace(" a "," to ").replace(" no mínimo"," at least"):d.estimativa_missoes.replace(" no mínimo"," ou mais")})+'</span>':"")+'</p>';
+  h+='<p class="d-onde"><b>'+x("onde")+':</b> '+esc(onde(d))+(d.id==="radar-tower"?'<br><span class="mini">'+x("uma_rede")+'</span>':/^\d|^umas/.test(d.estimativa_missoes)?'<br><span class="mini">'+x("est",{e:LANG==="en"?d.estimativa_missoes.replace("na Rede de Radares","in Build the Radar Grid").replace("umas ","about ").replace(" a "," to ").replace(" no mínimo"," at least"):d.estimativa_missoes.replace(" no mínimo"," ou mais")})+'</span>':"")+'</p>';
   f.innerHTML=h;$("folha").hidden=false;document.body.style.overflow="hidden";f.scrollTop=y;
 }
 function marcar(id){
