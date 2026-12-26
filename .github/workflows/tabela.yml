@@ -6,11 +6,17 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: tabela
+  cancel-in-progress: false
+
 jobs:
   enviar:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main          # le o estado mais novo, mesmo se a rodada esperou na fila
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -27,4 +33,4 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add estado/ultima_tabela.txt || true
-          git diff --staged --quiet || (git commit -m "atualiza ultima tabela" && git pull --rebase && git push)
+          git diff --staged --quiet || bash ferramentas/enviar_estado.sh "atualiza ultima tabela"

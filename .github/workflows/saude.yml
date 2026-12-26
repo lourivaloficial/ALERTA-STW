@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main          # le o estado mais novo, mesmo se a rodada esperou na fila
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -33,4 +35,4 @@ jobs:
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
           git add estado/saude.json || true
-          git diff --staged --quiet || (git commit -m "atualiza saude" && git pull --rebase && git push)
+          git diff --staged --quiet || bash ferramentas/enviar_estado.sh "atualiza saude"
