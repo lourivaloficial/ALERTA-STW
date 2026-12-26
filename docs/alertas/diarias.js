@@ -28,7 +28,7 @@ var X={
  premio_f:["Cada diária paga 100 V-Bucks e 100 bilhetes. As com selo 150 pagam 150.","Each daily pays 100 V-Bucks and 100 tickets. Those marked 150 pay 150."],
  premio_n:["Cada diária paga 100 bilhetes. As com selo 150 pagam 150.","Each daily pays 100 tickets. Those marked 150 pay 150."],
  ver_onde:["Ver onde fazer","See where"],mais:["Ver mais","See more"],ampliar:["Ver a foto inteira","See the whole photo"],
- voltar:["Voltar à diária","Back to the daily"],desfazer:["Desfazer","Undo"],confirma:["Tirar da lista e perder o progresso?","Remove it and lose your progress?"],
+ dica:["Dica para ir mais rápido","Tip to go faster"],voltar:["Voltar à diária","Back to the daily"],desfazer:["Desfazer","Undo"],confirma:["Tirar da lista e perder o progresso?","Remove it and lose your progress?"],
  regra:["Chega 1 diária por dia, dá para guardar 3 e trocar 1. Além do valor abaixo, a diária dá ouro e XP do Passe.","You get 1 daily per day, can hold 3 and replace 1. Dailies also give gold and Battle Pass XP."],
  fund:["Sou Fundador","Founder"],nfund:["Não sou Fundador","Not a Founder"],
  suas:["Suas diárias","Your dailies"],todas:["As {n} diárias","All {n} dailies"],todos:["Todas","All"],busca:["Buscar diária (ex.: urso, bombeiro)","Search daily (e.g. teddy, fire truck)"],
@@ -232,6 +232,7 @@ function detalheDiaria(id,manter){
   h+='<h2 class="d-nome">'+esc(curtoMinha(d))+'</h2><p class="d-oficial">'+esc(nome(d))+'</p><p class="d-pede">'+esc(pede(d))+'</p><p class="d-premio">'+esc(premio(d))+'</p>';
   var fr=frases(onde(d));
   h+='<div class="d-onde"><b>'+x("onde")+':</b> '+esc(fr[0])+(fr.length>1?'<details class="d-vm"'+(mais?" open":"")+'><summary>'+x("mais")+'</summary><ul>'+fr.slice(1).map(function(a){return '<li>'+esc(a)+'</li>'}).join("")+'</ul></details>':"")+'</div>';
+  if(d.dica)h+='<p class="d-dica"><b>'+x("dica")+':</b> '+esc(LANG==="en"?d.dica_en:d.dica)+'</p>';
   h+='<h3>'+x("hoje")+'</h3>';
   var M=missoes();
   if(!M)h+='<div class="aviso">'+x("semdia")+'</div>';

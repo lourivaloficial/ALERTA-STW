@@ -34,7 +34,7 @@ def main():
     t = lambda s: html.escape(str(s), quote=False)
     h = ""
     for g, nome in GRUPOS.items():
-        h += f"<h4>{nome}</h4>" + "".join(f'<p><b>{t(d["nome_pt"])}</b>: {t(d["pede"])}. {t(d["onde"])}</p>'
+        h += f"<h4>{nome}</h4>" + "".join(f'<p><b>{t(d["nome_pt"])}</b>: {t(d["pede"])}. {t(d["onde"])} {t(d.get("dica", ""))}</p>'
                                           for d in D if d["grupo"] == g)
     caminho = os.path.join(PASTA, "index.html")
     with open(caminho, encoding="utf-8", newline="") as f:
