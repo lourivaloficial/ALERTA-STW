@@ -339,6 +339,10 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": {
    "nome": "26-12-2026/12h38 - Divulgacao Radar STW Diarias",
    "quando": "2026-12-26T18:02:22.602290+00:00"
+  },
+  "1Dr2MO00QJft-Fdmt0a_RFG5ZvdXj-T7v": {
+   "nome": "26-12-2026/16h09 - Horas do Poder Infinito I 26-12",
+   "quando": "2026-12-26T19:22:21.149477+00:00"
   }
  },
  "avisados": {
@@ -346,15 +350,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "festiva",
-    "selfie",
-    "video"
-   ],
-   "2026-12-22T12:22:40.507550+00:00",
-   true
-  ],
   [
    [
     "natalizi",
@@ -727,6 +722,14 @@
    ],
    "2026-12-26T18:02:31.634671+00:00",
    false
+  ],
+  [
+   [
+    "horas",
+    "poder"
+   ],
+   "2026-12-26T19:22:33.980911+00:00",
+   false
   ]
  ],
  "textos": {
@@ -750,6 +753,7 @@
   "167773a876556a40f0cb46a2a38a9e9c1cfaf1c3": "26-12-2026/11h09 - XP em dobro inicio 26-12",
   "62dd52b6abcdd0fab311f3a337f654fefbeed58f": "26-12-2026/12h09 - Showcase Senhor dos Aneis",
   "fb0799ced9083fc61fcf88093b686276751534b9": "26-12-2026/13h07 - 🔸 La nuova skin di SHAKIRA sarà l'ultima skin in c",
-  "ae7ad25ccc9f48a0607c139ebec6abb1d1d4eea2": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
+  "ae7ad25ccc9f48a0607c139ebec6abb1d1d4eea2": "26-12-2026/12h38 - Divulgacao Radar STW Diarias",
+  "9f5cbb050f7fc9dc7b05b5b7c2b901b6b3839ab5": "26-12-2026/16h09 - Horas do Poder Infinito I 26-12"
  }
 }
