@@ -63,6 +63,7 @@ function missoes(){
   var d=e.ultimoDia;if(!d||d.data!==hoje()||!Array.isArray(d.todas))return null;
   var zonas=d.zonas||{},m={},o=[];
   d.todas.forEach(function(l){
+    if(l.aventura)return;   // diaria so sugere mapa da campanha (pedido do dono): Fiordes fica de fora
     var k=chaveM(l),c=m[k];
     if(!c){c=m[k]={k:k,mapa:l.mapa,missao:l.missao,poder:Number(l.poder),aventura:l.aventura,zona:zonas[k]||null,linhas:[],nota:[0,0,0,0]};o.push(c)}
     c.linhas.push(l);
