@@ -24,7 +24,7 @@ var X={
  intro:["Toque na sua diária para ver onde fazer hoje.","Tap your daily to see where to do it today."],
  sugestoes:["As sugestões de missão valem até às 21h.","Mission suggestions are valid until 9 PM (Brasília)."],
  como:["Como funciona","How it works"],guia:["Onde achar cada diária","Where to find each daily"],
- premio:["Cada diária dá 100 V-Bucks (as de 150 dão 150). Sem Fundador, a recompensa vem só em bilhetes.","Each daily gives 100 V-Bucks (the 150 ones give 150). Without Founder status, the reward is tickets only."],
+ premio:["Cada diária dá 100 ou 150 V-Bucks, dependendo da missão. Sem Fundador, a recompensa vem só em bilhetes.","Each daily gives 100 or 150 V-Bucks, depending on the quest. Without Founder status, the reward is tickets only."],
  ver_onde:["Ver onde fazer","See where"],mais:["Ver mais","See more"],ampliar:["Ver a foto inteira","See the whole photo"],
  dica:["Dica para ir mais rápido","Tip to go faster"], semf:["sem Fundador: só bilhetes ({n})","without Founder: tickets only ({n})"],voltar:["Voltar à diária","Back to the daily"],desfazer:["Desfazer","Undo"],confirma:["Tirar da lista e perder o progresso?","Remove it and lose your progress?"],
  regra:["Chega 1 diária por dia, dá para guardar 3 e trocar 1. Além do valor abaixo, a diária dá ouro e XP do Passe.","You get 1 daily per day, can hold 3 and replace 1. Dailies also give gold and Battle Pass XP."],
