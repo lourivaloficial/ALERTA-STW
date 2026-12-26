@@ -1,25 +1,41 @@
-"""Grava no index.html do site a lista fixa das diarias (o Google le sem rodar a pagina; o diarias.js redesenha).
-Rodar depois de mudar docs/alertas/diarias.json: python ferramentas/gerar_diarias.py"""
+"""Prepara o que e fixo na aba Diarias do site. Rodar depois de mudar docs/alertas/diarias.json ou uma foto:
+python ferramentas/gerar_diarias.py
+1) grava no index.html o guia "onde achar" (o Google le sem rodar a pagina; o diarias.js redesenha);
+2) faz as miniaturas 4:3 dos blocos em img/diarias/mini/ (precisa do Pillow)."""
 import html, json, os, re
+
+from PIL import Image
 
 PASTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "alertas")
 GRUPOS = {"destruicao": "Destruição", "vigilancia": "Vigilância", "exterminio": "Extermínio",
           "especialista": "Especialista", "outras": "Outras"}
+# onde fica o objeto na foto (x, y de 0 a 1) e quanto aproximar, para o recorte do bloco
+FOCO = {"destroy-seesaws": (0.45, 0.45, 1.15), "destroy-tvs": (0.55, 0.3, 1.25), "destroy-server-racks": (0.6, 0.5, 1.0),
+        "destroy-teddy": (0.45, 0.55, 1.35), "destroy-gnomes": (0.5, 0.5, 1.0), "destroy-propane": (0.5, 0.45, 1.1)}
+
+
+def miniatura(d):
+    im = Image.open(os.path.join(PASTA, "img", "diarias", d["foto"])).convert("RGB")
+    x, y, zoom = FOCO.get(d["id"], (0.5, 0.5, 1.0))
+    larg = min(im.width, im.height * 4 / 3) / zoom
+    alt = larg * 3 / 4
+    esq = min(max(im.width * x - larg / 2, 0), im.width - larg)
+    topo = min(max(im.height * y - alt / 2, 0), im.height - alt)
+    im.crop((round(esq), round(topo), round(esq + larg), round(topo + alt))).resize((400, 300), Image.LANCZOS).save(
+        os.path.join(PASTA, "img", "diarias", "mini", d["id"] + ".webp"), quality=80, method=6)
 
 
 def main():
     D = json.load(open(os.path.join(PASTA, "diarias.json"), encoding="utf-8"))
+    os.makedirs(os.path.join(PASTA, "img", "diarias", "mini"), exist_ok=True)
+    for d in D:
+        if d["foto"]:
+            miniatura(d)
     t = lambda s: html.escape(str(s), quote=False)
     h = ""
     for g, nome in GRUPOS.items():
-        lista = [d for d in D if d["grupo"] == g]
-        h += f'<h3>{nome} <span class="d-n">{len(lista)}</span></h3><div class="d-grid">'
-        for d in lista:
-            h += (f'<div class="d-card"><button type="button" class="d-abre" data-abre="{d["id"]}">'
-                  f'<b>{t(d["nome_pt"] or d["nome_en"])}</b><span>{t(d["pede"])}</span>'
-                  f'<em>{d["recompensa"]} V-Bucks (fundador) · {d["recompensa"]} bilhetes</em>'
-                  f'<small>{t(d["onde"])}</small></button></div>')
-        h += "</div>"
+        h += f"<h4>{nome}</h4>" + "".join(f'<p><b>{t(d["nome_pt"])}</b>: {t(d["pede"])}. {t(d["onde"])}</p>'
+                                          for d in D if d["grupo"] == g)
     caminho = os.path.join(PASTA, "index.html")
     with open(caminho, encoding="utf-8", newline="") as f:
         antigo = f.read()
