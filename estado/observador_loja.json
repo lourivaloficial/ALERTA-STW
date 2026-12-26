@@ -1023,6 +1023,155 @@
     "Ônibus de Batalha"
    ],
    "visto": "25/12 21:21"
+  },
+  {
+   "abas": {
+    "Acessórios de Veículo": [
+     2,
+     3
+    ],
+    "Angry Birds": [
+     1,
+     2
+    ],
+    "Attack on Titan": [
+     3,
+     6
+    ],
+    "Audi R8 ": [
+     1,
+     2
+    ],
+    "Cadillac Escalade-V": [
+     1,
+     2
+    ],
+    "Carros ": [
+     1,
+     2
+    ],
+    "Celebração de Hogwarts": [
+     5,
+     10
+    ],
+    "Duna: Parte Três": [
+     3,
+     6
+    ],
+    "Escolhas Selecionadas": [
+     1,
+     2
+    ],
+    "Family Guy": [
+     5,
+     10
+    ],
+    "Ferrari FXX-K EVO ": [
+     2,
+     3
+    ],
+    "Festival Invernal ": [
+     27,
+     36
+    ],
+    "Ford Focus RS ": [
+     1,
+     2
+    ],
+    "Gabaritou no Visual": [
+     8,
+     14
+    ],
+    "Gestos Icônicos": [
+     6,
+     9
+    ],
+    "Glória do Jogo": [
+     4,
+     8
+    ],
+    "Guerreiras do K-Pop": [
+     3,
+     6
+    ],
+    "Kim Kardashian": [
+     5,
+     10
+    ],
+    "Loja de Envelopamentos": [
+     4,
+     6
+    ],
+    "Marvel": [
+     10,
+     17
+    ],
+    "Masamune": [
+     1,
+     2
+    ],
+    "Murder Drones": [
+     8,
+     12
+    ],
+    "Músicas": [
+     8,
+     12
+    ],
+    "Nem Suei": [
+     2,
+     4
+    ],
+    "O Esquadrão dos Mascotes": [
+     2,
+     4
+    ],
+    "OS MAIS VENDIDOS DE HOJE": [
+     1,
+     2
+    ],
+    "Obsessão": [
+     2,
+     4
+    ],
+    "Oferta de Boas-vindas": [
+     1,
+     2
+    ],
+    "Pegue Seus Calçados": [
+     6,
+     9
+    ],
+    "Post Malone": [
+     5,
+     10
+    ],
+    "Smiling Friends": [
+     3,
+     6
+    ],
+    "TFUE": [
+     4,
+     6
+    ],
+    "Titãs (DC)": [
+     14,
+     21
+    ],
+    "Zippy": [
+     1,
+     2
+    ]
+   },
+   "alterada": "2026-12-26T19:16:01.697Z",
+   "novas": {
+    "Kingdom Hearts": 6,
+    "Madison Beer": 4,
+    "Pacotões Vestiário Jumanji": 4
+   },
+   "onde": "pagina",
+   "sairam": [],
+   "visto": "26/12 16:51"
   }
  ],
  "loja_data": "2026-12-26T00:00:00Z",
@@ -1062,45 +1211,48 @@
   "Zippy"
  ],
  "pagina": {
-  "Acessórios de Veículo": 2,
-  "Angry Birds": 1,
-  "Attack on Titan": 3,
-  "Audi R8 ": 1,
-  "Cadillac Escalade-V": 1,
-  "Carros ": 1,
-  "Celebração de Hogwarts": 5,
+  "Acessórios de Veículo": 3,
+  "Angry Birds": 2,
+  "Attack on Titan": 6,
+  "Audi R8 ": 2,
+  "Cadillac Escalade-V": 2,
+  "Carros ": 2,
+  "Celebração de Hogwarts": 10,
   "Clube Fortnite e Passes": 6,
   "Drake": 12,
-  "Duna: Parte Três": 3,
-  "Escolhas Selecionadas": 1,
-  "Family Guy": 5,
-  "Ferrari FXX-K EVO ": 2,
-  "Festival Invernal ": 27,
-  "Ford Focus RS ": 1,
-  "Gabaritou no Visual": 8,
-  "Gestos Icônicos": 6,
-  "Glória do Jogo": 4,
-  "Guerreiras do K-Pop": 3,
-  "Kim Kardashian": 5,
+  "Duna: Parte Três": 6,
+  "Escolhas Selecionadas": 2,
+  "Family Guy": 10,
+  "Ferrari FXX-K EVO ": 3,
+  "Festival Invernal ": 36,
+  "Ford Focus RS ": 2,
+  "Gabaritou no Visual": 14,
+  "Gestos Icônicos": 9,
+  "Glória do Jogo": 8,
+  "Guerreiras do K-Pop": 6,
+  "Kim Kardashian": 10,
+  "Kingdom Hearts": 6,
   "Kung Fu Panda": 8,
-  "Loja de Envelopamentos": 4,
-  "Marvel": 10,
-  "Masamune": 1,
-  "Murder Drones": 8,
-  "Músicas": 8,
-  "Nem Suei": 2,
-  "O Esquadrão dos Mascotes": 2,
-  "OS MAIS VENDIDOS DE HOJE": 1,
-  "Obsessão": 2,
-  "Oferta de Boas-vindas": 1,
+  "Loja de Envelopamentos": 6,
+  "Madison Beer": 4,
+  "Marvel": 17,
+  "Masamune": 2,
+  "Murder Drones": 12,
+  "Músicas": 12,
+  "Nem Suei": 4,
+  "O Esquadrão dos Mascotes": 4,
+  "OS MAIS VENDIDOS DE HOJE": 2,
+  "Obsessão": 4,
+  "Oferta de Boas-vindas": 2,
   "Ofertas e Pacotões Especiais": 7,
-  "Pegue Seus Calçados": 6,
-  "Post Malone": 5,
+  "Pacotões Vestiário Jumanji": 4,
+  "Pegue Seus Calçados": 9,
+  "Post Malone": 10,
   "Sabrina Carpenter": 2,
-  "Smiling Friends": 3,
-  "TFUE": 4,
-  "Titãs (DC)": 14,
-  "Zippy": 1,
+  "Smiling Friends": 6,
+  "TFUE": 6,
+  "Titãs (DC)": 21,
+  "Zippy": 2,
   "Ônibus de Batalha": 1
  }
 }
