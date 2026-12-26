@@ -177,12 +177,12 @@ def montar_poder(ev):
                 f"CLASSE: {classe}", [("HORA DO PODER", 130, DESTAQUE), (f"{dia}  •  {horas}", 70, BRANCO),
                                       (f"CLASSE: {classe}", 56, AZUL)], fn.baixar(ev["icone"]), classe)
     blocos = [f"⚡ <b>Hora do Poder no Salve o Mundo</b>",
-              f"📅 {dia}, das {horas} (horário de Brasília)\n🦸 Classe em destaque: <b>{classe.title()}</b>"]
+              f"{dia}, das {horas} (horário de Brasília)\nClasse em destaque: <b>{classe.title()}</b>"]
     detalhes = []
-    for emoji, chave in (("✅", "bonus"), ("⚠️", "penalidade"), ("🎁", "premio")):
+    for rotulo, chave in (("Bônus", "bonus"), ("Penalidade", "penalidade"), ("Prêmio", "premio")):
         texto, ok = fn.traduzir(ev[chave])
         if ok and texto:
-            detalhes.append(f"{emoji} {html.escape(texto)}")
+            detalhes.append(f"{rotulo}: {html.escape(texto)}")
     if detalhes:
         blocos.append("\n".join(detalhes))
     blocos.append("💜 Use o código <b>lorivas</b>")
@@ -209,13 +209,14 @@ def montar_lhama(dia, fim="", titulos=()):
     if any("Upgrade Llama" in n for n in titulos):
         with open(ARTE_APRIMORAMENTO, "rb") as f:
             jpg = f.read()
-        nome, preco = " DE APRIMORAMENTO", "\n🎟 De 50 por <b>0</b> Bilhetes de Raio-X"
+        nome, preco = " DE APRIMORAMENTO", "\nDe 50 por <b>0</b> Bilhetes de Raio-X"
     else:
         jpg = aviso(["LHAMA", "GRÁTIS"], "PEGUE NO JOGO", dia, "",
                     [("LHAMA GRÁTIS", 130, DESTAQUE), ("PEGUE NO JOGO", 80, BRANCO), (dia, 56, AZUL)], lhama=True)
         nome = ""
-    legenda = (f"🦙 <b>Lhama{nome} grátis no Salve o Mundo</b>\n\n⏰ {dia}: {prazo}{preco}"
-               "\n👉 Entre no jogo e pegue a sua 🦙\n\n💜 Use o código <b>lorivas</b>")
+    onde = "\nEla está na loja de Lhamas, dentro do jogo." if fim else ""      # sem data, o prazo ja diz onde
+    legenda = (f"🦙 <b>Lhama{nome} grátis no Salve o Mundo</b>\n\n{dia}: {prazo}{preco}{onde}"
+               "\n\n💜 Use o código <b>lorivas</b>")
     return jpg, legenda
 
 
@@ -517,9 +518,8 @@ def montar_despedida(herois, fim, arraste=False):
     hora = f"{fim:%Hh%M}".replace("h00", "h")
     cenario = Image.open(os.path.join(PASTA, "stw", "capas", "estrada.webp"))      # arte oficial sem personagens
     jpg = estudio.despedida_stw(artes, f"{fim:%d/%m}", hora, cenario, arraste)
-    legenda = ("⏳ <b>Salve o Mundo | Já pegou seus heróis?</b>\n\n"
-               f"A loja do evento sai dia {fim:%d/%m} às {hora} (horário de Brasília).\n"
-               "Confira se ficou faltando algum herói antes disso." + RODAPE)
+    legenda = (f"⏳ <b>Salve o Mundo | Heróis do evento saem dia {fim:%d/%m}</b>\n\n"
+               f"A loja do evento fecha às {hora} (horário de Brasília)." + RODAPE)
     return jpg, legenda
 
 

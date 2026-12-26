@@ -1210,9 +1210,8 @@ def main():
             for i in range(0, len(jpgs), 10):        # o Telegram aceita ate 10 imagens por album
                 ids += enviar_album(jpgs[i:i + 10], leg2 if i == 0 else "")
         if QUADROS_POR_SECAO:
-            fim = ("💜 <b>Gostou da loja de hoje?</b>\n"
-                   "Compre seus V-Bucks comigo, é rápido e seguro. E ao comprar na loja do jogo, "
-                   "use o código <b>lorivas</b>: vai ajudar muito! 👇")
+            fim = ("💎 Compre seus V-Bucks comigo, é rápido e seguro.\n"
+                   "Na loja do jogo, use o código <b>lorivas</b>. Vai ajudar muito!")
         else:
             fim = "💎 Quer V-Bucks ou ajuda com a loja? Toque no botão e fale comigo 👇"
         ids.append(enviar_texto(fim, botao=(TEXTO_BOTAO, CONTATO_URL)))

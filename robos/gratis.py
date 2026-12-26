@@ -129,15 +129,15 @@ def legenda(j):
         desc = ""
     if len(desc) > 220:
         desc = desc[:220].rsplit(" ", 1)[0] + "…"
-    linhas = [f"🎁 <b>Jogo grátis na Epic Games Store</b>", "", f"🎮 <b>{esc(j['titulo'])}</b>"]
+    linhas = [f"🎁 <b>Jogo grátis na Epic Games Store</b>", "", f"<b>{esc(j['titulo'])}</b>"]
     if desc:
         linhas += ["", esc(desc)]
     linhas.append("")
     if j["preco"]:
-        linhas.append(f"💸 De <s>{esc(j['preco'])}</s> por <b>R$ 0</b>")
+        linhas.append(f"De <s>{esc(j['preco'])}</s> por <b>R$ 0</b>")
     if j["fim"]:
-        linhas.append(f"⏳ Grátis até <b>{data_br(j['fim'])}</b> (horário de Brasília)")
-    linhas += ["", "👇 Resgate na sua biblioteca antes que acabe!", "", "💜 Lorivas Fortnite BR"]
+        linhas.append(f"Grátis até <b>{data_br(j['fim'])}</b> (horário de Brasília)")
+    linhas += ["", "Resgatou, o jogo fica na sua biblioteca.", "", "💜 Lorivas Fortnite BR"]
     return "\n".join(linhas)
 
 
