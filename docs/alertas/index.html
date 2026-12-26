@@ -421,7 +421,7 @@ body.d-on{overflow-x:clip}
 <div class="app">
   <div id="tut" class="tut" hidden><b id="tuttit" data-t="tut_t"></b><p id="tuttxt" data-t="tut_x"></p><button id="tutok" data-t="tut_ok"></button><button class="pular" id="tutpula" data-t="tut_pula"></button></div>
   <div class="topo"><div><h1>RADAR STW</h1><div class="sub" data-t="sub"></div></div><div class="dir"><div class="lang" id="lang"><button type="button" data-l="pt">PT</button><button type="button" data-l="en">EN</button></div><img class="logo" src="img/logo.webp" alt="Lorivas"><button class="instbtn" id="instbtn" type="button" hidden data-t="inst_s"></button></div></div>
-  <div class="abas" id="abas"><div class="aba on" data-a="alertas"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15L6 17z"/><path d="M10 21h4"/></svg></span><span data-t="aba_alertas"></span></div><div class="aba" data-a="loja"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8a3 3 0 016 0"/></svg><i class="selo" id="seloNovo" data-t="novo" hidden></i></span><span data-t="aba_loja"></span></div><div class="aba" data-a="diarias"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></span><span data-t="aba_diarias"></span></div></div>
+  <div class="abas" id="abas"><div class="aba on" data-a="alertas"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15L6 17z"/><path d="M10 21h4"/></svg></span><span data-t="aba_alertas"></span></div><div class="aba" data-a="loja"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.3 11h10.4L21 7.5H6.2"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/></svg><i class="selo" id="seloNovo" data-t="novo" hidden></i></span><span data-t="aba_loja"></span></div><div class="aba" data-a="diarias"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></span><span data-t="aba_diarias"></span></div></div>
 
   <div id="lojaTab" hidden><div class="lj-tabs" id="ljTabs"></div><div id="ljVal"></div><div id="ljGrid"></div></div>
   <div id="diariasTab" hidden>
@@ -1173,11 +1173,11 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v81";
+var VERSAO="alertas-v82";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>
-<script src="diarias.js?v=81"></script>
+<script src="diarias.js?v=82"></script>
 <script>
 if(location.hash==="#diarias")document.querySelector('.aba[data-a="diarias"]').click();
 /* diagnostico: abra o site com ?diag=1 no fim do endereco para ver os numeros da tela */
