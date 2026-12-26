@@ -39,7 +39,7 @@ jobs:
           git diff --staged --quiet && exit 0
           git commit -m "atualiza postador"
           for i in 1 2 3 4 5 6; do
-            git pull --rebase -X theirs && git push && exit 0
+            git pull --rebase --autostash -X theirs && git push && exit 0
             git rebase --abort 2>/dev/null || true
             sleep $((i * 5))
           done
@@ -50,3 +50,5 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python -c "import sys; sys.path.insert(0,'robos'); import postador; postador.avisar_dono('⚠️ A rodada do postador falhou no GitHub (o estado pode não ter sido gravado). Nada foi repostado de propósito; confira a execução.')"
+      - if: always()
+        run: bash ferramentas/gravar_avisos.sh

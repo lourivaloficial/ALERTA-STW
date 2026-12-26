@@ -41,11 +41,16 @@ jobs:
           git diff --staged --quiet || bash ferramentas/enviar_estado.sh "atualiza loja"
 
   # Artes do Instagram direto no Google Drive do dono; roda junto, sem atrasar nem atrapalhar o Telegram.
+      - if: always()
+        run: bash ferramentas/gravar_avisos.sh
+
   drive:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -56,3 +61,5 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FORCAR: ${{ inputs.drive_de_novo && '1' || '' }}
+      - if: always()
+        run: bash ferramentas/gravar_avisos.sh

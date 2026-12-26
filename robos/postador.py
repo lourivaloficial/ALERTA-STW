@@ -6,6 +6,7 @@ Procura em Lorivas/Noticias Fortnite/DD-MM-AAAA/<noticia>/ (hoje e os 2 dias ant
 Posta uma vez so (estado/postador_estado.json guarda o id de cada pasta ja postada) e nunca sem midia:
 sem imagem/video avisa o dono no privado (1 vez) e espera. Usa a chave SO DE LEITURA (GDRIVE_LEITURA).
 """
+import aviso
 import hashlib, html, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request, uuid
 from datetime import datetime, timedelta, timezone
 
@@ -69,8 +70,10 @@ def enviar(texto, nome_midia, midia):
         api("sendMessage", marca.nos_campos({**base, "text": texto[:4096]}, {"🚨": "noticias"}))
 
 
-def avisar_dono(texto):
+def avisar_dono(texto, chave=None):
     """Aviso no privado do dono (nunca no grupo)."""
+    if aviso.ja_foi(texto, chave):
+        print("aviso ja mandado hoje:", texto); return
     try:
         def chamar(metodo, corpo):
             req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{metodo}",
@@ -79,6 +82,7 @@ def avisar_dono(texto):
         dono = next(a["user"]["id"] for a in chamar("getChatAdministrators", {"chat_id": TELEGRAM_CHAT_ID})
                     if a["status"] == "creator")
         chamar("sendMessage", {"chat_id": dono, "text": texto})
+        aviso.anotar(texto, chave)
     except Exception as e:
         print("nao consegui avisar o dono:", e)
 

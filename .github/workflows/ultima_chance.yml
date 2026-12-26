@@ -32,3 +32,5 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git add estado/ultima_chance_estado.json || true
           git diff --staged --quiet || bash ferramentas/enviar_estado.sh "atualiza ultima chance"
+      - if: always()
+        run: bash ferramentas/gravar_avisos.sh

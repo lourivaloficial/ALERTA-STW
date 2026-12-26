@@ -61,3 +61,5 @@ jobs:
           git add estado/ultimo_instagram.txt || true
           git add -A docs/alertas || true
           git diff --staged --quiet || bash ferramentas/enviar_estado.sh "atualiza estado do instagram e site de alertas"
+      - if: always()
+        run: bash ferramentas/gravar_avisos.sh

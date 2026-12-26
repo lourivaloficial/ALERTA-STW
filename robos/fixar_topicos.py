@@ -4,6 +4,7 @@ Antes de enviar, confere se o bot pode fixar; se nao puder, avisa o dono no priv
 Texto puro, sem marcacao. Guarda o numero de cada mensagem em estado/fixadas.json: a limpeza da sala Alertas
 (alertas.py) nunca apaga esses numeros. Rodar de novo com o mesmo texto nao repete; com texto novo troca a antiga.
 Salas sem numero em topicos.json sao puladas e listadas no final. bate_papo = 1 e a sala Geral."""
+import aviso
 import json, os, urllib.request
 
 TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
@@ -47,10 +48,13 @@ def api(metodo, **campos):
     return json.loads(urllib.request.urlopen(req, timeout=30).read().decode())["result"]
 
 
-def avisar_dono(texto):
+def avisar_dono(texto, chave=None):
+    if aviso.ja_foi(texto, chave):
+        print("aviso ja mandado hoje:", texto); return
     try:
         dono = next(a["user"]["id"] for a in api("getChatAdministrators", chat_id=CHAT) if a["status"] == "creator")
         api("sendMessage", chat_id=dono, text=texto)
+        aviso.anotar(texto, chave)
     except Exception as e:
         print("nao consegui avisar o dono:", repr(e))
 

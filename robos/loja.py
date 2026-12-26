@@ -1,3 +1,4 @@
+import aviso
 import urllib.error, html, io, json, os, re, sys, time, uuid, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -1090,8 +1091,10 @@ def enviar_loja_nova(pronto, ids):
         time.sleep(PAUSA_ENVIO)
 
 
-def avisar_dono(texto):
+def avisar_dono(texto, chave=None):
     """Aviso no privado do dono (nunca no grupo). Falhar aqui nao atrapalha a loja."""
+    if aviso.ja_foi(texto, chave):
+        print("aviso ja mandado hoje:", texto); return
     try:
         def api(metodo, corpo):
             req = urllib.request.Request(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/{metodo}",
@@ -1100,6 +1103,7 @@ def avisar_dono(texto):
         dono = next(a["user"]["id"] for a in api("getChatAdministrators", {"chat_id": TELEGRAM_CHAT_ID})
                     if a["status"] == "creator")
         api("sendMessage", {"chat_id": dono, "text": texto})
+        aviso.anotar(texto, chave)
     except Exception as e:
         print("nao consegui avisar o dono:", e)
 

@@ -5,7 +5,7 @@ Teste sem enviar: TESTE=<pasta> python robos/proxima_loja.py
 import json, os, re, sys, html, urllib.request
 from datetime import datetime, timedelta, timezone, date
 
-import loja, marca
+import aviso, loja, marca
 import loja_nova as arte
 
 ESTADO = "estado/proxima_loja_estado.json"
@@ -18,6 +18,7 @@ URL_AMANHA = "https://itemshop.gg/api/v1/shop/fortnite"
 CREDITO = 'Prévia: <a href="https://itemshop.gg/fortnite">itemshop.gg</a>'
 # Regra do dono: antes das 21h so vai skin CONFIRMADA (a previa acima, conjunto pequeno ou skin com o nome
 # da colecao). Nada de chutar quem volta: ja anunciou skin que nao veio. Sem certeza, a colecao so vai na lista.
+ULTIMA_RODADA = (20, 54)  # o robo roda a cada 5 min: a das 20:55 e a ultima antes da virada
 MAX_CONJUNTO = 3          # conjunto maior que isso: nao da para saber quais skins vem
 
 
@@ -160,6 +161,19 @@ def para_o_drive(imagens, texto, dia):
     print("no Google Drive:", len(imagens), "imagens")
 
 
+def avisar_sem_imagem(dia, agora, motivos):
+    """Um aviso por problema no dia (repete so se os motivos mudarem) e, na ultima rodada antes das 21h,
+    um encerramento curto."""
+    detalhe = ("\n- " + "\n- ".join(motivos)) if motivos else ""
+    if (agora.hour, agora.minute) >= ULTIMA_RODADA:
+        loja.avisar_dono("⏹️ Chegando na loja de " + dia + ": desisti, a loja vira às 21h e as imagens não saíram. "
+                         "Nada foi postado.", f"proxima:{dia}:desisti")
+        return
+    texto = ("⚠️ Chegando na loja de " + dia + ": as imagens falharam e NÃO postei só o texto. Vou tentar até as 21h "
+             "e só aviso de novo se algo mudar." + detalhe)
+    loja.avisar_dono(texto, f"proxima:{dia}:{texto}")
+
+
 def main():
     teste = os.environ.get("TESTE")                      # TESTE=pasta: so gera, nao envia
     agora = datetime.now(timezone.utc) - timedelta(hours=3)
@@ -192,8 +206,8 @@ def main():
     except Exception as e:                               # a lista escrita sai mesmo sem as imagens
         print("falha nas imagens:", repr(e))
         imagens = []
+    avisos = []
     if not teste and not forcar and not refazer:
-        avisos = []
         if not previa:       # o site respondeu, mas sem nada de amanha: so o catalogo (vazamentos) serviu de fonte
             avisos.append("O site de previa (itemshop.gg) nao trouxe nada de amanha (vazio ou fora do ar). Usei so o que ja vazou no "
                           "catalogo da Fortnite-API. Colecao que continua com item novo pode ficar de fora; confira a loja das 21h.")
@@ -207,7 +221,7 @@ def main():
             sem_arte = []
         if sem_arte:
             avisos.append("Sem arte (nao inventei): " + ", ".join(sem_arte) + ". Entram so na lista escrita.")
-        if avisos:
+        if avisos and imagens and not aviso.houve(f"proxima:{dia}:"):      # nao repete motivo ja avisado hoje
             loja.avisar_dono("ℹ️ Chegando na loja de " + dia + ":\n- " + "\n- ".join(avisos))
     texto = legenda(novas, dia)
     if imagens and any(marca.chave(n) in previa for n, _, _ in novas):
@@ -232,10 +246,11 @@ def main():
     elif imagens:
         anota(loja.enviar_foto(imagens[0], texto))
     elif not refazer:                                    # nunca so texto: sem arte nao posta, tenta na proxima rodada
-        loja.avisar_dono("⚠️ Chegando na loja de " + dia + ": as imagens falharam, NAO postei so o texto. "
-                         "Tento de novo na proxima rodada.")
+        avisar_sem_imagem(dia, agora, avisos)
         return
     print("proxima loja enviada:", len(imagens), "imagens")
+    if not forcar and aviso.houve(f"proxima:{dia}:"):          # encerra o assunto que tinha dado problema
+        loja.avisar_dono("✅ Chegando na loja de " + dia + ": agora saiu no grupo.", f"proxima:{dia}:saiu")
     try:
         para_o_drive(imagens, texto, dia)
     except Exception as e:

@@ -32,3 +32,5 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git add estado/fixadas.json || true
           git diff --staged --quiet || bash ferramentas/enviar_estado.sh "atualiza fixadas"
+      - if: always()
+        run: bash ferramentas/gravar_avisos.sh

@@ -4,7 +4,7 @@
 # Uso: bash ferramentas/enviar_estado.sh "mensagem do commit"
 git commit -m "$1" || exit 1
 for i in 1 2 3 4 5 6; do
-  git pull --rebase -X theirs && git push && exit 0
+  git pull --rebase --autostash -X theirs && git push && exit 0
   git rebase --abort 2>/dev/null || true
   sleep $((i * 5))
 done

@@ -58,3 +58,5 @@ jobs:
           git add estado/discord_estado.json || true
           git add estado/proxima_loja_estado.json || true
           git diff --staged --quiet || bash ferramentas/enviar_estado.sh "atualiza noticias"
+      - if: always()
+        run: bash ferramentas/gravar_avisos.sh

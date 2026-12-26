@@ -15,6 +15,7 @@ Fontes em robos/coletor_fontes.json: {"telegram": ["nome_do_canal", ...], "rss":
   Mesmo assunto de varias fontes = UMA pasta so, com todas as fontes no dados.json. Feed que cair: so registra no log.
 Teste sem enviar:  python robos/coletor.py teste <pagina.html>   (le uma pagina salva e mostra o que entregaria)
 """
+import aviso
 import html, json, os, re, sys, urllib.request
 import xml.etree.ElementTree as ET
 from itertools import zip_longest
@@ -341,8 +342,10 @@ def entregar_rss(d, outras=()):
 FALHAS_PARA_AVISAR = 6          # leituras seguidas com erro (~2h no ciclo de 20 min) = fonte caiu de verdade
 
 
-def avisar_dono(texto):
+def avisar_dono(texto, chave=None):
     """Aviso no privado do dono (nunca no grupo); sem as chaves do Telegram so registra no log."""
+    if aviso.ja_foi(texto, chave):
+        print("aviso ja mandado hoje:", texto); return
     token, chat = os.environ.get("TELEGRAM_TOKEN", ""), os.environ.get("TELEGRAM_CHAT_ID", "")
     if not (token and chat):
         print("aviso (sem chave do Telegram):", texto); return
@@ -353,6 +356,7 @@ def avisar_dono(texto):
             return json.loads(urllib.request.urlopen(req, timeout=30).read().decode())["result"]
         dono = next(a["user"]["id"] for a in chamar("getChatAdministrators", {"chat_id": chat}) if a["status"] == "creator")
         chamar("sendMessage", {"chat_id": dono, "text": texto})
+        aviso.anotar(texto, chave)
     except Exception as e:
         print("nao consegui avisar o dono:", repr(e))
 

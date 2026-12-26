@@ -42,3 +42,5 @@ jobs:
           git add estado/ultimo_epic.txt || true
           git add estado/alertas_msgs.json || true
           git diff --staged --quiet || bash ferramentas/enviar_estado.sh "atualiza estado dos alertas"
+      - if: always()
+        run: bash ferramentas/gravar_avisos.sh
