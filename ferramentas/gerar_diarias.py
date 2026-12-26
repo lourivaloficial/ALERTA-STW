@@ -10,7 +10,7 @@ PASTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "
 GRUPOS = {"destruicao": "Destruição", "vigilancia": "Vigilância", "exterminio": "Extermínio",
           "especialista": "Especialista", "outras": "Outras"}
 # onde fica o objeto na foto (x, y de 0 a 1) e quanto aproximar, para o recorte do bloco
-FOCO = {"destroy-seesaws": (0.47, 0.55, 1.0), "destroy-tvs": (0.55, 0.3, 1.25), "destroy-server-racks": (0.6, 0.5, 1.0),
+FOCO = {"destroy-seesaws": (0.47, 0.55, 1.0), "destroy-tvs": (0.55, 0.3, 1.25), "destroy-server-racks": (0.5, 0.46, 1.0),
         "destroy-teddy": (0.45, 0.55, 1.35), "destroy-gnomes": (0.5, 0.5, 1.0), "husk-ninja": (0.5, 0.2, 1.0), "husk-constructor": (0.5, 0.2, 1.0),
         "husk-soldier": (0.5, 0.2, 1.0), "husk-outlander": (0.5, 0.2, 1.0),
         **{f"specialist-{c}": (0.5, 0.2, 1.0) for c in ("ninja", "constructor", "soldier", "outlander")}, "destroy-propane": (0.46, 0.5, 1.0), "destroy-fire-trucks": (0.62, 0.5, 1.0)}
