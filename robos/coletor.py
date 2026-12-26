@@ -319,7 +319,7 @@ def entregar(m, d, idioma="", usa_midia=True, outras=()):
                           sem_midia=not usa_midia, fontes=list(outras), leaker=d.get("leaker", ""),
                           limpa=False, motivo_midia="midia copiada de canal que republica dataminer: pode ter marca "
                           "do canal (ex.: iannzits); nao e limpa ate o Nikito conferir ou trocar por arte oficial")
-    return True, ret
+    return ret is not None, ret          # None = o Drive nao gravou: volta na proxima rodada
 
 
 def entregar_rss(d, outras=()):
@@ -335,7 +335,7 @@ def entregar_rss(d, outras=()):
              + f"\nResumo da fonte (idioma original: inglês; o Muse traduz e reescreve):\n{d['texto']}\n")
     ret = entrega.noticia(d["titulo"], corpo, d["fonte"], d["confirmado"], [], d["link"], False, sem_midia=True,
                           fontes=list(outras), leaker=d["leaker"])
-    return True, ret
+    return ret is not None, ret
 
 
 FALHAS_PARA_AVISAR = 6          # leituras seguidas com erro (~2h no ciclo de 20 min) = fonte caiu de verdade
@@ -366,6 +366,17 @@ def registrar_leitura(estado, fonte, ok):
     if falhas[fonte] == FALHAS_PARA_AVISAR:
         avisar_dono(f"⚠️ O coletor não consegue ler a fonte “{fonte}” há {FALHAS_PARA_AVISAR} ciclos seguidos "
                     f"(~2 h). As outras fontes seguem normal.")
+
+
+def avisar_falha_entrega(estado, falhas, feitos):
+    """Aviso no privado quando noticia nao entrou no Drive (ou a midia nao baixou). 1 aviso por parada: so avisa
+    de novo depois que alguma entrega voltar a funcionar."""
+    if falhas and not estado.get("avisei_entrega"):
+        avisar_dono(f"⚠️ O coletor leu {len(falhas)} notícia(s), mas não conseguiu gravar no Drive (ou baixar a mídia). "
+                    f"Não se perderam: ele tenta de novo nas próximas rodadas. Ex.: {falhas[0][:80]}")
+        estado["avisei_entrega"] = True
+    elif feitos and not falhas:
+        estado.pop("avisei_entrega", None)
 
 
 def ler_candidatos(cfg, estado, hoje, fatos_fn):
@@ -459,6 +470,7 @@ def main():
     estado["pastas"].setdefault(hoje, [])
     cands, contagem = ler_candidatos(cfg, estado, hoje, fatos_oficiais)
     feitos = 0
+    falhou_drive = []
     exemplos = []
     for g in agrupar(cands):
         c = g[0]
@@ -476,7 +488,10 @@ def main():
                     continue
                 if existente.get("pasta"):
                     import entrega
-                    entrega.acrescentar_fonte(existente["dia"], existente["pasta"], nome_f, o["d"]["link"], leaker)
+                    if not entrega.acrescentar_fonte(existente["dia"], existente["pasta"], nome_f, o["d"]["link"], leaker):
+                        estado["ids"].remove(o["m"]["id"])          # tenta de novo na proxima rodada
+                        falhou_drive.append(o["d"]["titulo"])
+                        continue
                 existente["fontes"].append(nome_f)
                 contagem[o["rotulo"]]["somados"] += 1
                 print("somei a fonte", nome_f, "na pasta de", existente["titulo"][:60])
@@ -490,6 +505,7 @@ def main():
         else:
             ok, ret = entregar_rss(d, outras)
         if not ok:
+            falhou_drive.append(d["titulo"])
             for o in g:
                 estado["ids"].remove(o["m"]["id"])
             continue
@@ -504,6 +520,7 @@ def main():
             exemplos.append(f"{d['fonte']}: {d['titulo'][:90]}")
         print("coletado:", d["titulo"], "|", "confirmado" if d["confirmado"] else "NAO confirmado",
               "|", " + ".join(fontes_nomes))
+    avisar_falha_entrega(estado, falhou_drive, feitos)
     estado["ids"] = estado["ids"][-900:]
     gravar_estado(estado)
     print("\nRESUMO DO CICLO (itens novos lidos por fonte):")

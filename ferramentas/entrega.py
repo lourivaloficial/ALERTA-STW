@@ -114,7 +114,10 @@ def noticia(titulo, legenda, fonte, confirmado, jpgs, link="", video=False, extr
                  + (f"Vazamento atribuído a: {leaker}\n" if leaker else "") + f"\n{corpo}\n\nUse o código de criador: lorivas\n"
                  "#fortnite #fortnitebr #EpicPartner\n")
         nuvem.enviar(pasta, "texto.txt", texto.encode("utf-8-sig"))
-        resumo_do_dia(nuvem, dia, titulo, fonte, confirmado, a)
+        try:                                             # a noticia ja esta entregue; o resumo nao pode desfazer isso
+            resumo_do_dia(nuvem, dia, titulo, fonte, confirmado, a)
+        except Exception as e:
+            print("resumo do dia nao atualizou:", repr(e))
         print("noticia no Google Drive:", titulo)
         return dia, nome_pasta
     except Exception as e:
