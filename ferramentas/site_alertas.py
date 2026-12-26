@@ -156,6 +156,30 @@ def lista_completa(mundo):
     return linhas
 
 
+# tema do mapa da Epic -> zona que o site usa nas diarias. Tema fora daqui (inverno, deserto, cidade fantasma...)
+# fica sem zona: o site nao promete o que nao sabe
+ZONAS = (("thecity", "urbana"), ("suburb", "suburbana"), ("industrialpark", "industrial"),
+         ("forest", "floresta"), ("grasslands", "pradaria"))
+
+
+def zonas_das_missoes(mundo, linhas):
+    """{mid: zona} das missoes que estao no site. A zona vem da casa do mapa onde a missao esta."""
+    usadas = {l.get("mid") for l in linhas}
+    casas = {t.get("uniqueId"): t.get("tiles") or [] for t in mundo["theaters"]}
+    saida = {}
+    for t in mundo["missions"]:
+        for m in t["availableMissions"]:
+            i, mid = m["tileIndex"], _mid(t["theaterId"], m["tileIndex"])
+            tiles = casas.get(t["theaterId"], [])
+            if mid not in usadas or not 0 <= i < len(tiles):
+                continue
+            tema = str(tiles[i].get("zoneTheme") or "").rsplit(".", 1)[-1].lower()
+            zona = next((z for parte, z in ZONAS if parte in tema), None)
+            if zona:
+                saida[mid] = zona
+    return saida
+
+
 def limpar(dados, agora=None, todas=None):
     """dados.json do robo -> alertas.json publico: so os campos combinados, sem nada interno."""
     agora = agora or datetime.now(timezone.utc)
@@ -306,6 +330,11 @@ def publicar(mundo, agora):
     except Exception as e:
         print("lista completa falhou (so destaques):", repr(e)); todas = None
     publico = limpar(json.loads(ig.dados_json(grupos, agora)), agora, todas)
+    try:                                                # zona de cada missao (aba Diarias): outro extra
+        if todas:
+            publico["zonas"] = zonas_das_missoes(mundo, todas)
+    except Exception as e:
+        print("zonas das missoes falharam (diarias sem sugestao por zona):", repr(e))
     total = sum(len(publico[g]) for g in GRUPOS)
     if total == 0:                                      # dia sem nada e estranho: nao troca um dia bom por vazio
         raise RuntimeError("alertas do dia vieram vazios; mantenho o ultimo dia bom no site")
