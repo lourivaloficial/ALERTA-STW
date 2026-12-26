@@ -315,22 +315,16 @@
   "1Xc2pADmNzccMAENMhS9mZBvTbhYlpc1T": {
    "nome": "25-12-2026/14h32 - O Senhor dos Anéis viaja para Fortnite!",
    "quando": "2026-12-25T18:02:32.317025+00:00"
+  },
+  "138uMdpZ6_1xcifvsgcicmlzLkBcPNqhw": {
+   "nome": "25-12-2026/22h10 - Hogwarts voltou pra loja",
+   "quando": "2026-12-26T01:20:54.098036+00:00"
   }
  },
  "avisados": {
   "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": "23-12-2026/12h39 - Jovens Titas showcase em jogo"
  },
  "assuntos": [
-  [
-   [
-    "demonic",
-    "gratis",
-    "jogo",
-    "mahjong"
-   ],
-   "2026-12-21T17:22:49.498270+00:00",
-   false
-  ],
   [
    [
     "audi",
@@ -706,6 +700,15 @@
    ],
    "2026-12-25T18:02:46.913562+00:00",
    true
+  ],
+  [
+   [
+    "hogwarts",
+    "loja",
+    "voltou"
+   ],
+   "2026-12-26T01:21:11.081978+00:00",
+   false
   ]
  ],
  "textos": {
@@ -723,6 +726,7 @@
   "9f08c2855fb8955b45890ff79a90ddd288448e72": "25-12-2026/11h14 - Senhor dos Aneis Ano Novo vazamento",
   "a4b445d3469c019f1fe6e81ea9d98933bb277e89": "25-12-2026/11h14 - Traje Petroleiro gratis Festival Invernal",
   "b54ef8085b1c4b36fe1cea048e1a2f2200920b3f": "25-12-2026/12h45 - 👩‍💻 Charlie Wen non lavora più a Fortnite ❌",
-  "9f1e67a812cf3c6af6fac514af597a6bfa9ba599": "25-12-2026/14h32 - O Senhor dos Anéis viaja para Fortnite!"
+  "9f1e67a812cf3c6af6fac514af597a6bfa9ba599": "25-12-2026/14h32 - O Senhor dos Anéis viaja para Fortnite!",
+  "1394e9e6aad3c683fde19a045691e31150a19b79": "25-12-2026/22h10 - Hogwarts voltou pra loja"
  }
 }
