@@ -67,6 +67,8 @@ function porId(id){return LISTA.filter(function(d){return d.id===id})[0]}
 function nome(d){return LANG==="en"?d.nome_en:(d.nome_pt||d.nome_en)}
 function pede(d){return LANG==="en"?d.pede_en:d.pede}
 function onde(d){return LANG==="en"?d.onde_en:d.onde}
+// icone pequeno antes de V-Bucks e de bilhetes (texto ja escapado)
+function icones(s){return s.replace(/V-Bucks/,'<img class="d-ic" src="img/icones/vbucks.webp" alt="">V-Bucks').replace(/bilhetes|tickets/,function(p){return '<img class="d-ic" src="img/icones/bilhete.png" alt="">'+p})}
 function premio(d){
   return d.recompensa+" V-Bucks · "+x("semf",{n:d.recompensa});
 }
@@ -186,7 +188,7 @@ function progresso(d){
 }
 function bloco(d){
   var marcada=S.m.indexOf(d.id)>=0;
-  return '<button type="button" class="d-bl g-'+d.grupo+(marcada?" marcada":"")+'" data-abre="'+d.id+'"><span class="d-img">'+mini(d)+zonaSelo(d)+'<em>'+d.recompensa+' V-Bucks</em>'+(marcada?'<u>✓</u>':"")+'</span><b>'+esc(curto(d))+'</b><small>'+esc(tarefa(d))+'</small></button>';
+  return '<button type="button" class="d-bl g-'+d.grupo+(marcada?" marcada":"")+'" data-abre="'+d.id+'"><span class="d-img">'+mini(d)+zonaSelo(d)+'<em aria-label="'+d.recompensa+' V-Bucks"><img class="d-ic" src="img/icones/vbucks.webp" alt="">'+d.recompensa+'</em>'+(marcada?'<u>✓</u>':"")+'</span><b>'+esc(curto(d))+'</b><small>'+esc(tarefa(d))+'</small></button>';
 }
 function minha(d){
   return '<div class="d-card g-'+d.grupo+'"><button type="button" class="d-linha" data-abre="'+d.id+'"><span class="d-mini">'+mini(d)+'</span><span><b>'+esc(curtoMinha(d))+'</b><span>'+esc(tarefa(d))+'</span><em>'+x("ver_onde")+' ›</em></span></button>'+progresso(d)+'</div>';
@@ -205,7 +207,7 @@ function desenhar(){
   if(!LISTA){if(erro)$("dList").innerHTML='<div class="vazio">'+x("erro")+'</div>';return}
   $("dIntro").textContent=x("intro");$("dRegra").textContent=x("sugestoes")+" "+x("regra");$("dBusca").placeholder=x("busca");$("dBusca").setAttribute("aria-label",x("busca"));
   $("dComoT").textContent=x("como");$("dGuiaT").textContent=x("guia");
-  $("dPremio").textContent=x("premio");
+  $("dPremio").innerHTML=icones(x("premio"));
   var minhas=S.m.map(porId).filter(Boolean);
   $("dMinhas").innerHTML=minhas.length?'<h3>'+x("suas")+' <span class="d-n">'+minhas.length+'/'+MAX+'</span></h3><div class="d-minhas">'+minhas.map(minha).join("")+'</div>':"";
   $("dTit").textContent=x("todas",{n:LISTA.length});
@@ -222,7 +224,7 @@ function detalheDiaria(id,manter){
   var h='<div id="dDet"></div><div class="d-x"><button class="fx" id="fechar" aria-label="'+t("fechar")+'">✕</button></div>';
   h+='<div class="d-hero g-'+d.grupo+'">'+(d.foto?'<button type="button" class="d-ampliar" aria-label="'+x("ampliar")+'"><img class="d-ft" src="img/diarias/'+d.foto+'" alt="'+esc(curto(d))+'"></button>':capa(d))+'</div>';
   if(d.foto)h+='<p class="d-leg">'+esc(LANG==="en"?d.legenda_en:d.legenda)+'</p>';
-  h+='<h2 class="d-nome">'+esc(curtoMinha(d))+'</h2><p class="d-oficial">'+esc(nome(d))+'</p><p class="d-pede">'+esc(pede(d))+'</p><p class="d-premio">'+esc(premio(d))+'</p>';
+  h+='<h2 class="d-nome">'+esc(curtoMinha(d))+'</h2><p class="d-oficial">'+esc(nome(d))+'</p><p class="d-pede">'+esc(pede(d))+'</p><p class="d-premio">'+icones(esc(premio(d)))+'</p>';
   var fr=frases(onde(d));
   h+='<div class="d-onde"><b>'+x("onde")+':</b> '+esc(fr[0])+(fr.length>1?'<details class="d-vm"'+(mais?" open":"")+'><summary>'+x("mais")+'</summary><ul>'+fr.slice(1).map(function(a){return '<li>'+esc(a)+'</li>'}).join("")+'</ul></details>':"")+'</div>';
   if(d.dica)h+='<p class="d-dica"><b>'+x("dica")+':</b> '+esc(LANG==="en"?d.dica_en:d.dica)+'</p>';
