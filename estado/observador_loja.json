@@ -1010,14 +1010,29 @@
     "Vestiário da HappyHappyGal"
    ],
    "visto": "25/12 16:06"
+  },
+  {
+   "data": "2026-12-26",
+   "entraram": [
+    "Audi R8 ",
+    "Celebração de Hogwarts",
+    "Masamune"
+   ],
+   "onde": "loja",
+   "sairam": [
+    "Ônibus de Batalha"
+   ],
+   "visto": "25/12 21:21"
   }
  ],
- "loja_data": "2026-12-25T00:00:00Z",
+ "loja_data": "2026-12-26T00:00:00Z",
  "loja_secoes": [
   "Angry Birds",
   "Attack on Titan",
+  "Audi R8 ",
   "Cadillac Escalade-V",
   "Carros ",
+  "Celebração de Hogwarts",
   "Drake",
   "Duna: Parte Três",
   "Family Guy",
@@ -1032,6 +1047,7 @@
   "Kung Fu Panda",
   "Loja de Envelopamentos",
   "Marvel",
+  "Masamune",
   "Murder Drones",
   "Músicas",
   "Nem Suei",
@@ -1043,8 +1059,7 @@
   "Smiling Friends",
   "TFUE",
   "Titãs (DC)",
-  "Zippy",
-  "Ônibus de Batalha"
+  "Zippy"
  ],
  "pagina": {
   "Acessórios de Veículo": 2,
