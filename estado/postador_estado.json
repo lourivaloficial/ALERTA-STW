@@ -327,6 +327,10 @@
   "1igYUeXnie2FIA6IciMRRMItPqrX0iBsw": {
    "nome": "26-12-2026/11h09 - XP em dobro inicio 26-12",
    "quando": "2026-12-26T15:42:21.757819+00:00"
+  },
+  "1Qg1pBpqP9G1kk6XBs9vZ2daX7FLPwB8x": {
+   "nome": "26-12-2026/12h09 - Showcase Senhor dos Aneis",
+   "quando": "2026-12-26T16:02:22.515324+00:00"
   }
  },
  "avisados": {
@@ -334,15 +338,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "festiva",
-    "pacotao",
-    "showcase"
-   ],
-   "2026-12-21T19:42:51.051251+00:00",
-   true
-  ],
   [
    [
     "loja",
@@ -715,6 +710,15 @@
    ],
    "2026-12-26T15:42:36.682136+00:00",
    false
+  ],
+  [
+   [
+    "aneis",
+    "senhor",
+    "showcase"
+   ],
+   "2026-12-26T16:02:45.355582+00:00",
+   true
   ]
  ],
  "textos": {
@@ -735,6 +739,7 @@
   "9f1e67a812cf3c6af6fac514af597a6bfa9ba599": "25-12-2026/14h32 - O Senhor dos Anéis viaja para Fortnite!",
   "1394e9e6aad3c683fde19a045691e31150a19b79": "25-12-2026/22h10 - Hogwarts voltou pra loja",
   "b930446a8babe3c23b9eb689f2b7923eb0295c33": "26-12-2026/11h07 - ➖📣 Twitter 📣➖",
-  "167773a876556a40f0cb46a2a38a9e9c1cfaf1c3": "26-12-2026/11h09 - XP em dobro inicio 26-12"
+  "167773a876556a40f0cb46a2a38a9e9c1cfaf1c3": "26-12-2026/11h09 - XP em dobro inicio 26-12",
+  "62dd52b6abcdd0fab311f3a337f654fefbeed58f": "26-12-2026/12h09 - Showcase Senhor dos Aneis"
  }
 }
