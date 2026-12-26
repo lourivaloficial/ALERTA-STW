@@ -343,6 +343,10 @@
   "1Dr2MO00QJft-Fdmt0a_RFG5ZvdXj-T7v": {
    "nome": "26-12-2026/16h09 - Horas do Poder Infinito I 26-12",
    "quando": "2026-12-26T19:22:21.149477+00:00"
+  },
+  "14A1H5bmcc8gh3ORDYkFaOLwbeOHpbSgS": {
+   "nome": "26-12-2026/17h09 - Kingdom Hearts voltando pra loja",
+   "quando": "2026-12-26T20:22:22.097062+00:00"
   }
  },
  "avisados": {
@@ -350,16 +354,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "natalizi",
-    "teen",
-    "titans",
-    "usciranno"
-   ],
-   "2026-12-22T14:32:41.515277+00:00",
-   true
-  ],
   [
    [
     "feira",
@@ -730,6 +724,16 @@
    ],
    "2026-12-26T19:22:33.980911+00:00",
    false
+  ],
+  [
+   [
+    "hearts",
+    "kingdom",
+    "loja",
+    "voltando"
+   ],
+   "2026-12-26T20:22:39.572087+00:00",
+   false
   ]
  ],
  "textos": {
@@ -754,6 +758,7 @@
   "62dd52b6abcdd0fab311f3a337f654fefbeed58f": "26-12-2026/12h09 - Showcase Senhor dos Aneis",
   "fb0799ced9083fc61fcf88093b686276751534b9": "26-12-2026/13h07 - 🔸 La nuova skin di SHAKIRA sarà l'ultima skin in c",
   "ae7ad25ccc9f48a0607c139ebec6abb1d1d4eea2": "26-12-2026/12h38 - Divulgacao Radar STW Diarias",
-  "9f5cbb050f7fc9dc7b05b5b7c2b901b6b3839ab5": "26-12-2026/16h09 - Horas do Poder Infinito I 26-12"
+  "9f5cbb050f7fc9dc7b05b5b7c2b901b6b3839ab5": "26-12-2026/16h09 - Horas do Poder Infinito I 26-12",
+  "7bb170515d5e3a14398e7bf15e0f6940cd65df7a": "26-12-2026/17h09 - Kingdom Hearts voltando pra loja"
  }
 }
