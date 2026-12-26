@@ -32,7 +32,7 @@ var X={
  hoje:["Para fazer hoje","Do it today"],facil:["Fácil","Easy"],melhor:["Melhor recompensa","Best reward"],
  nota:["Melhor opção entre as missões de hoje que o Radar conhece (alertas e materiais). Existem outras no mapa.","Best option among today's missions Radar knows about (alerts and materials). There are others on the map."],
  r_menor:["Menor poder de hoje","Lowest power today"],r_menorz:["Menor poder na zona {z} hoje","Lowest power in the {z} zone today"],r_prox:["Segundo menor poder","Second lowest power"],
- r_melhor:["Melhor recompensa de hoje","Best reward today"],r_meu:["Melhor recompensa até o seu poder","Best reward within your power"],r_seg:["Próxima melhor recompensa","Next best reward"],
+ r_melhor:["Melhor recompensa de hoje","Best reward today"],r_melhorz:["Melhor recompensa na zona {z} hoje","Best reward in the {z} zone today"],r_meu:["Melhor recompensa até o seu poder","Best reward within your power"],r_seg:["Próxima melhor recompensa","Next best reward"],
  uma:["Hoje só tem uma missão boa para essa diária.","Only one good mission for this daily today."],
  semzona:["Hoje não tem missão {z} nos alertas. Esta é a melhor alternativa, o objetivo pode aparecer menos.","No {z} mission today. This is the best alternative, the target may show up less."],
  sem_resgate_sobrevivente:["Hoje não tem Resgate os Sobreviventes. Em outras missões aparecem menos sobreviventes.","No Rescue the Survivors today. Other missions have fewer survivors."],
@@ -93,10 +93,15 @@ function candidatas(d,M){
   var aviso="",L=M,tipos=d.tipos_preferidos;
   var doTipo=function(m){return tipos.some(function(k){return tem(k,m)})||(d.id==="husk-trap"&&m.missao==="domine o relâmpago")};
   var pref=function(m){return(d.zona_preferida&&m.zona===d.zona_preferida?2:0)+(doTipo(m)?1:0)};
+  // prioridade de certeza: havendo hoje missao da zona preferida, as duas opcoes saem so dela; zona fraca so sem nenhuma
+  var certa=d.zona_preferida&&M.temZona?M.filter(function(m){return m.zona===d.zona_preferida}):null;
+  if(certa&&certa.length)return{lista:certa,aviso:"",pref:pref,zona:d.zona_preferida};
+  if(certa&&d.zonas[0]==="qualquer")aviso=x("semzona",{z:z(d.zona_preferida)});
   if(d.zonas[0]!=="qualquer"){   // a zona manda (destruicao, descoberta, rack, cofre)
     var nas=function(zs){return M.filter(function(m){return zs.indexOf(m.zona)>=0})};
     if(!M.temZona)return{lista:[],aviso:x("sugind",{z:d.zonas.map(z).join(" / ")}),pref:pref};
     L=nas(d.zonas);
+    if(certa&&!certa.length&&L.length&&d.zonas.length>1)aviso=x("semzona",{z:z(d.zona_preferida)});
     if(!L.length){
       aviso=x("semzona",{z:d.zonas.map(z).join(" / ")});
       L=d.zonas_reserva?nas(d.zonas_reserva):[];
@@ -104,7 +109,7 @@ function candidatas(d,M){
     }
   }else if(tipos[0]!=="qualquer"){   // o tipo de missao manda
     L=M.filter(doTipo);
-    if(!L.length){L=M;aviso=tipos[0]==="exploracao"?"":x("sem_"+tipos[0])}
+    if(!L.length){L=M;if(tipos[0]!=="exploracao")aviso=x("sem_"+tipos[0])}
   }
   return{lista:L,aviso:aviso,pref:pref};
 }
@@ -118,10 +123,10 @@ function opcoes(d,M){
   var p=poderMeu();
   var premioOrd=c.lista.filter(function(m){return!p||m.poder<=p}).sort(function(a,b){return cmp(neg(a.nota).concat([-n(a),-c.pref(a),-a.poder]),neg(b.nota).concat([-n(b),-c.pref(b),-b.poder]))});
   var um=facil[0],dois=premioOrd.filter(function(m){return!um||m.k!==um.k})[0];
-  var zr=um&&um.zona&&(d.zonas.indexOf(um.zona)>=0);
+  var zr=um&&um.zona&&(um.zona===c.zona||d.zonas.indexOf(um.zona)>=0);
   var cards=[];
   if(um)cards.push({m:um,t:x("facil"),r:zr?x("r_menorz",{z:z(um.zona)}):x("r_menor")});
-  if(dois)cards.push({m:dois,t:x("melhor"),r:premioOrd[0].k!==dois.k?x("r_seg"):p?x("r_meu"):x("r_melhor")});
+  if(dois)cards.push({m:dois,t:x("melhor"),r:premioOrd[0].k!==dois.k?x("r_seg"):p?x("r_meu"):zr&&c.lista.every(function(m){return m.zona===um.zona})?x("r_melhorz",{z:z(um.zona)}):x("r_melhor")});
   var aviso=c.aviso;
   if(c.lista.length===1)aviso=(aviso?aviso+" ":"")+x("uma");
   else if(um&&!dois&&p)aviso=(aviso?aviso+" ":"")+x("semposs");
