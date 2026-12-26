@@ -222,7 +222,7 @@ function detalheDiaria(id,manter){
   var d=porId(id);if(!d)return;aberta=id;MISSOES_ABERTAS={};
   var f=$("folhac"),y=manter?f.scrollTop:0,marcada=S.m.indexOf(id)>=0,mais=manter&&f.querySelector(".d-vm")&&f.querySelector(".d-vm").open;
   var h='<div id="dDet"></div><div class="d-x"><button class="fx" id="fechar" aria-label="'+t("fechar")+'">✕</button></div>';
-  h+='<div class="d-hero g-'+d.grupo+'">'+(d.foto?'<button type="button" class="d-ampliar" aria-label="'+x("ampliar")+'"><img class="d-ft" src="img/diarias/'+d.foto+'" alt="'+esc(curto(d))+'"></button>':capa(d))+'</div>';
+  h+='<div class="d-hero g-'+d.grupo+(d.alta?" alta":"")+'">'+(d.foto?'<button type="button" class="d-ampliar" aria-label="'+x("ampliar")+'"><img class="d-ft" src="img/diarias/'+d.foto+'" alt="'+esc(curto(d))+'"></button>':capa(d))+'</div>';
   if(d.foto)h+='<p class="d-leg">'+esc(LANG==="en"?d.legenda_en:d.legenda)+'</p>';
   h+='<h2 class="d-nome">'+esc(curtoMinha(d))+'</h2><p class="d-oficial">'+esc(nome(d))+'</p><p class="d-pede">'+esc(pede(d))+'</p><p class="d-premio">'+icones(esc(premio(d)))+'</p>';
   var fr=frases(onde(d));

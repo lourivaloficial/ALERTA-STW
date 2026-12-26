@@ -393,6 +393,7 @@ body.d-on{overflow-x:clip}
 .d-hero{position:relative;height:170px;border-radius:14px;overflow:hidden;background:#07102e}.d-hero.inteira{height:340px}.d-hero.inteira .d-ft{object-fit:contain}
 .d-ampliar{position:absolute;inset:0;width:100%;border:0;padding:0;background:transparent;cursor:zoom-in}
 .d-hero.g-exterminio,.d-hero.g-especialista{height:230px;background:#2463b4}.d-hero.g-exterminio .d-ft,.d-hero.g-especialista .d-ft{object-fit:contain}
+.d-hero.alta{height:240px;background:#07102e}.d-hero.alta .d-ft{object-fit:contain}
 .d-leg{margin:4px 0 0;font-size:12px;color:#bcd2ff}
 .d-nome{margin:10px 0 0;font-size:21px;line-height:1.2}.d-oficial{margin:0;font-size:12px;color:#93c5fd}
 .d-pede{margin:6px 0 0;font-size:16px;font-weight:700}#folhac .d-premio{margin:2px 0 8px}
@@ -1174,11 +1175,11 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v88";
+var VERSAO="alertas-v89";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>
-<script src="diarias.js?v=88"></script>
+<script src="diarias.js?v=89"></script>
 <script>
 if(location.hash==="#diarias")document.querySelector('.aba[data-a="diarias"]').click();
 /* diagnostico: abra o site com ?diag=1 no fim do endereco para ver os numeros da tela */
