@@ -49,4 +49,5 @@ jobs:
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python -c "import sys; sys.path.insert(0,'robos'); import coletor; coletor.avisar_dono('⚠️ A rodada do coletor de notícias falhou no GitHub. Ficar sem notícia agora pode ser o coletor parado, não falta de notícia: confira a aba Actions.')"
+        run: |
+          python -c "import sys; sys.path.insert(0,'robos'); import coletor; coletor.avisar_dono('⚠️ A rodada do coletor de notícias falhou no GitHub. Ficar sem notícia agora pode ser o coletor parado, não falta de notícia: confira a aba Actions.')"
