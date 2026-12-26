@@ -24,13 +24,10 @@ var X={
  intro:["Toque na sua diária para ver onde fazer hoje.","Tap your daily to see where to do it today."],
  sugestoes:["As sugestões de missão valem até às 21h.","Mission suggestions are valid until 9 PM (Brasília)."],
  como:["Como funciona","How it works"],guia:["Onde achar cada diária","Where to find each daily"],
- premio:["Cada diária paga 100 V-Bucks (fundador) ou 100 bilhetes. As com selo 150 pagam 150.","Each daily pays 100 V-Bucks (founder) or 100 tickets. Those marked 150 pay 150."],
- premio_f:["Cada diária paga 100 V-Bucks e 100 bilhetes. As com selo 150 pagam 150.","Each daily pays 100 V-Bucks and 100 tickets. Those marked 150 pay 150."],
- premio_n:["Cada diária paga 100 bilhetes. As com selo 150 pagam 150.","Each daily pays 100 tickets. Those marked 150 pay 150."],
+ premio:["Cada diária dá 100 V-Bucks (as de 150 dão 150). Sem Fundador, a recompensa vem só em bilhetes.","Each daily gives 100 V-Bucks (the 150 ones give 150). Without Founder status, the reward is tickets only."],
  ver_onde:["Ver onde fazer","See where"],mais:["Ver mais","See more"],ampliar:["Ver a foto inteira","See the whole photo"],
- dica:["Dica para ir mais rápido","Tip to go faster"],voltar:["Voltar à diária","Back to the daily"],desfazer:["Desfazer","Undo"],confirma:["Tirar da lista e perder o progresso?","Remove it and lose your progress?"],
+ dica:["Dica para ir mais rápido","Tip to go faster"], semf:["sem Fundador: só bilhetes ({n})","without Founder: tickets only ({n})"],voltar:["Voltar à diária","Back to the daily"],desfazer:["Desfazer","Undo"],confirma:["Tirar da lista e perder o progresso?","Remove it and lose your progress?"],
  regra:["Chega 1 diária por dia, dá para guardar 3 e trocar 1. Além do valor abaixo, a diária dá ouro e XP do Passe.","You get 1 daily per day, can hold 3 and replace 1. Dailies also give gold and Battle Pass XP."],
- fund:["Sou Fundador","Founder"],nfund:["Não sou Fundador","Not a Founder"],
  suas:["Suas diárias","Your dailies"],todas:["As {n} diárias","All {n} dailies"],todos:["Todas","All"],busca:["Buscar diária (ex.: urso, bombeiro)","Search daily (e.g. teddy, fire truck)"],
  nada:["Nenhuma diária com essa busca.","No daily matches that search."],
  marcar:["É a minha","It's mine"],marcada:["Marcada","Marked"],tirar:["Tirar da lista","Remove"],concluir:["Concluir","Complete"],feita:["Diária concluída ✓","Daily completed ✓"],
@@ -71,8 +68,7 @@ function nome(d){return LANG==="en"?d.nome_en:(d.nome_pt||d.nome_en)}
 function pede(d){return LANG==="en"?d.pede_en:d.pede}
 function onde(d){return LANG==="en"?d.onde_en:d.onde}
 function premio(d){
-  var v=d.recompensa,b=v+" "+x("bil");
-  return S.f===true?v+" V-Bucks + "+b:S.f===false?b:v+" V-Bucks ("+x("fundador")+") · "+b;
+  return d.recompensa+" V-Bucks · "+x("semf",{n:d.recompensa});
 }
 
 // ---- missoes de hoje ----
@@ -190,7 +186,7 @@ function progresso(d){
 }
 function bloco(d){
   var marcada=S.m.indexOf(d.id)>=0;
-  return '<button type="button" class="d-bl g-'+d.grupo+(marcada?" marcada":"")+'" data-abre="'+d.id+'"><span class="d-img">'+mini(d)+zonaSelo(d)+(d.recompensa>100?'<em>'+d.recompensa+'</em>':"")+(marcada?'<u>✓</u>':"")+'</span><b>'+esc(curto(d))+'</b><small>'+esc(tarefa(d))+'</small></button>';
+  return '<button type="button" class="d-bl g-'+d.grupo+(marcada?" marcada":"")+'" data-abre="'+d.id+'"><span class="d-img">'+mini(d)+zonaSelo(d)+'<em>'+d.recompensa+' V-Bucks</em>'+(marcada?'<u>✓</u>':"")+'</span><b>'+esc(curto(d))+'</b><small>'+esc(tarefa(d))+'</small></button>';
 }
 function minha(d){
   return '<div class="d-card g-'+d.grupo+'"><button type="button" class="d-linha" data-abre="'+d.id+'"><span class="d-mini">'+mini(d)+'</span><span><b>'+esc(curtoMinha(d))+'</b><span>'+esc(tarefa(d))+'</span><em>'+x("ver_onde")+' ›</em></span></button>'+progresso(d)+'</div>';
@@ -202,7 +198,6 @@ function lista(){
   Object.keys(G).forEach(function(g){var l=L.filter(function(d){return d.grupo===g});if(l.length)h+='<h3>'+G[g][LANG==="en"?1:0]+' <span class="d-n">'+l.length+'</span></h3><div class="d-grid">'+l.map(bloco).join("")+'</div>'});
   $("dList").innerHTML=h||'<div class="vazio">'+x("nada")+'</div>';
 }
-function fundador(){return '<div class="d-fund"><button type="button" data-f="1" aria-pressed="'+(S.f===true)+'" class="'+(S.f===true?"on":"")+'">'+x("fund")+'</button><button type="button" data-f="0" aria-pressed="'+(S.f===false)+'" class="'+(S.f===false?"on":"")+'">'+x("nfund")+'</button></div>'}
 function guia(){
   $("dGuia").innerHTML=Object.keys(G).map(function(g){return '<h4>'+G[g][LANG==="en"?1:0]+'</h4>'+LISTA.filter(function(d){return d.grupo===g}).map(function(d){return '<p><b>'+esc(nome(d))+'</b>: '+esc(pede(d))+'. '+esc(onde(d))+'</p>'}).join("")}).join("");
 }
@@ -210,9 +205,7 @@ function desenhar(){
   if(!LISTA){if(erro)$("dList").innerHTML='<div class="vazio">'+x("erro")+'</div>';return}
   $("dIntro").textContent=x("intro");$("dRegra").textContent=x("sugestoes")+" "+x("regra");$("dBusca").placeholder=x("busca");$("dBusca").setAttribute("aria-label",x("busca"));
   $("dComoT").textContent=x("como");$("dGuiaT").textContent=x("guia");
-  $("dPremio").textContent=x(S.f===true?"premio_f":S.f===false?"premio_n":"premio");
-  // quem ainda nao disse se e fundador ve a pergunta em cima; depois ela desce para "Como funciona"
-  $("dFundTopo").innerHTML=S.f===null?fundador():"";$("dFundFim").innerHTML=S.f===null?"":fundador();
+  $("dPremio").textContent=x("premio");
   var minhas=S.m.map(porId).filter(Boolean);
   $("dMinhas").innerHTML=minhas.length?'<h3>'+x("suas")+' <span class="d-n">'+minhas.length+'/'+MAX+'</span></h3><div class="d-minhas">'+minhas.map(minha).join("")+'</div>':"";
   $("dTit").textContent=x("todas",{n:LISTA.length});
@@ -311,8 +304,7 @@ function clique(ev){
 }
 $("diariasTab").addEventListener("click",function(ev){
   if(clique(ev))return;var el;
-  if((el=ev.target.closest("[data-f]"))){var v=el.dataset.f==="1";S.f=S.f===v?null:v;salvar();desenhar()}
-  else if((el=ev.target.closest("[data-g]"))){grupo=el.dataset.g;desenhar()}
+  if((el=ev.target.closest("[data-g]"))){grupo=el.dataset.g;desenhar()}
 });
 $("folha").addEventListener("click",function(ev){if($("dDet")||ev.target.closest(".d-voltar"))clique(ev)});
 document.addEventListener("change",function(ev){
