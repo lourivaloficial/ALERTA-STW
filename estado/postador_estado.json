@@ -347,6 +347,10 @@
   "14A1H5bmcc8gh3ORDYkFaOLwbeOHpbSgS": {
    "nome": "26-12-2026/17h09 - Kingdom Hearts voltando pra loja",
    "quando": "2026-12-26T20:22:22.097062+00:00"
+  },
+  "1l8fBNpNJXOYuEvEhds3d9Zulxn029qu2": {
+   "nome": "26-12-2026/20h20 - Radar STW compartilhar relatorio",
+   "quando": "2026-12-26T23:22:32.661544+00:00"
   }
  },
  "avisados": {
@@ -354,16 +358,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "feira",
-    "lançamento",
-    "nesta",
-    "quinta"
-   ],
-   "2026-12-22T16:12:39.754589+00:00",
-   false
-  ],
   [
    [
     "clawler",
@@ -734,6 +728,15 @@
    ],
    "2026-12-26T20:22:39.572087+00:00",
    false
+  ],
+  [
+   [
+    "compartilhar",
+    "radar",
+    "relatorio"
+   ],
+   "2026-12-26T23:22:45.662739+00:00",
+   false
   ]
  ],
  "textos": {
@@ -759,6 +762,7 @@
   "fb0799ced9083fc61fcf88093b686276751534b9": "26-12-2026/13h07 - 🔸 La nuova skin di SHAKIRA sarà l'ultima skin in c",
   "ae7ad25ccc9f48a0607c139ebec6abb1d1d4eea2": "26-12-2026/12h38 - Divulgacao Radar STW Diarias",
   "9f5cbb050f7fc9dc7b05b5b7c2b901b6b3839ab5": "26-12-2026/16h09 - Horas do Poder Infinito I 26-12",
-  "7bb170515d5e3a14398e7bf15e0f6940cd65df7a": "26-12-2026/17h09 - Kingdom Hearts voltando pra loja"
+  "7bb170515d5e3a14398e7bf15e0f6940cd65df7a": "26-12-2026/17h09 - Kingdom Hearts voltando pra loja",
+  "0fcdb187bbe170942e77c42edb4f6b84ee213403": "26-12-2026/20h20 - Radar STW compartilhar relatorio"
  }
 }
