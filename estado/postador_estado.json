@@ -319,30 +319,21 @@
   "138uMdpZ6_1xcifvsgcicmlzLkBcPNqhw": {
    "nome": "25-12-2026/22h10 - Hogwarts voltou pra loja",
    "quando": "2026-12-26T01:20:54.098036+00:00"
+  },
+  "1iWgrb-EI8FgtcZQFrsAzLBsiSvNJE_qp": {
+   "nome": "26-12-2026/11h07 - ➖📣 Twitter 📣➖",
+   "quando": "2026-12-26T15:42:21.757819+00:00"
+  },
+  "1igYUeXnie2FIA6IciMRRMItPqrX0iBsw": {
+   "nome": "26-12-2026/11h09 - XP em dobro inicio 26-12",
+   "quando": "2026-12-26T15:42:21.757819+00:00"
   }
  },
  "avisados": {
-  "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": "23-12-2026/12h39 - Jovens Titas showcase em jogo"
+  "1CdKXFsMZhyl77fbCfSiSt-QuukqojpSi": "23-12-2026/12h39 - Jovens Titas showcase em jogo",
+  "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "audi",
-    "vazamento"
-   ],
-   "2026-12-21T17:51:38.803441+00:00",
-   false
-  ],
-  [
-   [
-    "composicao",
-    "friends",
-    "pacotao",
-    "smiling"
-   ],
-   "2026-12-21T18:22:42.125479+00:00",
-   false
-  ],
   [
    [
     "festiva",
@@ -709,6 +700,21 @@
    ],
    "2026-12-26T01:21:11.081978+00:00",
    false
+  ],
+  [
+   [
+    "twitter"
+   ],
+   "2026-12-26T15:42:35.061651+00:00",
+   false
+  ],
+  [
+   [
+    "dobro",
+    "inicio"
+   ],
+   "2026-12-26T15:42:36.682136+00:00",
+   false
   ]
  ],
  "textos": {
@@ -727,6 +733,8 @@
   "a4b445d3469c019f1fe6e81ea9d98933bb277e89": "25-12-2026/11h14 - Traje Petroleiro gratis Festival Invernal",
   "b54ef8085b1c4b36fe1cea048e1a2f2200920b3f": "25-12-2026/12h45 - 👩‍💻 Charlie Wen non lavora più a Fortnite ❌",
   "9f1e67a812cf3c6af6fac514af597a6bfa9ba599": "25-12-2026/14h32 - O Senhor dos Anéis viaja para Fortnite!",
-  "1394e9e6aad3c683fde19a045691e31150a19b79": "25-12-2026/22h10 - Hogwarts voltou pra loja"
+  "1394e9e6aad3c683fde19a045691e31150a19b79": "25-12-2026/22h10 - Hogwarts voltou pra loja",
+  "b930446a8babe3c23b9eb689f2b7923eb0295c33": "26-12-2026/11h07 - ➖📣 Twitter 📣➖",
+  "167773a876556a40f0cb46a2a38a9e9c1cfaf1c3": "26-12-2026/11h09 - XP em dobro inicio 26-12"
  }
 }
