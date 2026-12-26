@@ -11,7 +11,8 @@ GRUPOS = {"destruicao": "Destruição", "vigilancia": "Vigilância", "exterminio
           "especialista": "Especialista", "outras": "Outras"}
 # onde fica o objeto na foto (x, y de 0 a 1) e quanto aproximar, para o recorte do bloco
 FOCO = {"destroy-seesaws": (0.45, 0.45, 1.15), "destroy-tvs": (0.55, 0.3, 1.25), "destroy-server-racks": (0.6, 0.5, 1.0),
-        "destroy-teddy": (0.45, 0.55, 1.35), "destroy-gnomes": (0.5, 0.5, 1.0), "destroy-propane": (0.5, 0.45, 1.1)}
+        "destroy-teddy": (0.45, 0.55, 1.35), "destroy-gnomes": (0.5, 0.5, 1.0), "husk-ninja": (0.5, 0.2, 1.0), "husk-constructor": (0.5, 0.2, 1.0),
+        "husk-soldier": (0.5, 0.2, 1.0), "husk-outlander": (0.5, 0.2, 1.0), "destroy-propane": (0.5, 0.45, 1.1)}
 
 
 def miniatura(d):

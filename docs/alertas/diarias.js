@@ -26,7 +26,7 @@ var X={
  como:["Como funciona","How it works"],guia:["Onde achar cada diária","Where to find each daily"],
  premio:["Cada diária dá 100 ou 150 V-Bucks, dependendo da missão. Sem Fundador, a recompensa vem só em bilhetes.","Each daily gives 100 or 150 V-Bucks, depending on the quest. Without Founder status, the reward is tickets only."],
  ver_onde:["Ver onde fazer","See where"],mais:["Ver mais","See more"],ampliar:["Ver a foto inteira","See the whole photo"],
- dica:["Dica para ir mais rápido","Tip to go faster"], semf:["sem Fundador: só bilhetes ({n})","without Founder: tickets only ({n})"],voltar:["Voltar à diária","Back to the daily"],desfazer:["Desfazer","Undo"],confirma:["Tirar da lista e perder o progresso?","Remove it and lose your progress?"],
+ dica:["Dica para ir mais rápido","Tip to go faster"], semf:["sem Fundador: só bilhetes ({n})","without Founder: tickets only ({n})"],resist:["Pra só fechar a diária, a Resistência rende mais: as primeiras ondas já vêm cheias de carcaça. Se você também quer recurso, segue as missões recomendadas aqui em cima.","Just want to finish the daily? Endurance pays off more: the first waves already come full of husks. If you also want resources, follow the missions recommended above."],voltar:["Voltar à diária","Back to the daily"],desfazer:["Desfazer","Undo"],confirma:["Tirar da lista e perder o progresso?","Remove it and lose your progress?"],
  regra:["Chega 1 diária por dia, dá para guardar 3 e trocar 1. Além do valor abaixo, a diária dá ouro e XP do Passe.","You get 1 daily per day, can hold 3 and replace 1. Dailies also give gold and Battle Pass XP."],
  suas:["Suas diárias","Your dailies"],todas:["As {n} diárias","All {n} dailies"],todos:["Todas","All"],busca:["Buscar diária (ex.: urso, bombeiro)","Search daily (e.g. teddy, fire truck)"],
  nada:["Nenhuma diária com essa busca.","No daily matches that search."],
@@ -235,6 +235,7 @@ function detalheDiaria(id,manter){
     var o=opcoes(d,M);
     if(o.aviso)h+='<div class="aviso">'+esc(o.aviso)+'</div>';
     h+=o.cards.map(function(c){return cardMissao(c,o.conta)}).join("");
+    if(d.grupo==="exterminio")h+='<p class="d-dica">'+x("resist")+'</p>';
     h+='<label class="d-poder">'+x("meup")+' <input id="dPoder" type="number" inputmode="numeric" min="1" max="160" value="'+(poderMeu()||"")+'"></label><p class="mini">'+x("nota")+'</p>';
   }
   var est=d.id==="radar-tower"?x("uma_rede"):/^\d|^umas/.test(d.estimativa_missoes)?x("est",{e:LANG==="en"?d.estimativa_missoes.replace("umas ","about ").replace(" a "," to ").replace(" no mínimo"," at least"):d.estimativa_missoes.replace(" no mínimo"," ou mais")}):"";
