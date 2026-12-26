@@ -331,6 +331,10 @@
   "1Qg1pBpqP9G1kk6XBs9vZ2daX7FLPwB8x": {
    "nome": "26-12-2026/12h09 - Showcase Senhor dos Aneis",
    "quando": "2026-12-26T16:02:22.515324+00:00"
+  },
+  "1Hmy_zdPjXsMGlxgWI6Ypehc5CWUmpeLg": {
+   "nome": "26-12-2026/13h07 - 🔸 La nuova skin di SHAKIRA sarà l'ultima skin in c",
+   "quando": "2026-12-26T16:22:24.004605+00:00"
   }
  },
  "avisados": {
@@ -338,16 +342,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "loja",
-    "noel",
-    "retorna",
-    "sabrina"
-   ],
-   "2026-12-21T21:12:37.424907+00:00",
-   false
-  ],
   [
    [
     "attack",
@@ -719,6 +713,17 @@
    ],
    "2026-12-26T16:02:45.355582+00:00",
    true
+  ],
+  [
+   [
+    "nuova",
+    "sarà",
+    "shakira",
+    "skin",
+    "ultima"
+   ],
+   "2026-12-26T16:22:37.024944+00:00",
+   false
   ]
  ],
  "textos": {
@@ -740,6 +745,7 @@
   "1394e9e6aad3c683fde19a045691e31150a19b79": "25-12-2026/22h10 - Hogwarts voltou pra loja",
   "b930446a8babe3c23b9eb689f2b7923eb0295c33": "26-12-2026/11h07 - ➖📣 Twitter 📣➖",
   "167773a876556a40f0cb46a2a38a9e9c1cfaf1c3": "26-12-2026/11h09 - XP em dobro inicio 26-12",
-  "62dd52b6abcdd0fab311f3a337f654fefbeed58f": "26-12-2026/12h09 - Showcase Senhor dos Aneis"
+  "62dd52b6abcdd0fab311f3a337f654fefbeed58f": "26-12-2026/12h09 - Showcase Senhor dos Aneis",
+  "fb0799ced9083fc61fcf88093b686276751534b9": "26-12-2026/13h07 - 🔸 La nuova skin di SHAKIRA sarà l'ultima skin in c"
  }
 }
