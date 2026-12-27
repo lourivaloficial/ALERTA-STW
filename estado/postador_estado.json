@@ -371,6 +371,10 @@
   "1vgEzx-e690VOCA8bSQcBFztg9azCFRLx": {
    "nome": "27-12-2026/11h39 - ⚔️ FORTNITE FINAL FANTASY 7 — Um novo RUMOR sugere",
    "quando": "2026-12-27T14:52:38.974751+00:00"
+  },
+  "1y0AorzvhFce8F_OkP_UJmoK4gKMZHOiT": {
+   "nome": "27-12-2026/15h09 - Gandalf estilos chegando na virada 27-12",
+   "quando": "2026-12-27T18:22:24.206028+00:00"
   }
  },
  "avisados": {
@@ -378,15 +382,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "cadillac",
-    "chassi",
-    "cosméticos"
-   ],
-   "2026-12-22T20:32:47.757343+00:00",
-   false
-  ],
   [
    [
     "fortnit",
@@ -757,6 +752,15 @@
    ],
    "2026-12-27T14:53:00.123508+00:00",
    false
+  ],
+  [
+   [
+    "estilos",
+    "gandalf",
+    "virada"
+   ],
+   "2026-12-27T18:22:40.519472+00:00",
+   true
   ]
  ],
  "textos": {
@@ -788,6 +792,7 @@
   "7bd5237306c15932029d7185fea10f10eea2fe66": "26-12-2026/21h39 - Gesto PASSENGER video showcase",
   "b5098da2a11745c4b23a60c8d11606bbaef89fe9": "26-12-2026/21h47 - A MSCHF, um coletivo artístico do Brooklyn e uma d",
   "3784f0a4aca3bacb516af92cd6fdc69a04128343": "27-12-2026/11h09 - Segunda da Dominação 28-12",
-  "e1a570de43f662463890e1d1f65238eda175b517": "27-12-2026/11h39 - ⚔️ FORTNITE FINAL FANTASY 7 — Um novo RUMOR sugere"
+  "e1a570de43f662463890e1d1f65238eda175b517": "27-12-2026/11h39 - ⚔️ FORTNITE FINAL FANTASY 7 — Um novo RUMOR sugere",
+  "48c3eb8f3c2bf790c7ccf8d581c025803cfa1790": "27-12-2026/15h09 - Gandalf estilos chegando na virada 27-12"
  }
 }
