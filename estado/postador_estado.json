@@ -375,6 +375,10 @@
   "1y0AorzvhFce8F_OkP_UJmoK4gKMZHOiT": {
    "nome": "27-12-2026/15h09 - Gandalf estilos chegando na virada 27-12",
    "quando": "2026-12-27T18:22:24.206028+00:00"
+  },
+  "1QGmsrWSPxNb8N0bxo0c-XF3XHYqC6oWv": {
+   "nome": "27-12-2026/18h09 - Street Fighter voltando na virada 27-12",
+   "quando": "2026-12-27T21:22:32.909512+00:00"
   }
  },
  "avisados": {
@@ -382,15 +386,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "fortnit",
-    "músicas",
-    "winterfest"
-   ],
-   "2026-12-22T20:42:41.652688+00:00",
-   false
-  ],
   [
    [
     "cante",
@@ -761,6 +756,16 @@
    ],
    "2026-12-27T18:22:40.519472+00:00",
    true
+  ],
+  [
+   [
+    "fighter",
+    "street",
+    "virada",
+    "voltando"
+   ],
+   "2026-12-27T21:22:53.554619+00:00",
+   false
   ]
  ],
  "textos": {
@@ -793,6 +798,7 @@
   "b5098da2a11745c4b23a60c8d11606bbaef89fe9": "26-12-2026/21h47 - A MSCHF, um coletivo artístico do Brooklyn e uma d",
   "3784f0a4aca3bacb516af92cd6fdc69a04128343": "27-12-2026/11h09 - Segunda da Dominação 28-12",
   "e1a570de43f662463890e1d1f65238eda175b517": "27-12-2026/11h39 - ⚔️ FORTNITE FINAL FANTASY 7 — Um novo RUMOR sugere",
-  "48c3eb8f3c2bf790c7ccf8d581c025803cfa1790": "27-12-2026/15h09 - Gandalf estilos chegando na virada 27-12"
+  "48c3eb8f3c2bf790c7ccf8d581c025803cfa1790": "27-12-2026/15h09 - Gandalf estilos chegando na virada 27-12",
+  "336665b4f36459fd1a8aa1af4b70237cc0dad8cc": "27-12-2026/18h09 - Street Fighter voltando na virada 27-12"
  }
 }
