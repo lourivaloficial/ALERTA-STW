@@ -351,6 +351,10 @@
   "1l8fBNpNJXOYuEvEhds3d9Zulxn029qu2": {
    "nome": "26-12-2026/20h20 - Radar STW compartilhar relatorio",
    "quando": "2026-12-26T23:22:32.661544+00:00"
+  },
+  "1GeDjYJLGLDl1Gx1rxtj2-_uaSZalD3Tj": {
+   "nome": "26-12-2026/21h09 - Gesto PASSENGER Alex Warren Serie Icones na loja",
+   "quando": "2026-12-27T00:22:20.515137+00:00"
   }
  },
  "avisados": {
@@ -358,16 +362,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "clawler",
-    "dungeon",
-    "gratis",
-    "jogo"
-   ],
-   "2026-12-22T16:12:41.853795+00:00",
-   false
-  ],
   [
    [
     "maravilhas",
@@ -737,6 +731,19 @@
    ],
    "2026-12-26T23:22:45.662739+00:00",
    false
+  ],
+  [
+   [
+    "alex",
+    "gesto",
+    "icones",
+    "loja",
+    "passenger",
+    "serie",
+    "warren"
+   ],
+   "2026-12-27T00:22:39.371126+00:00",
+   false
   ]
  ],
  "textos": {
@@ -763,6 +770,7 @@
   "ae7ad25ccc9f48a0607c139ebec6abb1d1d4eea2": "26-12-2026/12h38 - Divulgacao Radar STW Diarias",
   "9f5cbb050f7fc9dc7b05b5b7c2b901b6b3839ab5": "26-12-2026/16h09 - Horas do Poder Infinito I 26-12",
   "7bb170515d5e3a14398e7bf15e0f6940cd65df7a": "26-12-2026/17h09 - Kingdom Hearts voltando pra loja",
-  "0fcdb187bbe170942e77c42edb4f6b84ee213403": "26-12-2026/20h20 - Radar STW compartilhar relatorio"
+  "0fcdb187bbe170942e77c42edb4f6b84ee213403": "26-12-2026/20h20 - Radar STW compartilhar relatorio",
+  "e540871e622584643b6ec117853c9324851438fd": "26-12-2026/21h09 - Gesto PASSENGER Alex Warren Serie Icones na loja"
  }
 }
