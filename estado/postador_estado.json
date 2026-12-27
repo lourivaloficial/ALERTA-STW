@@ -363,6 +363,10 @@
   "1WQ-wcmyFf5LOWmJBwA5pzntqNSneGijg": {
    "nome": "26-12-2026/21h47 - A MSCHF, um coletivo artístico do Brooklyn e uma d",
    "quando": "2026-12-27T04:16:47.842840+00:00"
+  },
+  "1xIdyDJGOriuTNvozv40hY4AH2EmvoBz9": {
+   "nome": "27-12-2026/11h09 - Segunda da Dominação 28-12",
+   "quando": "2026-12-27T14:16:42.400757+00:00"
   }
  },
  "avisados": {
@@ -370,16 +374,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "fantasy",
-    "final",
-    "lockhart",
-    "tifa"
-   ],
-   "2026-12-22T20:02:35.499623+00:00",
-   false
-  ],
   [
    [
     "drones",
@@ -750,6 +744,14 @@
    ],
    "2026-12-27T04:17:03.316546+00:00",
    false
+  ],
+  [
+   [
+    "mastery",
+    "monday"
+   ],
+   "2026-12-27T14:16:54.838667+00:00",
+   false
   ]
  ],
  "textos": {
@@ -779,6 +781,7 @@
   "0fcdb187bbe170942e77c42edb4f6b84ee213403": "26-12-2026/20h20 - Radar STW compartilhar relatorio",
   "e540871e622584643b6ec117853c9324851438fd": "26-12-2026/21h09 - Gesto PASSENGER Alex Warren Serie Icones na loja",
   "7bd5237306c15932029d7185fea10f10eea2fe66": "26-12-2026/21h39 - Gesto PASSENGER video showcase",
-  "b5098da2a11745c4b23a60c8d11606bbaef89fe9": "26-12-2026/21h47 - A MSCHF, um coletivo artístico do Brooklyn e uma d"
+  "b5098da2a11745c4b23a60c8d11606bbaef89fe9": "26-12-2026/21h47 - A MSCHF, um coletivo artístico do Brooklyn e uma d",
+  "3784f0a4aca3bacb516af92cd6fdc69a04128343": "27-12-2026/11h09 - Segunda da Dominação 28-12"
  }
 }
