@@ -391,6 +391,10 @@
   "1x-SbfYXKL7YyrYw34Hq-2ixsMgKK2Utf": {
    "nome": "28-12-2026/11h39 - Sociedade do Anel video oficial",
    "quando": "2026-12-28T14:42:35.296996+00:00"
+  },
+  "167S0mo8r4M6LFACTlXsLd_qU3JAc_19u": {
+   "nome": "28-12-2026/16h39 - Resident Evil voltando na virada 28-12",
+   "quando": "2026-12-28T19:52:24.791343+00:00"
   }
  },
  "avisados": {
@@ -398,15 +402,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "cosméticos",
-    "jovens",
-    "titãs"
-   ],
-   "2026-12-23T14:52:00.826130+00:00",
-   false
-  ],
   [
    [
     "drones",
@@ -773,6 +768,16 @@
    ],
    "2026-12-28T14:42:54.654297+00:00",
    true
+  ],
+  [
+   [
+    "evil",
+    "resident",
+    "virada",
+    "voltando"
+   ],
+   "2026-12-28T19:52:42.564549+00:00",
+   false
   ]
  ],
  "textos": {
@@ -809,6 +814,7 @@
   "336665b4f36459fd1a8aa1af4b70237cc0dad8cc": "27-12-2026/18h09 - Street Fighter voltando na virada 27-12",
   "8b1310418b4a789559a65640c7ddb44f86d8a4bd": "28-12-2026/09h39 - Rocket League Senhor dos Aneis gratis",
   "51a61fd004b44e3b6bea84cf5fd1c158935604df": "28-12-2026/11h00 - Segunda da Dominação",
-  "880f2e2435b31b54553a960181eeff19c4a95df2": "28-12-2026/11h39 - Sociedade do Anel video oficial"
+  "880f2e2435b31b54553a960181eeff19c4a95df2": "28-12-2026/11h39 - Sociedade do Anel video oficial",
+  "aed33bbc914df03a155e1da16d177f77381e82cc": "28-12-2026/16h39 - Resident Evil voltando na virada 28-12"
  }
 }
