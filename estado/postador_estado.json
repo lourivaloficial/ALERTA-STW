@@ -383,6 +383,10 @@
   "18w0QtRzJYBcpR7rMrAT619a-4LImHgJg": {
    "nome": "28-12-2026/09h39 - Rocket League Senhor dos Aneis gratis",
    "quando": "2026-12-28T12:52:22.023375+00:00"
+  },
+  "1zZSyBAJdsD7twwQxJ7CFx75mSzHT2M8P": {
+   "nome": "28-12-2026/11h00 - Segunda da Dominação",
+   "quando": "2026-12-28T14:22:22.948279+00:00"
   }
  },
  "avisados": {
@@ -390,18 +394,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "belt",
-    "extrav",
-    "gestos",
-    "spice",
-    "série",
-    "ícones"
-   ],
-   "2026-12-23T02:02:45.960495+00:00",
-   false
-  ],
   [
    [
     "confirmacao",
@@ -769,6 +761,14 @@
    ],
    "2026-12-28T12:52:33.295393+00:00",
    false
+  ],
+  [
+   [
+    "mastery",
+    "monday"
+   ],
+   "2026-12-28T14:22:35.185262+00:00",
+   false
   ]
  ],
  "textos": {
@@ -803,6 +803,7 @@
   "e1a570de43f662463890e1d1f65238eda175b517": "27-12-2026/11h39 - ⚔️ FORTNITE FINAL FANTASY 7 — Um novo RUMOR sugere",
   "48c3eb8f3c2bf790c7ccf8d581c025803cfa1790": "27-12-2026/15h09 - Gandalf estilos chegando na virada 27-12",
   "336665b4f36459fd1a8aa1af4b70237cc0dad8cc": "27-12-2026/18h09 - Street Fighter voltando na virada 27-12",
-  "8b1310418b4a789559a65640c7ddb44f86d8a4bd": "28-12-2026/09h39 - Rocket League Senhor dos Aneis gratis"
+  "8b1310418b4a789559a65640c7ddb44f86d8a4bd": "28-12-2026/09h39 - Rocket League Senhor dos Aneis gratis",
+  "51a61fd004b44e3b6bea84cf5fd1c158935604df": "28-12-2026/11h00 - Segunda da Dominação"
  }
 }
