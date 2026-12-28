@@ -395,6 +395,10 @@
   "167S0mo8r4M6LFACTlXsLd_qU3JAc_19u": {
    "nome": "28-12-2026/16h39 - Resident Evil voltando na virada 28-12",
    "quando": "2026-12-28T19:52:24.791343+00:00"
+  },
+  "1iKcjIBurR02-Q3ZXQvz7Kk2hpZAOeHls": {
+   "nome": "28-12-2026/20h39 - Wanda Destino Deadpool Wolverine voltando na virada 28-12",
+   "quando": "2026-12-28T23:52:25.715615+00:00"
   }
  },
  "avisados": {
@@ -402,16 +406,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "drones",
-    "jogo",
-    "murder",
-    "showcase"
-   ],
-   "2026-12-23T14:52:06.022769+00:00",
-   true
-  ],
   [
    [
     "jogo",
@@ -778,6 +772,18 @@
    ],
    "2026-12-28T19:52:42.564549+00:00",
    false
+  ],
+  [
+   [
+    "deadpool",
+    "destino",
+    "virada",
+    "voltando",
+    "wanda",
+    "wolverine"
+   ],
+   "2026-12-28T23:52:43.059233+00:00",
+   false
   ]
  ],
  "textos": {
@@ -815,6 +821,7 @@
   "8b1310418b4a789559a65640c7ddb44f86d8a4bd": "28-12-2026/09h39 - Rocket League Senhor dos Aneis gratis",
   "51a61fd004b44e3b6bea84cf5fd1c158935604df": "28-12-2026/11h00 - Segunda da Dominação",
   "880f2e2435b31b54553a960181eeff19c4a95df2": "28-12-2026/11h39 - Sociedade do Anel video oficial",
-  "aed33bbc914df03a155e1da16d177f77381e82cc": "28-12-2026/16h39 - Resident Evil voltando na virada 28-12"
+  "aed33bbc914df03a155e1da16d177f77381e82cc": "28-12-2026/16h39 - Resident Evil voltando na virada 28-12",
+  "e585304775006f3dd4ac7a7fd215fb3768d98880": "28-12-2026/20h39 - Wanda Destino Deadpool Wolverine voltando na virada 28-12"
  }
 }
