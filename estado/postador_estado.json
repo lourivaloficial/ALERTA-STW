@@ -411,6 +411,10 @@
   "1zWmbdzN1JlC3ejcwfDsito-hTVj17BBN": {
    "nome": "29-12-2026/12h07 - 🎵 NUOVE TRACCE JAM in arrivo",
    "quando": "2026-12-29T15:15:22.848013+00:00"
+  },
+  "1F3wDrtzaD2m5ZPhOF3d5WedV1NgA3XbA": {
+   "nome": "29-12-2026/16h29 - Space Jam e Gotham City chegando na virada",
+   "quando": "2026-12-29T19:52:23.579770+00:00"
   }
  },
  "avisados": {
@@ -418,17 +422,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "absolute",
-    "battaglia",
-    "doom",
-    "pass",
-    "skin"
-   ],
-   "2026-12-23T17:52:43.104403+00:00",
-   false
-  ],
   [
    [
     "armas",
@@ -794,6 +787,16 @@
    ],
    "2026-12-29T15:15:46.290621+00:00",
    false
+  ],
+  [
+   [
+    "city",
+    "gotham",
+    "space",
+    "virada"
+   ],
+   "2026-12-29T19:52:37.780628+00:00",
+   false
   ]
  ],
  "textos": {
@@ -835,6 +838,7 @@
   "e585304775006f3dd4ac7a7fd215fb3768d98880": "28-12-2026/20h39 - Wanda Destino Deadpool Wolverine voltando na virada 28-12",
   "8fd06b8ee8fce01f5eb27d9b46088a0633c4576f": "28-12-2026/22h07 - Os Gestos Série Ícones Gangnam Style (PSY), Passin",
   "7b7b480206e488248fed41d1ecbf42e64bf67e59": "29-12-2026/12h07 - ➖📣 Twitter 📣➖",
-  "5d0bd38c37338353783a1b18f50f2abec1655f71": "29-12-2026/12h07 - 🎵 NUOVE TRACCE JAM in arrivo"
+  "5d0bd38c37338353783a1b18f50f2abec1655f71": "29-12-2026/12h07 - 🎵 NUOVE TRACCE JAM in arrivo",
+  "2acd08846946ea1b495378bcbff4b99c324a1f5c": "29-12-2026/16h29 - Space Jam e Gotham City chegando na virada"
  }
 }
