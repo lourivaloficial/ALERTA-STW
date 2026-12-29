@@ -415,6 +415,10 @@
   "1F3wDrtzaD2m5ZPhOF3d5WedV1NgA3XbA": {
    "nome": "29-12-2026/16h29 - Space Jam e Gotham City chegando na virada",
    "quando": "2026-12-29T19:52:23.579770+00:00"
+  },
+  "1hqMAjZXh7HWDrYziZIZSt29MoZOedfQ2": {
+   "nome": "29-12-2026/16h22 - Duro de Matar fora do Fortnite",
+   "quando": "2026-12-29T20:32:21.570888+00:00"
   }
  },
  "avisados": {
@@ -422,17 +426,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "armas",
-    "loja",
-    "mundo",
-    "salve",
-    "semanal"
-   ],
-   "2026-12-24T01:22:49.055892+00:00",
-   false
-  ],
   [
    [
     "degli",
@@ -797,6 +790,15 @@
    ],
    "2026-12-29T19:52:37.780628+00:00",
    false
+  ],
+  [
+   [
+    "duro",
+    "fora",
+    "matar"
+   ],
+   "2026-12-29T20:32:32.840263+00:00",
+   false
   ]
  ],
  "textos": {
@@ -839,6 +841,7 @@
   "8fd06b8ee8fce01f5eb27d9b46088a0633c4576f": "28-12-2026/22h07 - Os Gestos Série Ícones Gangnam Style (PSY), Passin",
   "7b7b480206e488248fed41d1ecbf42e64bf67e59": "29-12-2026/12h07 - ➖📣 Twitter 📣➖",
   "5d0bd38c37338353783a1b18f50f2abec1655f71": "29-12-2026/12h07 - 🎵 NUOVE TRACCE JAM in arrivo",
-  "2acd08846946ea1b495378bcbff4b99c324a1f5c": "29-12-2026/16h29 - Space Jam e Gotham City chegando na virada"
+  "2acd08846946ea1b495378bcbff4b99c324a1f5c": "29-12-2026/16h29 - Space Jam e Gotham City chegando na virada",
+  "e09ef08b56e3a69e470d9aeb59f8e0b8a509fbd9": "29-12-2026/16h22 - Duro de Matar fora do Fortnite"
  }
 }
