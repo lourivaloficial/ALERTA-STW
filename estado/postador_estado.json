@@ -423,6 +423,10 @@
   "17zKV6wqrqlEw60yGb3CuU2KkTyYZd_Ea": {
    "nome": "29-12-2026/21h19 - Pegue seu bat-leite e prepare-se para a bat-alha! ",
    "quando": "2026-12-30T00:52:23.889839+00:00"
+  },
+  "1FTU-YOprNtwMuZbWR4JCDWfncd9nMudu": {
+   "nome": "30-12-2026/08h02 - Fortnite Tanker Last Chance Is It Too Late to Get ",
+   "quando": "2026-12-30T11:22:25.172640+00:00"
   }
  },
  "avisados": {
@@ -430,17 +434,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "edition",
-    "gratis",
-    "jogo",
-    "stars",
-    "sunset"
-   ],
-   "2026-12-24T16:12:53.049834+00:00",
-   false
-  ],
   [
    [
     "guerreiras",
@@ -803,6 +796,16 @@
    ],
    "2026-12-30T00:52:33.976867+00:00",
    true
+  ],
+  [
+   [
+    "chance",
+    "last",
+    "late",
+    "tanker"
+   ],
+   "2026-12-30T11:22:36.709284+00:00",
+   false
   ]
  ],
  "textos": {
@@ -847,6 +850,7 @@
   "5d0bd38c37338353783a1b18f50f2abec1655f71": "29-12-2026/12h07 - 🎵 NUOVE TRACCE JAM in arrivo",
   "2acd08846946ea1b495378bcbff4b99c324a1f5c": "29-12-2026/16h29 - Space Jam e Gotham City chegando na virada",
   "e09ef08b56e3a69e470d9aeb59f8e0b8a509fbd9": "29-12-2026/16h22 - Duro de Matar fora do Fortnite",
-  "8534d90346e043546ac13968af55fa8e690f086c": "29-12-2026/21h19 - Pegue seu bat-leite e prepare-se para a bat-alha! "
+  "8534d90346e043546ac13968af55fa8e690f086c": "29-12-2026/21h19 - Pegue seu bat-leite e prepare-se para a bat-alha! ",
+  "1c93511b1d9db4994838b991f026a83b5ef1eeaf": "30-12-2026/08h02 - Fortnite Tanker Last Chance Is It Too Late to Get "
  }
 }
