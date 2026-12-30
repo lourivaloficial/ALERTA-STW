@@ -419,6 +419,10 @@
   "1hqMAjZXh7HWDrYziZIZSt29MoZOedfQ2": {
    "nome": "29-12-2026/16h22 - Duro de Matar fora do Fortnite",
    "quando": "2026-12-29T20:32:21.570888+00:00"
+  },
+  "17zKV6wqrqlEw60yGb3CuU2KkTyYZd_Ea": {
+   "nome": "29-12-2026/21h19 - Pegue seu bat-leite e prepare-se para a bat-alha! ",
+   "quando": "2026-12-30T00:52:23.889839+00:00"
   }
  },
  "avisados": {
@@ -426,16 +430,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "degli",
-    "ghiacciata",
-    "spiritelli",
-    "variante"
-   ],
-   "2026-12-24T14:52:41.812289+00:00",
-   false
-  ],
   [
    [
     "edition",
@@ -799,6 +793,16 @@
    ],
    "2026-12-29T20:32:32.840263+00:00",
    false
+  ],
+  [
+   [
+    "alha",
+    "leite",
+    "pegue",
+    "prepare"
+   ],
+   "2026-12-30T00:52:33.976867+00:00",
+   true
   ]
  ],
  "textos": {
@@ -842,6 +846,7 @@
   "7b7b480206e488248fed41d1ecbf42e64bf67e59": "29-12-2026/12h07 - ➖📣 Twitter 📣➖",
   "5d0bd38c37338353783a1b18f50f2abec1655f71": "29-12-2026/12h07 - 🎵 NUOVE TRACCE JAM in arrivo",
   "2acd08846946ea1b495378bcbff4b99c324a1f5c": "29-12-2026/16h29 - Space Jam e Gotham City chegando na virada",
-  "e09ef08b56e3a69e470d9aeb59f8e0b8a509fbd9": "29-12-2026/16h22 - Duro de Matar fora do Fortnite"
+  "e09ef08b56e3a69e470d9aeb59f8e0b8a509fbd9": "29-12-2026/16h22 - Duro de Matar fora do Fortnite",
+  "8534d90346e043546ac13968af55fa8e690f086c": "29-12-2026/21h19 - Pegue seu bat-leite e prepare-se para a bat-alha! "
  }
 }
