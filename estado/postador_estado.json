@@ -439,6 +439,10 @@
   "12V-J2nwQQGQHRkA_g6NS1eASNcqAy-BC": {
    "nome": "30-12-2026/14h09 - Five Nights at Freddys e Ben 10 nas proximas lojas",
    "quando": "2026-12-30T17:22:24.750928+00:00"
+  },
+  "1T1SPGuN2RlLaMreHbQJzWugjpMITfPqX": {
+   "nome": "30-12-2026/14h27 - 🐺 TEASER — FORTNITE SHAKIRA (2ª LEVA)",
+   "quando": "2026-12-30T17:42:23.223529+00:00"
   }
  },
  "avisados": {
@@ -446,15 +450,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "congelados",
-    "elementais",
-    "liberados"
-   ],
-   "2026-12-24T18:52:42.631153+00:00",
-   false
-  ],
   [
    [
     "dobro",
@@ -821,6 +816,15 @@
    ],
    "2026-12-30T17:22:39.108232+00:00",
    true
+  ],
+  [
+   [
+    "leva",
+    "shakira",
+    "teaser"
+   ],
+   "2026-12-30T17:42:53.790400+00:00",
+   true
   ]
  ],
  "textos": {
@@ -869,6 +873,7 @@
   "1c93511b1d9db4994838b991f026a83b5ef1eeaf": "30-12-2026/08h02 - Fortnite Tanker Last Chance Is It Too Late to Get ",
   "a55563c11ee9897ba64e2692cea940ab675edbdb": "30-12-2026/09h09 - Attack on Titan sai da loja em 31-12",
   "08ee8588a096a15b0989aa67fec9af8bdc567261": "30-12-2026/11h09 - Horas Infinitas voltam em 02-01",
-  "ed510082fbf381b26c5a92c3b1b2c1e529616b30": "30-12-2026/14h09 - Five Nights at Freddys e Ben 10 nas proximas lojas"
+  "ed510082fbf381b26c5a92c3b1b2c1e529616b30": "30-12-2026/14h09 - Five Nights at Freddys e Ben 10 nas proximas lojas",
+  "58e979c100c21b28d1e913e25e799a90b457858b": "30-12-2026/14h27 - 🐺 TEASER — FORTNITE SHAKIRA (2ª LEVA)"
  }
 }
