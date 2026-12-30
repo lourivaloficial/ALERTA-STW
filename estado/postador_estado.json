@@ -427,6 +427,10 @@
   "1FTU-YOprNtwMuZbWR4JCDWfncd9nMudu": {
    "nome": "30-12-2026/08h02 - Fortnite Tanker Last Chance Is It Too Late to Get ",
    "quando": "2026-12-30T11:22:25.172640+00:00"
+  },
+  "1YTfXF8CCaNUoVViuS9PuD3MP9yowAJpI": {
+   "nome": "30-12-2026/09h09 - Attack on Titan sai da loja em 31-12",
+   "quando": "2026-12-30T12:22:23.618722+00:00"
   }
  },
  "avisados": {
@@ -434,14 +438,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "guerreiras",
-    "showcase"
-   ],
-   "2026-12-24T16:22:41.737126+00:00",
-   true
-  ],
   [
    [
     "atraso",
@@ -806,6 +802,15 @@
    ],
    "2026-12-30T11:22:36.709284+00:00",
    false
+  ],
+  [
+   [
+    "attack",
+    "loja",
+    "titan"
+   ],
+   "2026-12-30T12:22:35.186459+00:00",
+   false
   ]
  ],
  "textos": {
@@ -851,6 +856,7 @@
   "2acd08846946ea1b495378bcbff4b99c324a1f5c": "29-12-2026/16h29 - Space Jam e Gotham City chegando na virada",
   "e09ef08b56e3a69e470d9aeb59f8e0b8a509fbd9": "29-12-2026/16h22 - Duro de Matar fora do Fortnite",
   "8534d90346e043546ac13968af55fa8e690f086c": "29-12-2026/21h19 - Pegue seu bat-leite e prepare-se para a bat-alha! ",
-  "1c93511b1d9db4994838b991f026a83b5ef1eeaf": "30-12-2026/08h02 - Fortnite Tanker Last Chance Is It Too Late to Get "
+  "1c93511b1d9db4994838b991f026a83b5ef1eeaf": "30-12-2026/08h02 - Fortnite Tanker Last Chance Is It Too Late to Get ",
+  "a55563c11ee9897ba64e2692cea940ab675edbdb": "30-12-2026/09h09 - Attack on Titan sai da loja em 31-12"
  }
 }
