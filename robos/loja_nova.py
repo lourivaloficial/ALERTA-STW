@@ -781,6 +781,20 @@ def arte_quebrada(ofertas):
     return bool(ofertas)
 
 
+MAX_LINHAS = 10          # itens escritos na legenda de cada banner
+
+
+def o_que_entrou(ofertas):
+    """[(nome, preco em V-Bucks)] do banner, sem repetir: pacote primeiro, depois do mais caro para o mais barato."""
+    vistos, out = set(), []
+    for e in sorted(ofertas, key=lambda e: (not e.get("bundle"), -(e.get("finalPrice") or 0))):
+        par = (nome(e).strip(), e.get("finalPrice"))
+        if par[0] and par[1] is not None and par not in vistos:
+            vistos.add(par)
+            out.append(par)
+    return out
+
+
 def chegadas(secoes, dia):
     """{colecao: [ofertas novas]} na ordem da loja. Colecao que ja existia entra se tiver item novo; so as
     ofertas novas vao no banner. Colecoes de musica, sapato, envelopamento e gesto/danca ficam de fora."""
@@ -822,7 +836,7 @@ def montar(dados):
         secoes.setdefault(secao(e), []).append(e)
     chegaram = chegadas(secoes, dia)
     fundos = fundos_da_epic()
-    banners, com_banner, falhas = [], set(), []
+    banners, com_banner, falhas, entrou = [], set(), [], []          # entrou = itens e precos de cada banner
     for n, novas in chegaram.items():                  # toda colecao com item novo, so com o que chegou
         grupos = grupos_da_colecao(novas)
         if len(banners) + len(grupos) > MAX_BANNERS:
@@ -838,6 +852,7 @@ def montar(dados):
             falhas.append(n)
             continue
         banners += feitos
+        entrou += [o_que_entrou(g) for g in grupos]
         com_banner.add(n)
     soltos = [e for n, v in chegaram.items() if n not in com_banner and n not in falhas
               and not arte_quebrada(v) for e in v]
@@ -845,6 +860,7 @@ def montar(dados):
     for i in range(0, len(soltos), MAX_SOLTOS):
         try:
             banners.append(("Também chegou", tambem_chegou(soltos[i:i + MAX_SOLTOS])))
+            entrou.append(o_que_entrou(soltos[i:i + MAX_SOLTOS]))
         except Exception as err:
             print("FALHOU o Tambem chegou:", repr(err))
             falhas.append("Também chegou")
@@ -854,7 +870,7 @@ def montar(dados):
     print(f"loja nova: {len(_dados)} ofertas, {len(com_banner)} colecoes com banner, "
           f"{len(soltos)} em 'Tambem chegou', {len(banners)} banners")
     return {"data": rotulo, "fotos": fotos, "arquivo": arquivo, "banners": banners, "falhas": falhas,
-            "colecoes": list(chegaram)}
+            "entrou": entrou, "colecoes": list(chegaram)}
 
 
 # =====================================================================================================

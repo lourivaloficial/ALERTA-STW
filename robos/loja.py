@@ -1073,6 +1073,16 @@ def enviar_arquivo(dados_arquivo, nome, legenda, mudo=False):
     return json.loads(abrir(req, 180).decode())["result"]["message_id"]
 
 
+def legenda_banner(nm, data, itens=()):
+    """O que entrou, com nome e preco em V-Bucks. itens = [(nome, preco)]."""
+    import loja_nova
+    linhas = [f"• {html.escape(n)}: {preco(p)} V-Bucks" for n, p in itens[:loja_nova.MAX_LINHAS]]
+    if len(itens) > loja_nova.MAX_LINHAS:
+        linhas.append(f"• e mais {len(itens) - loja_nova.MAX_LINHAS} na imagem")
+    lista = "\n".join(linhas)
+    return f"🛍️ <b>{html.escape(nm)} | {data}</b>\n" + (f"\n{lista}\n\n" if lista else "") + "Código de criador: <b>lorivas</b>"
+
+
 def enviar_loja_nova(pronto, ids):
     """Loja completa (foto e arquivo) e depois os banners; so a primeira mensagem faz barulho."""
     data = pronto["data"]
@@ -1080,8 +1090,10 @@ def enviar_loja_nova(pronto, ids):
     envios = [("foto completa", lambda: enviar_album(pronto["fotos"], f"🛒 <b>Loja completa | {data}</b>\n{codigo}")),
               ("arquivo", lambda: enviar_arquivo(pronto["arquivo"], f"loja_{data.replace(' ', '_')}.jpg",
                                                  f"📥 Loja {data} em alta qualidade: baixe o arquivo para ver tudo", mudo=True))]
-    for nm, jpg in pronto["banners"]:
-        envios.append((nm, lambda nm=nm, jpg=jpg: enviar_foto(jpg, f"🛍️ <b>{html.escape(nm)} | {data}</b>\n{codigo}", mudo=True)))
+    entrou = pronto.get("entrou") or []
+    for k, (nm, jpg) in enumerate(pronto["banners"]):
+        leg = legenda_banner(nm, data, entrou[k] if k < len(entrou) else ())
+        envios.append((nm, lambda leg=leg, jpg=jpg: enviar_foto(jpg, leg, mudo=True)))
     for rotulo, envio in envios:
         try:
             r = envio()
@@ -1211,7 +1223,7 @@ def main():
                 ids += enviar_album(jpgs[i:i + 10], leg2 if i == 0 else "")
         if QUADROS_POR_SECAO:
             fim = ("💎 Compre seus V-Bucks comigo, é rápido e seguro.\n"
-                   "Na loja do jogo, use o código <b>lorivas</b>. Vai ajudar muito!")
+                   "Na loja do jogo, use o código <b>lorivas</b>.")
         else:
             fim = "💎 Quer V-Bucks ou ajuda com a loja? Toque no botão e fale comigo 👇"
         ids.append(enviar_texto(fim, botao=(TEXTO_BOTAO, CONTATO_URL)))

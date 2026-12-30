@@ -269,7 +269,7 @@ def legenda(skins, data):
     nomes = "\n".join("• " + s["name"] for s in skins[:15])
     txt = (f"👀 Vazou! Skins novas nos arquivos do jogo | {data}\n\n{nomes}\n\n"
            f"Ainda não há data: quem decide é a Epic. Quando saírem, aparecem na loja.\n\n"
-           f"Considere usar o código lorivas ao comprar. Vai ajudar muito! #fortnite")
+           f"Código de criador: lorivas\n#fortnite")
     return txt[:1024]
 
 
