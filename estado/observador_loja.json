@@ -1472,6 +1472,52 @@
     "Zippy"
    ],
    "visto": "29/12 22:27"
+  },
+  {
+   "abas": {
+    "Family Guy": [
+     11,
+     6
+    ],
+    "Festival Invernal ": [
+     8,
+     12
+    ],
+    "Gestos Icônicos": [
+     3,
+     6
+    ],
+    "Loja de Envelopamentos": [
+     2,
+     4
+    ],
+    "Músicas": [
+     4,
+     8
+    ],
+    "O Esquadrão dos Mascotes": [
+     4,
+     2
+    ],
+    "Pegue Seus Calçados": [
+     3,
+     6
+    ]
+   },
+   "alterada": "2026-12-30T21:35:59.934Z",
+   "novas": {
+    "Playboi Carti": 3,
+    "Toy Story": 5
+   },
+   "onde": "pagina",
+   "sairam": [
+    "Angry Birds",
+    "Celebração de Hogwarts",
+    "Obsessão",
+    "TFUE",
+    "Zippy"
+   ],
+   "visto": "30/12 18:58"
   }
  ],
  "loja_data": "2026-12-30T00:00:00Z",
@@ -1509,45 +1555,42 @@
  ],
  "pagina": {
   "Acessórios de Veículo": 1,
-  "Angry Birds": 1,
   "Attack on Titan": 3,
   "Audi R8 ": 1,
   "Cadillac Escalade-V": 1,
   "Carros ": 1,
-  "Celebração de Hogwarts": 5,
   "Clube Fortnite e Passes": 6,
   "Duna: Parte Três": 3,
   "Escolhas Selecionadas": 1,
-  "Family Guy": 11,
+  "Family Guy": 6,
   "Ferrari FXX-K EVO ": 1,
-  "Festival Invernal ": 8,
+  "Festival Invernal ": 12,
   "Gabaritou no Visual": 9,
-  "Gestos Icônicos": 3,
+  "Gestos Icônicos": 6,
   "Gotham City": 6,
   "Kim Kardashian": 5,
   "Kingdom Hearts": 6,
-  "Loja de Envelopamentos": 2,
+  "Loja de Envelopamentos": 4,
   "Madison Beer": 4,
   "Marvel": 12,
   "Masamune": 1,
   "Murder Drones": 4,
-  "Músicas": 4,
+  "Músicas": 8,
   "Nem Suei": 2,
-  "O Esquadrão dos Mascotes": 4,
+  "O Esquadrão dos Mascotes": 2,
   "O Senhor dos Anéis": 5,
   "OS MAIS VENDIDOS DE HOJE": 1,
-  "Obsessão": 2,
   "Oferta de Boas-vindas": 1,
   "Ofertas e Pacotões Especiais": 7,
   "Pacotões Vestiário Jumanji": 4,
-  "Pegue Seus Calçados": 3,
+  "Pegue Seus Calçados": 6,
+  "Playboi Carti": 3,
   "Resident Evil": 4,
   "Samurai": 1,
   "Smiling Friends": 3,
   "Space Jam: O Jogo do Século": 3,
   "Street Fighter": 6,
-  "TFUE": 2,
   "Titãs (DC)": 7,
-  "Zippy": 1
+  "Toy Story": 5
  }
 }
