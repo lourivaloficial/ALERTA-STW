@@ -12,7 +12,8 @@ Regras (pacote de 17/12/2026):
 Fontes em robos/coletor_fontes.json: {"telegram": ["nome_do_canal", ...], "rss": [{"nome", "url", "tipo"}]}.
   tipo "datamine" = feed do GitHub Fortnite-Datamining (item novo na API da Epic: nunca confirmado so por ele);
   tipo "site" = Dexerto, Fortnite Insider (so texto e link; midia NUNCA, tem marca/credito do site).
-  Mesmo assunto de varias fontes = UMA pasta so, com todas as fontes no dados.json. Feed que cair: so registra no log.
+  Mesmo assunto de varias fontes = UMA pasta so, com todas as fontes no dados.json. Fonte que cair 3 ciclos
+  seguidos passa a ser lida pela "alternativa" dela (Google Noticias, espelho), com 1 aviso na queda e 1 na volta.
 Teste sem enviar:  python robos/coletor.py teste <pagina.html>   (le uma pagina salva e mostra o que entregaria)
 """
 import aviso
@@ -20,6 +21,7 @@ import html, json, os, re, sys, urllib.request
 import xml.etree.ElementTree as ET
 from itertools import zip_longest
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 
 import assuntos
 
@@ -339,7 +341,8 @@ def entregar_rss(d, outras=()):
     return ret is not None, ret
 
 
-FALHAS_PARA_AVISAR = 6          # leituras seguidas com erro (~2h no ciclo de 20 min) = fonte caiu de verdade
+FALHAS_PARA_ROTA = 3          # leituras seguidas com erro (~1h): tenta a rota alternativa da fonte e avisa 1 vez
+IDADE_MAX_H = 24              # na rota alternativa e na volta da fonte so entra o que saiu nas ultimas 24h
 
 
 def avisar_dono(texto, chave=None):
@@ -361,15 +364,93 @@ def avisar_dono(texto, chave=None):
         print("nao consegui avisar o dono:", repr(e))
 
 
-def registrar_leitura(estado, fonte, ok):
-    """Conta leituras seguidas com erro; avisa 1 vez quando a fonte cai de vez e zera quando ela volta."""
-    falhas = estado.setdefault("falhas_feed", {})
-    if ok:
-        falhas.pop(fonte, None); return
+def causa_da_falha(e):
+    """A falha em portugues, para o aviso e para o log."""
+    codigo = getattr(e, "code", None)
+    if codigo and (getattr(e, "headers", None) or {}).get("cf-mitigated"):
+        return f"o site ligou a verificação anti-robô da Cloudflare (erro {codigo})"
+    if codigo:
+        return {403: "o site recusou o acesso (erro 403)", 404: "a página saiu do ar (erro 404)",
+                429: "o site limitou as leituras (erro 429)"}.get(codigo, f"o site respondeu erro {codigo}")
+    if isinstance(e, ET.ParseError):
+        return "a página veio num formato que não dá para ler"
+    return f"sem resposta do site ({type(e).__name__})"
+
+
+def tempo_fora(info):
+    try:
+        h = (datetime.now(BRT) - datetime.fromisoformat(info["desde"])).total_seconds() / 3600
+        return f"{h * 60:.0f} min" if h < 1 else f"{h:.0f} h"
+    except (KeyError, ValueError):
+        return "tempo não anotado"
+
+
+def ler_com_rota(estado, fonte, principal, alternativa=None):
+    """Le a fonte pela rota normal; com FALHAS_PARA_ROTA falhas seguidas, pela alternativa.
+    Devolve (o que leu ou None, "normal" | "volta" | "alternativa" | ""). Avisa 1 vez quando cai, 1 vez se a alternativa
+    tambem parar e 1 vez quando a fonte volta. Tudo fica no log."""
+    falhas, quedas = estado.setdefault("falhas_feed", {}), estado.setdefault("quedas", {})
+    try:
+        lido = principal()
+    except Exception as e:
+        causa = causa_da_falha(e)
+    else:
+        info = quedas.pop(fonte, {})
+        n = falhas.pop(fonte, 0)
+        if n:
+            print(f"FONTE VOLTOU: {fonte} | fora por {tempo_fora(info)}, {n} ciclos | destravou: a leitura normal voltou a responder")
+        if info.get("avisado"):
+            avisar_dono(f"✅ A fonte “{fonte}” voltou a ser lida pelo caminho normal. Ficou {tempo_fora(info)} fora.",
+                        f"fonte-voltou:{fonte}:{info.get('desde')}")
+        return lido, "volta" if n >= FALHAS_PARA_ROTA else "normal"
     falhas[fonte] = falhas.get(fonte, 0) + 1
-    if falhas[fonte] == FALHAS_PARA_AVISAR:
-        avisar_dono(f"⚠️ O coletor não consegue ler a fonte “{fonte}” há {FALHAS_PARA_AVISAR} ciclos seguidos "
-                    f"(~2 h). As outras fontes seguem normal.")
+    info = quedas.setdefault(fonte, {"desde": datetime.now(BRT).isoformat(timespec="minutes")})
+    info["causa"] = causa
+    print(f"FONTE FALHOU: {fonte} | {causa} | {falhas[fonte]} ciclos seguidos, desde {info['desde']}")
+    if falhas[fonte] < FALHAS_PARA_ROTA:
+        return None, ""
+    lido = None
+    if alternativa:
+        try:
+            lido = alternativa()
+            info["rota_falhas"] = 0
+            print(f"ROTA ALTERNATIVA ok: {fonte}")
+        except Exception as e:
+            info["rota_falhas"] = info.get("rota_falhas", 0) + 1
+            print(f"ROTA ALTERNATIVA falhou: {fonte} | {causa_da_falha(e)}")
+    if not info.get("avisado"):
+        fim = ("Já estou lendo as notícias dela por outro caminho, sem parar o coletor." if lido is not None else
+               "O outro caminho também não respondeu; tento de novo a cada ciclo. As outras fontes seguem normais.")
+        avisar_dono(f"⚠️ O coletor não consegue ler a fonte “{fonte}”: {causa}. {fim} Só aviso de novo se isso mudar.",
+                    f"fonte-caiu:{fonte}:{info['desde']}")
+        info["avisado"] = "rota" if lido is not None else "sem rota"
+    elif info["avisado"] == "rota" and info.get("rota_falhas", 0) >= FALHAS_PARA_ROTA:
+        avisar_dono(f"⚠️ A fonte “{fonte}” ficou sem leitura: o outro caminho também parou de responder.",
+                    f"fonte-sem-rota:{fonte}:{info['desde']}")
+        info["avisado"] = "sem rota"
+    elif info["avisado"] == "sem rota" and lido is not None:
+        avisar_dono(f"✅ A fonte “{fonte}” voltou a ser lida, pelo outro caminho.", f"fonte-rota:{fonte}:{info['desde']}")
+        info["avisado"] = "rota"
+    return lido, "alternativa" if lido is not None else ""
+
+
+def recente(it, horas=IDADE_MAX_H):
+    """Item de feed publicado nas ultimas `horas` (sem data legivel = nao)."""
+    try:
+        d = parsedate_to_datetime(it["data"])
+        d = d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+        return datetime.now(timezone.utc) - d <= timedelta(hours=horas)
+    except (TypeError, ValueError):
+        return False
+
+
+def ler_rss_da_busca(xml_bytes, nome):
+    """Feed do Google Noticias: tira o ' - Nome do site' do titulo e a descricao (e so o mesmo titulo de novo)."""
+    itens = ler_rss(xml_bytes, nome)
+    for it in itens:
+        it["titulo"] = re.sub(r"\s+-\s+[^-]{2,40}$", "", it["titulo"])
+        it["texto"] = ""
+    return itens
 
 
 def avisar_falha_entrega(estado, falhas, feitos):
@@ -393,11 +474,10 @@ def ler_candidatos(cfg, estado, hoje, fatos_fn):
         usa_midia = True if isinstance(entrada, str) else entrada.get("midia", True)
         rotulo = f"Canal {nome} (Telegram)"
         contagem.setdefault(rotulo, {"novos": 0, "entregues": 0, "somados": 0})
-        try:
-            msgs = ler_pagina(abrir(f"https://t.me/s/{canal}").decode("utf-8", "replace"), canal)
-        except Exception as e:
-            print(f"ATENCAO: nao consegui ler o canal {canal}:", repr(e)); registrar_leitura(estado, rotulo, False); continue
-        registrar_leitura(estado, rotulo, True)
+        pagina = lambda site: ler_pagina(abrir(f"https://{site}/s/{canal}").decode("utf-8", "replace"), canal)
+        msgs, _ = ler_com_rota(estado, rotulo, lambda: pagina("t.me"), lambda: pagina("telegram.me"))
+        if msgs is None:
+            continue
         prefixo = (msgs[0]["id"].split("/")[0] if msgs else canal).lower() + "/"
         if not any(i.lower().startswith(prefixo) for i in estado["ids"]):
             estado["ids"] += [m["id"] for m in msgs]          # primeira vez: marca o que ja existe, nao entrega o passado
@@ -417,16 +497,21 @@ def ler_candidatos(cfg, estado, hoje, fatos_fn):
     for f in cfg.get("rss") or []:
         nome, url, tipo = f["nome"], f["url"], f.get("tipo", "site")
         contagem.setdefault(nome, {"novos": 0, "entregues": 0, "somados": 0})
-        try:
-            itens = ler_rss(abrir(url, 40), nome)
-        except Exception as e:
-            print(f"ATENCAO: feed {nome} nao respondeu ({repr(e)}); sigo com as outras fontes")
-            registrar_leitura(estado, nome, False); continue
-        registrar_leitura(estado, nome, True)
+        outra = f.get("alternativa")
+        le_outra = ler_rss_da_busca if "news.google.com" in (outra or "") else ler_rss
+        itens, rota = ler_com_rota(estado, nome, lambda: ler_rss(abrir(url, 40), nome),
+                                   (lambda: le_outra(abrir(outra, 40), nome)) if outra else None)
+        if itens is None:
+            continue
         if not any(i.startswith(f"rss:{nome}:") for i in estado["ids"]):
             estado["ids"] += [i["id"] for i in itens]
             print(f"{nome}: primeira leitura, {len(itens)} itens marcados como ja vistos")
             continue
+        if rota in ("alternativa", "volta"):                  # endereco dos itens muda de uma rota para a outra
+            velhos = [i for i in itens if not recente(i)]
+            if rota == "volta":
+                estado["ids"] += [i["id"] for i in velhos if i["id"] not in estado["ids"]]
+            itens = [i for i in itens if recente(i)]
         for it in itens:
             if it["id"] in estado["ids"]:
                 continue

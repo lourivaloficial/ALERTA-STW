@@ -143,28 +143,41 @@ def quadrado(im):
 
 
 def tira(nome, url_fundo, itens, rotulo, alto, primeira, ultima):
-    """Uma faixa no desenho original: nome a esquerda, skins no meio, FORTNITE e data a direita."""
+    """Uma faixa no desenho original: nome a esquerda, skins no meio, FORTNITE e data a direita.
+    Colecao sozinha na imagem inteira (alto == H) usa o cartaz em pe: a faixa esticada deixava a skin pequena."""
     faixas.FAIXA = alto
+    cheia = alto >= H
     figs, pronto = [], None
     if itens.get("Outfit"):
         figs = [faixas.so_o_corpo(arte.apara(f)) for f in (arte.baixa(u) for u in itens["Outfit"][:2]) if f is not None]
     elif itens.get("Outros"):
-        pronto = fundo_carro(itens["Outros"][0], alto)
+        pronto = faixas.fundo_carro_cartaz(itens["Outros"][0]) if cheia else fundo_carro(itens["Outros"][0], alto)
     else:                                              # sem skin nem carro: ate dois itens (gestos...)
         figs = [quadrado(arte.apara(f.convert("RGBA"))) for f in (arte.baixa(u) for t in itens for u in itens[t][:2])
                 if f is not None][:2]
     arq = marca.arquivo_da_parceria(nome)
     parceria = arte.apara(Image.open(arq).convert("RGBA")) if arq and os.path.exists(arq) else None
-    if not figs:                                       # sem boneco a logo iria para o meio: fica so o nome
+    ja_e_o_nome = parceria is not None and marca.chave(os.path.basename(arq)[:-4]) == marca.chave(nome)
+    if not itens and ja_e_o_nome:                      # nada confirmado: a logo oficial grande, no fundo da colecao
+        linhas, parceria_ = [], parceria
+    elif not figs:                                     # sem boneco a logo iria para o meio: fica so o nome
         linhas, parceria_ = faixas.titulo([], nome, None, True), None
     else:
         linhas, parceria_ = faixas.titulo([], nome, parceria, True), parceria
-        if parceria is not None and marca.chave(os.path.basename(arq)[:-4]) == marca.chave(nome):
+        if ja_e_o_nome:
             linhas = []                                # a logo ja e o nome: nao escreve de novo
+    if cheia:
+        im, medida = faixas.cartaz(linhas, url_fundo, faixas.sem_falhas(figs), rotulo, parceria_, parceria is not None,
+                                   primeira, ultima, pronto)
+        if medida is not None and not 0.70 <= medida <= 0.87:
+            print(f"ESCALA fora da regra em {nome}: {medida:.0%} da altura")
+            ESCALA_RUIM.append(f"{nome} ({medida:.0%})")
+        return im
     return faixas.faixa(linhas, url_fundo, faixas.sem_falhas(figs), rotulo, parceria_, parceria is not None,
                         primeira, ultima, pronto)
 
 
+ESCALA_RUIM = []   # cartazes com a skin fora de 70 a 85% da altura (a conferencia do Drive avisa)
 FALHAS = []        # colecoes que ficaram sem arte neste ciclo (o Drive marca no secoes.txt)
 SEM_BANNER = {"musica", "musicas", "calcados", "sapatos", "tenis", "nike", "gesto", "gestos", "danca", "dancas", "emote", "emotes"}
 
@@ -211,11 +224,14 @@ def story(trio, rotulo, n, total):
     return arte.jpg(im, 95)
 
 
-def montar(dia, novas, previa, catalogo, ofertas, instagram=False, stories=None, da_loja=None):
+def montar(dia, novas, previa, catalogo, ofertas, instagram=False, stories=None, da_loja=None, cartazes=None, so_nome=False):
     """novas = [(nome, abas, fundo)]; previa = {chave do nome: secao do itemshop.gg}.
     Devolve ([jpg com ate 3 colecoes], [(nome, jpg da colecao sozinha)]).
+    cartazes=[] recebe [(nome, jpg 1080x1350)]: cada colecao sozinha, em pe (pasta Separadas 4x5).
+    so_nome=True: colecao sem item confirmado entra com a logo ou o nome no fundo oficial, sem skin chutada.
     Com stories=[] tambem enche essa lista com as versoes 1080x1920 (uma por imagem do feed)."""
     FALHAS.clear()
+    ESCALA_RUIM.clear()
     arte._dados.clear()
     arte._dados.extend(e for e in ofertas if arte.itens(e))
     d = date.fromisoformat(dia)
@@ -233,6 +249,10 @@ def montar(dia, novas, previa, catalogo, ofertas, instagram=False, stories=None,
             itens = (itens_da_secao(secao, catalogo) if secao else {}) or sem_previa(nome, catalogo, ofertas, dia)
         if itens:
             tiras.append((nome, url, itens))
+        elif so_nome:
+            print("so nome e fundo (nada confirmado):", nome)
+            FALHAS.append(nome)
+            tiras.append((nome, url, {}))
         else:
             print("sem imagem:", nome)
             FALHAS.append(nome)
@@ -262,6 +282,8 @@ def montar(dia, novas, previa, catalogo, ofertas, instagram=False, stories=None,
             print("sem preco na separada:", nome, repr(e))
         try:
             soltas.append((nome, arte.jpg(tira(nome, url, itens, rotulo, 450, True, True), 95)))
+            if cartazes is not None:
+                cartazes.append((nome, arte.jpg(tira(nome, url, itens, rotulo, H, True, True), 95)))
         finally:
             faixas.PRECO = ""
     arte._cache.clear()

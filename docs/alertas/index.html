@@ -3,18 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
-<title>Radar STW – Alertas do Salve o Mundo de hoje</title>
-<meta name="description" content="Alertas do Salve o Mundo de hoje: veja se tem V-Bucks, missões 4x, heróis e sobreviventes lendários e filtre por mapa, categoria e poder. Veja também onde fazer cada diária. Atualiza todo dia às 21h.">
+<title>Alertas de V-Bucks do Salve o Mundo hoje | Radar STW</title>
+<meta name="description" content="Veja os alertas do Salve o Mundo de hoje: tem V-Bucks? Missões 4x, heróis e sobreviventes lendários, com filtro por mapa, categoria e poder. Atualiza todo dia às 21h, horário de Brasília.">
+<meta name="application-name" content="Radar STW">
 <meta name="google-site-verification" content="4j1WGA12SNtSdL0NFKGIW8msOS7pKCzUJET-ZtXyGhQ" />
 <link rel="canonical" href="https://lourivaloficial.github.io/ALERTA-STW/alertas/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Radar STW","url":"https://lourivaloficial.github.io/ALERTA-STW/alertas/","description":"Alertas do Salve o Mundo de hoje: veja se tem V-Bucks, missões 4x, heróis e sobreviventes lendários e filtre por mapa, categoria e poder. Atualiza todo dia às 21h.","inLanguage":"pt-BR","applicationCategory":"GameApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"}}</script>
-<meta property="og:type" content="website"><meta property="og:site_name" content="Radar STW"><meta property="og:title" content="Radar STW – Alertas do Salve o Mundo de hoje"><meta property="og:description" content="Missões com heróis, sobreviventes e defensores lendários, V-Bucks e materiais. Atualizado todo dia às 21h."><meta property="og:image" content="https://lourivaloficial.github.io/ALERTA-STW/alertas/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lourivaloficial.github.io/ALERTA-STW/alertas/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Radar STW"><meta property="og:title" content="Alertas de V-Bucks do Salve o Mundo hoje | Radar STW"><meta property="og:description" content="Missões com heróis, sobreviventes e defensores lendários, V-Bucks e materiais. Atualizado todo dia às 21h."><meta property="og:image" content="https://lourivaloficial.github.io/ALERTA-STW/alertas/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://lourivaloficial.github.io/ALERTA-STW/alertas/">
 <meta property="og:locale" content="pt_BR">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="Veja se tem V-Bucks, missões 4x e heróis lendários. Atualiza todo dia às 21h."><meta name="twitter:title" content="Radar STW – Alertas do Salve o Mundo de hoje"><meta name="twitter:image" content="https://lourivaloficial.github.io/ALERTA-STW/alertas/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="Veja se tem V-Bucks, missões 4x e heróis lendários. Atualiza todo dia às 21h."><meta name="twitter:title" content="Alertas de V-Bucks do Salve o Mundo hoje | Radar STW"><meta name="twitter:image" content="https://lourivaloficial.github.io/ALERTA-STW/alertas/img/og.jpg">
 <meta name="theme-color" content="#0b1e4d">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 html{overflow-x:hidden;max-width:100%}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -29,8 +31,8 @@ body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
 .app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:18px 16px 40px}
 button{font:inherit;color:inherit}
 .hidden,[hidden]{display:none!important}
-h1{margin:0;font-style:italic;letter-spacing:.5px;font-size:30px;font-weight:900}
-.sub{color:#bcd2ff;font-size:13px;margin:2px 0 12px}
+.marca{margin:0;font-style:italic;letter-spacing:.5px;font-size:30px;line-height:1.25;font-weight:900}
+.sub{color:#dbe7ff;font-size:14px;font-weight:700;line-height:1.3;margin:2px 0 12px}
 .topo{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .topo .dir{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
 .topo .logo{height:34px;width:auto;display:block;opacity:.95}
@@ -41,11 +43,11 @@ h1{margin:0;font-style:italic;letter-spacing:.5px;font-size:30px;font-weight:900
 .aba{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;padding:7px 4px;border-radius:12px;background:rgba(10,18,64,.72);border:1px solid #4f78cc;font-weight:700;font-size:14px;cursor:pointer}
 .aba svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
 .aba{position:relative}.aba .ico{display:block}
-.selo{position:absolute;top:-8px;right:8px;font:800 9px/1 Poppins,sans-serif;font-style:normal;letter-spacing:.3px;background:#ffd21f;color:#13204a;padding:3px 5px;border-radius:6px;white-space:nowrap;animation:seloPulsa 1.2s ease-in-out 2}
+.aba .selo{position:absolute;top:-8px;right:8px;font:800 9px/1 Poppins,sans-serif;font-style:normal;letter-spacing:.3px;background:#ffd21f;color:#13204a;padding:3px 5px;border-radius:6px;white-space:nowrap;animation:seloPulsa 1.2s ease-in-out 2}
 .aba.on .selo:not(.cinza){background:#13204a;color:#ffd21f}
-.selo.cinza{background:#64748b;color:#fff;animation:none}
+.aba .selo.cinza{background:#64748b;color:#fff;animation:none}
 @keyframes seloPulsa{50%{transform:scale(1.25)}}
-@media (prefers-reduced-motion:reduce){.selo{animation:none}}
+@media (prefers-reduced-motion:reduce){.aba .selo{animation:none}}
 @media (min-width:768px){.aba{flex-direction:row;gap:9px;min-height:50px}}
 .aba.on{background:#ffd21f;color:#13204a;border-color:#ffd21f}
 .aba small{display:block;font-weight:400;font-size:12px;opacity:.8}
@@ -208,8 +210,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 .card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(7,12,46,.72);border:1px solid #4f78cc;border-left:5px solid #fb923c;border-radius:14px;padding:11px;margin:8px 0;cursor:pointer}
 .avatar{width:50px;height:50px;border-radius:50%;border:3px solid #fb923c;background:#1e3a8a;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;flex:none;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
-.qty{font-size:19px;font-weight:900;min-width:34px;text-align:center}
-.qty:empty{display:none}
+.qn{color:#ffd21f;font-weight:900;white-space:nowrap}
 .info{flex:1;min-width:0}
 .info b{display:block;font-size:16px;overflow-wrap:anywhere}
 .info small{color:#bcd2ff}
@@ -266,7 +267,6 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 .lj-img{position:relative;aspect-ratio:1/.85;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,var(--rc,#94a3b8) 0,rgba(7,12,46,.15) 78%);padding:10px}
 .lj-img{flex:none;overflow:hidden}.lj-img img{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
 .lj-img .ini{font-weight:900;font-size:34px;opacity:.7}
-.lj-q{position:absolute;top:7px;right:7px;background:#13204a;border:1px solid #ffd21f;color:#ffd21f;border-radius:9px;padding:2px 8px;font-weight:900;font-size:14px}
 .lj-cl{position:absolute;top:7px;left:7px;background:rgba(19,32,74,.9);border-radius:9px;padding:2px 7px;font-weight:800;font-size:11px;letter-spacing:.4px}
 .lj-t{flex:1;padding:9px 10px 4px;font-weight:800;font-size:14px;line-height:1.2;min-height:2.6em}
 .lj-p{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 10px 10px;font-weight:900;color:#ffd21f;font-size:16px}
@@ -297,7 +297,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 /* tela larga: o globo fica fixo na esquerda enquanto a lista rola na direita */
 @media (min-width:900px){
  .app{max-width:1240px;padding:30px 36px 70px}
- h1{font-size:42px}.sub{font-size:15px;margin-bottom:16px}.topo{align-items:center}.topo .dir{flex-direction:row-reverse;align-items:center;gap:18px}.topo .logo{height:72px}.topo .instbtn{padding:10px 16px;font-size:13px}.sub{margin-bottom:10px}
+ .marca{font-size:42px}.sub{font-size:17px;margin-bottom:16px}.topo{align-items:center}.topo .dir{flex-direction:row-reverse;align-items:center;gap:18px}.topo .logo{height:72px}.topo .instbtn{padding:10px 16px;font-size:13px}.sub{margin-bottom:10px}
  .abas{max-width:620px}
  .cols{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);column-gap:44px;align-items:start}
  .col-a,.col-b{display:contents}
@@ -325,6 +325,14 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 @media (hover:hover){.lj-c:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.45),0 0 0 1px var(--rc)}}
 .lj-g.destaque .lj-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:700px){.lj-g.destaque .lj-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.lj-g.destaque .lj-t{font-size:15px}.lj-g.destaque .lj-img{aspect-ratio:1/.95}}
+@media (min-width:900px){
+ .lj-grid,.lj-g.destaque .lj-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px 12px}
+ .lj-c{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:9px 13px;border-bottom-width:1px;border-left:5px solid var(--rc,#94a3b8)}
+ .lj-img,.lj-g.destaque .lj-img{width:62px;height:62px;aspect-ratio:auto;padding:0;border-radius:10px}
+ .lj-img img{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px)}.lj-img .ini{font-size:24px}.lj-cl{display:none}
+ .lj-t,.lj-g.destaque .lj-t{min-height:0;padding:0;font-size:15px}
+ .lj-p{flex-direction:column;align-items:flex-end;gap:3px;padding:0;font-size:15px}
+}
 /* celular: V-Bucks e categorias logo abaixo das abas; a lista fica depois do globo e dos filtros */
 .irlista{display:block;width:100%;margin:8px 0 0;min-height:44px;background:rgba(7,12,46,.72);border:1px solid #ffd21f;color:#ffd21f;border-radius:12px;font-weight:800;cursor:pointer}
 @media (min-width:900px){.irlista{display:none}}
@@ -422,7 +430,7 @@ body.d-on{overflow-x:clip}
 <div id="fundo"></div>
 <div class="app">
   <div id="tut" class="tut" hidden><b id="tuttit" data-t="tut_t"></b><p id="tuttxt" data-t="tut_x"></p><button id="tutok" data-t="tut_ok"></button><button class="pular" id="tutpula" data-t="tut_pula"></button></div>
-  <div class="topo"><div><h1>RADAR STW</h1><div class="sub" data-t="sub"></div></div><div class="dir"><div class="lang" id="lang"><button type="button" data-l="pt">PT</button><button type="button" data-l="en">EN</button></div><img class="logo" src="img/logo.webp" alt="Lorivas"><button class="instbtn" id="instbtn" type="button" hidden data-t="inst_s"></button></div></div>
+  <div class="topo"><div><div class="marca" id="marca">RADAR STW</div><h1 class="sub" data-t="sub">Alertas de V-Bucks do Salve o Mundo de hoje</h1></div><div class="dir"><div class="lang" id="lang"><button type="button" data-l="pt">PT</button><button type="button" data-l="en">EN</button></div><img class="logo" src="img/logo.webp" alt="Lorivas"><button class="instbtn" id="instbtn" type="button" hidden data-t="inst_s"></button></div></div>
   <div class="abas" id="abas"><div class="aba on" data-a="alertas"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15L6 17z"/><path d="M10 21h4"/></svg></span><span data-t="aba_alertas"></span></div><div class="aba" data-a="loja"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.3 11h10.4L21 7.5H6.2"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/></svg><i class="selo" id="seloNovo" data-t="novo" hidden></i></span><span data-t="aba_loja"></span></div><div class="aba" data-a="diarias"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></span><span data-t="aba_diarias"></span></div></div>
 
   <div id="lojaTab" hidden><div class="lj-tabs" id="ljTabs"></div><div id="ljVal"></div><div id="ljGrid"></div></div>
@@ -480,7 +488,7 @@ body.d-on{overflow-x:clip}
   <footer class="rodape">
     <section class="sobre"><h2 data-t="seo_t">Alertas do Salve o Mundo</h2>
     <p class="hojeres" id="resumodia"><!--resumo:ini-->Alertas de 30/12: não tem V-Bucks. Também tem 3 sobreviventes lendários, 9 heróis lendários, 6 defensores lendários e 36 missões 4x de materiais. Valem até às 21h de 30/12 (Brasília).<!--resumo:fim--></p>
-    <p data-t="seo_1">O Radar STW mostra os alertas do Salve o Mundo (Fortnite) em português: se tem V-Bucks hoje, as missões 4x de materiais, os heróis lendários, os sobreviventes e os defensores, com os nomes usados no jogo.</p>
+    <p data-t="seo_1">O Radar STW mostra os alertas de V-Bucks do Salve o Mundo, o modo de missões do Fortnite, em português: se tem V-Bucks no dia ou não, as missões 4x de materiais, os heróis lendários, os sobreviventes e os defensores, com os nomes usados no jogo.</p>
     <p data-t="seo_2">Os alertas mudam todo dia às 21h (horário de Brasília). Dá para filtrar por mapa, categoria e poder, ver a loja do Salve o Mundo e instalar no celular.</p></section>
     <p data-th="rod_code"></p>
     <a class="tg" id="tg" href="https://t.me/+AH3PFw7rQ3I0NTIx" target="_blank" rel="noopener" data-t="rod_tg"></a>
@@ -506,7 +514,7 @@ var FOTO_PADRAO={vbucks:"icones/vbucks-g.webp",herois:"fotos/T-Soldier-HID-Comma
 // ---- idioma (PT/EN): a escolha fica so no aparelho ----
 var LANG="pt";try{if(localStorage.getItem("lang")==="en")LANG="en"}catch(x){}
 var I={
- sub:["Alertas de missão do Salve o Mundo, atualizados todo dia às 21h","Save the World mission alerts, updated daily at 9 PM (Brasília)"],sh_b:["Compartilhar","Share"],tot_b:["V-Bucks que os alertas já deram","V-Bucks the alerts have given"],tot_t:["V-Bucks dados pelos alertas","V-Bucks given by the alerts"],tot_7:["7 dias","7 days"],tot_30:["30 dias","30 days"],tot_365:["1 ano","1 year"],tot_all:["Tudo","All time"],tot_desde:["Contando desde {d}","Counting since {d}"],tot_dias:["{a} de {b} dias tiveram V-Bucks","{a} of {b} days had V-Bucks"],tot_rec:["Últimos dias com V-Bucks","Latest days with V-Bucks"],tot_nada:["Ainda nenhum dia com V-Bucks nesse período.","No V-Bucks days in this period yet."],tot_erro:["Não consegui abrir o contador. Tente de novo.","Could not load the counter. Try again."],tot_fx:["Fechar","Close"],rel_b:["Compartilhar alertas de {d}","Share the alerts of {d}"],rel_tab:["Relatório do dia","Full report"],fil_tab:["Meu filtro","My filter"],so_link:["Só o link","Link only"],rel_sub:["Alertas do Salve o Mundo · valem até às 21h (Brasília)","Save the World alerts · valid until 9 PM (Brasília)"],rel_semvb:["Sem V-Bucks nos alertas deste dia","No V-Bucks in this day's alerts"],rel_mat:["MATERIAIS","MATERIALS"],rel_mat4:["MISSÕES 4x OU MAIS","4x OR MORE MISSIONS"],img_tit:["ALERTAS","ALERTS"],img_tudo:["Todos os alertas","All alerts"],img_rec1:["recompensa","reward"],img_recn:["recompensas","rewards"],img_mais:["+ {n} no Radar STW","+ {n} more on Radar STW"],img_gerando:["Gerando a imagem…","Making the image…"],img_erro:["Não consegui gerar a imagem. Tente de novo.","Couldn't make the image. Try again."],img_sh:["Compartilhar","Share"],img_dl:["Baixar imagem","Download image"],img_fx:["Fechar","Close"],sh_txt:["Alertas do Salve o Mundo de ","Save the World alerts of "],sh_ok:["Link copiado ✓","Link copied ✓"],
+ sub:["Alertas de V-Bucks do Salve o Mundo de hoje","Today's Save the World V-Bucks alerts"],tit_h:["Alertas de V-Bucks do Salve o Mundo hoje | Radar STW","Save the World V-Bucks alerts today | Radar STW"],tit_d:["Alertas de V-Bucks do Salve o Mundo de {d} | Radar STW","Save the World V-Bucks alerts of {d} | Radar STW"],eu_on:["Pronto: as suas visitas neste aparelho não entram mais no contador.","Done: your visits on this device are no longer counted."],eu_off:["As visitas neste aparelho voltaram a contar.","Visits on this device are counted again."],sh_b:["Compartilhar","Share"],tot_b:["V-Bucks que os alertas já deram","V-Bucks the alerts have given"],tot_t:["V-Bucks dados pelos alertas","V-Bucks given by the alerts"],tot_7:["7 dias","7 days"],tot_30:["30 dias","30 days"],tot_365:["1 ano","1 year"],tot_all:["Tudo","All time"],tot_desde:["Contando desde {d}","Counting since {d}"],tot_dias:["{a} de {b} dias tiveram V-Bucks","{a} of {b} days had V-Bucks"],tot_rec:["Últimos dias com V-Bucks","Latest days with V-Bucks"],tot_nada:["Ainda nenhum dia com V-Bucks nesse período.","No V-Bucks days in this period yet."],tot_erro:["Não consegui abrir o contador. Tente de novo.","Could not load the counter. Try again."],tot_fx:["Fechar","Close"],rel_b:["Compartilhar alertas de {d}","Share the alerts of {d}"],rel_tab:["Relatório do dia","Full report"],fil_tab:["Meu filtro","My filter"],so_link:["Só o link","Link only"],rel_sub:["Alertas do Salve o Mundo · valem até às 21h (Brasília)","Save the World alerts · valid until 9 PM (Brasília)"],rel_semvb:["Sem V-Bucks nos alertas deste dia","No V-Bucks in this day's alerts"],rel_mat:["MATERIAIS","MATERIALS"],rel_mat4:["MISSÕES 4x OU MAIS","4x OR MORE MISSIONS"],img_tit:["ALERTAS","ALERTS"],img_tudo:["Todos os alertas","All alerts"],img_rec1:["recompensa","reward"],img_recn:["recompensas","rewards"],img_mais:["+ {n} no Radar STW","+ {n} more on Radar STW"],img_gerando:["Gerando a imagem…","Making the image…"],img_erro:["Não consegui gerar a imagem. Tente de novo.","Couldn't make the image. Try again."],img_sh:["Compartilhar","Share"],img_dl:["Baixar imagem","Download image"],img_fx:["Fechar","Close"],sh_txt:["Alertas do Salve o Mundo de ","Save the World alerts of "],sh_ok:["Link copiado ✓","Link copied ✓"],
  sub_loja:["Loja do Salve o Mundo: itens semanais, heróis e armas","Save the World shop: weekly items, heroes and weapons"],sub_dia:["Diárias do Salve o Mundo: ache a missão de hoje para fazer a sua","Save the World dailies: find today's mission for yours"],ir_um:["Ver 1 recompensa ↓","See 1 reward ↓"],ir_n:["Ver {n} recompensas ↓","See {n} rewards ↓"],ir_0:["Nada nessa seleção, ver por quê ↓","Nothing here, see why ↓"],
  aba_alertas:["Alertas","Alerts"],aba_diarias:["Diárias","Dailies"],aba_loja:["Loja","Shop"],novo:["NOVO","NEW"],
  g_personagens:["Heróis, defensores e sobreviventes","Heroes, defenders & survivors"],g_armas:["Armas","Weapons"],g_perks:["Melhorias de arma","Weapon upgrades"],g_evolucao:["Materiais de evolução","Evolution materials"],g_mythic:["Míticos","Mythic"],g_legendary:["Lendários","Legendary"],g_epic:["Épicos","Epic"],g_rare:["Raros","Rare"],g_uncommon:["Incomuns","Uncommon"],g_common:["Comuns","Common"],g_ARMA:["Armas","Weapons"],g_ARMADILHA:["Armadilhas","Traps"],g_ESQUEMA:["Esquemas","Schematics"],g_outros:["Outros","Other"],rl_mythic:["MÍTICO","MYTHIC"],rl_legendary:["LENDÁRIO","LEGENDARY"],rl_epic:["ÉPICO","EPIC"],rl_rare:["RARO","RARE"],rl_uncommon:["INCOMUM","UNCOMMON"],rl_common:["COMUM","COMMON"],lj_semanal:["Semanal","Weekly"],lj_herois:["Heróis","Heroes"],lj_armas:["Armas","Weapons"],lj_vale:["Vale até {d}","Valid until {d}"],lj_valeh:["horário de Brasília · faltam {f}","Brasília time · {f} left"],lj_semdata:["Sem data de fim confirmada","End date not confirmed"],lj_virando:["A loja está virando","The shop is rotating"],lj_virx:["Os itens novos entram já já. Volte daqui a pouco.","New items arrive soon. Check back in a bit."],lj_ouro:["ouro","gold"],lj_limite:["limite {n}","limit {n}"],lj_vazio:["Nada na loja agora.","Nothing in the shop right now."],lj_erro:["Não consegui abrir a loja. Tente de novo em instantes.","Couldn't load the shop. Try again soon."],lj_atu:["Atualizada em {d}","Updated {d}"],
@@ -524,7 +532,7 @@ var I={
  rod_fa:["Página de fã, sem afiliação com a Epic Games. Fortnite e Salve o Mundo são marcas da Epic Games.","Fan page, not affiliated with Epic Games. Fortnite and Save the World are trademarks of Epic Games."],
  carregando:["Carregando…","Loading…"],
  seo_t:["Alertas do Salve o Mundo","Save the World alerts"],
- seo_1:["O Radar STW mostra os alertas do Salve o Mundo (Fortnite) em português: se tem V-Bucks hoje, as missões 4x de materiais, os heróis lendários, os sobreviventes e os defensores, com os nomes usados no jogo.","Radar STW shows Fortnite Save the World mission alerts: V-Bucks, 4x material missions, legendary heroes, survivors and defenders."],
+ seo_1:["O Radar STW mostra os alertas de V-Bucks do Salve o Mundo, o modo de missões do Fortnite, em português: se tem V-Bucks no dia ou não, as missões 4x de materiais, os heróis lendários, os sobreviventes e os defensores, com os nomes usados no jogo.","Radar STW shows Fortnite Save the World mission alerts: V-Bucks, 4x material missions, legendary heroes, survivors and defenders."],
  seo_2:["Os alertas mudam todo dia às 21h (horário de Brasília). Dá para filtrar por mapa, categoria e poder, ver a loja do Salve o Mundo e instalar no celular.","Alerts change every day at 9 PM (Brasília time). Filter by map, category and power, check the Save the World shop and install it on your phone."],
  hoje:["Alertas de hoje, ","Today's alerts, "],valem:["valem até às 21h","valid until 9 PM (Brasília)"],de:["Alertas de ","Alerts of "],naoatual:["ainda não atualizaram","not updated yet"],passaram:["já passaram","already past"],
  av_naoatual:["Os alertas de hoje ainda não atualizaram. Você está vendo os de <b>{d}</b>. Eles saem por volta das 21h (Brasília).","Today's alerts haven't updated yet. You're seeing <b>{d}</b>. They come out around 9 PM (Brasília time)."],
@@ -562,6 +570,7 @@ function nMapa(m){return LANG==="en"&&MAPAS_EN[m]?MAPAS_EN[m]:m}
 var NOMES_EN={"Sobrevivente":"Survivor","Líder Sobrevivente":"Survivor Leader","Defensor":"Defender","Defensor Corpo a Corpo":"Melee Defender","Defensor Escopeta":"Shotgun Defender","Defensor Sniper":"Sniper Defender","Defensor Pistola":"Pistol Defender","Defensor Assalto":"Assault Defender","Herói":"Hero",
  "Gota Pura de Chuva":"Pure Drop of Rain","Relâmpago Engarrafado":"Lightning in a Bottle","Olho da Tempestade":"Eye of the Storm","Estilha de Tempestade":"Storm Shard",
  "Beneficiador Incomum":"Uncommon Perk-UP","Beneficiador Raro":"Rare Perk-UP","Beneficiador Épico":"Epic Perk-UP","Beneficiador Lendário":"Legendary Perk-UP","Rebeneficiador":"Re-Perk","XP de Aventura":"Venture XP","XP de Pessoas":"People XP","Vales Floco de Neve":"Snowflake Vouchers"};
+function titulo(d){return d.data===hoje()||!e.ultimoDia||d===e.ultimoDia?t("tit_h"):fmt(t("tit_d"),{d:ddmm(d.data)})}   // o Google le este titulo depois que a pagina roda
 function nNome(n){return LANG==="en"&&NOMES_EN[n]?NOMES_EN[n]:n}
 var RAR_EN={"mítico":"Mythic","lendário":"Legendary","épico":"Epic","raro":"Rare","incomum":"Uncommon","comum":"Common"};
 function nRar(r){return LANG==="en"?(RAR_EN[r]||r):cap(r)}
@@ -626,7 +635,7 @@ $("abas").onclick=function(ev){var a=ev.target.closest(".aba");if(!a)return;
   Array.prototype.forEach.call($("abas").children,function(x){x.classList.toggle("on",x===a)});
   var k=a.dataset.a;abaAtual=k;$("alertas").hidden=k!=="alertas";$("lojaTab").hidden=k!=="loja";$("diariasTab").hidden=k!=="diarias";document.body.classList.toggle("d-on",k==="diarias");
   var s=document.querySelector(".sub");s.dataset.t=k==="loja"?"sub_loja":k==="diarias"?"sub_dia":"sub";s.textContent=t(s.dataset.t);if(k==="loja"){carregaLoja();try{localStorage.setItem("lojaVisto","1")}catch(x){}$("seloNovo").hidden=true}
-  if(k==="diarias"){if(window.Diarias)Diarias.desenhar()}else if(e.dia)document.title="Radar STW – "+t("sh_txt")+ddmm(e.dia.data);
+  if(k==="diarias"){if(window.Diarias)Diarias.desenhar()}else if(e.dia)document.title=titulo(e.dia);
   try{history.replaceState(null,"",location.pathname+location.search+(k==="diarias"?"#diarias":""))}catch(x){}
   gc("aba/"+k)};
 
@@ -691,8 +700,8 @@ function ljChave(sec,i){return sec==="semanal"?(i.grupo||"outros"):sec==="herois
 function ljCard(i,destaque){
   var cor=LJ_COR[i.raridade]||LJ_COR.common,nome=LANG==="en"?(i.nome_en||i.nome):i.nome,rl=i.raridade&&i.raridade!=="common"?t("rl_"+i.raridade):"";
   return '<div class="lj-c r-'+esc(i.raridade||"common")+'" style="--rc:'+cor+'"><div class="lj-img">'+(i.foto?'<img src="img/loja/'+esc(i.foto)+'" alt="" loading="lazy" onerror="this.remove()">':'<span class="ini">'+esc((nome[0]||"?").toUpperCase())+'</span>')
-   +(i.quantidade?'<span class="lj-q">'+i.quantidade+'x</span>':'')+(i.classe&&i.classe!=="ARMA"&&LJ_SEC!=="armas"?'<span class="lj-cl">'+esc(i.classe)+'</span>':'')+'</div>'
-   +'<div class="lj-t">'+(rl?'<em style="color:'+cor+'">'+rl+'</em>':'')+esc(nome)+'</div><div class="lj-p"><span class="preco"><i class="lj-ouro"></i>'+num(i.preco)+'</span>'+(i.limite?'<small>'+fmt(t("lj_limite"),{n:i.limite})+'</small>':'')+'</div></div>'}
+   +(i.classe&&i.classe!=="ARMA"&&LJ_SEC!=="armas"?'<span class="lj-cl">'+esc(i.classe)+'</span>':'')+'</div>'
+   +'<div class="lj-t">'+(rl?'<em style="color:'+cor+'">'+rl+'</em>':'')+esc(nome)+(i.quantidade>1?' <span class="qn">x'+num(i.quantidade)+'</span>':'')+'</div><div class="lj-p"><span class="preco"><i class="lj-ouro"></i>'+num(i.preco)+'</span>'+(i.limite?'<small>'+fmt(t("lj_limite"),{n:i.limite})+'</small>':'')+'</div></div>'}
 var LJ_SEC="semanal";
 function desenhaLoja(){
   if(!LOJA)return;clearTimeout(ljTimer);
@@ -725,7 +734,7 @@ function dataTopo(){
   var sh=$("shrel");sh.hidden=false;sh.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7"/></svg>'+fmt(t("rel_b"),{d:ddmm(d.data)});
   var ultimo=!e.indice||!e.indice.dias.length||e.indice.dias[0].data===d.data;
   b.className="date"+(eh?"":" velho");
-  document.title="Radar STW – "+t("sh_txt")+ddmm(d.data);
+  document.title=titulo(d);
   $("datatxt").innerHTML=eh?t("hoje")+ddmm(d.data)+' <small>· '+t("valem")+'</small>'
         :t("de")+ddmm(d.data)+' <small>· '+(ultimo?t("naoatual"):t("passaram"))+'</small>';
   var av=$("avisos");av.innerHTML="";
@@ -1002,7 +1011,7 @@ function ordenar(a){
     return pa-pb||ra-rb||b.poder-a.poder||x.i-y.i});
   return c.map(function(x){return x.l});
 }
-// quantidade fixa = so o numero (sem "x"). O multiplicador (4x, 5x) so existe nos materiais que a PROPRIA missao da: vira selo.
+// quantidade sempre grudada no nome ("Sobrevivente x2", "35 V-Bucks"), nunca numero solto no card (dono, 29/12). O 4x/5x da propria missao segue como selo.
 function ehMult(l){return l.origem==="missao"&&l.tipo==="materiais"}   // material da propria missao: sem numero, so o selo
 function qtdTxt(l){
   if(l.tipo==="vbucks")return l.vbucks;
@@ -1011,6 +1020,7 @@ function qtdTxt(l){
   if(q===1&&COM_RAR.indexOf(l.tipo)>=0)return "";   // heroi/sobrevivente/defensor unico: sem "1" solto
   return num(q);
 }
+function comQtd(l,nome){var q=qtdTxt(l);if(q==="")return esc(nome);return l.tipo==="vbucks"?'<span class="qn">'+esc(q)+"</span> "+esc(nome):q==="1"?esc(nome):esc(nome)+' <span class="qn">x'+esc(q)+"</span>"}
 function seloMult(l){var q=Number(l.quantidade)||1;return ehMult(l)?'<span class="selo">'+(q>1?fmt(t("selo"),{q:q}):t("selo1"))+'</span>':""}
 function fotoSrc(l){
   var foto=l.foto;
@@ -1030,9 +1040,9 @@ function cartao(l,i,det,limpo){
   var s=det?'<button class="card '+(r?"r-"+r:"t-sem")+'" data-i="'+i+'">':'<div class="card '+(r?"r-"+r:"t-sem")+'" style="cursor:default">';
   var rar=l.raridade?'<span class="rar">'+esc(nRar(l.raridade).toUpperCase())+'</span>':"";
   var rarL=limpo||COM_RAR.indexOf(l.tipo)<0?rar:"";   // na lista a cor da borda ja diz a raridade
-  if(limpo)return s+avatar(l)+'<div class="qty">'+esc(qtdTxt(l))+'</div><div class="info"><b>'+esc(nome)+rar+seloMult(l)+'</b></div></div>';   // detalhe da missao: so foto, nome, raridade e quantidade
+  if(limpo)return s+avatar(l)+'<div class="info"><b>'+comQtd(l,nome)+rar+seloMult(l)+'</b></div></div>';   // detalhe da missao: so foto, nome, raridade e quantidade
   var sm=simb(l.missao),ic=sm?'<img class="mi" src="img/missoes/'+sm+'.webp" alt="" loading="lazy">':"";
-  return s+avatar(l)+'<div class="qty">'+esc(qtdTxt(l))+'</div><div class="info"><b>'+esc(nome)+rarL+seloMult(l)+(l.aventura?'<span class="rar" style="background:rgba(147,197,253,.2);color:#bfdbfe">'+t("aventura")+'</span>':"")+'</b><small>'+ic+esc(nM(l.missao))+(l.mapa?' · <i>'+esc(nMapa(l.mapa))+'</i>':"")+'</small></div>'+(det?'<div class="pow">'+esc(l.poder)+'<small>'+t("poder")+'</small></div></button>':'<div class="pow">'+esc(l.poder)+'<small>'+t("poder")+'</small></div></div>');
+  return s+avatar(l)+'<div class="info"><b>'+comQtd(l,nome)+rarL+seloMult(l)+(l.aventura?'<span class="rar" style="background:rgba(147,197,253,.2);color:#bfdbfe">'+t("aventura")+'</span>':"")+'</b><small>'+ic+esc(nM(l.missao))+(l.mapa?' · <i>'+esc(nMapa(l.mapa))+'</i>':"")+'</small></div>'+(det?'<div class="pow">'+esc(l.poder)+'<small>'+t("poder")+'</small></div></button>':'<div class="pow">'+esc(l.poder)+'<small>'+t("poder")+'</small></div></div>');
 }
 var VISIVEIS=[];
 function desenharLista(){
@@ -1162,9 +1172,15 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&e.u
 
 // ---- contador de uso (GoatCounter, sem cookie, sem dado pessoal) ----
 var CODIGO_GC="lorivas-alertas";
+// Visitas do dono fora da conta: abrir o site com ?eu=1 (ou tocar 7 vezes no nome RADAR STW) grava "skipgc" neste aparelho,
+// a chave que o proprio GoatCounter respeita; aqui ele nem chega a carregar. ?eu=0 (ou 7 toques de novo) volta a contar.
+function souEu(liga){try{if(liga)localStorage.setItem("skipgc","t");else localStorage.removeItem("skipgc")}catch(x){}alert(t(liga?"eu_on":"eu_off"))}
+function ehDono(){try{return localStorage.getItem("skipgc")==="t"}catch(x){return false}}
+(function(){var m=/[?&]eu=([01])/.exec(location.search);if(m){history.replaceState(null,"",location.pathname+location.hash);souEu(m[1]==="1")}
+  var n=0,u=0;$("marca").addEventListener("click",function(){var a=Date.now();n=a-u<600?n+1:1;u=a;if(n===7){n=0;souEu(!ehDono())}})})();
 window.goatcounter=window.goatcounter||{};
 window.goatcounter.path=function(){var m=/[?&]origem=([a-z0-9_-]+)/i.exec(location.search);return location.pathname+(m?"?origem="+m[1].toLowerCase():"")};
-(function(){if(!CODIGO_GC)return;try{var x=document.createElement("script");x.async=true;x.src="https://gc.zgo.at/count.js";
+(function(){if(!CODIGO_GC||ehDono())return;try{var x=document.createElement("script");x.async=true;x.src="https://gc.zgo.at/count.js";
   x.setAttribute("data-goatcounter","https://"+CODIGO_GC+".goatcounter.com/count");document.head.appendChild(x)}catch(z){}})();
 var pedido=null;
 window.addEventListener("beforeinstallprompt",function(ev){ev.preventDefault();pedido=ev;$("instalar").style.display="inline-block";$("instbtn").hidden=false});
@@ -1175,11 +1191,11 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v93";
+var VERSAO="alertas-v94";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>
-<script src="diarias.js?v=93"></script>
+<script src="diarias.js?v=94"></script>
 <script>
 if(location.hash==="#diarias")document.querySelector('.aba[data-a="diarias"]').click();
 /* diagnostico: abra o site com ?diag=1 no fim do endereco para ver os numeros da tela */

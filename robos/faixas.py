@@ -172,6 +172,185 @@ def afastar_do_nome(figs, centros, textos, limite):
     return passo
 
 
+CORTE_MIN = 0.7         # o corte pelas pernas deixa pelo menos isto do corpo a mostra
+SOBREPOE = 0.12         # quanto uma skin pode passar na frente da outra
+
+
+def mesma_escala(figs, largura, alvo):
+    """Skins no tamanho certo: as artes da Epic saem todas na mesma escala, entao UM fator so para todas mantem a
+    altura real entre elas (Ryu e Chun-Li). Pisam no mesmo chao e, se passarem de `alvo`, o corte e na mesma linha das
+    pernas. Devolve (figuras prontas, centros em relacao ao meio do grupo)."""
+    if not figs:
+        return [], []
+    # figura larga (item, mascote, carro) aparece inteira
+    corte = CORTE_MIN if all(f.height / f.width > 1.3 for f in figs) else 1.0
+    alto = max(f.height for f in figs)
+    k = alvo / (alto * corte)
+    for _ in range(12):                                # o corte tira largura das pernas: mede de novo ate caber
+        tira = max(0, round(alto * k) - alvo)
+        prontas = []
+        for f in figs:
+            g = f.resize((max(1, round(f.width * k)), max(1, round(f.height * k))), Image.LANCZOS)
+            if tira:
+                g = arte.apara(g.crop((0, 0, g.width, max(1, g.height - tira))))
+            prontas.append(g)
+        ov = SOBREPOE * min(g.width for g in prontas) if len(prontas) > 1 else 0
+        soma = sum(g.width for g in prontas) - ov * (len(prontas) - 1)
+        if soma <= largura:
+            break
+        k *= max(0.8, min(0.99, largura / soma))
+    x, centros = -soma / 2, []
+    for g in prontas:
+        centros.append(x + g.width / 2)
+        x += g.width - ov
+    return prontas, centros
+
+
+def escurece(base, y0, y1, forca):
+    """Degrade escuro de y0 (nada) ate y1 (forca), para o texto ler por cima do fundo e das pernas."""
+    g = Image.new("L", (1, base.height))
+    g.putdata([int(forca * min(1, max(0, (y - y0) / (y1 - y0)))) for y in range(base.height)])
+    base.alpha_composite(arte.pinta(g.resize(base.size), (6, 6, 18)))
+
+
+ALT_CARTAZ = (0.70, 0.85)       # altura da skin no cartaz (regra do dono, 29/12: 70 a 85%, vazio em cima ate 15%)
+
+
+def fundo_carro_cartaz(url):
+    """A cena oficial do carro em pe: carro na largura toda, sem os icones da esquerda; cor da beirada completa."""
+    im = arte.baixa(url)
+    if im.width < 100 or im.getchannel("A").resize((1, 1), Image.BOX).getpixel((0, 0)) < 200:
+        return None
+    lado = 1660
+    im = im.convert("RGBA").resize((lado, round(im.height * lado / im.width)), Image.LANCZOS)
+    im = im.crop((415, 24, 415 + W, im.height - 24))
+    y = min(0, H - im.height) if im.height >= H else (H - im.height) // 2 + 20
+    base = Image.new("RGBA", (W, H))
+    base.paste(im.crop((0, 0, W, 6)).resize((W, 1), Image.BOX).resize((W, max(1, y + 40))), (0, 0))
+    fim = y + im.height
+    if fim < H:
+        base.paste(im.crop((0, im.height - 6, W, im.height)).resize((W, 1), Image.BOX).resize((W, H - fim + 40)), (0, fim - 40))
+    m = Image.new("L", (1, im.height), 255)
+    for i in range(40):
+        m.putpixel((0, i), 255 * i // 40)
+        m.putpixel((0, im.height - 1 - i), 255 * i // 40)
+    base.paste(im, (0, y), m.resize(im.size))
+    base.putalpha(255)
+    return base
+
+
+def cartaz(linhas, fundo, figs, rotulo, parceria, colab, primeira=True, ultima=True, carro=None):
+    """Uma colecao sozinha em 1080x1350: skin grande apoiada embaixo, nome e data em cima, preco e codigo no pe.
+    Devolve (imagem, altura da skin / altura da arte); a medida e None quando nao ha skin em pe (carro, mascote, so a logo)."""
+    global FAIXA
+    antes, FAIXA = FAIXA, H
+    try:
+        base = carro if carro is not None else fundo_oficial(fundo)
+    finally:
+        FAIXA = antes
+    escurece(base, 330, 0, 150)
+    medida = None
+    em_pe = bool(figs) and all(f.height / f.width > 1.3 for f in figs)
+
+    # topo: nome (ou a logo que ja e o nome) a esquerda; FORTNITE e a data a direita
+    fn = arte.pinta(arte.cabe(arte.abre("fn_logo.png"), 170, 50).getchannel("A"), (255, 255, 255))
+    dt = letras(rotulo, 92, 250)
+    direita = max(fn.width, dt.width)
+    topo = [(fn, W - 46 - direita / 2 - fn.width / 2, 34), (dt, W - 46 - direita / 2 - dt.width / 2, 34 + fn.height + 10)]
+    logo_pe = None
+    sozinha = parceria is not None and not figs and carro is None      # sem skin confirmada: a logo e a arte
+    if linhas and not sozinha:
+        tam = 84
+        while tam > 40 and (any(barlow(tam).getlength(t) > 560 for t in linhas) or len(linhas) * tam > 175):
+            tam -= 2
+        y = 34
+        for t in linhas:
+            im = letras(t, tam, 560, fonte=barlow)
+            topo.append((im, 46, y))
+            y += im.height
+        if parceria is not None:
+            logo_pe = arte.cabe(parceria, 260, 90)
+    elif parceria is not None and not sozinha:
+        topo.append((arte.cabe(parceria, 460, 160), 46, 36))
+    fim_topo = max(y + im.height for im, _, y in topo)
+
+    if em_pe:
+        mascara = Image.new("L", (W, H))
+        for im, x, y in topo:
+            mascara.paste(im.getchannel("A"), (round(x), round(y)), im.getchannel("A"))
+        alvo = int(H * ALT_CARTAZ[1])
+        while True:                                    # desce um pouco se encostar no texto; nunca abaixo de 70%
+            prontas, centros = mesma_escala(figs, W - 30, alvo)
+            cam = Image.new("L", (W, H))
+            for f, c in zip(prontas, centros):
+                a = f.getchannel("A").point(lambda v: 255 if v > 128 else 0)
+                cam.paste(a, (round(W / 2 + c - f.width / 2), H - f.height), a)
+            if ImageChops.multiply(cam, mascara).histogram()[255] < 40 or alvo <= H * (ALT_CARTAZ[0] + 0.02):
+                break
+            alvo -= 20
+        for f, c in zip(prontas, centros):
+            arte.personagem(base, estudio.contraluz(f), W / 2 + c, H - f.height / 2 + 2)
+        caixa = cam.getbbox()
+        medida = (H - caixa[1]) / H
+    elif figs:                                         # item ou mascote: inteiros, em diagonal, enchendo a area
+        meios = [(W / 2, (fim_topo + H - 150) / 2)] if len(figs) == 1 else [(330, 500), (750, 900)]
+        for f, (x, y) in zip(figs, meios):
+            f = arte.cabe(arte.apara(f), *((960, 860) if len(figs) == 1 else (640, 560)))
+            arte.personagem(base, f, x, y)
+    elif sozinha:
+        grande = arte.cabe(parceria, 900, 560)
+        poe(base, grande, (W - grande.width) / 2, (H - grande.height) / 2)
+
+    elif carro is None:                                # nada confirmado e sem logo: o nome grande no meio
+        topo = topo[:2]
+        tam = 170
+        while tam > 60 and any(barlow(tam).getlength(t) > W - 120 for t in linhas):
+            tam -= 4
+        nomes = [letras(t, tam, W - 120, fonte=barlow) for t in linhas]
+        y = (H - sum(i.height for i in nomes)) / 2
+        for im in nomes:
+            topo.append((im, (W - im.width) / 2, y))
+            y += im.height
+
+    # pe: etiquetas e preco a esquerda, logo Lorivas e codigo a direita, por cima das pernas
+    escurece(base, H - 330, H, 215)
+    for im, x, y in topo:
+        poe(base, im, x, y)
+    d = ImageDraw.Draw(base)
+    x, f = 46, anton(30)
+    for texto, fundo_t, cor in (("COLAB" if colab else "NOVO", (240, 226, 120), (15, 20, 30)), ("LOJA", (10, 14, 26), (255, 255, 255))):
+        w = int(f.getlength(texto)) + 22
+        d.rectangle([x, H - 82, x + w, H - 36], fill=fundo_t, outline=(235, 235, 235), width=1)
+        d.text((x + w / 2, H - 59), texto, font=f, fill=cor, anchor="mm")
+        x += w + 8
+    y = H - 118
+    if PRECO:
+        num = PRECO.replace("A PARTIR DE ", "")
+        xx = 46
+        if num != PRECO:
+            fa = ImageFont.truetype(os.path.join(loja.PASTA, "Poppins-Medium.ttf"), 26)
+            estudio.escrever(d, (xx, y), "a partir de ", fa, (225, 230, 242), "lm", 2)
+            xx += fa.getlength("a partir de ")
+        moeda = arte.cabe(arte.abre("vbuck.png"), 42, 42)
+        base.alpha_composite(moeda, (round(xx), round(y - moeda.height / 2)))
+        estudio.escrever(d, (xx + moeda.width + 10, y), num, ImageFont.truetype(os.path.join(loja.PASTA, "Poppins-SemiBold.ttf"), 42),
+                         (255, 255, 255), "lm", 2)
+        y -= 44
+    if logo_pe is not None:
+        poe(base, logo_pe, 46, y - logo_pe.height + 10)
+    if ultima:
+        d = ImageDraw.Draw(base)
+        x = W - 40
+        for texto, cor in (("  |  #EPICPARTNER", "white"), ("LORIVAS", marca.DESTAQUE), ("CÓDIGO: ", "white")):
+            d.text((x + 2, H - 48), texto, font=anton(30), fill=(0, 0, 0), anchor="rm")
+            d.text((x, H - 50), texto, font=anton(30), fill=cor, anchor="rm")
+            x -= anton(30).getlength(texto)
+    if primeira:
+        lv = arte.cabe(arte.abre("logo.png"), 220, 116)
+        poe(base, lv, W - 40 - lv.width, H - 86 - lv.height)
+    return base, medida
+
+
 def faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima, pronto=None):
     """Acabamento novo (robos/estudio.py); se falhar, o antigo. ARTE_ANTIGA=1 forca o antigo."""
     if not os.environ.get("ARTE_ANTIGA"):
@@ -195,11 +374,11 @@ def desenha_faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima
             base.alpha_composite(arte.pinta(g.resize((W, FAIXA)), (6, 6, 18)))
     n = len(figs)
     cortadas = []
-    for f in figs:
+    for f in ([] if novo else figs):
         f = arte.busto(f, 0.7)
         k = min((FAIXA - 22) / f.height, {1: 430, 2: 265}.get(n, 265) * (1.25 if FAIXA > 500 else 1) / f.width)
         cortadas.append(f.resize((round(f.width * k), round(f.height * k)), Image.LANCZOS))
-    if n == 2:                                        # skin larga (corpo inteiro) ao lado de busto alto: nao fica miudinha
+    if n == 2 and not novo:                           # skin larga (corpo inteiro) ao lado de busto alto: nao fica miudinha
         alvo = 0.85 * max(c.height for c in cortadas)
         cortadas = [c if c.height >= alvo else c.resize((round(c.width * min(alvo / c.height, 400 / c.width)),
                     round(c.height * min(alvo / c.height, 400 / c.width))), Image.LANCZOS) for c in cortadas]
@@ -216,13 +395,12 @@ def desenha_faixa(linhas, fundo, figs, rotulo, parceria, colab, primeira, ultima
     alt = sum(i.height for i in ims) + (logo.height + (18 if ims else 0) if logo else 0)
     y = max(6, min((FAIXA - alt) // 2 - 18, FAIXA - 90 - alt))      # nome e logo nunca encostam nas etiquetas
     centros = [CX_FIG + (i - (n - 1) / 2) * passo for i in range(n)]
-    if novo and n and (ims or logo):                    # as skins cabem entre o nome e a data
-        livre = 765 - (46 + max(i.width for i in (ims or [logo])) + 6)
-        larg = max(c + f.width / 2 for f, c in zip(cortadas, centros)) - min(c - f.width / 2 for f, c in zip(cortadas, centros))
-        if larg > livre:
-            k = max(0.62, livre / larg)
-            cortadas = [f.resize((round(f.width * k), round(f.height * k)), Image.LANCZOS) for f in cortadas]
-            centros = [CX_FIG + (c - CX_FIG) * k for c in centros]
+    if novo and n:                                     # mesma escala para todas, entre o nome e a data
+        ini = 46 + max(i.width for i in (ims or [logo])) + 6 if (ims or logo) else 46
+        cortadas, desvios = mesma_escala(figs, 765 - ini, FAIXA - 22)
+        centros = [max(CX_FIG, (ini + 765) / 2) + c for c in desvios]
+        folga = 775 - max(c + f.width / 2 for f, c in zip(cortadas, centros))
+        centros = [c + min(0, folga) for c in centros]
     if novo:
         textos, yt = [], y
         for im in ims:

@@ -3,7 +3,7 @@
   {"canal": "Fortnitenews", "nome": "Fortnite News", "idioma": "italiano", "midia": false}
 ],
  "rss": [
-  {"nome": "Fortnite-Datamining (GitHub)", "url": "https://raw.githubusercontent.com/Fortnite-Datamining/Fortnite-Datamining/main/feed.xml", "tipo": "datamine"},
-  {"nome": "Dexerto Fortnite", "url": "https://www.dexerto.com/fortnite/feed", "tipo": "site"},
-  {"nome": "Fortnite Insider", "url": "https://fortniteinsider.com/feed", "tipo": "site"}
+  {"nome": "Fortnite-Datamining (GitHub)", "url": "https://raw.githubusercontent.com/Fortnite-Datamining/Fortnite-Datamining/main/feed.xml", "alternativa": "https://cdn.jsdelivr.net/gh/Fortnite-Datamining/Fortnite-Datamining@main/feed.xml", "tipo": "datamine"},
+  {"nome": "Dexerto Fortnite", "url": "https://www.dexerto.com/fortnite/feed", "alternativa": "https://news.google.com/rss/search?q=site%3Adexerto.com%2Ffortnite+when%3A2d&hl=en-US&gl=US&ceid=US%3Aen", "tipo": "site"},
+  {"nome": "Fortnite Insider", "url": "https://fortniteinsider.com/feed", "alternativa": "https://news.google.com/rss/search?q=site%3Afortniteinsider.com+when%3A2d&hl=en-US&gl=US&ceid=US%3Aen", "tipo": "site"}
 ]}

@@ -4,7 +4,8 @@ Procura em Lorivas/Noticias Fortnite/DD-MM-AAAA/<noticia>/ (hoje e os 2 dias ant
   postar.txt   texto final em portugues (o Muse so cria DEPOIS de revisar) - sem ele, nao posta nada
   01.mp4       video (tem prioridade)  ou  01.jpg / 01.png  imagem
 Posta uma vez so (estado/postador_estado.json guarda o id de cada pasta ja postada) e nunca sem midia:
-sem imagem/video avisa o dono no privado (1 vez) e espera. Usa a chave SO DE LEITURA (GDRIVE_LEITURA).
+sem imagem/video avisa o dono no privado (1 vez), escreve o motivo no log em toda rodada e espera a midia chegar.
+Ordem certa na pasta: primeiro a midia, postar.txt por ultimo. Usa a chave SO DE LEITURA (GDRIVE_LEITURA).
 """
 import aviso
 import hashlib, html, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request, uuid
@@ -198,6 +199,9 @@ def rodar(drive, agora=None):
             continue
         achada = escolher_midia(arquivos)
         if not achada:
+            # sempre no log, em toda rodada: pasta so com texto nunca fica parada em silencio
+            print("NAO POSTADO:", nome, "| motivo: postar.txt sem midia (falta 01.mp4, 01.jpg ou 01.png) | na pasta:",
+                  ", ".join(sorted(a["name"] for a in arquivos)))
             if ident not in avisados:
                 avisar_dono(f"⚠️ A notícia “{pasta['name']}” ({dia}) tem postar.txt mas não tem imagem nem vídeo "
                             f"(01.jpg ou 01.mp4). Não postei. Quando a mídia entrar na pasta, o robô posta sozinho.")
@@ -207,6 +211,7 @@ def rodar(drive, agora=None):
         nome_midia, arq = achada
         grande = int(arq.get("size") or 0) > LIMITE_VIDEO
         if grande and not nome_midia.endswith(".mp4"):
+            print("NAO POSTADO:", nome, "| motivo:", nome_midia, "passa de 49 MB")
             if ident not in avisados:
                 avisar_dono(f"⚠️ O arquivo {nome_midia} da notícia “{pasta['name']}” passa de 49 MB e o Telegram "
                             f"não aceita. Não postei. Troque por um menor.")
@@ -215,6 +220,7 @@ def rodar(drive, agora=None):
             continue
         texto = drive.baixar(txt["id"]).decode("utf-8-sig").strip()
         if not texto:
+            print("NAO POSTADO:", nome, "| motivo: postar.txt vazio")
             mudou |= avisar_parado(estado, ident, nome, txt, agora, "o postar.txt está vazio")
             continue
         marca_texto = hashlib.sha1(" ".join(texto.split()).encode("utf-8")).hexdigest()
@@ -228,6 +234,7 @@ def rodar(drive, agora=None):
         if grande:
             comprimido = comprimir_video(midia)
             if not comprimido:
+                print("NAO POSTADO:", nome, "| motivo: video passa de 49 MB e nao comprimiu")
                 if ident not in avisados:
                     avisar_dono(f"⚠️ O vídeo da notícia “{pasta['name']}” passa de 49 MB e não consegui comprimir. "
                                 f"Não postei. Troque por um menor.")

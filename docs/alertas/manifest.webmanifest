@@ -1,7 +1,7 @@
 {
-  "name": "Lorivas Alertas STW",
-  "short_name": "Alertas STW",
-  "description": "Alertas do Salve o Mundo do dia",
+  "name": "Radar STW",
+  "short_name": "Radar STW",
+  "description": "Alertas de V-Bucks do Salve o Mundo",
   "lang": "pt-BR",
   "start_url": "./?origem=app",
   "scope": "./",

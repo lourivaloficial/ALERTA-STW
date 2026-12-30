@@ -77,10 +77,12 @@
       var q = qtdTxt(l), ps = Number(l.poder) ? t("poder") + " " + l.poder : "";
       c.font = "700 32px BarlowExp, sans-serif"; var dir = W - M - 24, wchip = 0;
       if (ps) { c.font = "700 26px BarlowExp, sans-serif"; wchip = c.measureText(ps).width + 30; rr(c, dir - wchip, y + LH / 2 - 21, wchip, 42, 21); c.fillStyle = "rgba(255,210,31,.16)"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#ffd21f"; c.stroke(); c.fillStyle = "#ffd21f"; c.textAlign = "center"; c.fillText(ps, dir - wchip / 2, y + LH / 2 + 9); c.textAlign = "left"; }
-      var wq = 0;
-      if (q) { c.font = "700 38px BarlowExp, sans-serif"; wq = c.measureText(q).width + 22; c.fillStyle = "#ffd21f"; c.textAlign = "right"; c.fillText(q, dir - wchip - (wchip ? 16 : 0), y + LH / 2 + 13); c.textAlign = "left"; }
-      var maxw = dir - wchip - (wchip ? 16 : 0) - wq - tx - 12;
-      c.fillStyle = "#fff"; c.font = "700 34px BarlowExp, sans-serif"; c.fillText(caber(c, nome, maxw), tx, y + 44);
+      // quantidade grudada no nome ("Sobrevivente x2", "35 V-Bucks"): nada de numero solto
+      var maxw = dir - wchip - (wchip ? 16 : 0) - tx - 12;
+      if (q && l.tipo === "vbucks") nome = q + " " + nome;
+      var qx = q && l.tipo !== "vbucks" && q !== "1" ? " x" + q : "";
+      c.fillStyle = "#fff"; c.font = "700 34px BarlowExp, sans-serif"; var wx = qx ? c.measureText(qx).width : 0, nc = caber(c, nome, maxw - wx); c.fillText(nc, tx, y + 44);
+      if (qx) { var xq = tx + c.measureText(nc).width; c.fillStyle = "#ffd21f"; c.fillText(qx, xq, y + 44); }
       var sub = [nM(l.missao), l.mapa ? nMapa(l.mapa) : "", l.aventura ? t("aventura").charAt(0) + t("aventura").slice(1).toLowerCase() : ""].filter(Boolean).join(" · ");
       c.fillStyle = "#bcd2ff"; c.font = "500 25px BarlowExp, sans-serif"; c.fillText(caber(c, sub, maxw), tx, y + 79);
       y += LH + GAP;

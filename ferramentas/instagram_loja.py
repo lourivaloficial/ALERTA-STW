@@ -361,9 +361,9 @@ def lista_saindo(saindo, limite=1500):
     return "\n".join(linhas)
 
 
-def em_quadros(dados, stories=None):
+def em_quadros(dados, stories=None, cartazes=None):
     """As artes novas com a loja que entrou: (imagens com 3 colecoes, [(colecao, imagem separada)]).
-    stories=[] recebe as mesmas imagens em 1080x1920."""
+    stories=[] recebe as mesmas imagens em 1080x1920; cartazes=[] recebe cada colecao sozinha em 1080x1350."""
     try:
         import loja_nova                                    # as mesmas colecoes do Telegram: a loja real, nao a previa
         dia = dados["date"][:10]
@@ -376,7 +376,7 @@ def em_quadros(dados, stories=None):
         secoes = [(n, len(v), fundos.get(n)) for n, v in chegaram.items()]
         catalogo = proxima_loja.ler_json(proxima_loja.URL_ITENS)["data"]
         return cartoes.montar(dia, secoes, {}, catalogo, dados["entries"], instagram=True, stories=stories,
-                              da_loja=chegaram)
+                              da_loja=chegaram, cartazes=cartazes)
     except Exception as e:
         print("quadros falharam (uso o formato antigo):", repr(e))
         return [], []
@@ -425,8 +425,8 @@ def gerar(dados, destino, so_ultima=False):
 
     nomes_novos = {s["nome"] for s in loja.marcar_secoes(loja.agrupar_secoes(dados["entries"]), data_loja) if s.get("nova")}
     n = 0
-    stories = []
-    novas, soltas = ([], []) if so_ultima else em_quadros(dados, stories)     # 3 colecoes novas por imagem
+    stories, em_pe = [], []
+    novas, soltas = ([], []) if so_ultima else em_quadros(dados, stories, em_pe)     # 3 colecoes novas por imagem
     for jpg_ in novas:
         n += 1
         gravar(f"{n:02d} - Loja.jpg", jpg_)
@@ -458,7 +458,7 @@ def gerar(dados, destino, so_ultima=False):
         os.makedirs(os.path.join(pasta, "Separadas 4x5"), exist_ok=True)      # Threads/Instagram: 4:5, sem tarja
         for i, (nm, jpg_) in enumerate(soltas, 1):
             try:
-                gravar(os.path.join("Separadas 4x5", f"{i:02d} - {nome_arquivo(nm)}.jpg"), em_4x5(jpg_))
+                gravar(os.path.join("Separadas 4x5", f"{i:02d} - {nome_arquivo(nm)}.jpg"), dict(em_pe).get(nm) or em_4x5(jpg_))
             except Exception as e:
                 print("sem a Separada 4x5:", nm, repr(e))
     cartoes_ = [c for s in saindo for c in loja.montar_cartoes(s["entradas"])]
@@ -594,6 +594,7 @@ def conferir_pasta(pasta, data_loja):
                 erros.append(f"{os.path.join(sub, a)} nao abre: {e!r}")
     confere("", feed, (1080, 1350))
     confere("Stories", stories, (1080, 1920))
+    erros += [f"skin fora de 70 a 85% da altura no cartaz: {n}" for n in cartoes.ESCALA_RUIM]
     if novas and sep45 != sep:
         erros.append("Separadas 4x5 nao bate com Separadas: sobra " + str(sorted(set(sep45) - set(sep)))
                      + ", falta " + str(sorted(set(sep) - set(sep45))))
