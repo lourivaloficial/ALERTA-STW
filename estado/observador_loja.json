@@ -1455,22 +1455,38 @@
     "Glória do Jogo"
    ],
    "visto": "29/12 16:37"
+  },
+  {
+   "data": "2026-12-30",
+   "entraram": [
+    "Gotham City",
+    "Samurai",
+    "Space Jam: O Jogo do Século"
+   ],
+   "onde": "loja",
+   "sairam": [
+    "Angry Birds",
+    "Celebração de Hogwarts",
+    "Obsessão",
+    "TFUE",
+    "Zippy"
+   ],
+   "visto": "29/12 22:27"
   }
  ],
- "loja_data": "2026-12-29T00:00:00Z",
+ "loja_data": "2026-12-30T00:00:00Z",
  "loja_secoes": [
-  "Angry Birds",
   "Attack on Titan",
   "Audi R8 ",
   "Cadillac Escalade-V",
   "Carros ",
-  "Celebração de Hogwarts",
   "Duna: Parte Três",
   "Family Guy",
   "Ferrari FXX-K EVO ",
   "Festival Invernal ",
   "Gabaritou no Visual",
   "Gestos Icônicos",
+  "Gotham City",
   "Kim Kardashian",
   "Kingdom Hearts",
   "Loja de Envelopamentos",
@@ -1482,15 +1498,14 @@
   "Nem Suei",
   "O Esquadrão dos Mascotes",
   "O Senhor dos Anéis",
-  "Obsessão",
   "Pacotões Vestiário Jumanji",
   "Pegue Seus Calçados",
   "Resident Evil",
+  "Samurai",
   "Smiling Friends",
+  "Space Jam: O Jogo do Século",
   "Street Fighter",
-  "TFUE",
-  "Titãs (DC)",
-  "Zippy"
+  "Titãs (DC)"
  ],
  "pagina": {
   "Acessórios de Veículo": 1,
