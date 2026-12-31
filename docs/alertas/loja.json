@@ -1,10 +1,32 @@
 {
- "atualizado": "2026-12-24T15:07:18.572300-03:00",
+ "atualizado": "2026-12-30T22:01:19.872345-03:00",
  "secoes": {
   "semanal": {
-   "sig": "(10x) Epic Flux:75|(10x) Eye of the Storm:150|(10x) Eye of the Storm:150|(10x) Lightning in a Bottle:100|(10x) Pure Drop of Rain:50|(10x) Rare Flux:30|(10x) Storm Shard:200|(1x) Drifter:1680|(1x) Guardian Bull:1000|(1x) Pistol Defender:1680|(1x) Super Shredder:600|(1x) Survivor:250|(200x) RE-PERK!:100|(5x) Legendary Flux:75|(60x) Uncommon PERK-UP!:125|(90x) Rare PERK-UP!:200",
-   "fim": "2026-12-30T21:00:00-03:00",
+   "sig": "(10x) Epic Flux:75|(10x) Eye of the Storm:150|(10x) Lightning in a Bottle:100|(10x) Lightning in a Bottle:100|(10x) Pure Drop of Rain:50|(10x) Rare Flux:30|(10x) Storm Shard:200|(1x) Hemlock:1680|(1x) Ranger Deadeye:1000|(1x) Shotgun Defender:1680|(1x) Survivor:250|(1x) Viper:600|(200x) RE-PERK!:100|(5x) Legendary Flux:75|(60x) Uncommon PERK-UP!:125|(90x) Rare PERK-UP!:200",
+   "fim": "2027-01-06T21:00:00-03:00",
    "itens": [
+    {
+     "nome": "Shotgun Defender",
+     "nome_en": "Shotgun Defender",
+     "preco": 1680,
+     "grupo": "personagens",
+     "quantidade": 1,
+     "limite": null,
+     "raridade": "legendary",
+     "classe": null,
+     "foto": "t-defenders-defender-shotgun-l.webp"
+    },
+    {
+     "nome": "Olho da Tempestade",
+     "nome_en": "Eye of the Storm",
+     "preco": 150,
+     "grupo": "evolucao",
+     "quantidade": 10,
+     "limite": 3,
+     "raridade": "epic",
+     "classe": null,
+     "foto": "t-items-reagent-c-t03-l.webp"
+    },
     {
      "nome": "Relâmpago Engarrafado",
      "nome_en": "Lightning in a Bottle",
@@ -17,15 +39,15 @@
      "foto": "t-items-reagent-c-t02-l.webp"
     },
     {
-     "nome": "Olho da Tempestade",
-     "nome_en": "Eye of the Storm",
-     "preco": 150,
-     "grupo": "evolucao",
-     "quantidade": 10,
-     "limite": 3,
-     "raridade": "epic",
+     "nome": "Hemlock",
+     "nome_en": "Hemlock",
+     "preco": 1680,
+     "grupo": "armas",
+     "quantidade": 1,
+     "limite": null,
+     "raridade": "legendary",
      "classe": null,
-     "foto": "t-items-reagent-c-t03-l.webp"
+     "foto": "t-icon-weapons-sk-medievalassault.webp"
     },
     {
      "nome": "Fragmento da Tempestade",
@@ -50,6 +72,17 @@
      "foto": "t-items-weaponperkup-generic-l.webp"
     },
     {
+     "nome": "Ranger Deadeye",
+     "nome_en": "Ranger Deadeye",
+     "preco": 1000,
+     "grupo": "personagens",
+     "quantidade": 1,
+     "limite": null,
+     "raridade": "epic",
+     "classe": null,
+     "foto": "t-outlander-hid-outlander-zonepistol-vr-t01-l.webp"
+    },
+    {
      "nome": "PERK-UP! Raro",
      "nome_en": "Rare PERK-UP!",
      "preco": 200,
@@ -59,17 +92,6 @@
      "raridade": "rare",
      "classe": null,
      "foto": "t-items-weaponperkup-rare-l.webp"
-    },
-    {
-     "nome": "Super Shredder",
-     "nome_en": "Super Shredder",
-     "preco": 600,
-     "grupo": "armas",
-     "quantidade": 1,
-     "limite": null,
-     "raridade": "epic",
-     "classe": null,
-     "foto": "t-icon-weapons-sk-shredder.webp"
     },
     {
      "nome": "Pura Gota de Chuva",
@@ -83,15 +105,15 @@
      "foto": "t-items-reagent-c-t01-l.webp"
     },
     {
-     "nome": "Pistol Defender",
-     "nome_en": "Pistol Defender",
-     "preco": 1680,
-     "grupo": "personagens",
-     "quantidade": 1,
-     "limite": null,
-     "raridade": "legendary",
+     "nome": "Relâmpago Engarrafado",
+     "nome_en": "Lightning in a Bottle",
+     "preco": 100,
+     "grupo": "evolucao",
+     "quantidade": 10,
+     "limite": 30,
+     "raridade": "epic",
      "classe": null,
-     "foto": "t-defenders-defender-pistol2-l.webp"
+     "foto": "t-items-reagent-c-t02-l.webp"
     },
     {
      "nome": "Fluxo Raro",
@@ -105,15 +127,15 @@
      "foto": "t-items-evolverarity-rare-l.webp"
     },
     {
-     "nome": "Guardian Bull",
-     "nome_en": "Guardian Bull",
-     "preco": 1000,
-     "grupo": "personagens",
+     "nome": "Viper",
+     "nome_en": "Viper",
+     "preco": 600,
+     "grupo": "armas",
      "quantidade": 1,
      "limite": null,
      "raridade": "epic",
      "classe": null,
-     "foto": "t-constructor-hid-constructor-010-vr-t01-l.webp"
+     "foto": "t-icon-weapons-sk-tmp.webp"
     },
     {
      "nome": "Sobrevivente",
@@ -149,17 +171,6 @@
      "foto": "t-items-weaponperkup-uncommon-l.webp"
     },
     {
-     "nome": "Olho da Tempestade",
-     "nome_en": "Eye of the Storm",
-     "preco": 150,
-     "grupo": "evolucao",
-     "quantidade": 10,
-     "limite": 15,
-     "raridade": "epic",
-     "classe": null,
-     "foto": "t-items-reagent-c-t03-l.webp"
-    },
-    {
      "nome": "Fluxo Lendário",
      "nome_en": "Legendary Flux",
      "preco": 75,
@@ -169,22 +180,11 @@
      "raridade": "legendary",
      "classe": null,
      "foto": "t-items-evolverarity-legend-l.webp"
-    },
-    {
-     "nome": "Drifter",
-     "nome_en": "Drifter",
-     "preco": 1680,
-     "grupo": "armas",
-     "quantidade": 1,
-     "limite": null,
-     "raridade": "legendary",
-     "classe": null,
-     "foto": "t-icon-weapons-sk-rat-rod-bat.webp"
     }
    ]
   },
   "herois": {
-   "sig": "B.A.S.E. Kyle:2800|Black Knight Garridan:3200|Lars:1000|Lok-Bot:1000|Lynx Kassandra:3200|Machinist Mina:1000|Metal Team Leader:1000|Powerhouse:1000|Robo-Kevin:1000|Robo-Ray:1000|Samurai Scrapper:1000|Snowstrike:2800|Subzero Zenith:3200|The Ice Queen:2800",
+   "sig": "B.A.S.E. Kyle:2800|Black Knight Garridan:3200|Lars:1000|Lok-Bot:1000|Lynx Kassandra:3200|Machinist Mina:1000|Metal Team Leader:1000|Monks:2800|Powerhouse:1000|Robo-Kevin:1000|Robo-Ray:1000|Samurai Scrapper:1000|Snowstrike:2800|Subzero Zenith:3200|The Ice Queen:2800",
    "fim": "2027-01-20T21:00:00-03:00",
    "itens": [
     {
@@ -230,6 +230,17 @@
      "raridade": "legendary",
      "classe": "HERÓI",
      "foto": "snowstrike.webp"
+    },
+    {
+     "nome": "Monks",
+     "nome_en": "Monks",
+     "preco": 2800,
+     "grupo": "personagens",
+     "quantidade": null,
+     "limite": null,
+     "raridade": "legendary",
+     "classe": "NINJA",
+     "foto": "t-ninja-hid-ninja-034-toymonkey-vr-t01-l.webp"
     },
     {
      "nome": "B.A.S.E. Kyle",
