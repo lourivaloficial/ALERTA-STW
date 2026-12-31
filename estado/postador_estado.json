@@ -467,6 +467,10 @@
   "1Jdnkb1OajcPCQrKgz_Q91sSh5Xyrx3uA": {
    "nome": "31-12-2026/19h09 - Playboi Carti voltou pra loja",
    "quando": "2026-12-31T22:22:21.064254+00:00"
+  },
+  "1Hnst1bTN_c7I7rs2jjPP5CH72uQnPOpg": {
+   "nome": "31-12-2026/20h39 - De Volta Para o Futuro chegando",
+   "quando": "2026-12-31T23:52:21.918359+00:00"
   }
  },
  "avisados": {
@@ -474,14 +478,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "charlie",
-    "lavora"
-   ],
-   "2026-12-25T16:12:47.606600+00:00",
-   false
-  ],
   [
    [
     "anéis",
@@ -854,6 +850,14 @@
    ],
    "2026-12-31T22:22:34.352681+00:00",
    true
+  ],
+  [
+   [
+    "futuro",
+    "volta"
+   ],
+   "2026-12-31T23:52:35.468654+00:00",
+   false
   ]
  ],
  "textos": {
@@ -909,6 +913,7 @@
   "8385bb1acf7338d25fe8edf8f9cf2cd2948b2c8b": "31-12-2026/08h02 - Does the Fortnite New Year Event Happen Every Hour",
   "ee60e59b2e77d659155138b5aec9c06a62d05a1a": "31-12-2026/10h39 - Sauron Um Anel gameplay",
   "52ec0dc28f2943b4fe7791b6488b980cd62f6eeb": "31-12-2026/14h09 - Gatarina Neves cartao-presente",
-  "ca4f1b3d858176c9cfa0311e0dddebb3a596e779": "31-12-2026/19h09 - Playboi Carti voltou pra loja"
+  "ca4f1b3d858176c9cfa0311e0dddebb3a596e779": "31-12-2026/19h09 - Playboi Carti voltou pra loja",
+  "becd1e726279eded59a078d43d7192b1175261ef": "31-12-2026/20h39 - De Volta Para o Futuro chegando"
  }
 }
