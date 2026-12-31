@@ -463,6 +463,10 @@
   "1gnBpJq790KRRzIXDVAuI5zsvinYpguD2": {
    "nome": "31-12-2026/14h09 - Gatarina Neves cartao-presente",
    "quando": "2026-12-31T17:42:17.174415+00:00"
+  },
+  "1Jdnkb1OajcPCQrKgz_Q91sSh5Xyrx3uA": {
+   "nome": "31-12-2026/19h09 - Playboi Carti voltou pra loja",
+   "quando": "2026-12-31T22:22:21.064254+00:00"
   }
  },
  "avisados": {
@@ -470,16 +474,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "gratis",
-    "petroleiro",
-    "traje",
-    "winterfest"
-   ],
-   "2026-12-25T14:42:54.915148+00:00",
-   false
-  ],
   [
    [
     "charlie",
@@ -850,6 +844,16 @@
    ],
    "2026-12-31T17:42:28.375284+00:00",
    false
+  ],
+  [
+   [
+    "carti",
+    "loja",
+    "playboi",
+    "voltou"
+   ],
+   "2026-12-31T22:22:34.352681+00:00",
+   true
   ]
  ],
  "textos": {
@@ -904,6 +908,7 @@
   "619f39604fff9f347b091811a1f54dfaa48bb826": "30-12-2026/23h02 - Heróis Salve o Mundo",
   "8385bb1acf7338d25fe8edf8f9cf2cd2948b2c8b": "31-12-2026/08h02 - Does the Fortnite New Year Event Happen Every Hour",
   "ee60e59b2e77d659155138b5aec9c06a62d05a1a": "31-12-2026/10h39 - Sauron Um Anel gameplay",
-  "52ec0dc28f2943b4fe7791b6488b980cd62f6eeb": "31-12-2026/14h09 - Gatarina Neves cartao-presente"
+  "52ec0dc28f2943b4fe7791b6488b980cd62f6eeb": "31-12-2026/14h09 - Gatarina Neves cartao-presente",
+  "ca4f1b3d858176c9cfa0311e0dddebb3a596e779": "31-12-2026/19h09 - Playboi Carti voltou pra loja"
  }
 }
