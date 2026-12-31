@@ -451,6 +451,10 @@
   "1HaYmrjg_VC_UfIANFiX4FIxwQNNgjgiu": {
    "nome": "30-12-2026/23h02 - Heróis Salve o Mundo",
    "quando": "2026-12-31T02:12:22.707577+00:00"
+  },
+  "1kdgi98vWrvvoebVEzpGwUZB5lSQ0qL2S": {
+   "nome": "31-12-2026/08h02 - Does the Fortnite New Year Event Happen Every Hour",
+   "quando": "2026-12-31T11:22:23.553257+00:00"
   }
  },
  "avisados": {
@@ -458,14 +462,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "gesto",
-    "loja"
-   ],
-   "2026-12-25T00:22:41.420671+00:00",
-   true
-  ],
   [
    [
     "cuidado",
@@ -834,6 +830,18 @@
    ],
    "2026-12-31T02:12:35.314498+00:00",
    false
+  ],
+  [
+   [
+    "does",
+    "event",
+    "every",
+    "happen",
+    "hour",
+    "year"
+   ],
+   "2026-12-31T11:22:33.555229+00:00",
+   false
   ]
  ],
  "textos": {
@@ -885,6 +893,7 @@
   "ed510082fbf381b26c5a92c3b1b2c1e529616b30": "30-12-2026/14h09 - Five Nights at Freddys e Ben 10 nas proximas lojas",
   "58e979c100c21b28d1e913e25e799a90b457858b": "30-12-2026/14h27 - 🐺 TEASER — FORTNITE SHAKIRA (2ª LEVA)",
   "6f90ebdf2baff57a656cae3006677564ccaba858": "30-12-2026/22h05 - Loja semanal Salve o Mundo",
-  "619f39604fff9f347b091811a1f54dfaa48bb826": "30-12-2026/23h02 - Heróis Salve o Mundo"
+  "619f39604fff9f347b091811a1f54dfaa48bb826": "30-12-2026/23h02 - Heróis Salve o Mundo",
+  "8385bb1acf7338d25fe8edf8f9cf2cd2948b2c8b": "31-12-2026/08h02 - Does the Fortnite New Year Event Happen Every Hour"
  }
 }
