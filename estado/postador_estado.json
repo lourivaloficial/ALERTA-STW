@@ -443,6 +443,10 @@
   "1T1SPGuN2RlLaMreHbQJzWugjpMITfPqX": {
    "nome": "30-12-2026/14h27 - 🐺 TEASER — FORTNITE SHAKIRA (2ª LEVA)",
    "quando": "2026-12-30T17:42:23.223529+00:00"
+  },
+  "1IlChGKfAetY4MOb__n1qvI_PgvUQdj50": {
+   "nome": "30-12-2026/22h05 - Loja semanal Salve o Mundo",
+   "quando": "2026-12-31T01:12:22.812140+00:00"
   }
  },
  "avisados": {
@@ -450,14 +454,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "dobro",
-    "hours"
-   ],
-   "2026-12-24T19:22:43.912173+00:00",
-   false
-  ],
   [
    [
     "atualizacao",
@@ -825,6 +821,16 @@
    ],
    "2026-12-30T17:42:53.790400+00:00",
    true
+  ],
+  [
+   [
+    "loja",
+    "mundo",
+    "salve",
+    "semanal"
+   ],
+   "2026-12-31T01:12:40.487272+00:00",
+   false
   ]
  ],
  "textos": {
@@ -874,6 +880,7 @@
   "a55563c11ee9897ba64e2692cea940ab675edbdb": "30-12-2026/09h09 - Attack on Titan sai da loja em 31-12",
   "08ee8588a096a15b0989aa67fec9af8bdc567261": "30-12-2026/11h09 - Horas Infinitas voltam em 02-01",
   "ed510082fbf381b26c5a92c3b1b2c1e529616b30": "30-12-2026/14h09 - Five Nights at Freddys e Ben 10 nas proximas lojas",
-  "58e979c100c21b28d1e913e25e799a90b457858b": "30-12-2026/14h27 - 🐺 TEASER — FORTNITE SHAKIRA (2ª LEVA)"
+  "58e979c100c21b28d1e913e25e799a90b457858b": "30-12-2026/14h27 - 🐺 TEASER — FORTNITE SHAKIRA (2ª LEVA)",
+  "6f90ebdf2baff57a656cae3006677564ccaba858": "30-12-2026/22h05 - Loja semanal Salve o Mundo"
  }
 }
