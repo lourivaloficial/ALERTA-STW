@@ -1518,9 +1518,19 @@
     "Zippy"
    ],
    "visto": "30/12 18:58"
+  },
+  {
+   "data": "2026-12-31",
+   "entraram": [
+    "Playboi Carti",
+    "Toy Story"
+   ],
+   "onde": "loja",
+   "sairam": [],
+   "visto": "30/12 22:24"
   }
  ],
- "loja_data": "2026-12-30T00:00:00Z",
+ "loja_data": "2026-12-31T00:00:00Z",
  "loja_secoes": [
   "Attack on Titan",
   "Audi R8 ",
@@ -1546,12 +1556,14 @@
   "O Senhor dos Anéis",
   "Pacotões Vestiário Jumanji",
   "Pegue Seus Calçados",
+  "Playboi Carti",
   "Resident Evil",
   "Samurai",
   "Smiling Friends",
   "Space Jam: O Jogo do Século",
   "Street Fighter",
-  "Titãs (DC)"
+  "Titãs (DC)",
+  "Toy Story"
  ],
  "pagina": {
   "Acessórios de Veículo": 1,
