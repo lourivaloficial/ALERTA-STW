@@ -455,6 +455,10 @@
   "1kdgi98vWrvvoebVEzpGwUZB5lSQ0qL2S": {
    "nome": "31-12-2026/08h02 - Does the Fortnite New Year Event Happen Every Hour",
    "quando": "2026-12-31T11:22:23.553257+00:00"
+  },
+  "1s8lb8iznc9DDyLidr0uqudxCcuVk-be8": {
+   "nome": "31-12-2026/10h39 - Sauron Um Anel gameplay",
+   "quando": "2026-12-31T14:02:22.337857+00:00"
   }
  },
  "avisados": {
@@ -462,16 +466,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "cuidado",
-    "deseja",
-    "mais",
-    "você"
-   ],
-   "2026-12-25T12:12:39.397076+00:00",
-   false
-  ],
   [
    [
     "aneis",
@@ -842,6 +836,15 @@
    ],
    "2026-12-31T11:22:33.555229+00:00",
    false
+  ],
+  [
+   [
+    "anel",
+    "gameplay",
+    "sauron"
+   ],
+   "2026-12-31T14:02:38.970924+00:00",
+   true
   ]
  ],
  "textos": {
@@ -894,6 +897,7 @@
   "58e979c100c21b28d1e913e25e799a90b457858b": "30-12-2026/14h27 - 🐺 TEASER — FORTNITE SHAKIRA (2ª LEVA)",
   "6f90ebdf2baff57a656cae3006677564ccaba858": "30-12-2026/22h05 - Loja semanal Salve o Mundo",
   "619f39604fff9f347b091811a1f54dfaa48bb826": "30-12-2026/23h02 - Heróis Salve o Mundo",
-  "8385bb1acf7338d25fe8edf8f9cf2cd2948b2c8b": "31-12-2026/08h02 - Does the Fortnite New Year Event Happen Every Hour"
+  "8385bb1acf7338d25fe8edf8f9cf2cd2948b2c8b": "31-12-2026/08h02 - Does the Fortnite New Year Event Happen Every Hour",
+  "ee60e59b2e77d659155138b5aec9c06a62d05a1a": "31-12-2026/10h39 - Sauron Um Anel gameplay"
  }
 }
