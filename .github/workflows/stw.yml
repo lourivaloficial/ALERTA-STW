@@ -30,9 +30,14 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GDRIVE_LOGIN: ${{ secrets.GDRIVE_LOGIN }}
+      - name: Refazer as paginas do site (alertas, diarias e loja)
+        if: always()
+        continue-on-error: true
+        run: python ferramentas/paginas_site.py
       - run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
           test -f estado/stw_estado.json && git add estado/stw_estado.json
           git add docs/alertas/loja.json docs/alertas/img/loja 2>/dev/null || true
+          git add docs/alertas/index.html docs/alertas/resumos.json docs/alertas/sitemap.xml docs/diarias docs/loja docs/sitemap.xml || true
           git diff --staged --quiet || bash ferramentas/enviar_estado.sh "atualiza estado do salve o mundo"

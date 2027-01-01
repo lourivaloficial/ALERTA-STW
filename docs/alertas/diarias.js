@@ -51,7 +51,7 @@ var X={
  meup:["Seu poder (opcional)","Your power (optional)"],resolve:["Resolve {n} das suas diárias","Solves {n} of your dailies"],
  zona:["zona {z}","{z} zone"],bunker:["Bunker não é zona que dá para escolher no mapa.","Bunkers are not a zone you can pick on the map."],
  erro:["Não consegui abrir as diárias. Tente de novo.","Could not load the dailies. Try again."],
- bil:["bilhetes","tickets"],fundador:["fundador","founder"],titulo:["Diárias do Salve o Mundo – Radar STW","Save the World Daily Quests – Radar STW"]};
+ bil:["bilhetes","tickets"],fundador:["fundador","founder"]};
 function x(k,o){var v=X[k][LANG==="en"?1:0];return o?fmt(v,o):v}
 function z(k){return ZONA[k][LANG==="en"?1:0]}
 
@@ -213,6 +213,7 @@ function guia(){
   $("dGuia").innerHTML=Object.keys(G).map(function(g){return '<h4>'+G[g][LANG==="en"?1:0]+'</h4>'+LISTA.filter(function(d){return d.grupo===g}).map(function(d){return '<p><b>'+esc(nome(d))+'</b>: '+esc(pede(d))+'. '+esc(onde(d))+'</p>'}).join("")}).join("");
 }
 function desenhar(){
+  if(abaAtual!=="diarias")return;   // texto das diarias so existe na pagina das diarias
   if(!LISTA){if(erro)$("dList").innerHTML='<div class="vazio">'+x("erro")+'</div>';return}
   $("dIntro").textContent=x("intro");$("dRegra").textContent=x("sugestoes")+" "+x("regra");$("dBusca").placeholder=x("busca");$("dBusca").setAttribute("aria-label",x("busca"));
   $("dComoT").textContent=x("como");$("dGuiaT").textContent=x("guia");
@@ -223,7 +224,6 @@ function desenhar(){
   $("dGrupos").innerHTML=h;
   lista();guia();
   if(aberta&&!$("folha").hidden&&$("dDet"))detalheDiaria(aberta,true);
-  if(!$("diariasTab").hidden)document.title=x("titulo");
 }
 function frases(s){return s.split(/(?<=\.)\s+(?=\S)/)}
 function detalheDiaria(id,manter){

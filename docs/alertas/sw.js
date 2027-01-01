@@ -1,6 +1,7 @@
 // Service worker: a pagina e os icones abrem mesmo sem internet; o alertas.json sempre vai buscar o novo primeiro.
-const CACHE = "alertas-v95";
-const BASE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "favicon.ico", "favicon-32.png", "apple-touch-icon.png"];
+const CACHE = "alertas-v96";
+// este arquivo tambem roda em /diarias/ e /loja/ (importScripts): "./" e a pagina de cada um, o resto mora em /alertas/
+const BASE = ["./", ...["manifest.webmanifest", "icon-192.png", "favicon.ico", "favicon-32.png", "apple-touch-icon.png"].map(x => "../alertas/" + x)];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
@@ -18,6 +19,6 @@ self.addEventListener("fetch", e => {
     fetch(e.request, { cache: dados ? "no-store" : "no-cache" }).then(r => {
       if (r.ok && !dados) { const copia = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copia)); }
       return r;
-    }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || (dados ? Response.error() : caches.match("index.html"))))
+    }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || (dados ? Response.error() : caches.match("./"))))
   );
 });

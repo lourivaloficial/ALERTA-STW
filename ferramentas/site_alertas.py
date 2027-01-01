@@ -331,19 +331,9 @@ def frase_do_dia(publico):
 
 
 def atualizar_pagina(publico, pasta=PASTA):
-    """Troca a frase do dia entre os marcadores do index.html. Sem marcador, nao mexe."""
-    caminho = os.path.join(pasta, "index.html")
-    if not os.path.exists(caminho):
-        return
-    with open(caminho, encoding="utf-8", newline="") as f:
-        antigo = f.read()
-    frase = html.escape(frase_do_dia(publico), quote=False)
-    novo = re.sub(r"(<!--resumo:ini-->).*?(<!--resumo:fim-->)", lambda m: m[1] + frase + m[2], antigo, flags=re.S)
-    if novo == antigo:
-        return
-    with open(caminho + ".tmp", "w", encoding="utf-8", newline="") as f:
-        f.write(novo)
-    os.replace(caminho + ".tmp", caminho)
+    """Refaz as 3 paginas (alertas, diarias e loja) com o resumo do dia em texto. O alertas.json ja esta gravado."""
+    import paginas_site
+    paginas_site.gerar(pasta)
 
 
 def publicar(mundo, agora):
