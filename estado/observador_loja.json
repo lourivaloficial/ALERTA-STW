@@ -1560,25 +1560,40 @@
    "onde": "pagina",
    "sairam": [],
    "visto": "31/12 19:54"
+  },
+  {
+   "data": "2027-01-01",
+   "entraram": [
+    "De Volta Para O Futuro",
+    "Five Nights at Freddy's"
+   ],
+   "onde": "loja",
+   "sairam": [
+    "Attack on Titan",
+    "Carros ",
+    "Kingdom Hearts",
+    "Madison Beer",
+    "Pacotões Vestiário Jumanji",
+    "Street Fighter"
+   ],
+   "visto": "31/12 21:24"
   }
  ],
- "loja_data": "2026-12-31T00:00:00Z",
+ "loja_data": "2027-01-01T00:00:00Z",
  "loja_secoes": [
-  "Attack on Titan",
   "Audi R8 ",
   "Cadillac Escalade-V",
-  "Carros ",
+  "De Volta Para O Futuro",
   "Duna: Parte Três",
   "Family Guy",
   "Ferrari FXX-K EVO ",
   "Festival Invernal ",
+  "Five Nights at Freddy's",
   "Gabaritou no Visual",
   "Gestos Icônicos",
   "Gotham City",
   "Kim Kardashian",
-  "Kingdom Hearts",
   "Loja de Envelopamentos",
-  "Madison Beer",
   "Marvel",
   "Masamune",
   "Murder Drones",
@@ -1586,14 +1601,12 @@
   "Nem Suei",
   "O Esquadrão dos Mascotes",
   "O Senhor dos Anéis",
-  "Pacotões Vestiário Jumanji",
   "Pegue Seus Calçados",
   "Playboi Carti",
   "Resident Evil",
   "Samurai",
   "Smiling Friends",
   "Space Jam: O Jogo do Século",
-  "Street Fighter",
   "Titãs (DC)",
   "Toy Story"
  ],
