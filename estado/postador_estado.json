@@ -483,6 +483,10 @@
   "1qQDo5LN-WFmz6pvP8b5I7OqEqpWBYFy3": {
    "nome": "01-01-2027/16h09 - Shakira pacote vazado",
    "quando": "2027-01-01T19:16:52.618459+00:00"
+  },
+  "1FrZ_PS-WT_dvbILgWm5BUjehPo9Z27Ua": {
+   "nome": "01-01-2027/16h27 - 🛒 Nuove sezioni aggiunte al prossimo Shop!",
+   "quando": "2027-01-01T20:00:09.448681+00:00"
   }
  },
  "avisados": {
@@ -490,14 +494,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "dobro",
-    "inicio"
-   ],
-   "2026-12-26T15:42:36.682136+00:00",
-   false
-  ],
   [
    [
     "aneis",
@@ -874,6 +870,17 @@
    ],
    "2027-01-01T19:17:09.464004+00:00",
    false
+  ],
+  [
+   [
+    "aggiunte",
+    "nuove",
+    "prossimo",
+    "sezioni",
+    "shop"
+   ],
+   "2027-01-01T20:00:18.346733+00:00",
+   false
   ]
  ],
  "textos": {
@@ -933,6 +940,7 @@
   "becd1e726279eded59a078d43d7192b1175261ef": "31-12-2026/20h39 - De Volta Para o Futuro chegando",
   "7313fb538466974cee6e4291c61353d2af8606a2": "31-12-2026/21h19 - 👑 La CREW di questo mese è la prima che non contie",
   "521f3eac475e8cff5cd5a86835cbf2f9c6252e15": "01-01-2027/12h09 - Sauron em todas as partidas",
-  "bf499e433590fae698ee7cdbbd14e9822a31e2ee": "01-01-2027/16h09 - Shakira pacote vazado"
+  "bf499e433590fae698ee7cdbbd14e9822a31e2ee": "01-01-2027/16h09 - Shakira pacote vazado",
+  "be9a6cf4ed6287923b6046e06bc111acff2acbf2": "01-01-2027/16h27 - 🛒 Nuove sezioni aggiunte al prossimo Shop!"
  }
 }
