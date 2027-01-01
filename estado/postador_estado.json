@@ -475,6 +475,10 @@
   "116se74X1lF6oezSNpk5YYQvr85bbibyL": {
    "nome": "31-12-2026/21h19 - 👑 La CREW di questo mese è la prima che non contie",
    "quando": "2027-01-01T00:52:18.502568+00:00"
+  },
+  "1UquVSKYCEobc52exKUv1EKIDN2Q3kmqt": {
+   "nome": "01-01-2027/12h09 - Sauron em todas as partidas",
+   "quando": "2027-01-01T15:22:40.179169+00:00"
   }
  },
  "avisados": {
@@ -482,15 +486,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "hogwarts",
-    "loja",
-    "voltou"
-   ],
-   "2026-12-26T01:21:11.081978+00:00",
-   false
-  ],
   [
    [
     "twitter"
@@ -864,6 +859,15 @@
    ],
    "2027-01-01T00:52:32.795436+00:00",
    false
+  ],
+  [
+   [
+    "partidas",
+    "sauron",
+    "todas"
+   ],
+   "2027-01-01T15:22:59.674664+00:00",
+   false
   ]
  ],
  "textos": {
@@ -921,6 +925,7 @@
   "52ec0dc28f2943b4fe7791b6488b980cd62f6eeb": "31-12-2026/14h09 - Gatarina Neves cartao-presente",
   "ca4f1b3d858176c9cfa0311e0dddebb3a596e779": "31-12-2026/19h09 - Playboi Carti voltou pra loja",
   "becd1e726279eded59a078d43d7192b1175261ef": "31-12-2026/20h39 - De Volta Para o Futuro chegando",
-  "7313fb538466974cee6e4291c61353d2af8606a2": "31-12-2026/21h19 - 👑 La CREW di questo mese è la prima che non contie"
+  "7313fb538466974cee6e4291c61353d2af8606a2": "31-12-2026/21h19 - 👑 La CREW di questo mese è la prima che non contie",
+  "521f3eac475e8cff5cd5a86835cbf2f9c6252e15": "01-01-2027/12h09 - Sauron em todas as partidas"
  }
 }
