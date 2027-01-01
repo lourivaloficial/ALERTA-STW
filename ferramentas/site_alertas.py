@@ -248,32 +248,56 @@ def vbucks_do_dia(publico):
     return sum(int(x.get("vbucks") or 0) for x in publico.get("vbucks") or [])
 
 
+def alertas_do_dia(publico):
+    """Quantos alertas de V-Bucks o dia teve (um por missao de minichefe; hoje cada um paga 50)."""
+    return sum(int(x.get("quantidade") or 1) for x in publico.get("vbucks") or [])
+
+
+ANO_INICIAL = 2027      # primeiro ano somado inteiro pelo robo; 2026 e levantamento da comunidade (texto fixo no site)
+
+
+def somar_anos(dias, alertas):
+    """{"2027": {inicio, ultimo, dias, alertas, total}}: sempre refeito a partir dos dias, nunca somado por cima.
+    Por isso rodar a coleta de novo nao dobra, e corrigir um dia corrige o ano."""
+    anos = {}
+    for dia in sorted(dias):
+        if int(dia[:4]) < ANO_INICIAL:
+            continue
+        a = anos.setdefault(dia[:4], {"inicio": f"{dia[:4]}-01-01", "ultimo": dia, "dias": 0, "alertas": 0, "total": 0})
+        a["ultimo"] = dia
+        a["dias"] += 1
+        a["alertas"] += alertas.get(dia, 0)
+        a["total"] += dias[dia]
+    return anos
+
+
 def atualizar_contador(publico, pasta=PASTA):
-    """Livro-caixa dos V-Bucks que os alertas deram: vbucks.json {"inicio", "dias": {AAAA-MM-DD: total}}.
+    """Livro-caixa dos V-Bucks que os alertas deram: vbucks.json
+    {"inicio", "dias": {AAAA-MM-DD: total}, "alertas": {AAAA-MM-DD: quantidade}, "anos": {...}}.
     Nunca e apagado (o historico guarda so 30 dias). O dia vale pela ultima versao publicada; dia que nao
     passou pelo robo nao entra (nada inventado)."""
     caminho = os.path.join(pasta, CONTADOR)
-    try:
-        led = json.load(open(caminho, encoding="utf-8"))
-        dias = dict(led.get("dias") or {})
-    except (OSError, ValueError):
-        dias = {}
+    led = {}
+    if os.path.exists(caminho):                          # arquivo estragado: para aqui (erro), nunca recomeca do zero
+        with open(caminho, encoding="utf-8") as f:
+            led = json.load(f)
+    dias, alertas = dict(led.get("dias") or {}), dict(led.get("alertas") or {})
     hist = os.path.join(pasta, HISTORICO)
-    if os.path.isdir(hist):                              # primeira vez: aproveita os dias ja guardados
+    if os.path.isdir(hist):                              # dia que falta no livro e ainda esta guardado entra
         for nome in os.listdir(hist):
-            if re.fullmatch(r"\d{4}-\d\d-\d\d\.json", nome) and nome[:-5] not in dias:
+            dia = nome[:-5]
+            if re.fullmatch(r"\d{4}-\d\d-\d\d\.json", nome) and (dia not in dias or dia not in alertas):
                 try:
-                    d = json.load(open(os.path.join(hist, nome), encoding="utf-8"))
-                    dias[d["data"]] = vbucks_do_dia(d)
+                    with open(os.path.join(hist, nome), encoding="utf-8") as f:
+                        d = json.load(f)
+                    dias[dia], alertas[dia] = vbucks_do_dia(d), alertas_do_dia(d)
                 except (OSError, ValueError, KeyError):
                     pass
-    dias[publico["data"]] = vbucks_do_dia(publico)
-    novo = {"inicio": min(dias), "dias": dict(sorted(dias.items()))}
-    try:
-        if json.load(open(caminho, encoding="utf-8")) == novo:
-            return
-    except (OSError, ValueError):
-        pass
+    dias[publico["data"]], alertas[publico["data"]] = vbucks_do_dia(publico), alertas_do_dia(publico)
+    novo = {"inicio": min(dias), "dias": dict(sorted(dias.items())), "alertas": dict(sorted(alertas.items())),
+            "anos": somar_anos(dias, alertas)}
+    if led == novo:
+        return
     with open(caminho + ".tmp", "w", encoding="utf-8") as f:
         json.dump(novo, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(caminho + ".tmp", caminho)
