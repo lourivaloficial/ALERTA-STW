@@ -16,10 +16,11 @@ GENERICAS = {"clube fortnite e passes", "escolhas selecionadas", "os mais vendid
 # itemshop.gg publica as secoes de amanha antes das 21h (uso livre, desde que o post mostre o link deles).
 URL_AMANHA = "https://itemshop.gg/api/v1/shop/fortnite"
 CREDITO = 'Prévia: <a href="https://itemshop.gg/fortnite">itemshop.gg</a>'
-# Regra do dono: antes das 21h so vai skin CONFIRMADA (a previa acima, conjunto pequeno ou skin com o nome
-# da colecao). Nada de chutar quem volta: ja anunciou skin que nao veio. Sem certeza, a colecao so vai na lista.
+# Regra do dono: antes das 21h so vai skin CONFIRMADA (a previa acima, ou conjunto que sempre volta inteiro, ver
+# voltam_juntas). Nada de chutar quem volta: ja anunciou skin que nao veio. Sem certeza, a colecao so vai na lista.
+# Regra de 01/01/2027: faixa so com texto e fundo nunca vai ao grupo; sem arte, a colecao fica so na lista.
 ULTIMA_RODADA = (20, 49)  # o robo roda a cada 5 min: se ate aqui nada saiu, avisa o dono uma vez
-MAX_CONJUNTO = 3          # conjunto maior que isso: nao da para saber quais skins vem
+CARROS = "aqueca os motores"   # categoria das secoes de carro na pagina da Epic: nelas nao vem skin
 
 
 def ler_json(url):
@@ -51,6 +52,7 @@ def ja_estavam(dia):
         return set()
 
 
+DE_CARRO = set()          # chaves das secoes de carro do dia (De Volta Para o Futuro veio so com o carro, sem Marty e Doc)
 CONTINUAM = set()         # chaves das colecoes que ja estavam na loja e ganham item novo (vao com "itens novos")
 
 
@@ -63,12 +65,15 @@ def secoes_novas(paginas, dia):
     CONTINUAM.clear()
     CONTINUAM.update(antigas & com_item)
     antigas -= com_item
+    DE_CARRO.clear()
     for s in paginas:
         nome = (s.get("displayName") or "").strip()
         datas = {x for x in inicios(s, set()) if x > "2023-01-01"}     # 2023-01-01 e data de enfeite da Epic
         if (nome and nome.lower() not in GENERICAS and datas and min(datas) == dia and marca.chave(nome) not in antigas
                 and nome not in [n for n, _, _ in out]):
             md = s.get("metadata") or {}
+            if marca.chave(s.get("category") or "") == CARROS:
+                DE_CARRO.add(marca.chave(nome))
             out.append((nome, len(md.get("offerGroups") or []), (md.get("background") or {}).get("customTexture")))
     return out
 
@@ -104,6 +109,13 @@ def amanha(futuras=True, dia=None):
         return {}
 
 
+def voltam_juntas(pecas):
+    """True se TODAS as pecas do conjunto estavam na loja na ultima vez: conjunto assim volta inteiro (Five Nights,
+    Kingdom Hearts, Hogwarts). Se uma ficou de fora ou nunca foi vendida, nao da para saber quais vem."""
+    ultimas = {max((h[:10] for h in c.get("shopHistory") or []), default="") for c in pecas}
+    return len(ultimas) == 1 and "" not in ultimas
+
+
 def figuras(nome, itens, atual):
     """Devolve (tipo, [urls]) da arte da colecao. tipo: "skins", "itens" ou "" (so o nome)."""
     br = itens.get("br") or []
@@ -118,7 +130,7 @@ def figuras(nome, itens, atual):
             if c["name"] not in vistos:
                 vistos.add(c["name"])
                 urls.append(img(c))
-        return ("skins", urls) if len(urls) <= MAX_CONJUNTO else ("", [])
+        return ("skins", urls) if voltam_juntas(conjunto) else ("", [])
     carros = [c for c in (itens.get("cars") or []) if marca.chave(c.get("name") or "") == alvo]
     if carros:
         im = carros[0].get("images") or {}
@@ -198,14 +210,14 @@ def main():
     faltam = [n for n, _, _ in novas if marca.chave(n) not in previa]
     print("sem previa ainda:", faltam)
     # a previa sai entre 16h e 20h: espera ate 20:15 para nao postar pela metade. Dali em diante posta com o que tiver:
-    # skin confirmada no catalogo oficial; sem confirmacao, a logo ou o nome no fundo da Epic; em ultimo caso, a lista
+    # skin, carro ou item confirmado no catalogo oficial; sem arte confirmada, a colecao fica so na lista
     if faltam and not teste and not forcar and not refazer and (agora.hour, agora.minute) < (20, 15):
         return
     caiu, sem_arte = [], []
     catalogo = buscar_ate(URL_ITENS, lambda d: d["data"], caiu, "catálogo da Fortnite-API") or {}
     try:
         import cartoes
-        imagens, _ = cartoes.montar(dia, novas, previa, catalogo, atual["entries"], so_nome=True)
+        imagens, _ = cartoes.montar(dia, novas, previa, catalogo, atual["entries"], conferir=True)
         sem_arte = list(cartoes.FALHAS)
     except Exception as e:                               # a lista escrita sai mesmo sem as imagens
         print("falha nas imagens:", repr(e))
@@ -216,7 +228,7 @@ def main():
         motivos.append("O itemshop.gg não trouxe a loja de amanhã. Usei a página oficial da Epic e o catálogo da Fortnite-API. "
                        "Coleção que continua com item novo pode ficar de fora.")
     if sem_arte:
-        motivos.append("Sem skin confirmada, foram com a logo ou o nome no fundo oficial: " + ", ".join(sem_arte) + ".")
+        motivos.append("Sem arte confirmada, ficaram só na lista escrita: " + ", ".join(sem_arte) + ".")
     if caiu:
         motivos.append("Falhou: " + ", ".join(caiu) + "." + ("" if imagens else " Saiu só a lista escrita."))
     texto = legenda(novas, dia)

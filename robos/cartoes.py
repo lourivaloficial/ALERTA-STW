@@ -8,7 +8,7 @@ import os, sys
 from datetime import date, timedelta
 
 import loja, marca, loja_nova as arte, proxima_loja as px, faixas
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 W, H = 1080, 1350
 ORDEM = ("Outfit", "Pickaxe", "Back Bling", "Glider", "Wrap", "Emote", "Sidekick")
@@ -31,7 +31,7 @@ def itens_da_secao(secao, catalogo):
     if not out.get("Outfit") and carros:               # secao de carro: a arte do carro
         out = {}
     if not out:                                        # carro, instrumento...: a arte da propria oferta
-        for o in carros or secao.get("items") or []:
+        for o in carros or [o for o in secao.get("items") or [] if not (o.get("type") or "").startswith("Jam Track")]:   # capa de musica nao e arte da colecao
             im = o.get("images") or {}
             u = im.get("render") or im.get("card")
             if u:
@@ -95,15 +95,72 @@ def vazados(nome, catalogo, dia):
 
 
 def sem_previa(nome, catalogo, ofertas, dia=None):
-    """Sem a previa da colecao: so skin confirmada (conjunto pequeno ou skin com o nome dela) ou vazada no catalogo."""
+    """Sem a previa da colecao: skin do conjunto que volta inteiro, skin com o nome dela, o que vazou no catalogo ou,
+    em ultimo caso, os itens do conjunto. Secao de carro: so o carro. {} = nada confirmado."""
+    alvo = marca.chave(nome)
+    if alvo in px.DE_CARRO:
+        return carro_do_catalogo(alvo, catalogo)
     tipo, urls = px.figuras(nome, catalogo, ofertas)
     if tipo == "skins" and urls:
         return {"Outfit": urls}
     pelo_nome = [c for c in catalogo.get("br") or [] if c["type"]["value"] in ("outfit", "sidekick")
                  and marca.chave(faixas.curto(c.get("name"))) == marca.chave(nome) and (c.get("images") or {}).get("featured")]
-    if pelo_nome:
-        return {"Outfit": [pelo_nome[-1]["images"]["featured"]]}
-    return vazados(nome, catalogo, dia) if dia else {}
+    if pelo_nome:                                      # as irmas (conjunto ou nome) tambem contam: Sabrina Noel veio sem a Sabrina
+        conj = (pelo_nome[-1].get("set") or {}).get("value")
+        irmas = [c for c in catalogo.get("br") or [] if c["type"]["value"] in ("outfit", "sidekick")
+                 and ((c.get("set") or {}).get("value") == conj if conj else alvo.split()[0] in marca.chave(c["name"]).split())]
+        if px.voltam_juntas(irmas):
+            return {"Outfit": [pelo_nome[-1]["images"]["featured"]]}
+    return (vazados(nome, catalogo, dia) if dia else {}) or itens_do_conjunto(alvo, catalogo)
+
+
+def carro_do_catalogo(alvo, catalogo):
+    """O carro com o nome da secao, se ja foi vendido: antes da primeira venda o catalogo so tem um aviso rosa."""
+    for c in catalogo.get("cars") or []:
+        u = (c.get("images") or {}).get("large")
+        if (c.get("type") or {}).get("value") == "body" and u and c.get("shopHistory") and f" {alvo} " in f" {marca.chave(c['name'])} ":
+            return {"Carro": [u]}
+    return {}
+
+
+def itens_do_conjunto(alvo, catalogo):
+    """Conjunto sem skin nenhuma (Angry Birds): os itens dele, se na ultima vez vieram todos juntos."""
+    conj = [c for c in catalogo.get("br") or [] if marca.chave((c.get("set") or {}).get("value") or "") == alvo]
+    pecas = [c for c in conj if c["type"]["value"] in TIPO_ORDEM]
+    if not pecas or any(c["type"]["value"] == "outfit" for c in conj) or not px.voltam_juntas(pecas):
+        return {}
+    out = {}
+    for c in sorted(pecas, key=lambda c: list(TIPO_ORDEM).index(c["type"]["value"])):
+        im = c.get("images") or {}
+        u = im.get("featured") or im.get("icon")
+        if u:
+            out.setdefault(TIPO_ORDEM[c["type"]["value"]], []).append(u)
+    return out
+
+
+def carro_inteiro(im):
+    """A imagem do catalogo corta o carro na direita: a beirada se dissolve no fundo. Sobra embaixo: nao encosta no rodape."""
+    im = arte.apara(im.convert("RGBA"))
+    some = Image.new("L", (im.width, 1), 255)
+    fim = round(im.width * 0.22)
+    for i in range(fim):
+        some.putpixel((im.width - 1 - i, 0), 255 * i // fim)
+    im.putalpha(ImageChops.multiply(im.getchannel("A"), some.resize(im.size)))
+    tela = Image.new("RGBA", (im.width, round(im.height * 1.45)))
+    tela.paste(im, (0, 0))
+    return tela
+
+
+def tem_arte(faixa_pronta, url_fundo):
+    """Confere a faixa pronta: o meio (onde fica o personagem) tem que ser diferente do fundo puro."""
+    alto = faixa_pronta.height
+    faixas.FAIXA = alto
+    meio = (440, 10, 640, alto - 10)
+    a, b = (i.convert("RGB").crop(meio) for i in (faixa_pronta, faixas.fundo_oficial(url_fundo)))
+    dif = ImageChops.difference(a, b).convert("L").point(lambda v: 255 if v > 24 else 0)
+    parte = dif.histogram()[255] / (dif.width * dif.height)
+    print(f"arte no meio da faixa: {parte:.0%}")
+    return parte >= ARTE_MIN
 
 
 def fundo_carro(url, alto):
@@ -152,6 +209,8 @@ def tira(nome, url_fundo, itens, rotulo, alto, primeira, ultima):
         figs = [faixas.so_o_corpo(arte.apara(f)) for f in (arte.baixa(u) for u in itens["Outfit"][:2]) if f is not None]
     elif itens.get("Outros"):
         pronto = faixas.fundo_carro_cartaz(itens["Outros"][0]) if cheia else fundo_carro(itens["Outros"][0], alto)
+    elif itens.get("Carro"):
+        figs = [carro_inteiro(f) for f in [arte.baixa(itens["Carro"][0])] if f is not None]
     else:                                              # sem skin nem carro: ate dois itens (gestos...)
         figs = [quadrado(arte.apara(f.convert("RGBA"))) for f in (arte.baixa(u) for t in itens for u in itens[t][:2])
                 if f is not None][:2]
@@ -177,6 +236,7 @@ def tira(nome, url_fundo, itens, rotulo, alto, primeira, ultima):
                         primeira, ultima, pronto)
 
 
+ARTE_MIN = 0.12    # parte do meio da faixa que o personagem (ou item) cobre; abaixo disso a faixa esta vazia
 ESCALA_RUIM = []   # cartazes com a skin fora de 70 a 85% da altura (a conferencia do Drive avisa)
 FALHAS = []        # colecoes que ficaram sem arte neste ciclo (o Drive marca no secoes.txt)
 SEM_BANNER = {"musica", "musicas", "calcados", "sapatos", "tenis", "nike", "gesto", "gestos", "danca", "dancas", "emote", "emotes"}
@@ -224,11 +284,11 @@ def story(trio, rotulo, n, total):
     return arte.jpg(im, 95)
 
 
-def montar(dia, novas, previa, catalogo, ofertas, instagram=False, stories=None, da_loja=None, cartazes=None, so_nome=False):
+def montar(dia, novas, previa, catalogo, ofertas, instagram=False, stories=None, da_loja=None, cartazes=None, conferir=False):
     """novas = [(nome, abas, fundo)]; previa = {chave do nome: secao do itemshop.gg}.
     Devolve ([jpg com ate 3 colecoes], [(nome, jpg da colecao sozinha)]).
     cartazes=[] recebe [(nome, jpg 1080x1350)]: cada colecao sozinha, em pe (pasta Separadas 4x5).
-    so_nome=True: colecao sem item confirmado entra com a logo ou o nome no fundo oficial, sem skin chutada.
+    conferir=True (previa): desenha cada faixa antes e tira as que sairam sem personagem ou item (ficam em FALHAS).
     Com stories=[] tambem enche essa lista com as versoes 1080x1920 (uma por imagem do feed)."""
     FALHAS.clear()
     ESCALA_RUIM.clear()
@@ -247,12 +307,18 @@ def montar(dia, novas, previa, catalogo, ofertas, instagram=False, stories=None,
         else:
             secao = previa.get(marca.chave(nome))
             itens = (itens_da_secao(secao, catalogo) if secao else {}) or sem_previa(nome, catalogo, ofertas, dia)
+        if itens and conferir:
+            try:
+                boa = tem_arte(tira(nome, url, itens, rotulo, 450, True, True), url)
+            except Exception as e:
+                print("faixa nao saiu:", nome, repr(e))
+                boa = False
+            if not boa:
+                print("faixa vazia, fora das imagens:", nome)
+                FALHAS.append(nome)
+                continue
         if itens:
             tiras.append((nome, url, itens))
-        elif so_nome:
-            print("so nome e fundo (nada confirmado):", nome)
-            FALHAS.append(nome)
-            tiras.append((nome, url, {}))
         else:
             print("sem imagem:", nome)
             FALHAS.append(nome)
