@@ -1577,6 +1577,43 @@
     "Street Fighter"
    ],
    "visto": "31/12 21:24"
+  },
+  {
+   "abas": {
+    "Acessórios de Veículo": [
+     1,
+     2
+    ],
+    "Gabaritou no Visual": [
+     7,
+     6
+    ],
+    "Gestos Icônicos": [
+     3,
+     6
+    ],
+    "Pegue Seus Calçados": [
+     3,
+     6
+    ]
+   },
+   "alterada": "2027-01-01T19:08:43.254Z",
+   "novas": {
+    "Behemoth": 1,
+    "Ford Mustang Shelby GT350R ": 1,
+    "Hazbin Hotel": 5,
+    "Star Wars": 6
+   },
+   "onde": "pagina",
+   "sairam": [
+    "Attack on Titan",
+    "Carros ",
+    "Kingdom Hearts",
+    "Madison Beer",
+    "Pacotões Vestiário Jumanji",
+    "Street Fighter"
+   ],
+   "visto": "01/01 16:12"
   }
  ],
  "loja_data": "2027-01-01T00:00:00Z",
@@ -1611,11 +1648,10 @@
   "Toy Story"
  ],
  "pagina": {
-  "Acessórios de Veículo": 1,
-  "Attack on Titan": 3,
+  "Acessórios de Veículo": 2,
   "Audi R8 ": 1,
+  "Behemoth": 1,
   "Cadillac Escalade-V": 1,
-  "Carros ": 1,
   "Clube Fortnite e Passes": 6,
   "De Volta Para O Futuro": 1,
   "Duna: Parte Três": 3,
@@ -1624,13 +1660,13 @@
   "Ferrari FXX-K EVO ": 1,
   "Festival Invernal ": 16,
   "Five Nights at Freddy's": 5,
-  "Gabaritou no Visual": 7,
-  "Gestos Icônicos": 3,
+  "Ford Mustang Shelby GT350R ": 1,
+  "Gabaritou no Visual": 6,
+  "Gestos Icônicos": 6,
   "Gotham City": 6,
+  "Hazbin Hotel": 5,
   "Kim Kardashian": 5,
-  "Kingdom Hearts": 6,
   "Loja de Envelopamentos": 2,
-  "Madison Beer": 4,
   "Marvel": 12,
   "Masamune": 1,
   "Murder Drones": 4,
@@ -1641,14 +1677,13 @@
   "OS MAIS VENDIDOS DE HOJE": 1,
   "Oferta de Boas-vindas": 1,
   "Ofertas e Pacotões Especiais": 7,
-  "Pacotões Vestiário Jumanji": 4,
-  "Pegue Seus Calçados": 3,
+  "Pegue Seus Calçados": 6,
   "Playboi Carti": 3,
   "Resident Evil": 4,
   "Samurai": 1,
   "Smiling Friends": 3,
   "Space Jam: O Jogo do Século": 3,
-  "Street Fighter": 6,
+  "Star Wars": 6,
   "Titãs (DC)": 7,
   "Toy Story": 5
  }
