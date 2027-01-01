@@ -29,7 +29,8 @@ var X={
  dica:["Dica para ir mais rápido","Tip to go faster"], semf:["sem Fundador: só bilhetes ({n})","without Founder: tickets only ({n})"],resist:["Pra só fechar a diária, a Resistência rende mais: as primeiras ondas já vêm cheias de carcaça. Se você também quer recurso, segue as missões recomendadas aqui em cima.","Just want to finish the daily? Endurance pays off more: the first waves already come full of husks. If you also want resources, follow the missions recommended above."],voltar:["Voltar à diária","Back to the daily"],desfazer:["Desfazer","Undo"],confirma:["Tirar da lista e perder o progresso?","Remove it and lose your progress?"],
  regra:["Chega 1 diária por dia, dá para guardar 3 e trocar 1. Além do valor abaixo, a diária dá ouro e XP do Passe.","You get 1 daily per day, can hold 3 and replace 1. Dailies also give gold and Battle Pass XP."],
  suas:["Suas diárias","Your dailies"],todas:["As {n} diárias","All {n} dailies"],todos:["Todas","All"],busca:["Buscar diária (ex.: urso, bombeiro)","Search daily (e.g. teddy, fire truck)"],
- nada:["Nenhuma diária com essa busca.","No daily matches that search."],
+ nada:["Nenhuma diária com “{b}”.","No daily matches “{b}”."],nadag:["Nenhuma diária com “{b}” em {g}.","No daily matches “{b}” in {g}."],limpar:["Limpar busca","Clear search"],limpart:["Limpar todos","Clear all"],
+ parte:["{n} de {t} diárias, neste filtro","{n} of {t} dailies, in this filter"],parecido:["Nada exato para “{b}”. Mostrando parecidas.","No exact match for “{b}”. Showing similar ones."],
  marcar:["É a minha","It's mine"],marcada:["Marcada","Marked"],tirar:["Tirar da lista","Remove"],concluir:["Concluir","Complete"],feita:["Diária concluída ✓","Daily completed ✓"],
  cheio:["Você já marcou 3. Conclua ou tire uma para marcar outra.","You already marked 3. Complete or remove one first."],
  onde:["Onde achar","Where to find"],est:["Costuma levar {e} missões (estimativa de jogadores).","Usually takes {e} missions (players' estimate)."],
@@ -193,13 +194,21 @@ function bloco(d){
 function minha(d){
   return '<div class="d-card g-'+d.grupo+'"><button type="button" class="d-linha" data-abre="'+d.id+'"><span class="d-mini">'+mini(d)+'</span><span><b>'+esc(curtoMinha(d))+'</b><span>'+esc(tarefa(d))+'</span><em>'+x("ver_onde")+' ›</em></span></button>'+progresso(d)+'</div>';
 }
+function alvoD(d){return norm([d.nome_en,d.nome_pt,d.curto,d.curto_en,d.pede,d.pede_en].join(" "))}
 function lista(){
-  var b=sem(busca.toLowerCase());
-  var L=LISTA.filter(function(d){return(!grupo||d.grupo===grupo)&&(!b||sem([d.nome_en,d.nome_pt,d.curto,d.pede,d.pede_en].join(" ").toLowerCase()).indexOf(b)>=0)});
+  var ps=norm(busca).split(" ").filter(Boolean),parecido=false;
+  var doGrupo=LISTA.filter(function(d){return !grupo||d.grupo===grupo});
+  var L=doGrupo.filter(function(d){var a=alvoD(d);return ps.every(function(w){return a.indexOf(w)>=0})});
+  if(!L.length&&ps.length){   // erro de digitacao: aceita 1 letra errada (2 em palavra comprida)
+    L=doGrupo.filter(function(d){var v=alvoD(d).split(" ");return ps.every(function(w){return v.some(function(u){return u.indexOf(w)>=0||w.length>3&&dist(w,u)<=(w.length>7?2:1)})})});parecido=L.length>0}
   var h="";
   Object.keys(G).forEach(function(g){var l=L.filter(function(d){return d.grupo===g});if(l.length)h+='<h3>'+G[g][LANG==="en"?1:0]+' <span class="d-n">'+l.length+'</span></h3><div class="d-grid">'+l.map(bloco).join("")+'</div>'});
-  $("dList").innerHTML=h||'<div class="vazio">'+x("nada")+'</div>';
+  if(parecido)h='<p class="res">'+x("parecido",{b:esc(busca)})+'</p>'+h;
+  var fil=!!(busca||grupo);
+  $("dTit").innerHTML=fil?x("parte",{n:L.length,t:LISTA.length})+' <button type="button" class="chip" data-limpa="tudo">'+x("limpart")+' ✕</button>':x("todas",{n:LISTA.length});
+  $("dList").innerHTML=h||'<div class="vazio">'+x(grupo?"nadag":"nada",{b:esc(busca),g:grupo?G[grupo][LANG==="en"?1:0]:""})+'<button type="button" class="mais" data-limpa="busca">'+x("limpar")+'</button></div>';
 }
+function poe(g,b){grupo=G[g]?g:"";busca=b.trim().slice(0,60);if($("dBusca").value.trim()!==busca)$("dBusca").value=busca}
 function guia(){
   $("dGuia").innerHTML=Object.keys(G).map(function(g){return '<h4>'+G[g][LANG==="en"?1:0]+'</h4>'+LISTA.filter(function(d){return d.grupo===g}).map(function(d){return '<p><b>'+esc(nome(d))+'</b>: '+esc(pede(d))+'. '+esc(onde(d))+'</p>'}).join("")}).join("");
 }
@@ -210,7 +219,6 @@ function desenhar(){
   $("dPremio").innerHTML=icones(x("premio"));
   var minhas=S.m.map(porId).filter(Boolean);
   $("dMinhas").innerHTML=minhas.length?'<h3>'+x("suas")+' <span class="d-n">'+minhas.length+'/'+MAX+'</span></h3><div class="d-minhas">'+minhas.map(minha).join("")+'</div>':"";
-  $("dTit").textContent=x("todas",{n:LISTA.length});
   var h="";[""].concat(Object.keys(G)).forEach(function(g){h+='<button type="button" class="chip'+(grupo===g?" on":"")+'" aria-pressed="'+(grupo===g)+'" data-g="'+g+'">'+(g?G[g][LANG==="en"?1:0]:x("todos"))+'</button>'});
   $("dGrupos").innerHTML=h;
   lista();guia();
@@ -274,7 +282,7 @@ function remover(id){
 function mudaProg(id,v){var d=porId(id);S.p[id]=Math.max(0,Math.min(d.quantidade,Math.round(v)||0));salvar()}
 // ---- botao voltar do celular: fecha a folha, ou volta da missao para a diaria ----
 function abrir(id){
-  var st=history.state;
+  gravaURL();var st=history.state;
   if(st&&st.diaria)history.replaceState({diaria:id},"");else history.pushState({diaria:id},"");
   detalheDiaria(id);
 }
@@ -307,7 +315,8 @@ function clique(ev){
 }
 $("diariasTab").addEventListener("click",function(ev){
   if(clique(ev))return;var el;
-  if((el=ev.target.closest("[data-g]"))){grupo=el.dataset.g;desenhar()}
+  if((el=ev.target.closest("[data-g]"))){grupo=el.dataset.g;desenhar();gravaURL()}
+  else if((el=ev.target.closest("[data-limpa]"))){poe(el.dataset.limpa==="tudo"?"":grupo,"");desenhar();gravaURL()}
 });
 $("folha").addEventListener("click",function(ev){if($("dDet")||ev.target.closest(".d-voltar"))clique(ev)});
 document.addEventListener("change",function(ev){
@@ -315,8 +324,8 @@ document.addEventListener("change",function(ev){
   if(p){mudaProg(p.dataset.id,el.value);desenhar()}
   else if(el.id==="dPoder"){var v=Math.round(Number(el.value));S.poder=v>=1?Math.min(v,160):null;salvar();detalheDiaria(aberta,true)}
 });
-$("dBusca").addEventListener("input",function(){busca=this.value.trim();if(LISTA)lista()});
+$("dBusca").addEventListener("input",function(){busca=this.value.trim();if(LISTA)lista();marcaURL()});
 fetch("diarias.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){LISTA=d;try{localStorage.setItem("diarias2",JSON.stringify(d))}catch(err){}desenhar()})
  .catch(function(){try{LISTA=JSON.parse(localStorage.getItem("diarias2"))}catch(err){}erro=!LISTA;desenhar()});
-return{desenhar:desenhar};
+return{desenhar:desenhar,filtro:function(){return{grupo:grupo,busca:busca}},aplicar:function(g,b){if(g===grupo&&b===busca)return;poe(g,b);if(LISTA)desenhar()}};
 })();

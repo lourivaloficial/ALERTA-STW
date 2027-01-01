@@ -1,5 +1,5 @@
 // Service worker: a pagina e os icones abrem mesmo sem internet; o alertas.json sempre vai buscar o novo primeiro.
-const CACHE = "alertas-v94";
+const CACHE = "alertas-v95";
 const BASE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "favicon.ico", "favicon-32.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
