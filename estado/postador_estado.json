@@ -471,6 +471,10 @@
   "1Hnst1bTN_c7I7rs2jjPP5CH72uQnPOpg": {
    "nome": "31-12-2026/20h39 - De Volta Para o Futuro chegando",
    "quando": "2026-12-31T23:52:21.918359+00:00"
+  },
+  "116se74X1lF6oezSNpk5YYQvr85bbibyL": {
+   "nome": "31-12-2026/21h19 - 👑 La CREW di questo mese è la prima che non contie",
+   "quando": "2027-01-01T00:52:18.502568+00:00"
   }
  },
  "avisados": {
@@ -478,15 +482,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "anéis",
-    "senhor",
-    "viaja"
-   ],
-   "2026-12-25T18:02:46.913562+00:00",
-   true
-  ],
   [
    [
     "hogwarts",
@@ -858,6 +853,17 @@
    ],
    "2026-12-31T23:52:35.468654+00:00",
    false
+  ],
+  [
+   [
+    "contie",
+    "crew",
+    "mese",
+    "prima",
+    "questo"
+   ],
+   "2027-01-01T00:52:32.795436+00:00",
+   false
   ]
  ],
  "textos": {
@@ -914,6 +920,7 @@
   "ee60e59b2e77d659155138b5aec9c06a62d05a1a": "31-12-2026/10h39 - Sauron Um Anel gameplay",
   "52ec0dc28f2943b4fe7791b6488b980cd62f6eeb": "31-12-2026/14h09 - Gatarina Neves cartao-presente",
   "ca4f1b3d858176c9cfa0311e0dddebb3a596e779": "31-12-2026/19h09 - Playboi Carti voltou pra loja",
-  "becd1e726279eded59a078d43d7192b1175261ef": "31-12-2026/20h39 - De Volta Para o Futuro chegando"
+  "becd1e726279eded59a078d43d7192b1175261ef": "31-12-2026/20h39 - De Volta Para o Futuro chegando",
+  "7313fb538466974cee6e4291c61353d2af8606a2": "31-12-2026/21h19 - 👑 La CREW di questo mese è la prima che non contie"
  }
 }
