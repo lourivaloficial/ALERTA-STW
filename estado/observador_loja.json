@@ -1632,9 +1632,16 @@
     "Smiling Friends"
    ],
    "visto": "01/01 21:22"
+  },
+  {
+   "data": "2027-01-02",
+   "entraram": [],
+   "onde": "loja",
+   "sairam": [],
+   "visto": "02/01 00:29"
   }
  ],
- "loja_data": "2027-01-02T00:00:00Z",
+ "loja_data": "2027-01-02T03:00:00Z",
  "loja_secoes": [
   "Audi R8 ",
   "Behemoth",
