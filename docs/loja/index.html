@@ -315,6 +315,12 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 .rodape b{color:#ffd21f}
 .tg{display:inline-block;background:#229ed9;color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:11px 22px;margin:6px 0}
 .mini{font-size:12px;color:#93c5fd}
+.pixb{background:none;border:0;color:#93c5fd;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:12px;cursor:pointer}
+.pix{max-width:320px;margin:4px auto 14px;background:rgba(7,12,46,.72);border:1px solid #4f78cc;border-radius:16px;padding:16px}
+.pix[hidden]{display:none}
+.pix svg{display:block;width:200px;height:200px;margin:0 auto;background:#fff;border-radius:10px}
+.pix code{display:block;font-size:12px;line-height:1.5;word-break:break-all;user-select:all;-webkit-user-select:all;color:#dbeafe;text-align:left}
+.pixcp{margin-top:12px;background:#1d4ed8;border:0;border-radius:999px;color:#fff;font:inherit;font-weight:700;padding:11px 20px;cursor:pointer}
 .instalar,.reabrir{display:none;margin:8px 4px 0;background:rgba(7,12,46,.72);border:1px solid #4f78cc;border-radius:999px;padding:8px 16px;cursor:pointer;color:#fff}
 .reabrir{display:inline-block}
 /* tela larga: o globo fica fixo na esquerda enquanto a lista rola na direita */
@@ -513,8 +519,20 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
     <a class="tg" id="tg" href="https://t.me/+AH3PFw7rQ3I0NTIx" target="_blank" rel="noopener" data-t="rod_tg"></a>
     <br><button class="instalar" id="instalar" data-t="rod_inst"></button><button class="reabrir" id="reabrir" data-t="rod_tut"></button>
     <p class="mini" id="iosdica" data-t="ios_dica" hidden></p>
+    <div id="pixarea" hidden>
+      <button class="pixb" id="pixb" aria-expanded="false" aria-controls="pix" data-t="px_b"></button>
+      <div class="pix" id="pix" hidden>
+        <p data-t="px_pq"></p>
+        <svg id="pixqr" role="img" aria-label="QR Code Pix" shape-rendering="crispEdges"></svg>
+        <p data-t="px_como"></p>
+        <code id="pixcod"></code>
+        <button class="pixcp" id="pixcp" data-t="px_cp"></button>
+        <p class="mini" id="pixok" role="status"></p>
+      </div>
+    </div>
     <p class="mini" data-t="rod_priv"></p>
     <p class="mini" data-t="rod_fa"></p>
+    <p class="mini" lang="en">Portions of the materials used are trademarks and/or copyrighted works of Epic Games, Inc. All rights reserved by Epic. This material is not official and is not endorsed by Epic.</p>
   </footer>
 </div>
 <div id="folha" hidden><div class="f" id="folhac"></div></div>
@@ -546,6 +564,9 @@ var I={
  f_todosmapas:["todos os mapas","all maps"],f_tudo:["sem categoria","no category"],f_poder:["poder até ","power up to "],
  busca_p:["Buscar item ou mapa","Search item or map"],busca_a:["Buscar","Search"],ordem_a:["Ordenar","Sort"],o_rec:["Recomendadas","Recommended"],o_maior:["Maior poder","Highest power"],o_menor:["Menor poder","Lowest power"],
  rod_tg:["Entrar no grupo do Telegram","Join the Telegram group"],
+ px_b:["Gostou? Apoie o Radar com um Pix","Like it? Support Radar with a Pix (Brazil)"],px_pq:["O apoio ajuda a manter o site no ar. É opcional e não desbloqueia nada: o Radar é igual para todo mundo.","Your support helps keep the site online. It is optional and unlocks nothing: Radar is the same for everyone."],
+ px_como:["Aponte a câmera do app do banco ou copie o código. O valor é você quem escolhe.","Scan it with a Brazilian bank app or copy the code. You choose the amount."],
+ px_cp:["Copiar código Pix","Copy Pix code"],px_ok:["Código copiado. Cole no Pix copia e cola do seu banco.","Code copied. Paste it into your bank app."],px_er:["Não deu para copiar. Segure o dedo no código acima e copie.","Couldn't copy. Press and hold the code above."],
  rod_inst:["Instalar como aplicativo","Install as an app"],rod_tut:["Ver o tutorial","Show the tour"],
  rod_priv:["Contamos o uso da página de forma anônima: sem cookies e sem guardar o que você busca.","We count page usage anonymously: no cookies, and we don't store what you search."],
  rod_fa:["Página de fã, sem afiliação com a Epic Games. Fortnite e Salve o Mundo são marcas da Epic Games.","Fan page, not affiliated with Epic Games. Fortnite and Save the World are trademarks of Epic Games."],
@@ -1418,15 +1439,21 @@ window.addEventListener("beforeinstallprompt",function(ev){ev.preventDefault();p
 window.addEventListener("appinstalled",function(){gc("app/instalado");$("instbtn").hidden=true;$("instalar").style.display="none"});
 $("instbtn").onclick=function(){gc("app/instalar-topo");if(pedido){pedido.prompt();pedido=null;this.hidden=true}};
 (function(){var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=window.navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);if(ios&&!standalone)$("iosdica").hidden=false})();
+// apoio por Pix: so aparece se houver chave; abre no proprio rodape, nunca sozinho. A linha abaixo e escrita por ferramentas/gerar_pix.py
+var PIX=null;
+if(PIX){$("pixcod").textContent=PIX.codigo;$("pixqr").setAttribute("viewBox","0 0 "+PIX.lado+" "+PIX.lado);$("pixqr").innerHTML='<path fill="#000" d="'+PIX.qr+'"/>';$("pixarea").hidden=false}
+$("pixb").onclick=function(){var p=$("pix");p.hidden=!p.hidden;this.setAttribute("aria-expanded",String(!p.hidden));if(!p.hidden){gc("pix/abrir");p.scrollIntoView({block:"nearest",behavior:"smooth"})}};
+$("pixcp").onclick=function(){var d=function(k){$("pixok").dataset.t=k;$("pixok").textContent=t(k)},er=function(){d("px_er")};gc("pix/copiar");
+  try{navigator.clipboard.writeText(PIX.codigo).then(function(){d("px_ok")},er)}catch(x){er()}};
 $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register(PASTA_INICIAL+"sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v96";
+var VERSAO="alertas-v97";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>
-<script src="diarias.js?v=96"></script>
+<script src="diarias.js?v=97"></script>
 <script>
 lerURL();gravaURL();   // abre ja na aba do endereco; link antigo com # vira o endereco da pagina
 /* diagnostico: abra o site com ?diag=1 no fim do endereco para ver os numeros da tela */
