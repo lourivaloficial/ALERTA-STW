@@ -1639,9 +1639,16 @@
    "onde": "loja",
    "sairam": [],
    "visto": "02/01 00:29"
+  },
+  {
+   "data": "2027-01-02",
+   "entraram": [],
+   "onde": "loja",
+   "sairam": [],
+   "visto": "02/01 01:30"
   }
  ],
- "loja_data": "2027-01-02T03:00:00Z",
+ "loja_data": "2027-01-02T04:00:00Z",
  "loja_secoes": [
   "Audi R8 ",
   "Behemoth",
