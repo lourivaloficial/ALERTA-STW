@@ -315,7 +315,7 @@ select{background:rgba(7,12,46,.72);border:1px solid #4f78cc;color:#fff;border-r
 .rodape b{color:#ffd21f}
 .tg{display:inline-block;background:#229ed9;color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:11px 22px;margin:6px 0}
 .mini{font-size:12px;color:#93c5fd}
-.pixb{background:none;border:0;color:#93c5fd;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:12px;cursor:pointer}
+.pixb{background:none;border:0;color:#ffd21f;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:12px;cursor:pointer}
 .pix{max-width:320px;margin:4px auto 14px;background:rgba(7,12,46,.72);border:1px solid #4f78cc;border-radius:16px;padding:16px}
 .pix[hidden]{display:none}
 .pix svg{display:block;width:228px;height:228px;margin:0 auto;background:#fff;border-radius:10px}
@@ -1463,11 +1463,11 @@ $("tg").addEventListener("click",function(){gc("clique/telegram")});
 $("instalar").addEventListener("click",function(){gc("app/instalar-clique");if(pedido){pedido.prompt();pedido=null;this.style.display="none"}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register(PASTA_INICIAL+"sw.js",{updateViaCache:"none"}).catch(function(){});
 // versao nova no ar: o app aberto no celular se atualiza sozinho (confere ao abrir e ao voltar pra ele)
-var VERSAO="alertas-v99";
+var VERSAO="alertas-v100";
 function confereVersao(){fetch("sw.js?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(x){var m=x.match(/alertas-v\d+/);if(m&&m[0]!==VERSAO){var k=sessionStorage.getItem("recarga");if(k!==m[0]){sessionStorage.setItem("recarga",m[0]);if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(g){return g&&g.update()}).catch(function(){}).then(function(){location.reload()});else location.reload()}}}).catch(function(){})}
 confereVersao();document.addEventListener("visibilitychange",function(){if(!document.hidden)confereVersao()});
 </script>
-<script src="diarias.js?v=99"></script>
+<script src="diarias.js?v=100"></script>
 <script>
 lerURL();gravaURL();   // abre ja na aba do endereco; link antigo com # vira o endereco da pagina
 /* diagnostico: abra o site com ?diag=1 no fim do endereco para ver os numeros da tela */
