@@ -1,5 +1,5 @@
 // Service worker: a pagina e os icones abrem mesmo sem internet; o alertas.json sempre vai buscar o novo primeiro.
-const CACHE = "alertas-v97";
+const CACHE = "alertas-v98";
 // este arquivo tambem roda em /diarias/ e /loja/ (importScripts): "./" e a pagina de cada um, o resto mora em /alertas/
 const BASE = ["./", ...["manifest.webmanifest", "icon-192.png", "favicon.ico", "favicon-32.png", "apple-touch-icon.png"].map(x => "../alertas/" + x)];
 
