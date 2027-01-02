@@ -1614,25 +1614,42 @@
     "Street Fighter"
    ],
    "visto": "01/01 16:12"
+  },
+  {
+   "data": "2027-01-02",
+   "entraram": [
+    "Behemoth",
+    "Ford Mustang Shelby GT350R ",
+    "Hazbin Hotel",
+    "Star Wars"
+   ],
+   "onde": "loja",
+   "sairam": [
+    "Cadillac Escalade-V",
+    "Duna: Parte Três",
+    "Marvel",
+    "Masamune",
+    "Smiling Friends"
+   ],
+   "visto": "01/01 21:22"
   }
  ],
- "loja_data": "2027-01-01T00:00:00Z",
+ "loja_data": "2027-01-02T00:00:00Z",
  "loja_secoes": [
   "Audi R8 ",
-  "Cadillac Escalade-V",
+  "Behemoth",
   "De Volta Para O Futuro",
-  "Duna: Parte Três",
   "Family Guy",
   "Ferrari FXX-K EVO ",
   "Festival Invernal ",
   "Five Nights at Freddy's",
+  "Ford Mustang Shelby GT350R ",
   "Gabaritou no Visual",
   "Gestos Icônicos",
   "Gotham City",
+  "Hazbin Hotel",
   "Kim Kardashian",
   "Loja de Envelopamentos",
-  "Marvel",
-  "Masamune",
   "Murder Drones",
   "Músicas",
   "Nem Suei",
@@ -1642,8 +1659,8 @@
   "Playboi Carti",
   "Resident Evil",
   "Samurai",
-  "Smiling Friends",
   "Space Jam: O Jogo do Século",
+  "Star Wars",
   "Titãs (DC)",
   "Toy Story"
  ],
