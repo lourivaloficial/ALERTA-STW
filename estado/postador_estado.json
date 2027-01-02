@@ -491,6 +491,10 @@
   "1rRft3XBJCCZL2pAOGobuKFWL6cKdifCN": {
    "nome": "01-01-2027/21h09 - Gesto Iconic by Mistake",
    "quando": "2027-01-02T00:22:19.329268+00:00"
+  },
+  "1HV8LmrJE1GSxrIcSSmrWKrbocoejVniO": {
+   "nome": "02-01-2027/07h03 - 🎵 NUOVE TRACCE JAM di Shakira in arrivo!",
+   "quando": "2027-01-02T10:22:18.790642+00:00"
   }
  },
  "avisados": {
@@ -498,17 +502,6 @@
   "1p-flfmv96NtAMKyQIq7pFPyanvOT91Hq": "26-12-2026/12h38 - Divulgacao Radar STW Diarias"
  },
  "assuntos": [
-  [
-   [
-    "nuova",
-    "sarà",
-    "shakira",
-    "skin",
-    "ultima"
-   ],
-   "2026-12-26T16:22:37.024944+00:00",
-   false
-  ],
   [
    [
     "diarias",
@@ -885,6 +878,16 @@
    ],
    "2027-01-02T00:22:38.496545+00:00",
    true
+  ],
+  [
+   [
+    "arrivo",
+    "nuove",
+    "shakira",
+    "tracce"
+   ],
+   "2027-01-02T10:22:31.734429+00:00",
+   false
   ]
  ],
  "textos": {
@@ -946,6 +949,7 @@
   "521f3eac475e8cff5cd5a86835cbf2f9c6252e15": "01-01-2027/12h09 - Sauron em todas as partidas",
   "bf499e433590fae698ee7cdbbd14e9822a31e2ee": "01-01-2027/16h09 - Shakira pacote vazado",
   "be9a6cf4ed6287923b6046e06bc111acff2acbf2": "01-01-2027/16h27 - 🛒 Nuove sezioni aggiunte al prossimo Shop!",
-  "593a7c4b67991b5442fb9c43f5ff95d055059841": "01-01-2027/21h09 - Gesto Iconic by Mistake"
+  "593a7c4b67991b5442fb9c43f5ff95d055059841": "01-01-2027/21h09 - Gesto Iconic by Mistake",
+  "5850472795b8e57d0646061db5a14ff8d1158733": "02-01-2027/07h03 - 🎵 NUOVE TRACCE JAM di Shakira in arrivo!"
  }
 }
