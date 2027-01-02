@@ -1041,7 +1041,7 @@ def texto_missao(nome):
 
 
 SITE_URL = "https://lourivaloficial.github.io/ALERTA-STW/alertas/"
-DICA_APP = f'📱 Filtre as missões no <a href="{SITE_URL}">Radar STW</a> e instale o app no celular'
+DICA_APP = f'📱 Filtre as missões no <a href="{SITE_URL}?origem=telegram">Radar STW</a> e instale o app no celular'
 
 
 def legenda(titulo, data, linhas):
